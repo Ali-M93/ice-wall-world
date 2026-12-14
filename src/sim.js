@@ -35,6 +35,17 @@ const JOINTS=[
   ['toeL','footL','toeL',0.11,0.02,-0.35,0.9,30],['toeR','footR','toeR',0.11,0.02,-0.35,0.9,30], // أصابع الرجل
 ];
 const NJ=JOINTS.length;
+// ذكر وأنثى (طلب علي): هسه يختلفون بالشكل والبنية بس. الأنثى أقصر 7%، چتافها أضيق وحوضها أعرض، وعضلاتها أخف 20%.
+const SEX={m:{s:1,torso:0.32,pelvis:0.30,tq:1},f:{s:0.93,torso:0.28,pelvis:0.33,tq:0.8}};
+function bodyOf(sex){
+  const B=SEX[sex], k=B.s;
+  const parts=PARTS.map(([n,t,w,h,x,y,d])=>{
+    if(n==='torso') w=B.torso; else if(n==='pelvis') w=B.pelvis; else if(t!=='head') w*=k; else w*=k;
+    return [n,t,w,t==='head'?h:h*k,x*k,y*k,d];
+  });
+  const joints=JOINTS.map(([n,pa,ch,x,y,lo,hi,tq])=>[n,pa,ch,x*k,y*k,lo,hi,tq*B.tq*(k*k)]);
+  return {parts,joints,k};
+}
 const TOUCH=[['footL','toeL'],['footR','toeR'],['handL','fingL','farmL'],['handR','fingR','farmR'],['head']]; // يحس إذا لمسن الأرض
 
 let S=null;
@@ -102,14 +113,15 @@ function makeAgent(brain,id){
   // الجدار اللي گدامه واللي وراه: جسم ثابت يتحرك ويا وين يباوع
   a.obs=[1,-1].map(()=>({body:world.createBody({type:'static',position:V(1e4,0)}),fix:null,low:-1}));
 
-  for(const [n,t,w,h,x,y] of PARTS){
+  a.sex=id%2?'f':'m'; const BD=bodyOf(a.sex); a.k=BD.k;
+  for(const [n,t,w,h,x,y] of BD.parts){
     const b=world.createBody({type:'dynamic',position:V(x0+dir*x,y),angularDamping:0.1});
     const f={density:C.DENS,friction:1,filterCategoryBits:BODY,filterMaskBits:GROUND};
     if(t==='box') b.createFixture(pl.Box(w/2,h/2),f);
-    else {b.createFixture(pl.Box(0.04,0.05),f);b.createFixture(pl.Circle(V(0,0.16),w),f)}
+    else {b.createFixture(pl.Box(0.04*BD.k,0.05*BD.k),f);b.createFixture(pl.Circle(V(0,0.16*BD.k),w),f)}
     b.setUserData({a,n}); a.b[n]=b;
   }
-  for(const [n,pa,ch,x,y,lo,hi,tq] of JOINTS){
+  for(const [n,pa,ch,x,y,lo,hi,tq] of BD.joints){
     const L=dir>0?lo:-hi, H=dir>0?hi:-lo;
     const jt=world.createJoint(pl.RevoluteJoint({enableLimit:true,lowerAngle:L,upperAngle:H,enableMotor:true,maxMotorTorque:tq,motorSpeed:0},a.b[pa],a.b[ch],V(x0+dir*x,y)));
     a.j.push({jt,lo,hi,n});
@@ -121,7 +133,7 @@ function senses(a){
   for(let i=0;i<11;i++) inp[i]=d*a.j[i].jt.getJointAngle()/2;
   for(let i=11;i<NJ;i++) inp[18+i]=d*a.j[i].jt.getJointAngle()/2; // المفاصل الجديدة بآخر الحواس (29..35)
   const v=t.getLinearVelocity();
-  inp[11]=d*t.getAngle(); inp[12]=d*t.getAngularVelocity()/5; inp[13]=d*v.x/3; inp[14]=v.y/3; inp[15]=t.getPosition().y-1.31;
+  inp[11]=d*t.getAngle(); inp[12]=d*t.getAngularVelocity()/5; inp[13]=d*v.x/3; inp[14]=v.y/3; inp[15]=t.getPosition().y/a.k-1.31;
   for(let i=0;i<5;i++) inp[16+i]=a.touch[i]?1:-1;
   const X=a.X, Y=a.Y, fx=Math.cos(a.H), fy=Math.sin(a.H);
   inp[21]=cold(X,Y); inp[22]=a.hp; inp[23]=Math.hypot(X,Y)<C.WARM?1:0;
@@ -285,7 +297,7 @@ function step(){
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
 function importState(o){if(!o||o.v!==9||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
-return {doorH,fireW,heat,headH,C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},doorHalf};
+return {bodyOf,doorH,fireW,heat,headH,C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},doorHalf};
 }
 root.IceSim=IceSim;
 if(typeof module!=='undefined') module.exports=IceSim;
