@@ -62,15 +62,20 @@ function child(fa,mo){
 }
 // ================= العالم =================
 const lvl=()=>S?S.level||0:0;
+// المرحلة الأولى (طلب علي: نسهّل الوكفة بدون ضغط): بلا عاصفة، والجاذبية تبدي مثل القمر (30%).
+// كل ما نصهم يعيشون عمرهم كامل، الجاذبية تزيد 5% لحد ما توصل الأرض. بعدها ترجع العاصفة.
+const STAND=()=>S&&S.stage==='stand';
+function gravity(){return 9.81*(STAND()?0.3+0.7*(S.grav||0):1)}
+function setGravity(){model.opt.gravity[2]=-gravity()}
 function stormV(){return 0.1+(C.VMAX-0.1)*Math.pow(lvl(),1.5)}
-function cold(X){const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
+function cold(X){if(STAND())return 0.2;const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
 function newAgent(brain,id){
   return {id,sex:sexes[id],brain,w:Float64Array.from(brain.slice(0,C.NW)),hp:1,alive:true,age:0,best:0,
     inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,
     moveT:0,airT:0,handT:0,sitT:0,headSum:0,x0:0,lastX:0,impMax:0,lives:[]};
 }
 function resetLife(){
-  mj.mj_resetData(model,data); S.t=0; S.storm=-C.STORMGAP; S.tick=0;
+  mj.mj_resetData(model,data); S.t=0; S.storm=STAND()?-1e6:-C.STORMGAP; S.tick=0; setGravity();
   mj.mj_forward(model,data);
 }
 function spawnGen(brains){
@@ -112,9 +117,9 @@ function step(){
   }
   mj.mj_step(model,data);
   const w=views();
-  S.t+=dt; if(S.t>2) S.storm+=stormV()*dt;
+  S.t+=dt; if(S.t>2&&!STAND()) S.storm+=stormV()*dt;
   for(const a of S.pop){ if(!a.alive) continue;
-    const P=A[a.id], X=w.xpos[P.pelvis*3], hz=w.xpos[P.head*3+2], W=P.mass*10;
+    const P=A[a.id], X=w.xpos[P.pelvis*3], hz=w.xpos[P.head*3+2], W=P.mass*gravity();
     let bare=0,feet=0,hands=0,sit=0;
     for(const i of C.SKIN) if(w.sens[P.T[i]]>1) bare++;
     for(const i of C.FEET) feet+=w.sens[P.T[i]];
@@ -164,14 +169,17 @@ function endGen(){
   const bestD=Math.max(...P.map(a=>a.best)), movers=P.filter(a=>style(a)!=='still');
   const up=movers.length?movers.reduce((s,a)=>s+headH(a),0)/movers.length:0;
   const avgLife=P.reduce((s,a)=>s+fitness(a),0)/n, vTop=Math.max(...P.map(a=>a.age>0?a.best/a.age:0));
-  S.hist.push({r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
+  S.hist.push({g:gravity()/9.81,r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
   if(S.hist.length>400) S.hist.shift();
   const F=S.firsts;
   if(!F.stand&&sorted[0].lives.length&&fitness(sorted[0])>20){F.stand=S.gen;say('🧍 أول واحد صار يعيش أكثر من 20 ثانية بالمعدل',true)}
   if(!F.move&&bestD>3){F.move=S.gen;say(`💡 أول واحد تحرك أكثر من 3 متر (${SN[style(P.find(a=>a.best===bestD))]})`,true)}
   if(!F.surv&&surv>0){F.surv=S.gen;say('🌬️ أول واحد نجا من العاصفة لآخر عمره!',true)}
   if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
-  if(surv>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.05).toFixed(2));say(`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} م/ث`,true)}
+  if(STAND()){ if(surv>=n/2){S.grav=Math.min(1,+((S.grav||0)+0.05).toFixed(2));
+      if(S.grav>=1){S.stage='storm';S.level=0;say('🌍 الجاذبية صارت مثل الأرض! هسه ترجع العاصفة 🌬️',true)}
+      else say(`🪐 الجاذبية زادت: ${Math.round(gravity()/9.81*100)}% من الأرض`,true)} }
+  else if(surv>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.05).toFixed(2));say(`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} م/ث`,true)}
   if(S.gen%10===0) say(`معدل العمر ${avgLife.toFixed(1)} ثانية، ونجا ${surv} من ${n}. أبعد واحد ${bestD.toFixed(1)} م`);
   // فكرة علي: أفضل 15 يعيشون جيل ثاني، والـ15 الباقين أطفالهم (أب وأم من الأفضل). كل واحد يبقى بجنسه.
   const top=sorted.slice(0,n/2), next=new Array(n), free={m:[],f:[]};
@@ -184,16 +192,16 @@ function endGen(){
 }
 function newWorld(brains){
   if(!model) build();
-  S={v:1,mode:'run3d',gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
+  S={v:1,mode:'run3d',stage:env('STAGE')||'stand',grav:+(env('GRAV')||0),gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
   const ok=brains&&brains.length&&brains[0].length===C.NW+1;
   spawnGen(ok?brains.map(b=>b.slice()):Array.from({length:C.POP},randBrain));
-  say(ok?'رجعوا من آخر مكان وصلوه':'أول جيل بالعالم الحقيقي (3D): 30 جسم بعضلات وأوتار وجلد يحس. عقولهم عشوائية وما يعرفون حتى يوكفون 🧊',true);
+  say(ok?'رجعوا من آخر مكان وصلوه':'أول جيل بالعالم الحقيقي (3D): 30 جسم بعضلات وأوتار وجلد يحس. عقولهم عشوائية وما يعرفون حتى يوكفون 🧊. المرحلة الأولى: بلا عاصفة، والجاذبية خفيفة مثل القمر 🪐',true);
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
 function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const p=o.pop;S=o;S.pop=null;if(p[0].length!==C.NW+1)return false;spawnGen(p);return true}
 function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
 return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
-  newWorld,step,fitness,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
+  newWorld,step,fitness,gravity,STAND,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
 }
 if(typeof module!=='undefined') module.exports=IceSim3D; else root.IceSim3D=IceSim3D;
 })(typeof window!=='undefined'?window:globalThis);
