@@ -25,7 +25,11 @@ function bodyXML(id,sex,x0,y0){
         ${cap('shin'+n,[0,0,0,0,0,-0.39],0.048)}
         <body name="${p}foot${n}" pos="${P([0,0,-0.43])}">
           ${jx(J('ankF'+n,'0 1 0',-20,50,220*k,70*k,60,0))}${jx(J('ankI'+n,`${sg} 0 0`,-25,25,40*k,40*k))}
-          ${box('foot'+n,[0.07,0,-0.02],[0.12,0.045,0.025])}
+          ${box('foot'+n,[0.055,0,-0.02],[0.11,0.045,0.025])}
+          <body name="${p}toe${n}" pos="${P([0.165,0,-0.02])}">
+            ${jx(J('toe'+n,'0 1 0',-45,20,25*k,25*k))}
+            ${box('toe'+n,[0.03,0,0],[0.03,0.045,0.02])}
+          </body>
         </body>
       </body>
     </body>`};
@@ -35,7 +39,15 @@ function bodyXML(id,sex,x0,y0){
       ${cap('uarm'+n,[0,0,0,0,0,-0.27],0.042)}
       <body name="${p}farm${n}" pos="${P([0,0,-0.29])}">
         ${jx(J('elb'+n,'0 -1 0',0,145,60*k,50*k))}
-        ${cap('farm'+n,[0,0,0,0,0,-0.24],0.035)}${cap('hand'+n,[0,0,-0.27,0,0,-0.36],0.032)}
+        ${cap('farm'+n,[0,0,0,0,0,-0.24],0.035)}
+        <body name="${p}hand${n}" pos="${P([0,0,-0.26])}">
+          ${jx(J('wr'+n,'0 -1 0',-70,70,15*k,15*k))}
+          ${cap('hand'+n,[0,0,-0.01,0,0,-0.08],0.03)}
+          <body name="${p}fing${n}" pos="${P([0.01,0,-0.10])}">
+            ${jx(J('fg'+n,'0 -1 0',0,100,8*k,8*k))}
+            ${cap('fing'+n,[0,0,0,0,0,-0.07],0.022)}
+          </body>
+        </body>
       </body>
     </body>`};
   const xml=`
@@ -56,7 +68,11 @@ function bodyXML(id,sex,x0,y0){
     </body>
     ${leg(true)}${leg(false)}
   </body>`;
-  return {xml,joints,sites};
+  const NEWJ=['toeL','toeR','wrL','wrR','fgL','fgR'], NEWP=['toeL','toeR','fingL','fingR'];
+  const geoms=sites.slice();
+  const jc=[...joints.filter(j=>!NEWJ.includes(j.name)),...NEWJ.map(n=>joints.find(j=>j.name===n))];
+  const sc=[...sites.filter(x=>!NEWP.includes(x.slice(p.length))),...NEWP.map(n=>p+n)];
+  return {xml,joints:jc,sites:sc,geoms};
 }
 const MOMENT=0.05; // ذراع العضلة (متر): القوة = العزم / الذراع
 function worldXML(sexes,opt){
@@ -71,7 +87,7 @@ function worldXML(sexes,opt){
       acts+=`<muscle name="${nm}-" joint="${nm}" gear="${MOMENT}" force="${(j.tneg/MOMENT).toFixed(0)}" ${lr(r0,r1)}/>`;  // يسحب للسالب
     }
     for(const st of b.sites) sens+=`<touch name="${st}_t" site="${st}_s"/>`;
-    meta.push({sex:sx,joints:b.joints.map(j=>j.name),parts:b.sites.map(s=>s.slice(`a${i}_`.length))});
+    meta.push({sex:sx,joints:b.joints.map(j=>j.name),parts:b.sites.map(s=>s.slice(`a${i}_`.length)),geoms:b.geoms.map(s=>s.slice(`a${i}_`.length))});
   });
   const xml=`<mujoco model="ice">
   <compiler angle="degree" autolimits="true"><lengthrange useexisting="true" mode="muscle"/></compiler>

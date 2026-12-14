@@ -27,18 +27,38 @@ function build(){
     return {rq:jq[root],rd:jd[root],J,u0,T,pelvis:bd('pelvis'),chest:bd('chest'),head:bd('head'),mass:model.body_subtreemass[bd('pelvis')],parts:m.parts};
   });
   C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
-  C.NI=2*C.NJ+6+6+2+C.NT+8; // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
+  C.NE=1; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
   C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
   // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
-  C.SKIN=meta[0].parts.map((n,i)=>/^foot/.test(n)?-1:i).filter(i=>i>=0);
-  C.FEET=meta[0].parts.map((n,i)=>/^foot/.test(n)?i:-1).filter(i=>i>=0);
-  C.HANDS=meta[0].parts.map((n,i)=>/^(hand|farm)/.test(n)?i:-1).filter(i=>i>=0);
+  C.SKIN=meta[0].parts.map((n,i)=>/^(foot|toe)/.test(n)?-1:i).filter(i=>i>=0);
+  C.FEET=meta[0].parts.map((n,i)=>/^(foot|toe)/.test(n)?i:-1).filter(i=>i>=0);
+  C.HANDS=meta[0].parts.map((n,i)=>/^(hand|farm|fing)/.test(n)?i:-1).filter(i=>i>=0);
   C.SIT=meta[0].parts.map((n,i)=>/^(pelvis|abd|chest|thigh)/.test(n)?i:-1).filter(i=>i>=0);
   C.HEADP=meta[0].parts.indexOf('head');
 }
 // ================= العقل =================
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 function randBrain(){const b=new Array(C.NW+1);for(let i=0;i<C.NW;i++)b[i]=gauss()*0.05;b[C.NW]=0;return b}
+// الجسم كبر (أصابع رجل، رسغ، أصابع إيد، عين للأخضر): العقول القديمة تنقل لمكانها الجديد، والوصلات الجديدة تبدي صفر
+// حتى اللي تعلموا الوكفة ما ينسون، والجديد يتعلمونه بالتطور.
+function layoutOf(L){const NI=2*L.NJ+14+L.NT+8+L.NE;return {...L,NI,NO:L.NJ+1,NW:(NI+1)*C.NH+(C.NH+1)*(L.NJ+1)}}
+function mapIn(i,o,n){ // رقم الحاسة بالقديم ← بالجديد
+  if(i<o.NJ) return i; i-=o.NJ;
+  if(i<o.NJ) return n.NJ+i; i-=o.NJ;
+  if(i<14) return 2*n.NJ+i; i-=14;
+  if(i<o.NT) return 2*n.NJ+14+i; i-=o.NT;
+  if(i<8) return 2*n.NJ+14+n.NT+i; i-=8;
+  return 2*n.NJ+14+n.NT+8+i;
+}
+function upgrade(b,L){
+  const o=layoutOf(L), n=layoutOf({NJ:C.NJ,NT:C.NT,NE:C.NE});
+  if(o.NW===n.NW) return b.slice();
+  const w=new Array(n.NW+1).fill(0); let k=0;
+  for(let j=0;j<C.NH;j++){const base=j*(n.NI+1);w[base]=b[k++];for(let i=0;i<o.NI;i++)w[base+1+mapIn(i,o,n)]=b[k++]}
+  const ob=C.NH*(n.NI+1);
+  for(let j=0;j<o.NO;j++){const nj=j<o.NJ?j:n.NJ, base=ob+nj*(C.NH+1);for(let i=0;i<=C.NH;i++)w[base+i]=b[k++]}
+  w[n.NW]=b[o.NW]||0; return w;
+}
 function think(a){
   const w=a.w,inp=a.inp,NI=C.NI,NH=C.NH,NO=C.NO,h=a.hid,o=a.out;let k=0;
   for(let j=0;j<NH;j++){let s=w[k++];for(let i=0;i<NI;i++)s+=w[k++]*inp[i];h[j]=Math.tanh(s)}
@@ -105,6 +125,8 @@ function senses(a,v){
   const hm=P.head*9, fx=v.xmat[hm+0], fz=v.xmat[hm+6], see=Math.max(0,-fx)*Math.max(0,1-Math.abs(fz)*1.5);
   inp[k++]=see*Math.max(0,1-(X-S.storm)/30);
   inp[k++]=inWarm(X)?1:0;
+  // العين تشوف الأرض الخضرة إذا الوجه متجه لگدام (وكل ما تقرب تبين أكبر)
+  inp[k++]=STAND()&&!inWarm(X)?Math.max(0,fx)*Math.max(0,1-Math.abs(fz)*1.5)*Math.max(0,1-(warmX()-X)/30):0;
 }
 // ================= الخطوة =================
 function views(){return {qpos:data.qpos,qvel:data.qvel,xpos:data.xpos,xmat:data.xmat,sens:data.sensordata,ctrl:data.ctrl,af:data.actuator_force,av:data.actuator_velocity,act:data.act}}
@@ -209,13 +231,13 @@ function endGen(){
 }
 function newWorld(brains){
   if(!model) build();
-  S={v:1,mode:'run3d',stage:env('STAGE')||'stand',grav:+(env('GRAV')||0),gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
+  S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE},stage:env('STAGE')||'stand',grav:+(env('GRAV')||0),gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
   const ok=brains&&brains.length&&brains[0].length===C.NW+1;
   spawnGen(ok?brains.map(b=>b.slice()):Array.from({length:C.POP},randBrain));
   say(ok?'رجعوا من آخر مكان وصلوه':'أول جيل بالعالم الحقيقي (3D): 30 جسم بعضلات وأوتار وجلد يحس. عقولهم عشوائية وما يعرفون حتى يوكفون 🧊. المرحلة الأولى: بلا عاصفة، والجاذبية خفيفة مثل القمر 🪐',true);
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
-function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const p=o.pop;S=o;S.pop=null;if(p[0].length!==C.NW+1)return false;spawnGen(p);return true}
+function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const L=o.layout||{NJ:23,NT:17,NE:0};const p=o.pop.map(b=>upgrade(b,L));S=o;S.layout={NJ:C.NJ,NT:C.NT,NE:C.NE};S.pop=null;spawnGen(p);return true}
 function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
 return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
   newWorld,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
