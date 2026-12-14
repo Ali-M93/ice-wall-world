@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>أرض الثلج</title>
+<style>
+:root{--bg:#0d1521;--panel:#152233;--line:#24364d;--txt:#e6eef8;--dim:#8aa0b8;--ice:#bfe6ff;--acc:#6fd3ff;--good:#7be08a;--warn:#ffc75a;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+#app{display:flex;height:100%;width:100%}
+#stage{flex:1;position:relative;min-width:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#side{width:340px;max-width:42vw;background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:760px){#app{flex-direction:column}#side{width:100%;max-width:none;height:46%;border:0;border-top:1px solid var(--line)}}
+header{padding:10px 12px 6px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 4px}
+#clock{color:var(--dim);font-size:13px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+button{background:#1e3048;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;cursor:pointer;font-family:inherit}
+button.on{background:var(--acc);color:#04202e;border-color:var(--acc);font-weight:700}
+#scroll{overflow-y:auto;flex:1;padding:8px 12px 14px}
+.sec{margin-bottom:12px}
+.sec h3{font-size:13px;color:var(--acc);margin:0 0 6px;font-weight:600}
+.need{display:flex;align-items:center;gap:6px;font-size:13px;margin:3px 0}
+.need span:first-child{width:64px}
+.meter{flex:1;height:8px;background:#0b1420;border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:5px}
+#mind{background:#0f1a28;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{background:#0f1a28;border:1px solid var(--line);border-radius:14px;padding:2px 9px;font-size:13px}
+.chip.no{opacity:.35}
+#log{font-size:13px;line-height:1.55}
+#log div{padding:3px 0;border-bottom:1px dashed #1f2f43}
+#log b{color:var(--dim);font-weight:400;font-size:11px;margin-inline-end:5px}
+#log .big{color:var(--warn)}
+#overlay{position:fixed;inset:0;background:rgba(5,10,18,.82);display:flex;align-items:center;justify-content:center;z-index:9}
+#overlay.hide{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;width:min(420px,92vw)}
+.card h2{margin:0 0 6px}
+.card p{color:var(--dim);font-size:14px;margin:0 0 14px;line-height:1.6}
+.card label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+.card input{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:#0b1420;color:var(--txt);font-size:16px;font-family:inherit}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+.go{width:100%;margin-top:16px;padding:11px;font-size:16px;background:var(--acc);color:#04202e;font-weight:700;border:0}
+#traitsBox{font-size:14px;line-height:1.9}
+#hint{position:absolute;bottom:8px;inset-inline-start:8px;font-size:12px;color:var(--dim);background:rgba(13,21,33,.7);padding:4px 8px;border-radius:8px;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="cv"></canvas><div id="hint">اسحب لتحريك الخريطة • 🔍 للتقريب</div></div>
+  <aside id="side">
+    <header>
+      <h1>🧊 أرض الثلج</h1>
+      <div id="clock"></div>
+      <div class="bar" id="speeds"></div>
+      <div class="bar">
+        <button id="zoomBtn">🔍 تقريب</button>
+        <button id="newBtn">🌍 عالم جديد</button>
+      </div>
+    </header>
+    <div id="scroll">
+      <div class="sec"><h3 id="whoTitle">الكائن</h3><div id="who" style="font-size:13px;color:var(--dim);line-height:1.7"></div></div>
+      <div class="sec"><h3>🧠 شنو يفكر</h3><div id="mind"></div></div>
+      <div class="sec"><h3>الحاجات</h3><div id="needs"></div></div>
+      <div class="sec"><h3>🎒 الحقيبة</h3><div class="chips" id="inv"></div></div>
+      <div class="sec"><h3>💡 الاكتشافات</h3><div class="chips" id="know"></div></div>
+      <div class="sec"><h3>📈 المهارات</h3><div id="skills"></div></div>
+      <div class="sec"><h3>📜 اليوميات</h3><div id="log"></div></div>
+    </div>
+  </aside>
+</div>
+
+<div id="overlay"><div class="card" id="card"></div></div>
+
+<script>
+"use strict";
+// ================= ثوابت =================
+const N = 72;                 // حجم العالم (مربعات)
+const MIN_PER_DAY = 1440;
+const DAYS_PER_YEAR = 10;     // سنة بهالعالم = 10 أيام
+const VISION = 5;
+const T_SNOW=0, T_WALL=1, T_WATER=2, T_SAND=3, T_GRASS=4;
+const O_NONE=0, O_TREE=1, O_BUSH=2, O_ROCK=3, O_FIRE=4, O_HUT=5;
+const SAVE_KEY = 'iceWallWorld.v1';
+
+const MALE_NAMES=['زين','آدم','سيف','نور','ريان','كرار','يوسف','حيدر'];
+const FEMALE_NAMES=['ليلى','نور','زهراء','مريم','رنا','سما','دانة','هدى'];
+
+const IDEAS = {
+  stick: {n:'العصا',  i:'🥢'},
+  axe:   {n:'الفأس الحجري', i:'🪓'},
+  fire:  {n:'النار', i:'🔥'},
+  hut:   {n:'الكوخ', i:'🛖'},
+  farm:  {n:'الزراعة', i:'🌱'},
+};
+
+// ================= عشوائي ثابت بالبذرة =================
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rand = Math.random;
+
+// ================= الحالة =================
+let W = null; // العالم كله، ينحفظ
+
+function idx(x,y){return y*N+x}
+function inb(x,y){return x>=0&&y>=0&&x<N&&y<N}
+
+function valueNoise(seedRand, cell){
+  const g=Math.ceil(N/cell)+2, grid=[];
+  for(let i=0;i<g*g;i++) grid.push(seedRand());
+  const sm=t=>t*t*(3-2*t);
+  return (x,y)=>{
+    const gx=x/cell, gy=y/cell, x0=Math.floor(gx), y0=Math.floor(gy);
+    const fx=sm(gx-x0), fy=sm(gy-y0);
+    const a=grid[y0*g+x0], b=grid[y0*g+x0+1], c=grid[(y0+1)*g+x0], d=grid[(y0+1)*g+x0+1];
+    return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy;
+  };
+}
+
+function genWorld(seed, being){
+  const r=mulberry(seed);
+  const T=new Array(N*N).fill(T_SNOW), O=new Array(N*N).fill(0), A=new Array(N*N).fill(0);
+  const c=(N-1)/2, R=N/2-4;
+  const n1=valueNoise(r,9), n2=valueNoise(r,6), n3=valueNoise(r,4);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const i=idx(x,y), d=Math.hypot(x-c,y-c);
+    if(d>R+1.6){T[i]=T_SNOW;continue}
+    if(d>R-0.4){T[i]=T_WALL;continue}
+    const h=n1(x,y)*0.75+n3(x,y)*0.25 - (d/R)*0.12;
+    if(h<0.27) T[i]=T_WATER;
+    else if(h<0.32) T[i]=T_SAND;
+    else T[i]=T_GRASS;
+  }
+  // ماي أكيد قريب من النص
+  let hasWater=false;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++) if(T[idx(x,y)]===T_WATER && Math.hypot(x-c,y-c)<14) hasWater=true;
+  if(!hasWater){
+    const lx=Math.round(c+8), ly=Math.round(c-5);
+    for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++) if(x*x+y*y<=9) T[idx(lx+x,ly+y)]=T_WATER;
+  }
+  // أشياء
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const i=idx(x,y); if(T[i]!==T_GRASS) continue;
+    if(Math.hypot(x-c,y-c)<2.5) continue; // مكان البداية فاضي
+    const f=n2(x,y), q=r();
+    if(f>0.62 && q<0.55){O[i]=O_TREE;A[i]=5}
+    else if(f>0.5 && q<0.07){O[i]=O_TREE;A[i]=5}
+    else if(f<0.3 && q<0.12){O[i]=O_ROCK;A[i]=8}
+    else if(q<0.025){O[i]=O_ROCK;A[i]=8}
+    else if(f>0.4 && f<0.6 && q<0.05){O[i]=O_BUSH;A[i]=4}
+  }
+  // نقطة البداية: بأكبر قطعة أرض متصلة، أقرب شي للنص
+  const comp=new Int32Array(N*N).fill(-1); let best=-1,bestSize=0,cid=0;
+  for(let i=0;i<N*N;i++){ if(comp[i]!==-1||!walkableRaw(T,O,i)) continue;
+    const q=[i]; comp[i]=cid;
+    for(let h=0;h<q.length;h++){const j=q[h],x=j%N,y=(j/N)|0;for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const k=idx(nx,ny);if(comp[k]===-1&&walkableRaw(T,O,k)){comp[k]=cid;q.push(k)}}}
+    if(q.length>bestSize){bestSize=q.length;best=cid} cid++;
+  }
+  let sx=Math.round(c), sy=Math.round(c), bd=1e9;
+  for(let i=0;i<N*N;i++) if(comp[i]===best){const x=i%N,y=(i/N)|0,d=Math.hypot(x-c,y-c);if(d<bd){bd=d;sx=x;sy=y}}
+  // تأكد أكو توت وحجر وشجر قريب من البداية
+  const ensure=(type,amt,count)=>{
+    let have=0;
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=idx(x,y);if(O[i]===type&&Math.hypot(x-sx,y-sy)<12)have++}
+    let tries=0;
+    while(have<count&&tries<500){
+      tries++;
+      const x=Math.round(sx+(r()*2-1)*10), y=Math.round(sy+(r()*2-1)*10); if(!inb(x,y)) continue; const i=idx(x,y);
+      if(T[i]===T_GRASS&&O[i]===0&&comp[i]===best&&Math.hypot(x-sx,y-sy)>2.5){O[i]=type;A[i]=amt;have++}
+    }
+  };
+  ensure(O_BUSH,4,5); ensure(O_TREE,5,6); ensure(O_ROCK,8,3);
+  W={
+    v:1, seed, T, O, A, G:new Array(N*N).fill(0), // G = مؤقت إعادة النمو
+    K:new Array(N*N).fill(0), // اللي شافه الكائن
+    t: 6*60, // يبدي الساعة 6 الصبح، اليوم 1
+    home:null, fire:null, farm:[],
+    b: Object.assign({
+      x:sx+0.5, y:sy+0.5, path:[], task:null, goal:'يفتح عيونه لأول مرة…', icon:'👀',
+      hunger:0.2, thirst:0.25, energy:0.9, health:1,
+      inv:{wood:0,stone:0,berry:0},
+      know:{}, hasAxe:false, dead:false,
+      skill:{gather:0,craft:0,explore:0},
+      stats:{woodTimes:0,stoneTimes:0,ate:0,outsideSleeps:0,coldNights:0},
+    }, being),
+    log:[]
+  };
+  reveal();
+  say('فتح عيونه على أرض مسطحة… وبعيد، بكل الاتجاهات، جدار ثلج عالي يلمع 🧊', true);
+}
+function walkableRaw(T,O,i){return (T[i]===T_GRASS||T[i]===T_SAND)&&(O[i]===0||O[i]===O_HUT||O[i]===O_BUSH)}
+function walkable(i){return walkableRaw(W.T,W.O,i)}
+
+// ================= وقت =================
+const day=()=>Math.floor(W.t/MIN_PER_DAY)+1;
+const hour=()=>Math.floor((W.t%MIN_PER_DAY)/60);
+const isNight=()=>{const h=hour();return h<6||h>=20};
+function timeStr(){const m=W.t%MIN_PER_DAY;return `يوم ${day()} • ${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`}
+function ageStr(){const b=W.b;const days=b.age0*DAYS_PER_YEAR+W.t/MIN_PER_DAY;const y=Math.floor(days/DAYS_PER_YEAR);return `${y} سنة`}
+
+const FEM=Object.fromEntries('تعبان:تعبانة راجع:راجعة ينام:تنام جوعان:جوعانة رايح:رايحة ياكل:تاكل حقيبته:حقيبتها عطشان:عطشانة فضولي:فضولية يستكشف:تستكشف يبني:تبني يحميه:يحميها يتمشى:تتمشى ويتأمل:وتتأمل يتأمل:تتأمل يجمع:تجمع يحط:تحط يربط:تربط يسوي:تسوي يرجع:ترجع يولّع:تولّع يزرع:تزرع يفتح:تفتح عيونه:عيونها گاعد:گاعدة اختار:اختارت بيته:بيتها يعرف:تعرف يدور:تدور خلّص:خلّصت عنده:عندها ذاق:ذاقت سوّى:سوّت بحياته:بحياتها يقطع:تقطع شاف:شافت شرب:شربت فتح:فتحت وصل:وصلت ولّع:ولّعت گص:گصت مات:ماتت گعد:گعدت وهو:وهي مرتاح:مرتاحة لاحظ:لاحظت ربط:ربطت ضرب:ضربت اكتشف:اكتشفت تعب:تعبت فكّر:فكّرت رماها:رمتها زرع:زرعت ينتظر:تنتظر يكسر:تكسر عاش:عاشت حياته:حياتها'.split(' ').map(p=>p.split(':')));
+function G(str){if(!W||W.b.gender!=='f')return str;return String(str).split(/([\u0600-\u06FF]+)/).map(t=>FEM[t]||t).join('')}
+function say(msg,big){
+  W.log.unshift({t:timeStr(),m:G(msg),big:!!big});
+  if(W.log.length>80) W.log.length=80;
+  logDirty=true;
+}
+
+// ================= الرؤية =================
+function reveal(){
+  const b=W.b, bx=Math.floor(b.x), by=Math.floor(b.y);
+  let fresh=0;
+  for(let dy=-VISION;dy<=VISION;dy++)for(let dx=-VISION;dx<=VISION;dx++){
+    if(dx*dx+dy*dy>VISION*VISION+1) continue;
+    const x=bx+dx,y=by+dy; if(!inb(x,y)) continue;
+    const i=idx(x,y);
+    if(!W.K[i]){W.K[i]=1;fresh++;fogDirty=true;
+      if(W.O[i]===O_BUSH&&!W.b.stats.sawBush){W.b.stats.sawBush=1;say('شاف شجيرة بيها حبات حمرة… يمكن تنوكل؟ 🍓')}
+      if(W.T[i]===T_WALL&&!W.b.stats.sawWall){W.b.stats.sawWall=1;say('وصل لجدار الثلج! بارد وعالي، وماكو طريق فوگه 🧊',true)}
+    }
+  }
+  if(fresh) b.skill.explore=Math.min(1,b.skill.explore+fresh*0.0004);
+}
+
+// ================= البحث عن طريق =================
+const DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
+// BFS من مكان الكائن بالمربعات المعروفة. pred(i) يرجع true إذا المربع i هدف (نوكف يمه).
+function bfs(pred, opts={}){
+  const b=W.b, s=idx(Math.floor(b.x),Math.floor(b.y));
+  const prev=new Int32Array(N*N).fill(-2); prev[s]=-1;
+  const q=[s]; let found=[];
+  for(let h=0;h<q.length;h++){
+    const i=q[h];
+    const hit=pred(i);
+    if(hit!==false&&hit!==undefined){found.push({stand:i,target:hit===true?i:hit});if(found.length>=(opts.many||1))break}
+    const x=i%N,y=(i/N)|0;
+    for(const [dx,dy] of DIRS){
+      const nx=x+dx,ny=y+dy; if(!inb(nx,ny)) continue;
+      const j=idx(nx,ny);
+      if(prev[j]!==-2||!W.K[j]||!walkable(j)) continue;
+      prev[j]=i; q.push(j);
+    }
+  }
+  if(!found.length) return null;
+  const pick=opts.many?found[Math.floor(rand()*found.length)]:found[0];
+  const path=[]; for(let i=pick.stand;i!==-1;i=prev[i]) path.push(i);
+  path.reverse(); path.shift();
+  return {path, stand:pick.stand, target:pick.target};
+}
+// هدف = مربع ممشى جنبه شي معين
+function nextTo(test){
+  return i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(!inb(nx,ny))continue;const j=idx(nx,ny);if(W.K[j]&&test(j))return j}return false};
+}
+
+// ================= القرارات =================
+function invCount(){const v=W.b.inv;return v.wood+v.stone+v.berry}
+const CAP=20;
+
+function needs(){ // شگد يحتاج خشب وحجر للي يعرفه وبعده ما سواه
+  const b=W.b; let wood=0,stone=0;
+  if(b.know.axe&&!b.hasAxe){wood+=1;stone+=1}
+  if(b.know.fire&&!W.fire){wood+=3;stone+=2}
+  if(b.know.hut&&!hasHut()){wood+=8;stone+=4}
+  if(W.fire&&W.fire.fuel<3) wood+=2;
+  if(!b.know.stick) wood=Math.max(wood,3);          // فضول: يلم خشب حتى يكتشف
+  if(b.know.stick&&!b.know.axe) {wood=Math.max(wood,1);stone=Math.max(stone,2)}
+  if(b.know.axe&&!b.know.fire&&b.stats.stoneTimes<5) stone=Math.max(stone,b.inv.stone+1); // فضول ويا الحجر
+  return {wood,stone};
+}
+function hasHut(){return W.home&&W.O[W.home]===O_HUT}
+
+function decide(){
+  const b=W.b, opts=[];
+  const night=isNight(), need=needs(), cur=b.curiosity;
+  // أكل من الحقيبة فوراً
+  if(b.hunger>0.3&&b.inv.berry>0){
+    return startTask({type:'eatInv',dur:5,goal:'جوعان، ياكل توت من حقيبته',icon:'🍓'});
+  }
+  opts.push({s:b.thirst>0.3?b.thirst*1.25:0, f:planDrink});
+  opts.push({s:b.hunger>0.3?b.hunger*1.15:0, f:planEat});
+  opts.push({s:b.hunger>0.45?b.hunger*1.05:0, f:planSearchFood}); // ما يعرف وين الأكل؟ يدور
+  let sleepS=(1-b.energy)*0.9; if(night&&b.energy<0.85) sleepS+=0.55; if(b.energy<0.15) sleepS+=0.6;
+  opts.push({s:sleepS, f:planSleep});
+  if(b.inv.berry<3&&b.hunger<0.6) opts.push({s:0.22, f:planStockBerries});
+  if(b.inv.wood<need.wood&&invCount()<CAP) opts.push({s:0.3+0.1*cur, f:planGather('wood')});
+  if(b.inv.stone<need.stone&&invCount()<CAP) opts.push({s:0.26+0.1*cur, f:planGather('stone')});
+  opts.push({s:0.32, f:planBuild});
+  const unk=1-W.K.reduce((a,k)=>a+k,0)/(N*N*0.62);
+  opts.push({s:(0.12+cur*0.35)*(0.4+0.6*Math.max(0,unk)), f:planExplore});
+  opts.push({s:0.05, f:planWander});
+  opts.sort((a,c)=>c.s-a.s);
+  for(const o of opts){ if(o.s<=0) continue; if(o.f()) return; }
+  planWander();
+}
+
+function goThen(res, task){
+  const b=W.b; if(!res) return false;
+  b.path=res.path; b.task=Object.assign({target:res.target},task);
+  b.goal=task.goal; b.icon=task.icon; return true;
+}
+function startTask(task){const b=W.b;b.path=[];b.task=task;b.goal=task.goal;b.icon=task.icon;return true}
+
+function planDrink(){
+  return goThen(bfs(nextTo(j=>W.T[j]===T_WATER)), {type:'drink',dur:10,goal:'عطشان، رايح للماي',icon:'💧'});
+}
+function planEat(){
+  const res=bfs(nextTo(j=>W.O[j]===O_BUSH&&W.A[j]>0));
+  if(!res){ if(!W.b.stats.noFood){W.b.stats.noFood=1;say('جوعان وما يعرف وين الأكل… لازم يدور 😟')} return false }
+  return goThen(res,{type:'eatBush',dur:6,goal:'جوعان، رايح لشجيرة التوت',icon:'🍓'});
+}
+function planSearchFood(){
+  const res=bfs(i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(inb(nx,ny)&&!W.K[idx(nx,ny)])return true}return false},{many:8});
+  if(res) return goThen(res,{type:'look',dur:2,goal:'جوعان، يدور على أكل بمكان جديد',icon:'🔎'});
+  const any=bfs(nextTo(j=>W.O[j]===O_BUSH));
+  return goThen(any,{type:'look',dur:60,goal:'جوعان، ينتظر التوت يطلع بالشجيرة',icon:'⏳'});
+}
+function planStockBerries(){
+  return goThen(bfs(nextTo(j=>W.O[j]===O_BUSH&&W.A[j]>1)),{type:'pickBerry',dur:15,goal:'يجمع توت للحقيبة احتياط',icon:'🧺'});
+}
+function planGather(kind){
+  return ()=>{
+    const type=kind==='wood'?O_TREE:O_ROCK;
+    const res=bfs(nextTo(j=>W.O[j]===type&&W.A[j]>0));
+    const sk=W.b.skill.gather;
+    let dur=kind==='wood'?(W.b.hasAxe?12:30):40; dur=Math.round(dur*(1-0.5*sk));
+    return goThen(res,{type:'gather',kind,dur,goal:kind==='wood'?(W.b.hasAxe?'يقطع خشب بالفأس':'يكسر أغصان من شجرة'):'يجمع حجر',icon:kind==='wood'?'🪵':'🪨'});
+  };
+}
+function planSleep(){
+  const b=W.b;
+  if(!W.home) chooseHome();
+  if(W.home!==null){
+    const hi=W.home, here=idx(Math.floor(b.x),Math.floor(b.y));
+    if(here!==hi){
+      const res=bfs(i=>i===hi);
+      if(res&&res.path.length<45) return goThen(res,{type:'sleep',dur:30,goal:'تعبان، راجع للبيت حتى ينام',icon:'😴'});
+    }
+  }
+  return startTask({type:'sleep',dur:30,goal:'تعبان، ينام بمكانه',icon:'😴'});
+}
+function chooseHome(){
+  const res=bfs(i=>{const x=i%N,y=(i/N)|0;
+    for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const nx=x+dx,ny=y+dy;if(inb(nx,ny)&&W.T[idx(nx,ny)]===T_WATER&&W.K[idx(nx,ny)])
+      {let free=0;for(const [a,c] of DIRS){const j=idx(x+a,y+c);if(walkable(j))free++}return free>=3}}
+    return false});
+  if(res){W.home=res.stand;say('اختار مكان يم الماي يصير بيته 🏕️',true)}
+}
+function planBuild(){
+  const b=W.b,v=b.inv;
+  if(b.know.axe&&!b.hasAxe&&v.wood>=1&&v.stone>=1)
+    return startTask({type:'craftAxe',dur:Math.round(60*(1-0.4*b.skill.craft)),goal:'يربط حجر بعصا… يسوي فأس!',icon:'🪓'});
+  if(!W.home) chooseHome();
+  if(W.home===null) return false;
+  const atHome=(task)=>{
+    const hi=W.home, here=idx(Math.floor(b.x),Math.floor(b.y));
+    if(here===hi) return startTask(task);
+    return goThen(bfs(i=>i===hi),task);
+  };
+  if(b.know.fire&&!W.fire&&v.wood>=3&&v.stone>=2) return atHome({type:'buildFire',dur:60,goal:'يرجع للبيت يولّع نار',icon:'🔥'});
+  if(b.know.hut&&!hasHut()&&v.wood>=8&&v.stone>=4) return atHome({type:'buildHut',dur:Math.round(240*(1-0.4*b.skill.craft)),goal:'يبني كوخ يحميه بالليل',icon:'🛖'});
+  if(W.fire&&W.fire.fuel<3&&v.wood>=1) return atHome({type:'fuel',dur:5,goal:'يحط خشب على النار حتى ما تطفي',icon:'🔥'});
+  if(b.know.farm&&v.berry>=2&&W.farm.length<6) return atHome({type:'plant',dur:20,goal:'يزرع بذور التوت يم البيت',icon:'🌱'});
+  return false;
+}
+function planExplore(){
+  const res=bfs(i=>{const x=i%N,y=(i/N)|0;for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(inb(nx,ny)&&!W.K[idx(nx,ny)])return true}return false},{many:12});
+  if(!res){ if(!W.b.stats.allSeen){W.b.stats.allSeen=1;say('شاف كل الأرض لحد جدار الثلج. هاي كل الدنيا؟ 🤔',true)} return false }
+  return goThen(res,{type:'look',dur:4,goal:'فضولي، يستكشف المجهول',icon:'🔍'});
+}
+function planWander(){
+  const b=W.b, bx=Math.floor(b.x), by=Math.floor(b.y);
+  for(let k=0;k<10;k++){
+    const x=bx+Math.round((rand()*2-1)*4), y=by+Math.round((rand()*2-1)*4);
+    if(!inb(x,y)) continue; const i=idx(x,y);
+    if(W.K[i]&&walkable(i)){const res=bfs(j=>j===i);if(res) return goThen(res,{type:'look',dur:20,goal:'يتمشى ويتأمل',icon:'🌤️'})}
+  }
+  return startTask({type:'look',dur:20,goal:'گاعد يتأمل',icon:'🌤️'});
+}
+
+// ================= تنفيذ المهام =================
+function nearFire(){if(!W.fire||W.fire.fuel<=0)return false;const b=W.b,fx=W.fire.i%N,fy=(W.fire.i/N)|0;return Math.hypot(b.x-fx-0.5,b.y-fy-0.5)<3.5}
+function inHut(){return hasHut()&&idx(Math.floor(W.b.x),Math.floor(W.b.y))===W.home}
+
+function finishTask(){
+  const b=W.b, t=b.task, v=b.inv; b.task=null;
+  const tgt=t.target;
+  switch(t.type){
+    case 'drink': b.thirst=Math.max(0,b.thirst-0.6); if(!b.stats.drank){b.stats.drank=1;say('شرب ماي لأول مرة… بارد وحلو 💧')} break;
+    case 'eatInv': v.berry--; eatBerry(); break;
+    case 'eatBush':
+      if(W.O[tgt]===O_BUSH&&W.A[tgt]>0){ const n=Math.min(W.A[tgt],b.hunger>0.6?3:2); W.A[tgt]-=n; for(let k=0;k<n;k++) eatBerry(); }
+      break;
+    case 'pickBerry':
+      if(W.O[tgt]===O_BUSH&&W.A[tgt]>0){const n=Math.min(W.A[tgt],3,CAP-invCount());W.A[tgt]-=n;v.berry+=n;b.skill.gather=Math.min(1,b.skill.gather+0.01)}
+      break;
+    case 'gather':{
+      const type=t.kind==='wood'?O_TREE:O_ROCK;
+      if(W.O[tgt]===type&&W.A[tgt]>0&&invCount()<CAP){
+        W.A[tgt]--; v[t.kind]++;
+        b.skill.gather=Math.min(1,b.skill.gather+0.015);
+        if(t.kind==='wood'){b.stats.woodTimes++; if(W.A[tgt]<=0){W.G[tgt]=MIN_PER_DAY*3; if(b.hasAxe&&!b.stats.felled){b.stats.felled=1;say('گص أول شجرة كاملة بالفأس 🪓🌳')}}}
+        else {b.stats.stoneTimes++; if(W.A[tgt]<=0){W.O[tgt]=0;say('الصخرة خلصت… ما بقى منها شي')}}
+        // يكمل إذا بعده يحتاج
+        const need=needs();
+        if(v[t.kind]<need[t.kind]&&W.A[tgt]>0&&invCount()<CAP&&b.hunger<0.7&&b.thirst<0.7&&b.energy>0.15) b.task=Object.assign({},t);
+      }
+      break;}
+    case 'sleep':{
+      let rate=0.0022; if(nearFire()) rate+=0.0013; if(inHut()) rate+=0.0018;
+      b.energy=Math.min(1,b.energy+rate*30);
+      if(!t.counted){ t.counted=1; if(!inHut()&&isNight()){b.stats.outsideSleeps++; if(!nearFire()) b.stats.coldNights++} }
+      const keep=(b.energy<0.95||(isNight()&&b.energy<1))&&b.hunger<0.8&&b.thirst<0.8;
+      if(keep){b.task=Object.assign({},t,{left:undefined});}
+      else if(b.energy>0.9){const h=hour();if(h>=5&&h<10)say(inHut()?'گعد الصبح من الكوخ وهو مرتاح ☀️':'گعد الصبح وهو مرتاح ☀️')}
+      else say('گعد من النوم لأن جوعان أو عطشان');
+      break;}
+    case 'craftAxe':
+      if(v.wood>=1&&v.stone>=1){v.wood--;v.stone--;b.hasAxe=true;b.skill.craft=Math.min(1,b.skill.craft+0.1);say('سوّى أول أداة بحياته: فأس حجري! 🪓 هسه يقطع خشب أسرع بهواية',true)}
+      break;
+    case 'buildFire':{
+      if(v.wood>=3&&v.stone>=2){
+        const spot=freeNear(W.home);
+        if(spot!==null){v.wood-=3;v.stone-=2;W.O[spot]=O_FIRE;W.fire={i:spot,fuel:4};b.skill.craft=Math.min(1,b.skill.craft+0.1);say('ولّع أول نار يم بيته 🔥 الليل صار دافي ومنوّر',true)}
+      }
+      break;}
+    case 'buildHut':
+      if(v.wood>=8&&v.stone>=4&&W.O[W.home]===0){v.wood-=8;v.stone-=4;W.O[W.home]=O_HUT;b.skill.craft=Math.min(1,b.skill.craft+0.15);say('خلّص بناء كوخ! 🛖 هسه عنده بيت حقيقي',true)}
+      break;
+    case 'fuel': if(W.fire&&v.wood>=1){const n=Math.min(v.wood,6-W.fire.fuel);v.wood-=n;W.fire.fuel+=n} break;
+    case 'plant':{
+      const spot=freeNear(W.home,3);
+      if(spot!==null&&v.berry>=2){v.berry-=2;W.O[spot]=O_BUSH;W.A[spot]=0;W.farm.push(spot);say(W.farm.length===1?'زرع أول بذور توت يم البيت 🌱 ينتظر تطلع':'زرع شجيرة توت جديدة 🌱')}
+      break;}
+    case 'look': break;
+  }
+}
+function eatBerry(){const b=W.b;b.hunger=Math.max(0,b.hunger-0.17);b.thirst=Math.max(0,b.thirst-0.02);b.stats.ate++;
+  if(b.stats.ate===1) say('ذاق التوت… طعمه حلو! هسه يعرف هذا أكل 🍓',true)}
+function freeNear(center,rad=1){
+  const cx=center%N,cy=(center/N)|0, list=[];
+  for(let dy=-rad;dy<=rad;dy++)for(let dx=-rad;dx<=rad;dx++){
+    if(!dx&&!dy) continue; const x=cx+dx,y=cy+dy; if(!inb(x,y)) continue;
+    const i=idx(x,y); if(W.T[i]===T_GRASS&&W.O[i]===0) list.push(i);
+  }
+  if(!list.length) return null;
+  return list[Math.floor(rand()*list.length)];
+}
+
+// ================= الاكتشافات (كل ساعة) =================
+function ideaCheck(){
+  const b=W.b,k=b.know,s=b.stats, p=0.004+b.curiosity*0.012+b.skill.craft*0.006; // تقريباً فكرة كل 3–6 أيام
+  const learn=(id,msg)=>{k[id]=true;say(msg,true)};
+  if(!k.stick&&s.woodTimes>=3&&rand()<p) learn('stick','💡 لاحظ إن الغصن الطويل يوصل لمسافات… اكتشف العصا!');
+  else if(k.stick&&!k.axe&&s.stoneTimes>=2&&rand()<p) learn('axe','💡 فكرة! إذا ربط الحجر الحاد بالعصا… يصير عنده فأس!');
+  else if(k.axe&&!k.fire&&s.stoneTimes>=4&&rand()<p*(isNight()?2:0.6)) learn('fire','💡 ضرب حجرتين ببعض وطلعت شرارة… اكتشف النار!');
+  else if(k.fire&&!k.hut&&s.outsideSleeps>=2&&rand()<p) learn('hut','💡 تعب من النوم بالعراء… فكّر يبني كوخ من خشب وحجر');
+  else if(!k.farm&&s.ate>=18&&(k.fire||day()>=6)&&rand()<p*0.7) learn('farm','💡 لاحظ إن بذور التوت اللي رماها طلعت شجيرة صغيرة… اكتشف الزراعة!');
+}
+
+// ================= خطوة دقيقة وحدة =================
+const SPEED_TILES=0.16;
+function step(){
+  const b=W.b; if(b.dead) return;
+  W.t++;
+  const sleeping=b.task&&b.task.type==='sleep'&&!b.path.length;
+  b.hunger=Math.min(1,b.hunger+(sleeping?0.00035:0.0007));
+  b.thirst=Math.min(1,b.thirst+(sleeping?0.0005:0.001));
+  if(!sleeping) b.energy=Math.max(0,b.energy-(b.path.length?0.0011:0.0008));
+  if(b.hunger>=1||b.thirst>=1) b.health-=0.0025;
+  else if(isNight()&&!sleeping&&!nearFire()&&!inHut()) b.health-=0.00015; // برد الليل
+  else if(b.hunger<0.6&&b.thirst<0.6) b.health=Math.min(1,b.health+0.0006);
+  if(b.health<=0){b.health=0;b.dead=true;say(`💀 ${b.name} مات بعمر ${ageStr()}… من ${b.hunger>=1?'الجوع':b.thirst>=1?'العطش':'البرد'}`,true);showDeath();return}
+  if(b.hunger>0.85&&!b.stats.warnH){b.stats.warnH=1;say('جوعان كلش! 😣')} if(b.hunger<0.5) b.stats.warnH=0;
+  if(b.thirst>0.85&&!b.stats.warnT){b.stats.warnT=1;say('عطشان كلش! 🥵')} if(b.thirst<0.5) b.stats.warnT=0;
+
+  if(W.t%60===0){regrow(); ideaCheck(); if(W.fire){W.fire.fuel-=0.125; if(W.fire.fuel<=0){W.fire.fuel=0; if(!W.fire.out){W.fire.out=1;say('النار طفت… لازم يحط خشب')}} else W.fire.out=0}}
+  if(W.t%MIN_PER_DAY===0) say(`🌅 بدا يوم ${day()}`);
+
+  // حركة
+  if(b.path.length){
+    const nx=b.path[0]%N+0.5, ny=((b.path[0]/N)|0)+0.5;
+    if(!walkable(b.path[0])){b.path=[];b.task=null;return}
+    const dx=nx-b.x, dy=ny-b.y, d=Math.hypot(dx,dy), sp=SPEED_TILES*(b.energy<0.2?0.6:1);
+    if(d<=sp){b.x=nx;b.y=ny;b.path.shift();reveal()} else {b.x+=dx/d*sp;b.y+=dy/d*sp}
+    return;
+  }
+  if(b.task){
+    if(b.task.left===undefined) b.task.left=b.task.dur;
+    // يقطع المهمة إذا صار شي مستعجل
+    if(b.task.type!=='sleep'&&b.task.type!=='drink'&&b.task.type!=='eatBush'&&b.task.type!=='eatInv'&&(b.thirst>0.8||b.hunger>0.85)&&W.t-(b.lastInt||0)>30){b.lastInt=W.t;b.task=null;return}
+    if(--b.task.left<=0) finishTask();
+    return;
+  }
+  decide();
+}
+function regrow(){
+  for(let i=0;i<N*N;i++){
+    const o=W.O[i];
+    if(o===O_BUSH&&W.A[i]<5&&rand()<(W.farm.includes(i)?0.09:0.045)) W.A[i]++;
+    if(o===O_TREE&&W.A[i]<=0){W.G[i]-=60;if(W.G[i]<=0)W.A[i]=5}
+  }
+}
+
+// ================= الرسم =================
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let terrainCanvas=null, fogCanvas=null, fogDirty=true, logDirty=true;
+const TS=16; // دقة الرسم الداخلية لكل مربع
+let cam={zoom:false,ox:0,oy:0,dragX:0,dragY:0};
+
+function buildTerrain(){
+  terrainCanvas=document.createElement('canvas'); terrainCanvas.width=terrainCanvas.height=N*TS;
+  const g=terrainCanvas.getContext('2d'), r=mulberry(W.seed+7);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const t=W.T[idx(x,y)], jit=r()*12-6;
+    let col;
+    if(t===T_SNOW) col=`hsl(205,30%,${90+jit*0.3}%)`;
+    else if(t===T_WALL) col=`hsl(198,70%,${80+jit*0.5}%)`;
+    else if(t===T_WATER) col=`hsl(205,65%,${42+jit*0.4}%)`;
+    else if(t===T_SAND) col=`hsl(42,50%,${70+jit*0.4}%)`;
+    else col=`hsl(${100+jit},38%,${40+jit*0.4}%)`;
+    g.fillStyle=col; g.fillRect(x*TS,y*TS,TS,TS);
+    if(t===T_GRASS&&r()<0.25){g.fillStyle='rgba(255,255,255,.07)';g.fillRect(x*TS+r()*12,y*TS+r()*12,2,3)}
+    if(t===T_WALL){g.fillStyle='rgba(255,255,255,.5)';g.fillRect(x*TS+2,y*TS+2,TS-8,3)}
+  }
+  // ظل الجدار
+  g.strokeStyle='rgba(120,200,255,.6)'; g.lineWidth=3;
+  g.beginPath(); g.arc(N*TS/2,N*TS/2,(N/2-4)*TS,0,Math.PI*2); g.stroke();
+  fogDirty=true;
+}
+function buildFog(){
+  if(!fogCanvas){fogCanvas=document.createElement('canvas');fogCanvas.width=fogCanvas.height=N}
+  const g=fogCanvas.getContext('2d'), im=g.createImageData(N,N);
+  for(let i=0;i<N*N;i++){const far=W.T[i]===T_WALL||W.T[i]===T_SNOW; // الجدار عالي، يبين من بعيد
+    im.data[i*4]=18;im.data[i*4+1]=28;im.data[i*4+2]=44;im.data[i*4+3]=(W.K[i]||far)?0:215}
+  g.putImageData(im,0,0); fogDirty=false;
+}
+
+function resize(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+window.addEventListener('resize',resize);
+
+function view(){
+  const w=cv.width,h=cv.height, base=Math.min(w,h)/N;
+  const s=cam.zoom?base*2.6:base*1.0;
+  let cx,cy;
+  if(cam.zoom){cx=W.b.x;cy=W.b.y}else{cx=N/2;cy=N/2}
+  cx+=cam.ox; cy+=cam.oy;
+  return {s, ox:w/2-cx*s, oy:h/2-cy*s};
+}
+
+function draw(now){
+  if(!W) return;
+  const w=cv.width,h=cv.height, v=view(), s=v.s;
+  ctx.fillStyle='#e8f1f8'; ctx.fillRect(0,0,w,h);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(terrainCanvas,v.ox,v.oy,N*s,N*s);
+  const X=x=>v.ox+x*s, Y=y=>v.oy+y*s;
+  // أشياء
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+    const i=idx(x,y), o=W.O[i]; if(!o||!W.K[i]) continue;
+    const px=X(x+0.5), py=Y(y+0.5);
+    if(o===O_TREE){
+      if(W.A[i]>0){ctx.fillStyle='#5b3a1e';ctx.fillRect(px-s*0.08,py,s*0.16,s*0.4);
+        ctx.fillStyle='#1f6b33';ctx.beginPath();ctx.arc(px,py-s*0.08,s*0.42,0,7);ctx.fill();
+        ctx.fillStyle='#2b8a45';ctx.beginPath();ctx.arc(px-s*0.1,py-s*0.18,s*0.22,0,7);ctx.fill();}
+      else {ctx.fillStyle='#6b4a2a';ctx.beginPath();ctx.arc(px,py+s*0.1,s*0.18,0,7);ctx.fill()}
+    } else if(o===O_BUSH){
+      ctx.fillStyle=W.farm.includes(i)?'#3c9a3a':'#2f7d35';ctx.beginPath();ctx.arc(px,py,s*0.36,0,7);ctx.fill();
+      ctx.fillStyle='#e23b4b';
+      for(let k=0;k<W.A[i];k++){const a=k*1.3+0.5;ctx.beginPath();ctx.arc(px+Math.cos(a)*s*0.2,py+Math.sin(a)*s*0.18,s*0.08,0,7);ctx.fill()}
+    } else if(o===O_ROCK){
+      ctx.fillStyle='#8a8f96';ctx.beginPath();ctx.ellipse(px,py+s*0.05,s*0.4,s*0.3,0,0,7);ctx.fill();
+      ctx.fillStyle='#a9aeb5';ctx.beginPath();ctx.ellipse(px-s*0.1,py-s*0.04,s*0.18,s*0.12,0,0,7);ctx.fill();
+    } else if(o===O_FIRE){
+      ctx.fillStyle='#5a4636';ctx.fillRect(px-s*0.35,py+s*0.15,s*0.7,s*0.14);
+      if(W.fire&&W.fire.fuel>0){const f=Math.sin(now/90+x)*0.08;
+        ctx.fillStyle='#ff8a1e';ctx.beginPath();ctx.moveTo(px-s*0.25,py+s*0.2);ctx.quadraticCurveTo(px,py-s*(0.55+f),px+s*0.25,py+s*0.2);ctx.fill();
+        ctx.fillStyle='#ffe066';ctx.beginPath();ctx.moveTo(px-s*0.12,py+s*0.2);ctx.quadraticCurveTo(px,py-s*(0.2+f),px+s*0.12,py+s*0.2);ctx.fill();}
+    } else if(o===O_HUT){
+      ctx.fillStyle='#8b5a2b';ctx.fillRect(px-s*0.55,py-s*0.1,s*1.1,s*0.6);
+      ctx.fillStyle='#c48a45';ctx.beginPath();ctx.moveTo(px-s*0.72,py-s*0.05);ctx.lineTo(px,py-s*0.8);ctx.lineTo(px+s*0.72,py-s*0.05);ctx.fill();
+      ctx.strokeStyle='#6e4520';ctx.lineWidth=Math.max(1,s*0.05);ctx.beginPath();ctx.moveTo(px-s*0.4,py-s*0.3);ctx.lineTo(px+s*0.4,py-s*0.3);ctx.stroke();
+      ctx.fillStyle='#3a2410';ctx.fillRect(px-s*0.14,py+s*0.12,s*0.28,s*0.38);
+    }
+  }
+  // البيت
+  if(W.home!==null&&W.O[W.home]!==O_HUT){const hx=W.home%N,hy=(W.home/N)|0;ctx.strokeStyle='rgba(255,230,150,.8)';ctx.lineWidth=Math.max(1,s*0.08);ctx.setLineDash([s*0.15,s*0.12]);ctx.strokeRect(X(hx)+s*0.1,Y(hy)+s*0.1,s*0.8,s*0.8);ctx.setLineDash([])}
+  // الضباب
+  if(fogDirty) buildFog();
+  ctx.imageSmoothingEnabled=true; ctx.drawImage(fogCanvas,v.ox,v.oy,N*s,N*s);
+  // الطريق
+  const b=W.b;
+  if(b.path.length){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=Math.max(1,s*0.07);ctx.beginPath();ctx.moveTo(X(b.x),Y(b.y));for(const p of b.path)ctx.lineTo(X(p%N+0.5),Y(((p/N)|0)+0.5));ctx.stroke()}
+  // الليل
+  const m=W.t%MIN_PER_DAY, hr=m/60;
+  let dark=0; if(hr<5)dark=0.62;else if(hr<7)dark=0.62*(7-hr)/2;else if(hr>21)dark=0.62;else if(hr>19)dark=0.62*(hr-19)/2;
+  if(dark>0){
+    ctx.save();ctx.fillStyle=`rgba(8,14,40,${dark})`;ctx.fillRect(0,0,w,h);
+    ctx.globalCompositeOperation='lighter';
+    const glow=(gx,gy,rad,col)=>{const gr=ctx.createRadialGradient(gx,gy,0,gx,gy,rad);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gr;ctx.fillRect(gx-rad,gy-rad,rad*2,rad*2)};
+    if(W.fire&&W.fire.fuel>0){const fx=W.fire.i%N,fy=(W.fire.i/N)|0;glow(X(fx+0.5),Y(fy+0.5),s*4.5,`rgba(255,140,40,${dark*0.7})`)}
+    glow(X(b.x),Y(b.y),s*2,`rgba(120,150,200,${dark*0.35})`);
+    ctx.restore();
+  }
+  // الكائن
+  const bx=X(b.x), by=Y(b.y), sleeping=b.task&&b.task.type==='sleep'&&!b.path.length;
+  const bob=sleeping?0:Math.sin(now/120)*s*0.04*(b.path.length?1:0.3);
+  const hidden=sleeping&&inHut();
+  if(!hidden){
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(bx,by+s*0.32,s*0.28,s*0.1,0,0,7);ctx.fill();
+  ctx.fillStyle=b.dead?'#777':(b.gender==='m'?'#3d8bff':'#ff6fae');
+  ctx.beginPath();ctx.arc(bx,by+bob,s*0.34,0,7);ctx.fill();
+  ctx.fillStyle='#ffe1c4';ctx.beginPath();ctx.arc(bx,by-s*0.18+bob,s*0.2,0,7);ctx.fill();
+  if(!sleeping&&!b.dead){ctx.fillStyle='#222';ctx.beginPath();ctx.arc(bx-s*0.07,by-s*0.2+bob,s*0.03,0,7);ctx.arc(bx+s*0.07,by-s*0.2+bob,s*0.03,0,7);ctx.fill()}
+  }
+  // فقاعة الفكرة
+  const fs=Math.max(12,s*0.6);
+  ctx.font=`${fs}px serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  const icon=b.dead?'💀':(sleeping?'💤':b.icon);
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.arc(bx+s*0.45,by-s*0.75,fs*0.62,0,7);ctx.fill();
+  ctx.fillText(icon,bx+s*0.45,by-s*0.72);
+  // الاسم
+  ctx.font=`bold ${Math.max(11,s*0.38)}px sans-serif`;ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;
+  ctx.strokeText(b.name,bx,by+s*0.65);ctx.fillText(b.name,bx,by+s*0.65);
+}
+
+// ================= اللوحة =================
+const $=id=>document.getElementById(id);
+const SPEEDS=[[0,'⏸'],[1,'1×'],[4,'4×'],[15,'15×'],[60,'60×']];
+let speed=1;
+function buildSpeeds(){
+  $('speeds').innerHTML='';
+  for(const [v,l] of SPEEDS){const bt=document.createElement('button');bt.textContent=l;bt.className=v===speed?'on':'';bt.onclick=()=>{speed=v;buildSpeeds()};$('speeds').appendChild(bt)}
+}
+function meter(label,val,color){return `<div class="need"><span>${label}</span><div class="meter"><i style="width:${Math.round(val*100)}%;background:${color}"></i></div></div>`}
+const col=(v,inv)=>{const x=inv?1-v:v;return x>0.7?'var(--bad)':x>0.45?'var(--warn)':'var(--good)'};
+let lastUi=0;
+function ui(){
+  const b=W.b;
+  $('clock').textContent=timeStr()+(isNight()?' 🌙':' ☀️');
+  $('whoTitle').textContent=`${b.gender==='m'?'👦':'👧'} ${b.name}`;
+  $('who').innerHTML=`${b.gender==='m'?'ذكر':'أنثى'} • العمر ${ageStr()}<br>فضول ${Math.round(b.curiosity*100)}% • جرأة ${Math.round(b.courage*100)}% • صبر ${Math.round(b.patience*100)}%`;
+  $('mind').innerHTML=G(b.dead?'💀 انتهت حياته':`${b.icon} ${b.goal}`);
+  $('needs').innerHTML=meter('🍓 جوع',b.hunger,col(b.hunger))+meter('💧 عطش',b.thirst,col(b.thirst))+meter('⚡ طاقة',b.energy,col(b.energy,1))+meter('❤️ صحة',b.health,col(b.health,1));
+  const v=b.inv;
+  $('inv').innerHTML=`<span class="chip">🪵 ${v.wood}</span><span class="chip">🪨 ${v.stone}</span><span class="chip">🍓 ${v.berry}</span>`+(b.hasAxe?'<span class="chip">🪓 فأس</span>':'')+(W.fire?`<span class="chip">🔥 ${W.fire.fuel>0?'نار شاعلة':'نار طافية'}</span>`:'')+(hasHut()?'<span class="chip">🛖 كوخ</span>':'');
+  $('know').innerHTML=Object.entries(IDEAS).map(([k,o])=>`<span class="chip ${b.know[k]?'':'no'}">${b.know[k]?o.i:'❓'} ${b.know[k]?o.n:'؟؟؟'}</span>`).join('');
+  $('skills').innerHTML=meter('جمع',b.skill.gather,'var(--acc)')+meter('صنع',b.skill.craft,'var(--acc)')+meter('استكشاف',b.skill.explore,'var(--acc)');
+  if(logDirty){$('log').innerHTML=W.log.map(l=>`<div class="${l.big?'big':''}"><b>${l.t}</b>${l.m}</div>`).join('');logDirty=false}
+}
+
+// ================= الحفظ =================
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(W))}catch(e){}}
+function load(){try{const s=localStorage.getItem(SAVE_KEY);if(!s)return false;const w=JSON.parse(s);if(!w||w.v!==1)return false;W=w;return true}catch(e){return false}}
+
+// ================= البداية =================
+let draft=null;
+function newDraft(g){
+  g=g||(Math.random()<0.5?'m':'f');
+  const names=g==='m'?MALE_NAMES:FEMALE_NAMES;
+  const r3=()=>Math.round((0.25+Math.random()*0.75)*100)/100;
+  draft={name:names[Math.floor(Math.random()*names.length)],gender:g,curiosity:r3(),courage:r3(),patience:r3(),age0:18};
+}
+function showStart(){
+  if(!draft) newDraft();
+  $('card').innerHTML=`<h2>🧊 أرض الثلج</h2>
+  <p>أرض مسطحة يحاوطها جدار ثلج. راح يعيش عليها أول كائن: يجوع ويعطش وينام، ويستكشف ويتعلم بروحه. إنت بس تتفرج.</p>
+  <label>الاسم</label><input id="nm" value="${draft.name}" maxlength="14">
+  <label>الجنس</label><div class="row"><button id="gm" class="${draft.gender==='m'?'on':''}">👦 ذكر</button><button id="gf" class="${draft.gender==='f'?'on':''}">👧 أنثى</button></div>
+  <label>الشخصية</label><div id="traitsBox">🔍 فضول ${Math.round(draft.curiosity*100)}% &nbsp; 🦁 جرأة ${Math.round(draft.courage*100)}% &nbsp; 🧘 صبر ${Math.round(draft.patience*100)}%</div>
+  <button id="rr">🎲 شخصية ثانية</button>
+  <button class="go" id="go">ابدأ الحياة</button>`;
+  $('overlay').classList.remove('hide');
+  const keep=()=>{draft.name=($('nm').value.trim()||draft.name).slice(0,14)};
+  $('gm').onclick=()=>{keep();draft.gender='m';showStart()};
+  $('gf').onclick=()=>{keep();draft.gender='f';showStart()};
+  $('rr').onclick=()=>{const g=draft.gender;newDraft(g);showStart()};
+  if(W&&!W.b.dead){const c=document.createElement('button');c.textContent='رجوع للعالم الحالي';c.style.cssText='width:100%;margin-top:8px';c.onclick=()=>{draft=null;$('overlay').classList.add('hide')};$('card').appendChild(c)}
+  $('go').onclick=()=>{keep();const seed=Math.floor(Math.random()*1e9);genWorld(seed,{...draft});draft=null;afterLoad();$('overlay').classList.add('hide');save()};
+}
+function showDeath(){
+  const b=W.b;
+  const known=Object.keys(b.know).filter(k=>b.know[k]).map(k=>IDEAS[k].i+' '+IDEAS[k].n).join('، ')||'ولا شي';
+  $('card').innerHTML=`<h2>💀 انتهت حياة ${b.name}</h2><p>${G('عاش')} ${day()} يوم، بعمر ${ageStr()}.<br>${G('اكتشف')}: ${known}.</p><p>بالمرحلة الجاية: شريك وأطفال يكملون من بعده 👨‍👩‍👧</p><button class="go" id="again">🌍 عالم جديد</button>`;
+  $('overlay').classList.remove('hide'); $('again').onclick=()=>{showStart()};
+  save();
+}
+function afterLoad(){rand=Math.random;buildTerrain();fogDirty=true;logDirty=true;cam.ox=cam.oy=0}
+
+$('zoomBtn').onclick=()=>{cam.zoom=!cam.zoom;cam.ox=cam.oy=0;$('zoomBtn').classList.toggle('on',cam.zoom)};
+$('newBtn').onclick=()=>{showStart()};
+
+// سحب الخريطة
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,ox:cam.ox,oy:cam.oy};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag||!W)return;const d=window.devicePixelRatio||1,s=view().s/d;cam.ox=drag.ox-(e.clientX-drag.x)/s;cam.oy=drag.oy-(e.clientY-drag.y)/s});
+cv.addEventListener('pointerup',()=>drag=null);
+cv.addEventListener('dblclick',()=>{cam.ox=cam.oy=0});
+
+// ================= الحلقة =================
+let acc=0,last=performance.now(),lastSave=0;
+const MIN_PER_SEC=10; // 1× = 10 دقايق باللعبة بكل ثانية
+function loop(now){
+  const dt=Math.min(0.25,(now-last)/1000); last=now;
+  if(W&&!W.b.dead&&$('overlay').classList.contains('hide')){
+    acc+=dt*MIN_PER_SEC*speed;
+    let n=0; while(acc>=1&&n<2000){step();acc--;n++}
+    if(acc>50) acc=0;
+  }
+  if(W){draw(now); if(now-lastUi>200){ui();lastUi=now} if(now-lastSave>10000){save();lastSave=now}}
+  requestAnimationFrame(loop);
+}
+resize(); buildSpeeds();
+if(load()){afterLoad();$('overlay').classList.add('hide');if(W.b.dead)showDeath()} else showStart();
+window.__iw={get W(){return W},step,setSpeed:v=>{speed=v}};
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
