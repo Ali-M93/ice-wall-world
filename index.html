@@ -53,9 +53,9 @@ p.note{font-size:13px;color:var(--dim);line-height:1.6;margin:0}
       <div class="sec"><h3>📈 الأجيال</h3><canvas id="chart" class="small"></canvas>
         <div class="legend"><span style="color:var(--good)">■</span> شگد واحد وصل للأرض (%) &nbsp; <span style="color:var(--warn)">■</span> أطول عمر</div></div>
       <div class="sec"><h3>🧠 عقل البطل</h3><canvas id="brain" class="small"></canvas>
-        <div class="legend">يمين: الحواس (8 عيون، البرد، الصحة، السرعة، تحت رجله، جلده يحس وين أبرد) • يسار: 4 عضلات. الخط الأخضر يدفع، والأحمر يمنع.</div></div>
+        <div class="legend">يمين: الحواس (8 عيون تدور وياه، البرد، الصحة، تحت رجله، جلده يحس وين أبرد، وين رجليه، وهل كل رجل ثابتة) • يسار: 4 أوامر (حرّك الرجل اليسرى، حرّك اليمنى، ثبّت اليسرى، ثبّت اليمنى). الأخضر يدفع، والأحمر يمنع.</div></div>
       <div class="sec"><h3>📜 اليوميات</h3><div id="log"></div></div>
-      <div class="sec"><h3>❓ شلون يتعلم</h3><p class="note">محد يعلّمهم يتحركون ولا يگولهم وين يروحون. كل مربع عنده عقل صغير يبدي عشوائي، و4 عضلات، و8 عيون تميّز الأخضر. الثلج يبرّد، وكل ما تقرب للجدار يصير أبرد، والأرض بالنص تدفّي. اللي يعيش أطول يورّث عقله للجيل الجاي ويا تغييرات صغيرة. المربع الذهبي هو «البطل»: أحسن واحد من الجيل اللي قبله، وخطه الأصفر هو طريقه.</p></div>
+      <div class="sec"><h3>❓ شلون يتعلم</h3><p class="note">محد يعلّمهم يتحركون ولا يگولهم وين يروحون. كل مربع عنده عقل صغير يبدي عشوائي، ورجلين: كل رجل تتحرك لگدام ولورا، وتكدر تثبت بالأرض (القدم السودة) أو ترتفع (القدم البيضة). إذا ثبّتها وسحبها ينسحب جسمه. و8 عيون تميّز الأخضر. الثلج يبرّد، وكل ما تقرب للجدار يصير أبرد، والأرض بالنص تدفّي. اللي يعيش أطول يورّث عقله للجيل الجاي ويا تغييرات صغيرة. المربع الذهبي هو «البطل»: أحسن واحد من الجيل اللي قبله، وخطه الأصفر هو طريقه.</p></div>
     </div>
   </aside>
 </div>
@@ -65,10 +65,11 @@ p.note{font-size:13px;color:var(--dim);line-height:1.6;margin:0}
 "use strict";
 // ================= العالم =================
 const WR=50, WALL=48;            // نص قطر العالم، ومكان جدار الثلج
-const POP=30, LIFE=60, DT=1/30;  // عدد المربعات، أطول عمر بالجيل (ثانية)، خطوة
-const NI=15, NH=10, NO=4;        // حواس، عصبونات وسطية، عضلات
+const POP=40, LIFE=60, DT=1/30;  // عدد المربعات، أطول عمر بالجيل (ثانية)، خطوة
+const NI=17, NH=12, NO=4;        // حواس، عصبونات وسطية، أوامر (رجلين × حركة + تثبيت)
 const RAYS=8, RAYLEN=34;
-const SAVE='iceWallWorld.v2';
+const SAVE='iceWallWorld.v3';
+const LEG=1.9, HIP=1.0, AMAX=1.1, WMAX=4; // طول الرجل، بعد الورك عن النص، أقصى زاوية، أقصى سرعة
 
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
@@ -96,31 +97,47 @@ function think(w,inp,keep){
 // ================= المربعات =================
 function spawn(brain,id){
   const th=S.startAng+(Math.random()*2-1)*1.2, r=40+Math.random()*6, x=Math.cos(th)*r, y=Math.sin(th)*r;
-  return {id,brain,x,y,vx:0,vy:0,hp:1,alive:true,age:0,landT:0,reached:false,moved:0,sx:x,sy:y,trail:[],out:[0,0,0,0]};
+  return {id,brain,x,y,h:Math.random()*6.283,leg:[0,0],grip:[false,false],hp:1,alive:true,age:0,landT:0,reached:false,moved:0,sx:x,sy:y,trail:[],out:[0,0,0,0]};
 }
 function senses(a){
-  const inp=new Array(NI);
-  for(let k=0;k<RAYS;k++){
-    const ang=k*Math.PI*2/RAYS, dx=Math.cos(ang), dy=Math.sin(ang); let v=0;
+  const inp=new Array(NI), c=Math.cos(a.h), sn=Math.sin(a.h);
+  for(let k=0;k<RAYS;k++){ // العيون تدور ويا الجسم: العين 0 لگدام
+    const ang=a.h+k*Math.PI*2/RAYS, dx=Math.cos(ang), dy=Math.sin(ang); let v=0;
     for(let d=2;d<=RAYLEN;d+=2){if(onLand(a.x+dx*d,a.y+dy*d)){v=1-d/RAYLEN;break}}
     inp[k]=v;
   }
-  inp[8]=cold(a.x,a.y); inp[9]=a.hp; inp[10]=a.vx/6; inp[11]=a.vy/6; inp[12]=onLand(a.x,a.y)?1:0;
-  // جلده يحس: أي جهة أبرد شوية (يمين/يسار، فوق/جوه)
-  inp[13]=(cold(a.x+1,a.y)-cold(a.x-1,a.y))*20; inp[14]=(cold(a.x,a.y+1)-cold(a.x,a.y-1))*20;
+  const gx=cold(a.x+1,a.y)-cold(a.x-1,a.y), gy=cold(a.x,a.y+1)-cold(a.x,a.y-1);
+  inp[8]=cold(a.x,a.y); inp[9]=a.hp; inp[10]=onLand(a.x,a.y)?1:0;
+  inp[11]=(gx*c+gy*sn)*20; inp[12]=(-gx*sn+gy*c)*20;      // الجلد: لگدام/لورا أبرد؟ يمين/يسار أبرد؟
+  inp[13]=a.leg[0]/AMAX; inp[14]=a.leg[1]/AMAX;            // يحس وين رجليه
+  inp[15]=a.grip[0]?1:-1; inp[16]=a.grip[1]?1:-1;          // يحس الرجل ثابتة لو مرفوعة
   return inp;
+}
+// وين القدم بالعالم
+function foot(a,i,ang){
+  const side=i===0?-1:1, hx=a.x+Math.cos(a.h+side*Math.PI/2)*HIP, hy=a.y+Math.sin(a.h+side*Math.PI/2)*HIP;
+  const t=a.h+side*Math.PI/2+side*ang; // الزاوية الموجبة = القدم تروح لگدام
+  return [hx+Math.cos(t)*LEG, hy+Math.sin(t)*LEG];
 }
 function stepAgent(a,keep){
   if(!a.alive) return;
   const o=think(a.brain,senses(a),keep); a.out=o;
-  const land=onLand(a.x,a.y), F=9;
-  const m=o.map(v=>Math.max(0,v-0.5)*2);               // العضلة تشتغل بس إذا العقل دزلها إشارة قوية
-  a.vx+=(m[2]-m[3])*F*DT; a.vy+=(m[1]-m[0])*F*DT;     // يمين/يسار، جوه/فوق
-  const fr=land?0.88:0.95; a.vx*=fr; a.vy*=fr;         // الثلج يزلگ
-  const sp=Math.hypot(a.vx,a.vy); if(sp>6){a.vx*=6/sp;a.vy*=6/sp}
-  a.x+=a.vx*DT; a.y+=a.vy*DT;
+  const land=onLand(a.x,a.y), eff=land?1:0.7;               // على الثلج القدم تزلگ شوية
+  const g=[o[2]>0.5,o[3]>0.5], ng=(g[0]?1:0)+(g[1]?1:0);
+  let mx=0,my=0,dh=0;
+  for(let i=0;i<2;i++){
+    const w=(o[i]*2-1)*WMAX, old=a.leg[i], nw=Math.max(-AMAX,Math.min(AMAX,old+w*DT));
+    if(g[i]&&ng){ // القدم ثابتة: تحريك الرجل يسحب الجسم
+      const f0=foot(a,i,old), f1=foot(a,i,nw), dx=(f1[0]-f0[0])*eff/ng, dy=(f1[1]-f0[1])*eff/ng;
+      mx-=dx; my-=dy;
+      const rx=f0[0]-a.x, ry=f0[1]-a.y; dh+=(rx*(-dy)-ry*(-dx))/(rx*rx+ry*ry)*0.5;
+    }
+    a.leg[i]=nw;
+  }
+  a.grip=g;
+  a.x+=mx; a.y+=my; a.h+=dh;
   const r=Math.hypot(a.x,a.y);
-  if(r>WALL-0.6){const k=(WALL-0.6)/r;a.x*=k;a.y*=k;a.vx*=-0.3;a.vy*=-0.3} // يدگ بالجدار
+  if(r>WALL-1.2){const k=(WALL-1.2)/r;a.x*=k;a.y*=k}   // الجدار
   if(land){a.hp=Math.min(1,a.hp+0.06*DT);a.landT+=DT;if(!a.reached){a.reached=true;a.reachT=a.age}}
   else a.hp-=0.032*cold(a.x,a.y)*DT;
   a.age+=DT;
@@ -133,9 +150,9 @@ function fitness(a){return a.age+(a.alive?a.hp*5:0)}
 // ================= الأجيال =================
 function newWorld(){
   const r=mulberry(Math.floor(Math.random()*1e9));
-  S={v:2,gen:1,t:0,land:[1+r()*2.5,r()*6.28,0.5+r()*1.5,r()*6.28],startAng:r()*6.28,hist:[],log:[],firsts:{}};
+  S={v:3,gen:1,t:0,land:[1+r()*2.5,r()*6.28,0.5+r()*1.5,r()*6.28],startAng:r()*6.28,hist:[],log:[],firsts:{}};
   S.pop=Array.from({length:POP},(_,i)=>spawn(randBrain(),i));
-  say('أول جيل: 30 مربع على الثلج. ما يعرفون شي، ولا حتى إن عندهم عضلات 🧊',true);
+  say('أول جيل: 40 مربع على الثلج، كل واحد عنده رجلين. ما يعرفون شلون يستعملوها 🧊🦵',true);
 }
 function say(m,big){S.log.unshift({g:S.gen,m,big:!!big});if(S.log.length>60)S.log.length=60;logDirty=true}
 
@@ -147,13 +164,13 @@ function endGen(){
   S.hist.push({r:reached/n,age:bestAge});
   if(S.hist.length>400) S.hist.shift();
   const F=S.firsts;
-  if(!F.move&&movers>0){F.move=S.gen;say(`💡 أول مربع اكتشف إنه يكدر يتحرك!`,true)}
+  if(!F.move&&movers>0){F.move=S.gen;say(`💡 أول مربع اكتشف إنه يكدر يتحرك برجليه!`,true)}
   if(!F.reach&&reached>0){F.reach=S.gen;say(`🌿 أول مربع وصل للأرض الدافية وعاش!`,true)}
   if(!F.half&&reached>=n/2){F.half=S.gen;say(`🧭 نص المربعات صاروا يعرفون الطريق للأرض`,true)}
   if(!F.most&&reached>=n*0.9){F.most=S.gen;say(`🏆 تقريباً كلهم يوصلون. تعلموا!`,true)}
   if(S.gen%10===0) say(`${reached} من ${n} وصلوا، وأطول عمر ${bestAge.toFixed(0)} ثانية`);
   // الجيل الجاي: الأحسن يورّثون عقولهم ويا تغييرات صغيرة
-  const elite=sorted.slice(0,5), pool=sorted.slice(0,12);
+  const elite=sorted.slice(0,6), pool=sorted.slice(0,14);
   const next=elite.map(a=>a.brain.slice());
   while(next.length<POP){
     const p1=pool[Math.floor(Math.random()*pool.length)].brain, p2=pool[Math.floor(Math.random()*pool.length)].brain;
@@ -161,7 +178,8 @@ function endGen(){
     next.push(p1.map((w,i)=>{let v=(cut>=0&&i>cut)?p2[i]:w;if(Math.random()<0.15)v+=gauss()*0.35;return v}));
   }
   S.gen++; S.t=0;
-  if(S.gen%8===0){S.startAng=Math.random()*6.28; if(F.reach) say('↪️ هالمرة يبدون من جهة ثانية من الثلج')}
+  // بعد ما يتعلمون الطريق، يبدون كل 10 أجيال من جهة ثانية حتى ما يحفظون طريق واحد
+  if(F.half&&S.gen%10===0){S.startAng=Math.random()*6.28; say('↪️ هالمرة يبدون من جهة ثانية من الثلج')}
   S.pop=next.map((b,i)=>spawn(b,i));
   S.pop[0].champ=true;
   chartDirty=true;
@@ -202,20 +220,24 @@ function draw(){
   if(!bg) buildBg();
   ctx.drawImage(bg,0,0);
   const v=view(), s=v.s, X=x=>v.ox+x*s, Y=y=>v.oy+y*s;
-  const P=S.pop, sz=Math.max(6,s*1.7), ch=P[0];
+  const P=S.pop, sz=Math.max(6,s*2), ch=P[0];
   if(ch.champ&&ch.trail.length>1){ctx.strokeStyle='rgba(240,170,20,.7)';ctx.lineWidth=Math.max(1.5,s*0.28);ctx.beginPath();ctx.moveTo(X(ch.trail[0][0]),Y(ch.trail[0][1]));for(const p of ch.trail)ctx.lineTo(X(p[0]),Y(p[1]));ctx.stroke()}
   for(let i=P.length-1;i>=0;i--){
     const a=P[i], px=X(a.x), py=Y(a.y);
     if(!a.alive){ctx.fillStyle='rgba(150,195,235,.8)';ctx.fillRect(px-sz/2,py-sz/2,sz,sz);ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(px-sz/2,py-sz/2,sz,sz);continue}
+    // الرجلين
+    for(let i=0;i<2;i++){
+      const side=i===0?-1:1, hx=a.x+Math.cos(a.h+side*Math.PI/2)*HIP, hy=a.y+Math.sin(a.h+side*Math.PI/2)*HIP, f=foot(a,i,a.leg[i]);
+      ctx.strokeStyle='#5a3a22';ctx.lineWidth=Math.max(2,s*0.35);ctx.beginPath();ctx.moveTo(X(hx),Y(hy));ctx.lineTo(X(f[0]),Y(f[1]));ctx.stroke();
+      ctx.beginPath();ctx.arc(X(f[0]),Y(f[1]),Math.max(2.5,s*0.42),0,7);
+      if(a.grip[i]){ctx.fillStyle='#3a2414';ctx.fill()}else{ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#5a3a22';ctx.lineWidth=Math.max(1,s*0.15);ctx.stroke()}
+    }
+    ctx.save();ctx.translate(px,py);ctx.rotate(a.h);
     ctx.fillStyle=onLand(a.x,a.y)?'#ffb347':`rgb(${200+Math.round(a.hp*55)},${70+Math.round(a.hp*80)},60)`;
-    ctx.fillRect(px-sz/2,py-sz/2,sz,sz);
-    // العضلات الشغالة تبين كخط أبيض على الجهة اللي تدفع
-    ctx.fillStyle='rgba(255,255,255,.95)';const m=sz*0.8,t=Math.max(2,sz*0.15);
-    if(a.out[0]>0.6)ctx.fillRect(px-m/2,py+sz/2,m,t);
-    if(a.out[1]>0.6)ctx.fillRect(px-m/2,py-sz/2-t,m,t);
-    if(a.out[2]>0.6)ctx.fillRect(px-sz/2-t,py-m/2,t,m);
-    if(a.out[3]>0.6)ctx.fillRect(px+sz/2,py-m/2,t,m);
-    if(a.champ){ctx.strokeStyle='#ffd23f';ctx.lineWidth=Math.max(2,sz*0.2);ctx.strokeRect(px-sz/2-3,py-sz/2-3,sz+6,sz+6)}
+    ctx.fillRect(-sz/2,-sz/2,sz,sz);
+    ctx.fillStyle='#1b1b1b';ctx.beginPath();ctx.arc(sz*0.28,-sz*0.18,Math.max(1.2,sz*0.08),0,7);ctx.arc(sz*0.28,sz*0.18,Math.max(1.2,sz*0.08),0,7);ctx.fill(); // عيون لگدام
+    ctx.restore();
+    if(a.champ){ctx.save();ctx.translate(px,py);ctx.rotate(a.h);ctx.strokeStyle='#ffd23f';ctx.lineWidth=Math.max(2,sz*0.2);ctx.strokeRect(-sz/2-3,-sz/2-3,sz+6,sz+6);ctx.restore()}
   }
 }
 function drawChart(){
@@ -255,7 +277,7 @@ function ui(){
   drawBrain();
 }
 function save(){try{const o={...S,pop:S.pop.map(a=>a.brain)};localStorage.setItem(SAVE,JSON.stringify(o))}catch(e){}}
-function load(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');if(!o||o.v!==2)return false;S=o;S.t=0;S.pop=o.pop.map((b,i)=>spawn(b,i));if(S.gen>1)S.pop[0].champ=true;return true}catch(e){return false}}
+function load(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');if(!o||o.v!==3)return false;S=o;S.t=0;S.pop=o.pop.map((b,i)=>spawn(b,i));if(S.gen>1)S.pop[0].champ=true;return true}catch(e){return false}}
 $('resetBtn').onclick=()=>{newWorld();bg=null;chartDirty=true;save()};
 
 let last=performance.now(), acc=0, lastUi=0;

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>أرض الثلج</title>
+<meta name="claude:search" content="محاكاة تطور بالمتصفح: مربعات بعقول عصبية عشوائية تبدي على ثلج بارد، ولازم تكتشف بروحها إنها تتحرك وشلون توصل للأرض الدافية بالنص. كل جيل يورّث عقل اللي عاش أطول. خريطة دائرية من فوق، ولوحة بالأجيال والرسم البياني وعقل البطل. A neuroevolution artificial-life sandbox.">
+<style>
+:root{--bg:#0d1521;--panel:#152233;--line:#24364d;--txt:#e6eef8;--dim:#8aa0b8;--acc:#6fd3ff;--good:#7be08a;--warn:#ffc75a;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:flex;height:100%}
+#stage{flex:1;position:relative;min-width:0}
+#cv{display:block;width:100%;height:100%;touch-action:none}
+#side{width:350px;max-width:44vw;background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:760px){#app{flex-direction:column}#side{width:100%;max-width:none;height:48%;border:0;border-top:1px solid var(--line)}}
+header{padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 2px}
+#sub{color:var(--dim);font-size:13px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+button{background:#1e3048;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:14px;cursor:pointer;font-family:inherit;min-height:36px}
+button.on{background:var(--acc);color:#04202e;border-color:var(--acc);font-weight:700}
+#scroll{overflow-y:auto;flex:1;padding:10px 12px 16px}
+.sec{margin-bottom:14px}
+.sec h3{font-size:13px;color:var(--acc);margin:0 0 6px;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.st{background:#0f1a28;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.st b{display:block;font-size:20px}
+.st span{font-size:12px;color:var(--dim)}
+canvas.small{width:100%;background:#0f1a28;border:1px solid var(--line);border-radius:10px;display:block}
+#chart{height:120px}#brain{height:170px}
+.legend{font-size:12px;color:var(--dim);margin-top:4px;line-height:1.5}
+#log{font-size:13px;line-height:1.6}
+#log div{padding:4px 0;border-bottom:1px dashed #1f2f43}
+#log b{color:var(--dim);font-weight:400;font-size:11px;margin-inline-end:5px}
+#log .big{color:var(--warn)}
+p.note{font-size:13px;color:var(--dim);line-height:1.6;margin:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="cv"></canvas></div>
+  <aside id="side">
+    <header>
+      <h1>🧊 أرض الثلج</h1>
+      <div id="sub"></div>
+      <div class="bar" id="speeds"></div>
+      <div class="bar"><button id="resetBtn">🔄 من الصفر</button></div>
+    </header>
+    <div id="scroll">
+      <div class="sec"><div class="stats" id="stats"></div></div>
+      <div class="sec"><h3>📈 الأجيال</h3><canvas id="chart" class="small"></canvas>
+        <div class="legend"><span style="color:var(--good)">■</span> شگد واحد وصل للأرض (%) &nbsp; <span style="color:var(--warn)">■</span> أطول عمر</div></div>
+      <div class="sec"><h3>🧠 عقل البطل</h3><canvas id="brain" class="small"></canvas>
+        <div class="legend">يمين: الحواس (8 عيون، البرد، الصحة، السرعة، تحت رجله، جلده يحس وين أبرد) • يسار: 4 عضلات. الخط الأخضر يدفع، والأحمر يمنع.</div></div>
+      <div class="sec"><h3>📜 اليوميات</h3><div id="log"></div></div>
+      <div class="sec"><h3>❓ شلون يتعلم</h3><p class="note">محد يعلّمهم يتحركون ولا يگولهم وين يروحون. كل مربع عنده عقل صغير يبدي عشوائي، و4 عضلات، و8 عيون تميّز الأخضر. الثلج يبرّد، وكل ما تقرب للجدار يصير أبرد، والأرض بالنص تدفّي. اللي يعيش أطول يورّث عقله للجيل الجاي ويا تغييرات صغيرة. المربع الذهبي هو «البطل»: أحسن واحد من الجيل اللي قبله، وخطه الأصفر هو طريقه.</p></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+{
+"use strict";
+// ================= العالم =================
+const WR=50, WALL=48;            // نص قطر العالم، ومكان جدار الثلج
+const POP=30, LIFE=60, DT=1/30;  // عدد المربعات، أطول عمر بالجيل (ثانية)، خطوة
+const NI=15, NH=10, NO=4;        // حواس، عصبونات وسطية، عضلات
+const RAYS=8, RAYLEN=34;
+const SAVE='iceWallWorld.v2';
+
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+
+let S=null; // كل الحالة اللي تنحفظ
+function landR(th){const L=S.land;return 13+L[0]*Math.sin(3*th+L[1])+L[2]*Math.sin(5*th+L[3])}
+function onLand(x,y){return Math.hypot(x,y)<landR(Math.atan2(y,x))}
+function cold(x,y){ // 0 = دافي، 1 = أبرد شي (يم الجدار)
+  const r=Math.hypot(x,y), lr=landR(Math.atan2(y,x));
+  if(r<lr) return 0;
+  return Math.min(1,0.35+0.65*(r-lr)/(WALL-lr));
+}
+
+// ================= العقل =================
+const NW=(NI+1)*NH+(NH+1)*NO;
+function randBrain(){return Array.from({length:NW},()=>gauss()*0.15)} // عقل هادي: العضلات متوازنة فما يتحرك تقريباً
+function think(w,inp,keep){
+  const h=new Array(NH), o=new Array(NO); let k=0;
+  for(let j=0;j<NH;j++){let s=w[k++];for(let i=0;i<NI;i++)s+=w[k++]*inp[i];h[j]=Math.tanh(s)}
+  for(let j=0;j<NO;j++){let s=w[k++];for(let i=0;i<NH;i++)s+=w[k++]*h[i];o[j]=1/(1+Math.exp(-s))}
+  if(keep){keep.h=h}
+  return o;
+}
+
+// ================= المربعات =================
+function spawn(brain,id){
+  const th=S.startAng+(Math.random()*2-1)*1.2, r=40+Math.random()*6, x=Math.cos(th)*r, y=Math.sin(th)*r;
+  return {id,brain,x,y,vx:0,vy:0,hp:1,alive:true,age:0,landT:0,reached:false,moved:0,sx:x,sy:y,trail:[],out:[0,0,0,0]};
+}
+function senses(a){
+  const inp=new Array(NI);
+  for(let k=0;k<RAYS;k++){
+    const ang=k*Math.PI*2/RAYS, dx=Math.cos(ang), dy=Math.sin(ang); let v=0;
+    for(let d=2;d<=RAYLEN;d+=2){if(onLand(a.x+dx*d,a.y+dy*d)){v=1-d/RAYLEN;break}}
+    inp[k]=v;
+  }
+  inp[8]=cold(a.x,a.y); inp[9]=a.hp; inp[10]=a.vx/6; inp[11]=a.vy/6; inp[12]=onLand(a.x,a.y)?1:0;
+  // جلده يحس: أي جهة أبرد شوية (يمين/يسار، فوق/جوه)
+  inp[13]=(cold(a.x+1,a.y)-cold(a.x-1,a.y))*20; inp[14]=(cold(a.x,a.y+1)-cold(a.x,a.y-1))*20;
+  return inp;
+}
+function stepAgent(a,keep){
+  if(!a.alive) return;
+  const o=think(a.brain,senses(a),keep); a.out=o;
+  const land=onLand(a.x,a.y), F=9;
+  const m=o.map(v=>Math.max(0,v-0.5)*2);               // العضلة تشتغل بس إذا العقل دزلها إشارة قوية
+  a.vx+=(m[2]-m[3])*F*DT; a.vy+=(m[1]-m[0])*F*DT;     // يمين/يسار، جوه/فوق
+  const fr=land?0.88:0.95; a.vx*=fr; a.vy*=fr;         // الثلج يزلگ
+  const sp=Math.hypot(a.vx,a.vy); if(sp>6){a.vx*=6/sp;a.vy*=6/sp}
+  a.x+=a.vx*DT; a.y+=a.vy*DT;
+  const r=Math.hypot(a.x,a.y);
+  if(r>WALL-0.6){const k=(WALL-0.6)/r;a.x*=k;a.y*=k;a.vx*=-0.3;a.vy*=-0.3} // يدگ بالجدار
+  if(land){a.hp=Math.min(1,a.hp+0.06*DT);a.landT+=DT;if(!a.reached){a.reached=true;a.reachT=a.age}}
+  else a.hp-=0.032*cold(a.x,a.y)*DT;
+  a.age+=DT;
+  a.moved=Math.max(a.moved,Math.hypot(a.x-a.sx,a.y-a.sy));
+  if(a.hp<=0){a.hp=0;a.alive=false}
+}
+// النجاح الوحيد = شگد عاش (ويا شوية للصحة اللي بقت). ماكو نقاط على الأخضر.
+function fitness(a){return a.age+(a.alive?a.hp*5:0)}
+
+// ================= الأجيال =================
+function newWorld(){
+  const r=mulberry(Math.floor(Math.random()*1e9));
+  S={v:2,gen:1,t:0,land:[1+r()*2.5,r()*6.28,0.5+r()*1.5,r()*6.28],startAng:r()*6.28,hist:[],log:[],firsts:{}};
+  S.pop=Array.from({length:POP},(_,i)=>spawn(randBrain(),i));
+  say('أول جيل: 30 مربع على الثلج. ما يعرفون شي، ولا حتى إن عندهم عضلات 🧊',true);
+}
+function say(m,big){S.log.unshift({g:S.gen,m,big:!!big});if(S.log.length>60)S.log.length=60;logDirty=true}
+
+function endGen(){
+  const P=S.pop, n=P.length;
+  const reached=P.filter(a=>a.reached).length, movers=P.filter(a=>a.moved>12).length;
+  const sorted=[...P].sort((a,b)=>fitness(b)-fitness(a));
+  const bestAge=Math.max(...P.map(a=>a.age));
+  S.hist.push({r:reached/n,age:bestAge});
+  if(S.hist.length>400) S.hist.shift();
+  const F=S.firsts;
+  if(!F.move&&movers>0){F.move=S.gen;say(`💡 أول مربع اكتشف إنه يكدر يتحرك!`,true)}
+  if(!F.reach&&reached>0){F.reach=S.gen;say(`🌿 أول مربع وصل للأرض الدافية وعاش!`,true)}
+  if(!F.half&&reached>=n/2){F.half=S.gen;say(`🧭 نص المربعات صاروا يعرفون الطريق للأرض`,true)}
+  if(!F.most&&reached>=n*0.9){F.most=S.gen;say(`🏆 تقريباً كلهم يوصلون. تعلموا!`,true)}
+  if(S.gen%10===0) say(`${reached} من ${n} وصلوا، وأطول عمر ${bestAge.toFixed(0)} ثانية`);
+  // الجيل الجاي: الأحسن يورّثون عقولهم ويا تغييرات صغيرة
+  const elite=sorted.slice(0,5), pool=sorted.slice(0,12);
+  const next=elite.map(a=>a.brain.slice());
+  while(next.length<POP){
+    const p1=pool[Math.floor(Math.random()*pool.length)].brain, p2=pool[Math.floor(Math.random()*pool.length)].brain;
+    const cut=Math.random()<0.5?-1:Math.floor(Math.random()*NW);
+    next.push(p1.map((w,i)=>{let v=(cut>=0&&i>cut)?p2[i]:w;if(Math.random()<0.15)v+=gauss()*0.35;return v}));
+  }
+  S.gen++; S.t=0;
+  if(S.gen%8===0){S.startAng=Math.random()*6.28; if(F.reach) say('↪️ هالمرة يبدون من جهة ثانية من الثلج')}
+  S.pop=next.map((b,i)=>spawn(b,i));
+  S.pop[0].champ=true;
+  chartDirty=true;
+  if(S.gen%3===0) save();
+}
+
+const brainKeep={};
+let trailT=0;
+function simStep(){
+  for(const a of S.pop) stepAgent(a,a.champ?brainKeep:null);
+  S.t+=DT;
+  if(++trailT%6===0){const c=S.pop[0];if(c.champ&&c.alive){c.trail.push([c.x,c.y]);if(c.trail.length>400)c.trail.shift()}}
+  if(S.t>=LIFE||S.pop.every(a=>!a.alive)) endGen();
+}
+
+// ================= الرسم =================
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let bg=null, logDirty=true, chartDirty=true;
+function resize(){for(const c of [cv,document.getElementById('chart'),document.getElementById('brain')]){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d))}bg=null;chartDirty=true}
+window.addEventListener('resize',resize);
+function view(){return {s:Math.min(cv.width,cv.height)/(WR*2.05),ox:cv.width/2,oy:cv.height/2}}
+function buildBg(){
+  const v=view(); bg=document.createElement('canvas'); bg.width=cv.width; bg.height=cv.height;
+  const g=bg.getContext('2d'), im=g.createImageData(bg.width,bg.height), d=im.data, r=mulberry(7);
+  for(let py=0;py<bg.height;py++)for(let px=0;px<bg.width;px++){
+    const x=(px-v.ox)/v.s, y=(py-v.oy)/v.s, rr=Math.hypot(x,y), k=(py*bg.width+px)*4, n=(r()-0.5)*10;
+    let c;
+    if(rr>WR) c=[12,20,32];
+    else if(rr>WALL){const t=(rr-WALL)/(WR-WALL);c=[190-t*40+n,232-t*30+n,255]}
+    else if(onLand(x,y)) c=[70+n,140+n*1.5,70+n];
+    else {const cc=cold(x,y);c=[240-cc*60+n,246-cc*38+n,253-cc*8]}
+    d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2];d[k+3]=255;
+  }
+  g.putImageData(im,0,0);
+  g.strokeStyle='rgba(150,215,255,.95)';g.lineWidth=Math.max(2,v.s*0.8);g.beginPath();g.arc(v.ox,v.oy,WALL*v.s,0,7);g.stroke();
+}
+function draw(){
+  if(!bg) buildBg();
+  ctx.drawImage(bg,0,0);
+  const v=view(), s=v.s, X=x=>v.ox+x*s, Y=y=>v.oy+y*s;
+  const P=S.pop, sz=Math.max(6,s*1.7), ch=P[0];
+  if(ch.champ&&ch.trail.length>1){ctx.strokeStyle='rgba(240,170,20,.7)';ctx.lineWidth=Math.max(1.5,s*0.28);ctx.beginPath();ctx.moveTo(X(ch.trail[0][0]),Y(ch.trail[0][1]));for(const p of ch.trail)ctx.lineTo(X(p[0]),Y(p[1]));ctx.stroke()}
+  for(let i=P.length-1;i>=0;i--){
+    const a=P[i], px=X(a.x), py=Y(a.y);
+    if(!a.alive){ctx.fillStyle='rgba(150,195,235,.8)';ctx.fillRect(px-sz/2,py-sz/2,sz,sz);ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(px-sz/2,py-sz/2,sz,sz);continue}
+    ctx.fillStyle=onLand(a.x,a.y)?'#ffb347':`rgb(${200+Math.round(a.hp*55)},${70+Math.round(a.hp*80)},60)`;
+    ctx.fillRect(px-sz/2,py-sz/2,sz,sz);
+    // العضلات الشغالة تبين كخط أبيض على الجهة اللي تدفع
+    ctx.fillStyle='rgba(255,255,255,.95)';const m=sz*0.8,t=Math.max(2,sz*0.15);
+    if(a.out[0]>0.6)ctx.fillRect(px-m/2,py+sz/2,m,t);
+    if(a.out[1]>0.6)ctx.fillRect(px-m/2,py-sz/2-t,m,t);
+    if(a.out[2]>0.6)ctx.fillRect(px-sz/2-t,py-m/2,t,m);
+    if(a.out[3]>0.6)ctx.fillRect(px+sz/2,py-m/2,t,m);
+    if(a.champ){ctx.strokeStyle='#ffd23f';ctx.lineWidth=Math.max(2,sz*0.2);ctx.strokeRect(px-sz/2-3,py-sz/2-3,sz+6,sz+6)}
+  }
+}
+function drawChart(){
+  const c=document.getElementById('chart'), g=c.getContext('2d'), w=c.width, h=c.height, H=S.hist, d=window.devicePixelRatio||1;
+  g.clearRect(0,0,w,h); if(H.length<2) return;
+  const pad=6*d;
+  const line=(f,col)=>{g.strokeStyle=col;g.lineWidth=2*d;g.beginPath();H.forEach((p,i)=>{const x=w-pad-(w-2*pad)*i/(H.length-1),y=h-pad-(h-2*pad)*f(p);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()};
+  line(p=>p.age/LIFE,'#ffc75a'); line(p=>p.r,'#7be08a');
+}
+function drawBrain(){
+  const c=document.getElementById('brain'), g=c.getContext('2d'), w=c.width, h=c.height, d=window.devicePixelRatio||1;
+  g.clearRect(0,0,w,h); const b=S.pop[0], W=b.brain;
+  const pos=(n,i,cnt)=>[n===0?w-16*d:n===1?w/2:16*d, 10*d+(h-20*d)*(cnt===1?0.5:i/(cnt-1))];
+  const edge=(wt,a,z,lw)=>{const al=Math.min(.8,Math.abs(wt)/3);g.strokeStyle=wt>0?`rgba(123,224,138,${al})`:`rgba(255,107,107,${al})`;g.lineWidth=lw;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(z[0],z[1]);g.stroke()};
+  let k=0;
+  for(let j=0;j<NH;j++){k++;for(let i=0;i<NI;i++)edge(W[k++],pos(0,i,NI),pos(1,j,NH),d)}
+  for(let j=0;j<NO;j++){k++;for(let i=0;i<NH;i++)edge(W[k++],pos(1,i,NH),pos(2,j,NO),d*1.4)}
+  const dot=(p,v)=>{g.fillStyle=`rgba(111,211,255,${0.25+0.75*Math.min(1,Math.abs(v||0))})`;g.beginPath();g.arc(p[0],p[1],4*d,0,7);g.fill()};
+  const inp=b.alive?senses(b):new Array(NI).fill(0);
+  for(let i=0;i<NI;i++) dot(pos(0,i,NI),inp[i]);
+  for(let i=0;i<NH;i++) dot(pos(1,i,NH),brainKeep.h&&b.alive?brainKeep.h[i]:0);
+  for(let i=0;i<NO;i++) dot(pos(2,i,NO),b.out[i]);
+}
+
+// ================= اللوحة =================
+const $=id=>document.getElementById(id);
+const SPEEDS=[[0,'⏸'],[1,'1×'],[5,'5×'],[25,'25×'],[200,'⏩ أقصى']];
+let speed=1;
+function buildSpeeds(){$('speeds').innerHTML='';for(const [v,l] of SPEEDS){const b=document.createElement('button');b.textContent=l;b.className=v===speed?'on':'';b.onclick=()=>{speed=v;buildSpeeds()};$('speeds').appendChild(b)}}
+function ui(){
+  const P=S.pop, alive=P.filter(a=>a.alive).length, onl=P.filter(a=>a.alive&&onLand(a.x,a.y)).length, last=S.hist[S.hist.length-1];
+  $('sub').textContent=`الجيل ${S.gen} • ${Math.floor(S.t)} من ${LIFE} ثانية`;
+  const st=[[S.gen,'الجيل'],[`${alive} / ${P.length}`,'عايشين هسه'],[onl,'بالأرض الدافية هسه'],[last?Math.round(last.r*100)+'%':'—','وصلوا بالجيل اللي قبله']];
+  $('stats').innerHTML=st.map(([b,s])=>`<div class="st"><b>${b}</b><span>${s}</span></div>`).join('');
+  if(logDirty){$('log').innerHTML=S.log.map(l=>`<div class="${l.big?'big':''}"><b>جيل ${l.g}</b>\u200F ${l.m}</div>`).join('');logDirty=false}
+  if(chartDirty){drawChart();chartDirty=false}
+  drawBrain();
+}
+function save(){try{const o={...S,pop:S.pop.map(a=>a.brain)};localStorage.setItem(SAVE,JSON.stringify(o))}catch(e){}}
+function load(){try{const o=JSON.parse(localStorage.getItem(SAVE)||'null');if(!o||o.v!==2)return false;S=o;S.t=0;S.pop=o.pop.map((b,i)=>spawn(b,i));if(S.gen>1)S.pop[0].champ=true;return true}catch(e){return false}}
+$('resetBtn').onclick=()=>{newWorld();bg=null;chartDirty=true;save()};
+
+let last=performance.now(), acc=0, lastUi=0;
+function loop(now){
+  const dt=Math.min(0.1,(now-last)/1000); last=now;
+  acc+=dt*speed;
+  const t0=performance.now();
+  while(acc>=DT&&performance.now()-t0<14){simStep();acc-=DT}
+  if(acc>1) acc=0;
+  draw();
+  if(now-lastUi>250){ui();lastUi=now}
+  requestAnimationFrame(loop);
+}
+resize(); buildSpeeds();
+if(!load()) newWorld();
+window.__iw={get S(){return S},simStep,fitness};
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
