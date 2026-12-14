@@ -1,13 +1,13 @@
-// أرض الثلج v0.5 — قلب المحاكاة (فيزياء + عقول + تطور). يشتغل بالمتصفح وبـ node للفحص.
+// أرض الثلج v0.6 (عالم دائري) — قلب المحاكاة (فيزياء + عقول + تطور). يشتغل بالمتصفح وبـ node للفحص.
 // احنا نبرمج الجسم والعالم بس. السلوك (شلون يمشي، على 2 لو على 4) يكتشفونه بالتطور.
 (function(root){
 "use strict";
 function IceSim(pl){
 const V=pl.Vec2;
 const C={
-  WARM:6, WALLX:44, START:16, POP:30, LIFE:60, DT:1/60, THINK:2,
-  NI:36, NH:16, NO:18, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
-  DOOR:1.35, FIRE:0.8, HEAT:0.25, COLD:0.05, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
+  WARM:9, OUTER:40, START:15, POP:30, LIFE:60, DT:1/60, THINK:2, TURN:1.5, RAYS:8, RAYLEN:30, DOORW:0.09,
+  NI:54, NH:16, NO:19, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
+  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.035, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
 };
 const GROUND=1, BODY=2;
 // ================= الجسم (واقف ووجهه لليمين، الأصل = بين القدمين على الأرض) =================
@@ -37,7 +37,7 @@ const JOINTS=[
 const NJ=JOINTS.length;
 const TOUCH=[['footL','toeL'],['footR','toeR'],['handL','fingL','farmL'],['handR','fingR','farmR'],['head']]; // يحس إذا لمسن الأرض
 
-let world=null, S=null;
+let S=null;
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 const NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
 function randBrain(){return Array.from({length:NW},()=>gauss()*0.15)}
@@ -49,24 +49,56 @@ function think(w,inp,keep){
   return o;
 }
 // النار بالنص: حارة كلش عليها، وتدفي شوية حواليها
-function heat(x){const ax=Math.abs(x);if(ax<C.FIRE)return 1;if(ax<C.FIRE+1.2)return 0.5*(1-(ax-C.FIRE)/1.2);return 0}
-function cold(x){const ax=Math.abs(x);if(ax<C.WARM)return 0;return Math.min(1,0.35+0.65*(ax-C.WARM)/(C.WALLX-C.WARM))}
-
-function buildWorld(){
-  world=new pl.World({gravity:V(0,-10)});
-  const g=world.createBody();
-  const fx=(hw,hh,cx,cy,fr)=>g.createFixture(pl.Box(hw,hh,V(cx,cy),0),{friction:fr,filterCategoryBits:GROUND,filterMaskBits:0xFFFF});
-  const sn=(C.WALLX-C.WARM)/2;
-  fx(sn,0.5,-C.WARM-sn,-0.5,0.35); fx(sn,0.5,C.WARM+sn,-0.5,0.35);   // ثلج يزلگ
-  fx(C.WARM,0.5,0,-0.5,1.0);                                          // أرض دافية
-  fx(0.5,4,-C.WALLX-0.5,4,0.3); fx(0.5,4,C.WALLX+0.5,4,0.3);         // جدار الثلج
-  // جدار بكل جهة من الدافي، بيه باب واحد واطي من تحت
-  const dh=(6-C.DOOR)/2; fx(0.15,dh,-C.WARM,C.DOOR+dh,0.3); fx(0.15,dh,C.WARM,C.DOOR+dh,0.3);
+// العالم دائري من فوق. الأرض الدافية دائرة بالنص (نص قطرها WARM) ويحاوطها جدار بيه باب واحد.
+// العالم يصعب بالتدريج (طلب علي): «المستوى» من 0 لـ 1. بالصفر ماكو جدار والنار مطفية.
+// كل ما يصعب: الجدار يكبر حوالين الدافي والباب يضيق وينزل، والنار تكبر.
+const lvl=()=>S?S.level||0:0;
+function doorH(){return C.DOOR0-lvl()*(C.DOOR0-C.DOOR)}
+function fireW(){return lvl()*C.FIRE}
+function doorHalf(){const L=lvl();return Math.PI*(1-L)+C.DOORW*L} // نص زاوية الباب
+const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
+function inDoor(ang){return Math.abs(angDiff(ang,S.doorA))<=doorHalf()}
+function heat(X,Y){const L=lvl();if(L<=0)return 0;const r=Math.hypot(X,Y),fw=fireW();if(r<fw)return 1;if(r<fw+1.2)return 0.5*L*(1-(r-fw)/1.2);return 0}
+function cold(X,Y){const r=Math.hypot(X,Y);if(r<C.WARM)return 0;return Math.min(1,0.35+0.65*(r-C.WARM)/(C.OUTER-C.WARM))}
+function hitCircle(X,Y,ux,uy,R){const b=X*ux+Y*uy,c=X*X+Y*Y-R*R,d=b*b-c;if(d<0)return null;const q=Math.sqrt(d);return [-b-q,-b+q]}
+// شنو أكو گدامه (sg=1) أو وراه (sg=-1): جدار كامل (low=0)، باب (سقف بطول low)، لو ماكو
+function obstacleAhead(a,sg){
+  const ux=Math.cos(a.H)*sg, uy=Math.sin(a.H)*sg; let best=null;
+  for(const [R,ring] of [[C.WARM,true],[C.OUTER,false]]){
+    const h=hitCircle(a.X,a.Y,ux,uy,R); if(!h) continue;
+    for(const t of h){ if(t<=0.02) continue;
+      if(best&&t>=best.t) continue;
+      if(ring){ if(lvl()<=0) continue; const ang=Math.atan2(a.Y+uy*t,a.X+ux*t); best={t,low:inDoor(ang)?doorH():0}; }
+      else best={t,low:0};
+    }
+  }
+  return best;
+}
+// العيون: 8 عيون تدور ويا الجسم. كل عين تشوف شگد قريب الأخضر (أو الباب المفتوح)، وشگد قريب الجدار
+function look(a,inp,base){
+  for(let k=0;k<C.RAYS;k++){
+    const ang=a.H+k*Math.PI*2/C.RAYS, ux=Math.cos(ang), uy=Math.sin(ang); let land=0, wall=0;
+    const h1=lvl()>0?hitCircle(a.X,a.Y,ux,uy,C.WARM):null, inside=Math.hypot(a.X,a.Y)<C.WARM;
+    let tRing=null; if(h1) for(const t of h1) if(t>0.02){tRing=t;break}
+    if(tRing!==null&&tRing<=C.RAYLEN&&!inDoor(Math.atan2(a.Y+uy*tRing,a.X+ux*tRing))) wall=1-tRing/C.RAYLEN;
+    else if(inside) land=1;
+    else { const h=hitCircle(a.X,a.Y,ux,uy,C.WARM); if(h&&h[0]>0&&h[0]<=C.RAYLEN) land=1-h[0]/C.RAYLEN; }
+    if(!wall){const ho=hitCircle(a.X,a.Y,ux,uy,C.OUTER);if(ho&&ho[1]<=C.RAYLEN&&!(land>0))wall=1-ho[1]/C.RAYLEN}
+    inp[base+k]=land; inp[base+C.RAYS+k]=wall;
+  }
 }
 function makeAgent(brain,id){
-  const dir=Math.random()<0.5?1:-1, x0=-dir*(C.START+(Math.random()*2-1)*1.5);
-  const a={id,brain,dir,x0,b:{},j:[],hp:1,alive:true,age:0,reached:false,best:0,out:new Array(C.NO).fill(0),inp:null,
-    touch:[0,0,0,0,0],bare:0,headSum:0,handT:0,footT:0,torsoT:0,moveT:0,lane:id};
+  // كل جسم عنده عالم فيزياء صغير إله (المشي بمستوى جسمه)، وموقعه بالعالم الدائري X,Y واتجاهه H
+  const world=new pl.World({gravity:V(0,-10)}), dir=1, x0=0;
+  const th=Math.random()*6.283, r0=C.START+(Math.random()*2-1);
+  const a={id,brain,dir,x0,world,b:{},j:[],hp:1,alive:true,age:0,reached:false,best:0,out:new Array(C.NO).fill(0),inp:null,
+    touch:[0,0,0,0,0],bare:0,headSum:0,handT:0,footT:0,torsoT:0,moveT:0,lane:id,
+    X:Math.cos(th)*r0,Y:Math.sin(th)*r0,H:Math.random()*6.283,r0,fr:0.35,lastX:0,turn:0};
+  const g=world.createBody(); g.createFixture(pl.Box(500,0.5,V(0,-0.5),0),{friction:1,filterCategoryBits:GROUND,filterMaskBits:0xFFFF});
+  world.on('pre-solve',c=>c.setFriction(a.fr)); // الثلج يزلگ، الدافي لا
+  // الجدار اللي گدامه واللي وراه: جسم ثابت يتحرك ويا وين يباوع
+  a.obs=[1,-1].map(()=>({body:world.createBody({type:'static',position:V(1e4,0)}),fix:null,low:-1}));
+
   for(const [n,t,w,h,x,y] of PARTS){
     const b=world.createBody({type:'dynamic',position:V(x0+dir*x,y),angularDamping:0.1});
     const f={density:C.DENS,friction:1,filterCategoryBits:BODY,filterMaskBits:GROUND};
@@ -88,11 +120,13 @@ function senses(a){
   const v=t.getLinearVelocity();
   inp[11]=d*t.getAngle(); inp[12]=d*t.getAngularVelocity()/5; inp[13]=d*v.x/3; inp[14]=v.y/3; inp[15]=t.getPosition().y-1.31;
   for(let i=0;i<5;i++) inp[16+i]=a.touch[i]?1:-1;
-  const x=t.getPosition().x;
-  inp[21]=cold(x); inp[22]=a.hp; inp[23]=Math.abs(x)<C.WARM?1:0;
+  const X=a.X, Y=a.Y, fx=Math.cos(a.H), fy=Math.sin(a.H);
+  inp[21]=cold(X,Y); inp[22]=a.hp; inp[23]=Math.hypot(X,Y)<C.WARM?1:0;
   inp[24]=Math.sin(S.t*C.OSC*6.283); inp[25]=Math.cos(S.t*C.OSC*6.283);
-  // الجلد يحس الحرارة هنا، وشلون تتغير الحرارة والبرد لگدام
-  inp[26]=heat(x); inp[27]=(heat(x+d)-heat(x))*2; inp[28]=(cold(x+d)-cold(x))*5;
+  // الجلد يحس الحرارة هنا، وشلون تتغير الحرارة والبرد لگدام ويمين/يسار
+  inp[26]=heat(X,Y); inp[27]=(heat(X+fx,Y+fy)-heat(X,Y))*2; inp[28]=(cold(X+fx,Y+fy)-cold(X,Y))*5;
+  look(a,inp,36);                                                   // 36..51: العيون
+  inp[52]=(cold(X-fy,Y+fx)-cold(X+fy,Y-fx))*5; inp[53]=(heat(X-fy,Y+fx)-heat(X+fy,Y-fx))*2;
   return inp;
 }
 const touching=b=>{for(let e=b.getContactList();e;e=e.next)if(e.contact.isTouching())return true;return false};
@@ -102,9 +136,19 @@ function readTouch(a){
   for(let i=0;i<5;i++) if(TOUCH[i].some(n=>touching(a.b[n]))) a.touch[i]=1;
   // الجلد اللي يلمس الثلج يبرد. القدم بس جلدها سميك
   let bare=0, sit=0;
-  for(const n of SKIN){const b=a.b[n];if(touching(b)){if(Math.abs(b.getPosition().x)>=C.WARM)bare++;if(n==='torso'||n==='pelvis'||n.startsWith('thigh'))sit=1}}
+  for(const n of SKIN){const b=a.b[n];if(touching(b)){if(Math.hypot(a.X,a.Y)>=C.WARM)bare++;if(n==='torso'||n==='pelvis'||n.startsWith('thigh'))sit=1}}
   a.bare=bare;
   return sit;
+}
+// يحط الجدار (أو سقف الباب) بعالم الجسم بالمكان اللي راح يوصله إذا مشى لگدام أو لورا
+function placeObstacles(a,x){
+  [1,-1].forEach((sg,i)=>{
+    const o=a.obs[i], hit=obstacleAhead(a,sg);
+    if(!hit||hit.t>4){o.body.setTransform(V(1e4,0),0);return}
+    if(o.low!==hit.low){ if(o.fix) o.body.destroyFixture(o.fix);
+      const lo=hit.low, hh=(6-lo)/2; o.fix=o.body.createFixture(pl.Box(0.15,hh,V(0,lo+hh),0),{friction:0.3,filterCategoryBits:GROUND,filterMaskBits:0xFFFF}); o.low=lo; }
+    o.body.setTransform(V(x+sg*(hit.t+0.15),0),0);
+  });
 }
 function stepAgent(a,doThink,keep){
   if(!a.alive) return;
@@ -116,12 +160,24 @@ function stepAgent(a,doThink,keep){
     J.jt.setMotorSpeed(sp);
   }
   const t=a.b.torso, x=t.getPosition().x, dt=C.DT;
-  const hx=heat(x);
+  // يتحرك بالعالم الدائري بقد ما تحرك جسمه لگدام/لورا، ويلف إذا رجله على الأرض (عضلة اللف بالورك)
+  const dx=x-a.lastX; a.lastX=x;
+  if(a.touch[0]||a.touch[1]){const tr=a.out[18]*C.TURN*dt;a.H+=tr;a.turn+=Math.abs(tr)}
+  let nX=a.X+Math.cos(a.H)*dx, nY=a.Y+Math.sin(a.H)*dx;
+  const r1=Math.hypot(a.X,a.Y), r2=Math.hypot(nX,nY);
+  // ما يعبر الجدار إلا من الباب (احتياط، الجدار الفيزيائي گدامه يوكفه)
+  if(lvl()>0&&(r1-C.WARM)*(r2-C.WARM)<0&&!inDoor(Math.atan2(nY,nX))){nX=a.X;nY=a.Y}
+  if(r2>C.OUTER-0.3){const k=(C.OUTER-0.3)/r2;nX*=k;nY*=k}
+  a.X=nX; a.Y=nY;
+  if(doThink) placeObstacles(a,x);
+  const X=a.X, Y=a.Y, r=Math.hypot(X,Y);
+  a.fr=r<C.WARM?1:0.35;
+  const hx=heat(X,Y);
   if(hx>0) a.hp-=C.HEAT*hx*dt;                           // النار تحرگ
-  if(Math.abs(x)<C.WARM){if(hx===0)a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
+  if(r<C.WARM){if(hx===0)a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
   else { // البرد ينزل لتحت: الهوا يم الثلج أبرد، فالراس الواطي يبرد أكثر
     const hy=a.b.head.getPosition().y, low=Math.max(0,Math.min(1,1-hy/1.7));
-    a.hp-=C.COLD*cold(x)*(1+C.LOWAIR*low)*dt;
+    a.hp-=C.COLD*cold(X,Y)*(1+C.LOWAIR*low)*dt;
   }
   if(a.touch[4]) a.hp-=C.HEAD*dt;                       // الراس يندگ بالأرض
   a.hp-=C.BARE*a.bare*dt;                               // الجلد على الثلج يبرد
@@ -129,8 +185,8 @@ function stepAgent(a,doThink,keep){
   let pw=0; for(const J of a.j) pw+=Math.abs(J.jt.getMotorTorque(1/dt)*J.jt.getJointSpeed());
   a.power=pw; a.hp-=C.EFFORT*pw*dt;
   a.age+=dt;
-  a.best=Math.max(a.best,a.dir*(x-a.x0));
-  const sp=Math.abs(t.getLinearVelocity().x);
+  a.best=Math.max(a.best,a.r0-r);
+  const sp=Math.abs(dx)/dt;
   if(sp>0.15){a.moveT+=dt; a.headSum+=a.b.head.getPosition().y*dt; if(a.touch[2]||a.touch[3]) a.handT+=dt; if(a.touch[0]||a.touch[1]) a.footT+=dt; if(torso) a.torsoT+=dt}
   if(a.hp<=0){a.hp=0;a.alive=false;for(const J of a.j){J.jt.setMotorSpeed(0);J.jt.setMaxMotorTorque(J.jt.getMaxMotorTorque()*0.15)}}
 }
@@ -161,9 +217,9 @@ function upgrade(b,oldNI,oldNH){
   return out;
 }
 function newWorld(ancestors){
-  S={v:7,gen:1,t:0,hist:[],firsts:{},log:[]};
+  S={v:8,gen:1,t:0,hist:[],firsts:{},log:[],level:+((typeof process!=='undefined'&&process.env.LEVEL)||0),hard:0};
   if(ancestors&&ancestors.length){
-    const A=ancestors.map(b=>upgrade(b,26)), P=A.slice(0,C.POP);
+    const A=(ancestors.brains||ancestors).map(b=>upgrade(b,ancestors.ni||26,ancestors.nh||14)), P=A.slice(0,C.POP);
     while(P.length<C.POP) P.push(A[P.length%A.length].map(w=>Math.random()<C.MRATE?w+gauss()*C.MSIZE:w));
     spawnGen(P); S.fromAnc=true;
     say('أول جيل هنا: أحفاد ناس تعلموا يمشون واگفين بعالم بلا جدار ولا نار. هسه العالم تغيّر عليهم 🧱🔥',true);
@@ -173,7 +229,7 @@ function newWorld(ancestors){
   }
 }
 function spawnGen(brains){
-  buildWorld(); S.t=0;
+  S.t=0; S.doorA=Math.random()*6.283; // الباب بمكان جديد كل جيل، فلازم يدورون عليه بعيونهم
   S.pop=brains.map((b,i)=>makeAgent(b,i));
   if(S.gen>1) S.pop[0].champ=true;
 }
@@ -192,6 +248,10 @@ function endGen(){
   if(!F.reach&&reached>0){F.reach=S.gen;say(`🌿 أول واحد وصل للأرض الدافية! وصل ${SN[style(P.find(a=>a.reached))]}`,true)}
   if(!F.half&&reached>=n/2){F.half=S.gen;say('🧭 نصهم صاروا يوصلون للدافي',true)}
   if(!F.most&&reached>=n*0.9){F.most=S.gen;say('🏆 تقريباً كلهم يوصلون. تعلموا يمشون!',true)}
+  // العالم يصعب إذا نصهم نجحوا، ويرجع يسهل شوية إذا علگوا هواية
+  if(reached>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.1).toFixed(2));S.hard=0;say(`🧱 العالم صعب شوية: الباب نزل لـ ${Math.round(doorH()*100)} سم والنار صار عرضها ${Math.round(fireW()*200)} سم (المستوى ${Math.round(S.level*10)} من 10)`,true)}
+  else if(reached<n*0.05&&S.level>0){if(++S.hard>=10){S.level=Math.max(0,+(S.level-0.1).toFixed(2));S.hard=0;say(`↩️ علگوا هواية، فالعالم رجع أسهل شوية (المستوى ${Math.round(S.level*10)} من 10)`)}}
+  else S.hard=0;
   // نسجّل طريقة البطل إذا ثبتت 3 أجيال ورا بعض
   if(champStyle===S.prevStyle) S.styleRun=(S.styleRun||0)+1; else S.styleRun=1;
   S.prevStyle=champStyle;
@@ -211,14 +271,14 @@ const keep={};
 function step(){
   const doThink=(tick++%C.THINK)===0;
   for(const a of S.pop) stepAgent(a,doThink,a.champ?keep:null);
-  world.step(C.DT,8,3);
+  for(const a of S.pop) a.world.step(C.DT,8,3);
   S.t+=C.DT;
   if(S.t>=C.LIFE||S.pop.every(a=>!a.alive)){endGen();return true}
   return false;
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
-function importState(o){if(!o||o.v!==7||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
-return {heat,headH,C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},get world(){return world}};
+function importState(o){if(!o||o.v!==8||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
+return {doorH,fireW,heat,headH,C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},doorHalf};
 }
 root.IceSim=IceSim;
 if(typeof module!=='undefined') module.exports=IceSim;

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>أرض الثلج</title>
+<meta name="claude:search" content="محاكاة تطور ثلاثية الأبعاد بالمتصفح: أجسام شبه الإنسان (جذع وراس ورگبة وإيدين ورجلين بمفاصل) تبدي على ثلج بارد بعقول عصبية عشوائية، ولازم تكتشف بالتطور شلون تمشي للأرض الدافية بالنص، على رجلين لو على أربع. كامرة تدور بالإصبع، وكل جسم بحارة، ولوحة بالأجيال وطريقة المشي وعقل البطل. A neuroevolution walking-creatures sandbox.">
+<style>
+:root{--bg:#0d1521;--panel:#152233;--line:#24364d;--txt:#e6eef8;--dim:#8aa0b8;--acc:#6fd3ff;--good:#7be08a;--warn:#ffc75a;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{display:flex;height:100%}
+#stage{flex:1;position:relative;min-width:0}
+#gl{display:block;width:100%;height:100%;touch-action:none}
+#hint{position:absolute;bottom:10px;inset-inline-start:10px;background:rgba(13,21,33,.75);color:var(--dim);font-size:12px;padding:5px 9px;border-radius:8px;pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:15px}
+#side{width:350px;max-width:44vw;background:var(--panel);border-inline-start:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+@media (max-width:760px){#app{flex-direction:column}#side{width:100%;max-width:none;height:46%;border:0;border-top:1px solid var(--line)}}
+header{padding:10px 12px 8px;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 2px}
+#sub{color:var(--dim);font-size:13px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+button{background:#1e3048;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:14px;cursor:pointer;font-family:inherit;min-height:36px}
+button.on{background:var(--acc);color:#04202e;border-color:var(--acc);font-weight:700}
+#scroll{overflow-y:auto;flex:1;padding:10px 12px 16px}
+.sec{margin-bottom:14px}
+.sec h3{font-size:13px;color:var(--acc);margin:0 0 6px;font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.st{background:#0f1a28;border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+.st b{display:block;font-size:20px}
+.st span{font-size:12px;color:var(--dim)}
+.sty{display:grid;grid-template-columns:7.5em 1fr 2.2em;gap:4px 8px;align-items:center;font-size:13px}
+.sty i{display:block;height:12px;border-radius:6px;background:var(--acc)}
+.sty em{font-style:normal;color:var(--dim);text-align:end}
+canvas.small{width:100%;background:#0f1a28;border:1px solid var(--line);border-radius:10px;display:block}
+#chart{height:110px}#brain{height:190px}
+.legend{font-size:12px;color:var(--dim);margin-top:4px;line-height:1.5}
+#log{font-size:13px;line-height:1.6}
+#log div{padding:4px 0;border-bottom:1px dashed #1f2f43}
+#log b{color:var(--dim);font-weight:400;font-size:11px;margin-inline-end:5px}
+#log .big{color:var(--warn)}
+p.note{font-size:13px;color:var(--dim);line-height:1.6;margin:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage"><canvas id="gl"></canvas><div id="load">يحمّل العالم…</div><div id="hint">اسحب بإصبع حتى تدور الكامرة • إصبعين للتقريب</div></div>
+  <aside id="side">
+    <header>
+      <h1>🧊 أرض الثلج</h1>
+      <div id="sub"></div>
+      <div class="bar" id="speeds"></div>
+      <div class="bar"><button id="camBtn" class="on">🎥 تابع البطل</button><button id="viewBtn">↻ زاوية</button><button id="ancBtn">👴 من الأجداد</button><button id="resetBtn">🧊 من الصفر</button></div>
+    </header>
+    <div id="scroll">
+      <div class="sec"><div class="stats" id="stats"></div></div>
+      <div class="sec"><h3>🚶 شلون مشوا بالجيل اللي قبله</h3><div class="sty" id="styles"></div>
+        <div class="legend">«على أربع» = يستعمل إيديه بالمشي (مثل القرد). «على طيزه» = قاعد لو زاحف (الطيز لو الجذع على الأرض). محد يگولهم شنو يختارون.</div></div>
+      <div class="sec"><h3>📈 الأجيال</h3><canvas id="chart" class="small"></canvas>
+        <div class="legend"><span style="color:var(--good)">■</span> شگد واحد وصل للدافي (%) &nbsp; <span style="color:var(--warn)">■</span> أبعد مسافة مشاها واحد &nbsp; <span style="color:var(--acc)">■</span> طول الراس وهم يمشون</div></div>
+      <div class="sec"><h3>🧠 عقل البطل</h3><div class="legend" id="champ" style="margin:0 0 4px;color:var(--warn)"></div><canvas id="brain" class="small"></canvas>
+        <div class="legend">يمين: الحواس (زاوية كل مفصل، ميلان الجسم وسرعته وطوله، شنو لامس الأرض: القدمين والإيدين والراس، البرد، الصحة، هل هو بالدافي، ونبض داخلي، والحرارة هنا، وشلون تتغير الحرارة والبرد لگدام) • يسار: 18 عضلة (الرگبة، الچتفين، المرافق، الوركين، الركب، الچواحل، الخصر، الرسغين، أصابع الإيدين، أصابع الرجلين). الأخضر يدفع، والأحمر يمنع.</div></div>
+      <div class="sec"><h3>📜 اليوميات</h3><div id="log"></div></div>
+      <div class="sec"><h3>❓ شلون يتعلم</h3><p class="note"><b>بالتدريج:</b> الباب يبدي أعلى من طولهم والنار مطفية. كل جيل نصهم يوصلون، الباب ينزل 10 سم تقريباً والنار تكبر، لحد ما الباب يصير 135 سم (أوطى منهم). وإذا علگوا 10 أجيال، يرجع أسهل شوية.<br><br><b>الجسم:</b> مفاصل مثل الإنسان وبنفس مداها: رگبة، چتف، مرفق، رسغ، أصابع، خصر (الظهر ينحني)، ورك، ركبة، چاحل، وأصابع رجل. 18 عضلة.<br><br><b>الأجداد:</b> من الصفر بهالعالم الصعب ما يتعلمون (جربنا 130 جيل). فالعالم يبدي بأحفاد ناس تعلموا المشي واگفين بالتطور بعالم بلا جدار ولا نار، والجدار والنار لازم يتعلمون عليهم بروحهم. زر «🧊 من الصفر» يبدي بعقول عشوائية.<br><br><b>جديد:</b> الأرض الدافية بيها جدار بكل جهة وباب واحد واطي (أوطى من طولهم)، وبنصها خط نار يحرگ. يعني المكان الزين بين الباب والنار. الجلد يحس الحرارة والبرد، ومحد يگولهم يدنّون أو يوكفون.<br><br><b>v0.5:</b> الجسم صار شبه الإنسان: جذع مستطيل، راس دائري ورگبة، إيدين (چتف ومرفق) ورجلين (ورك وركبة وچاحل). كل مفصل بيه عضلة، والعقل يگول لكل عضلة وين تروح. محد علّمهم يوقفون ولا يمشون: أول جيل يوقع مثل التمثال. الثلج يزلگ ويبرّد، وكل ما تبعد عن النص أبرد، والأرض الدافية بالنص تدفّي. إذا الراس يندگ بالأرض يتأذى. وأي جلد يلمس الثلج يبرد (القعدة والزحف على الثلج تجمّد)، بس القدم جلدها سميك. اللي يعيش أطول يورّث عقله للجيل الجاي ويا تغييرات صغيرة. فنشوف: يكتشفون المشي على رجلين مثل الإنسان، لو على أربع مثل القرد، لو يزحفون؟ البطل (ذهبي) = أحسن عقل من الجيل اللي قبله، وهو بالحارة الگدامية. الفيزياء بمستوى واحد (لگدام/لورا وفوق/جوه) حتى يتعلمون أسرع، والرسم ثلاثي الأبعاد.</p></div>
+    </div>
+  </aside>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.min.js"></script>
+<script src="src/sim.js"></script>
+<script src="src/ancestors.js"></script>
+<script>
+{
+"use strict";
+const $=id=>document.getElementById(id);
+if(!window.THREE||!window.planck||!window.IceSim){$('load').textContent='ما گدرت أحمّل المكتبات. تأكد من النت وحدّث الصفحة.';throw new Error('libs')}
+$('load').remove();
+const sim=IceSim(planck), C=sim.C, SAVE='iceWallWorld.v7';
+
+// ================= المشهد =================
+const cv=$('gl'), R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1a2a40); scene.fog=new THREE.Fog(0x1a2a40,30,90);
+const cam=new THREE.PerspectiveCamera(45,1,0.1,300);
+const ctl=new THREE.OrbitControls(cam,cv); ctl.enableDamping=true; ctl.maxPolarAngle=Math.PI*0.49; ctl.minDistance=3; ctl.maxDistance=70;
+scene.add(new THREE.HemisphereLight(0xdfefff,0x445566,0.75));
+const sun=new THREE.DirectionalLight(0xffffff,0.7); sun.position.set(10,25,18); scene.add(sun);
+const LANE=0.75, Z0=C.POP*LANE/2; const laneZ=i=>Z0-i*LANE;
+// الأرض: ثلج ودافي وجدارين ثلج
+const DEPTH=C.POP*LANE+4;
+function box(w,h,d,col,x,y,z,op){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshLambertMaterial({color:col,transparent:!!op,opacity:op||1}));m.position.set(x,y,z);scene.add(m);return m}
+const sn=C.WALLX-C.WARM;
+box(sn,0.4,DEPTH,0xeef6ff,-C.WARM-sn/2,-0.2,0); box(sn,0.4,DEPTH,0xeef6ff,C.WARM+sn/2,-0.2,0);
+box(C.WARM*2,0.4,DEPTH,0x4f9a4a,0,-0.2,0);
+box(1,6,DEPTH,0x9fd8ff,-C.WALLX-0.5,3,0,0.75); box(1,6,DEPTH,0x9fd8ff,C.WALLX+0.5,3,0,0.75);
+// جدار الدافي بباب واطي (الباب = الفراغ اللي تحت)
+const WALLS=[-1,1].map(s=>({w:box(0.3,1,DEPTH,0x9fd8ff,s*C.WARM,0,0,0.55),e:box(0.34,0.08,DEPTH,0x5fa8d8,s*C.WARM,0,0)}));
+// خط النار بالنص
+const fireM=new THREE.MeshBasicMaterial({color:0xff5a1f});
+const fireMesh=new THREE.Mesh(new THREE.BoxGeometry(1,0.06,DEPTH),fireM);fireMesh.position.set(0,0.02,0);scene.add(fireMesh);
+const glow=new THREE.Mesh(new THREE.BoxGeometry(1,0.03,DEPTH),new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:0.35}));glow.position.set(0,0.005,0);scene.add(glow);
+const fireL=new THREE.PointLight(0xff7a30,1.2,9);fireL.position.set(0,1.2,Z0-3);scene.add(fireL);
+// الباب والنار يتغيرون ويا مستوى العالم
+function syncLevel(){const D=sim.doorH(),h=6-D,fw=sim.fireW(),on=fw>0.01;
+  for(const W of WALLS){W.w.scale.y=h;W.w.position.y=D+h/2;W.e.position.y=D}
+  fireMesh.visible=glow.visible=sparks.visible=on;fireL.intensity=on?1.2:0;
+  if(on){fireMesh.scale.x=fw*2;glow.scale.x=fw*2+2.4;sparks.scale.x=fw/C.FIRE}}
+const sparks=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffb040,size:0.1}));
+{const n=300,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()*2-1)*C.FIRE;p[i*3+1]=Math.random()*1.5;p[i*3+2]=(Math.random()*2-1)*DEPTH/2}sparks.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(sparks)}
+// خطوط البرد: كل ما تبعد يصير الثلج أزرگ
+for(let s=-1;s<=1;s+=2)for(let k=0;k<8;k++){const x0=C.WARM+k*sn/8, c=sim.cold(x0+sn/16);const col=new THREE.Color().setRGB(0.93-c*0.25,0.96-c*0.15,1);box(sn/8,0.41,DEPTH,col,s*(x0+sn/16),-0.2,0)}
+// شجيرات بالدافي (بعيد عن النار)
+for(let i=0;i<14;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(0.35,1.1,6),new THREE.MeshLambertMaterial({color:0x2f7a3a}));m.position.set((Math.random()<0.5?-1:1)*(C.FIRE+1.6+Math.random()*(C.WARM-C.FIRE-2.4)),0.55,(Math.random()<0.5?-1:1)*(Z0+0.8+Math.random()*1.2));scene.add(m)}
+// ثلج نازل
+const flakes=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffffff,size:0.08}));
+{const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()*2-1)*C.WALLX;p[i*3+1]=Math.random()*12;p[i*3+2]=(Math.random()*2-1)*DEPTH/2}flakes.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(flakes)}
+
+// ================= الأجسام =================
+// كل جزء: هندسة + وين بالعمق (z) بالنسبة لحارته
+const DZ={torso:0,pelvis:0,head:0,uarmL:0.2,farmL:0.2,handL:0.2,fingL:0.2,uarmR:-0.2,farmR:-0.2,handR:-0.2,fingR:-0.2,thighL:0.09,shinL:0.09,footL:0.09,toeL:0.09,thighR:-0.09,shinR:-0.09,footR:-0.09,toeR:-0.09};
+function partGeo(n,t,w,h){
+  if(t==='head'){const g=new THREE.Group();
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.05,0.14,8));neck.position.y=0.02;g.add(neck);
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(w,14,10));hd.position.y=0.16;g.add(hd);
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.022,6,4),new THREE.MeshBasicMaterial({color:0x111111}));eye.userData.eye=true;eye.position.set(0.1,0.19,0.045);g.add(eye);
+    const eye2=eye.clone();eye2.position.z=-0.045;g.add(eye2);
+    return g}
+  if(n.startsWith('fing')){const g=new THREE.Group(); // 4 أصابع جنب بعض
+    for(let k=0;k<4;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(0.016,h*(k===0||k===3?0.8:1),0.016));f.position.set(0,k===0||k===3?h*0.1:0,(k-1.5)*0.02);g.add(f)}
+    const th=new THREE.Mesh(new THREE.BoxGeometry(0.018,0.06,0.018));th.position.set(0.025,0.06,0.03);th.rotation.z=0.6;g.add(th);return g}
+  const d=n==='torso'?0.22:n==='pelvis'?0.2:n.startsWith('hand')?0.08:/^(foot|toe)/.test(n)?0.1:0.09;
+  return new THREE.Mesh(new THREE.BoxGeometry(w,h,d));
+}
+const AG=[]; // مشبكات لكل حارة
+for(let i=0;i<C.POP;i++){
+  const mat=new THREE.MeshLambertMaterial({color:0xffb347}), matD=new THREE.MeshLambertMaterial({color:0xd9894a});
+  const parts={};
+  for(const [n,t,w,h] of sim.PARTS){
+    const m=partGeo(n,t,w,h);
+    const far=n.endsWith('R');
+    if(m.isGroup) m.children.forEach(c=>{if(!c.userData.eye)c.material=mat}); else m.material=far?matD:mat;
+    scene.add(m); parts[n]=m;
+  }
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.32,0.035,6,20),new THREE.MeshBasicMaterial({color:0xffd23f}));ring.rotation.x=Math.PI/2;ring.visible=false;scene.add(ring);
+  const shadow=new THREE.Mesh(new THREE.CircleGeometry(0.35,16),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.18}));shadow.rotation.x=-Math.PI/2;scene.add(shadow);
+  AG.push({parts,mat,matD,ring,shadow});
+}
+const tmp=new THREE.Color();
+function syncBodies(){
+  const P=sim.S.pop;
+  P.forEach((a,i)=>{
+    const G=AG[i], z=laneZ(i);
+    for(const [n] of sim.PARTS){const b=a.b[n], p=b.getPosition(), m=G.parts[n];m.position.set(p.x,p.y,z+DZ[n]*a.dir);m.rotation.z=b.getAngle()}
+    if(!a.alive) tmp.setRGB(0.55,0.68,0.8);
+    else if(a.champ) tmp.setRGB(1,0.78,0.2);
+    else {const h=a.hp;tmp.setRGB(0.6+0.4*h,0.45+0.25*h,0.55-0.25*h)}
+    G.mat.color.copy(tmp); G.matD.color.copy(tmp).multiplyScalar(0.8);
+    const tp=a.b.torso.getPosition();
+    G.ring.visible=!!a.champ; if(a.champ) G.ring.position.set(tp.x,0.03,z);
+    G.shadow.position.set(tp.x,0.01,z);
+  });
+}
+
+// ================= الكامرة =================
+let follow=true, viewIdx=0, camX=0;
+const VIEWS=[[0,2.2,7.5],[6,4,7],[0,14,5],[-7,3,6],[0,4,16]];
+function champ(){const P=sim.S.pop;return P.find(a=>a.champ)||P[0]}
+function setView(){const c=champ(),x=c.b.torso.getPosition().x,v=VIEWS[viewIdx];ctl.target.set(x,1,laneZ(sim.S.pop.indexOf(c)));cam.position.set(x+v[0],v[1],ctl.target.z+v[2]);camX=x}
+$('camBtn').onclick=()=>{follow=!follow;$('camBtn').classList.toggle('on',follow)};
+$('viewBtn').onclick=()=>{viewIdx=(viewIdx+1)%VIEWS.length;setView()};
+function moveCam(){
+  if(!follow) return;
+  const c=champ(), x=c.b.torso.getPosition().x, nx=camX+(x-camX)*0.06, dx=nx-camX; camX=nx;
+  ctl.target.x+=dx; cam.position.x+=dx;
+}
+
+// ================= اللوحة =================
+const SPEEDS=[[0,'⏸'],[1,'1×'],[3,'3×'],[10,'10×'],[100,'⏩ أقصى']];
+let speed=1;
+function buildSpeeds(){$('speeds').innerHTML='';for(const [v,l] of SPEEDS){const b=document.createElement('button');b.textContent=l;b.className=v===speed?'on':'';b.onclick=()=>{speed=v;buildSpeeds()};$('speeds').appendChild(b)}}
+const STY=[['two','على رجلين 🧍'],['four','على أربع 🐒'],['crawl','على طيزه 🍑'],['still','ما مشى']];
+function resizeAll(){
+  const r=cv.getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();
+  for(const c of [$('chart'),$('brain')]){const q=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(q.width*d));c.height=Math.max(1,Math.round(q.height*d))}
+  sim.S.chartDirty=true;
+}
+window.addEventListener('resize',resizeAll);
+function drawChart(){
+  const c=$('chart'),g=c.getContext('2d'),w=c.width,h=c.height,H=sim.S.hist,d=window.devicePixelRatio||1;
+  g.clearRect(0,0,w,h); if(H.length<2) return;
+  const pad=6*d, maxD=C.START+2;
+  const line=(f,col)=>{g.strokeStyle=col;g.lineWidth=2*d;g.beginPath();H.forEach((p,i)=>{const x=w-pad-(w-2*pad)*i/(H.length-1),y=h-pad-(h-2*pad)*Math.min(1,f(p));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()};
+  line(p=>p.d/maxD,'#ffc75a'); line(p=>p.r,'#7be08a'); line(p=>(p.up||0)/1.8,'#6fd3ff');
+}
+function drawBrain(){
+  const c=$('brain'),g=c.getContext('2d'),w=c.width,h=c.height,d=window.devicePixelRatio||1;
+  g.clearRect(0,0,w,h); const b=champ(); if(!b) return; const W=b.brain, NI=C.NI,NH=C.NH,NO=C.NO;
+  const pos=(n,i,cnt)=>[n===0?w-14*d:n===1?w/2:14*d,8*d+(h-16*d)*(cnt===1?0.5:i/(cnt-1))];
+  const edge=(wt,p,q,lw)=>{const al=Math.min(.7,Math.abs(wt)/3);if(al<0.05)return;g.strokeStyle=wt>0?`rgba(123,224,138,${al})`:`rgba(255,107,107,${al})`;g.lineWidth=lw;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()};
+  let k=0;
+  for(let j=0;j<NH;j++){k++;for(let i=0;i<NI;i++)edge(W[k++],pos(0,i,NI),pos(1,j,NH),d*0.7)}
+  for(let j=0;j<NO;j++){k++;for(let i=0;i<NH;i++)edge(W[k++],pos(1,i,NH),pos(2,j,NO),d*1.2)}
+  const dot=(p,v)=>{g.fillStyle=`rgba(111,211,255,${0.25+0.75*Math.min(1,Math.abs(v||0))})`;g.beginPath();g.arc(p[0],p[1],3.2*d,0,7);g.fill()};
+  const inp=b.inp||[];
+  for(let i=0;i<NI;i++)dot(pos(0,i,NI),inp[i]);
+  for(let i=0;i<NH;i++)dot(pos(1,i,NH),b.alive&&sim.keep.h?sim.keep.h[i]:0);
+  for(let i=0;i<NO;i++)dot(pos(2,i,NO),b.out[i]);
+}
+function ui(){
+  const c=champ();
+  const S=sim.S,P=S.pop,alive=P.filter(a=>a.alive).length,warm=P.filter(a=>a.alive&&Math.abs(a.b.torso.getPosition().x)<C.WARM).length,last=S.hist[S.hist.length-1];
+  $('sub').textContent=`الجيل ${S.gen} • ${Math.floor(S.t)} من ${C.LIFE} ثانية`;
+  const st=[[S.gen,'الجيل'],[`${alive} / ${P.length}`,'عايشين هسه'],[warm,'بالأرض الدافية هسه'],[last?Math.round(last.r*100)+'%':'—','وصلوا بالجيل اللي قبله'],[last&&last.up?Math.round(last.up*100)+' سم':'—','طول الراس وهم يمشون (الواگف 170)'],[c?c.best.toFixed(1)+' م':'—','مشى البطل'],[`${Math.round((S.level||0)*10)} / 10`,'صعوبة العالم'],[`${Math.round(sim.doorH()*100)} سم`,'طول الباب']];
+  $('stats').innerHTML=st.map(([b,s])=>`<div class="st"><b>${b}</b><span>${s}</span></div>`).join('');
+  const sty=last?last.st:{two:0,four:0,crawl:0,still:P.length};
+  $('styles').innerHTML=STY.map(([k,l])=>`<span>${l}</span><i style="width:${Math.max(2,sty[k]/P.length*100)}%;opacity:${k==='still'?0.35:1}"></i><em>${sty[k]}</em>`).join('');
+  $('champ').textContent=c?`مشى ${c.best.toFixed(1)} متر • صحته ${Math.round(c.hp*100)}% • ${sim.SN[sim.style(c)]}`:'';
+  if(S.logDirty){$('log').innerHTML=S.log.map(l=>`<div class="${l.big?'big':''}"><b>جيل ${l.g}</b>‏ ${l.m}</div>`).join('');S.logDirty=false}
+  if(S.chartDirty){drawChart();S.chartDirty=false}
+  drawBrain();
+}
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(sim.exportState()))}catch(e){}}
+function load(){try{return sim.importState(JSON.parse(localStorage.getItem(SAVE)||'null'))}catch(e){return false}}
+$('resetBtn').onclick=()=>{sim.newWorld();setView();resizeAll();save()};
+$('ancBtn').onclick=()=>{sim.newWorld(window.ICE_ANCESTORS);setView();resizeAll();save()};
+
+// ================= الحلقة =================
+let last=performance.now(),acc=0,lastUi=0,lastGen=0;
+function loop(now){
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
+  acc+=dt*speed;
+  const t0=performance.now();
+  while(acc>=C.DT&&performance.now()-t0<20){if(sim.step()){if(sim.S.gen%2===0)save();if(follow)setView()}acc-=C.DT}
+  if(acc>0.5)acc=0;
+  syncLevel(); syncBodies(); moveCam(); ctl.update();
+  const fp=flakes.geometry.attributes.position;for(let i=0;i<fp.count;i++){let y=fp.getY(i)-dt*0.8;if(y<0)y+=12;fp.setY(i,y)}fp.needsUpdate=true;
+  const spk=sparks.geometry.attributes.position;for(let i=0;i<spk.count;i++){let y=spk.getY(i)+dt*1.2;if(y>1.5)y=0;spk.setY(i,y)}spk.needsUpdate=true;
+  fireM.color.setHSL(0.04+0.03*Math.sin(now*0.01),1,0.55);
+  R.render(scene,cam);
+  if(now-lastUi>250){ui();lastUi=now}
+  requestAnimationFrame(loop);
+}
+if(!load()) sim.newWorld(window.ICE_ANCESTORS);
+buildSpeeds(); resizeAll(); setView();
+window.__iw={sim,setView,get speed(){return speed},set speed(v){speed=v;buildSpeeds()}};
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
