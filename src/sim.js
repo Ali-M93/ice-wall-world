@@ -7,7 +7,7 @@ const V=pl.Vec2;
 const C={
   WARM:6, WALLX:44, START:16, POP:30, LIFE:60, DT:1/60, THINK:2,
   NI:26, NH:14, NO:11, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
-  COLD:0.05, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120
+  COLD:0.05, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025
 };
 const GROUND=1, BODY=2;
 // ================= الجسم (واقف ووجهه لليمين، الأصل = بين القدمين على الأرض) =================
@@ -55,7 +55,7 @@ function buildWorld(){
 function makeAgent(brain,id){
   const dir=Math.random()<0.5?1:-1, x0=-dir*(C.START+(Math.random()*2-1)*1.5);
   const a={id,brain,dir,x0,b:{},j:[],hp:1,alive:true,age:0,reached:false,best:0,out:new Array(C.NO).fill(0),inp:null,
-    touch:[0,0,0,0,0],handT:0,footT:0,torsoT:0,moveT:0,lane:id};
+    touch:[0,0,0,0,0],bare:0,handT:0,footT:0,torsoT:0,moveT:0,lane:id};
   for(const [n,t,w,h,x,y] of PARTS){
     const b=world.createBody({type:'dynamic',position:V(x0+dir*x,y),angularDamping:0.1});
     const f={density:C.DENS,friction:1,filterCategoryBits:BODY,filterMaskBits:GROUND};
@@ -81,11 +81,16 @@ function senses(a){
   inp[24]=Math.sin(S.t*C.OSC*6.283); inp[25]=Math.cos(S.t*C.OSC*6.283);
   return inp;
 }
+const touching=b=>{for(let e=b.getContactList();e;e=e.next)if(e.contact.isTouching())return true;return false};
+const SKIN=['torso','head','uarmL','farmL','uarmR','farmR','thighL','shinL','thighR','shinR']; // كل شي عدا القدمين
 function readTouch(a){
-  a.touch=[0,0,0,0,0]; let torso=0;
-  for(let i=0;i<5;i++){for(let e=a.b[TOUCH[i]].getContactList();e;e=e.next){if(e.contact.isTouching()){a.touch[i]=1;break}}}
-  for(let e=a.b.torso.getContactList();e;e=e.next){if(e.contact.isTouching()){torso=1;break}}
-  return torso;
+  a.touch=[0,0,0,0,0];
+  for(let i=0;i<5;i++) if(touching(a.b[TOUCH[i]])) a.touch[i]=1;
+  // الجلد اللي يلمس الثلج يبرد. القدم بس جلدها سميك
+  let bare=0, sit=0;
+  for(const n of SKIN){const b=a.b[n];if(touching(b)){if(Math.abs(b.getPosition().x)>=C.WARM)bare++;if(n==='torso'||n.startsWith('thigh'))sit=1}}
+  a.bare=bare;
+  return sit;
 }
 function stepAgent(a,doThink,keep){
   if(!a.alive) return;
@@ -100,6 +105,7 @@ function stepAgent(a,doThink,keep){
   if(Math.abs(x)<C.WARM){a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
   else a.hp-=C.COLD*cold(x)*dt;
   if(a.touch[4]) a.hp-=C.HEAD*dt;                       // الراس يندگ بالأرض
+  a.hp-=C.BARE*a.bare*dt;                               // الجلد على الثلج يبرد
   a.age+=dt;
   a.best=Math.max(a.best,a.dir*(x-a.x0));
   const sp=Math.abs(t.getLinearVelocity().x);
@@ -110,7 +116,7 @@ function fitness(a){return a.age+(a.alive?a.hp*5:0)}
 // شلون يمشي: على رجلين، على أربع (مثل القرد)، يزحف، لو ما مشى
 function style(a){
   if(a.best<2||a.moveT<3) return 'still';
-  if(a.torsoT/a.moveT>0.35) return 'crawl';
+  if(a.torsoT/a.moveT>0.35) return 'crawl'; // قاعد أو يزحف (الطيز لو الجذع على الأرض)
   if(a.handT/a.moveT>0.25) return 'four';
   return 'two';
 }
@@ -126,7 +132,7 @@ function spawnGen(brains){
   if(S.gen>1) S.pop[0].champ=true;
 }
 function say(m,big){S.log.unshift({g:S.gen,m,big:!!big});if(S.log.length>60)S.log.length=60;S.logDirty=true}
-const SN={two:'على رجلين 🧍',four:'على أربع 🐒',crawl:'يزحف 🐛',still:'ما مشى'};
+const SN={two:'على رجلين 🧍',four:'على أربع 🐒',crawl:'على طيزه 🍑',still:'ما مشى'};
 function endGen(){
   const P=S.pop,n=P.length;
   const reached=P.filter(a=>a.reached).length, sorted=[...P].sort((p,q)=>fitness(q)-fitness(p));

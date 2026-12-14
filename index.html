@@ -56,13 +56,13 @@ p.note{font-size:13px;color:var(--dim);line-height:1.6;margin:0}
     <div id="scroll">
       <div class="sec"><div class="stats" id="stats"></div></div>
       <div class="sec"><h3>🚶 شلون مشوا بالجيل اللي قبله</h3><div class="sty" id="styles"></div>
-        <div class="legend">«على أربع» = يستعمل إيديه بالمشي (مثل القرد). «يزحف» = جذعه على الأرض. محد يگولهم شنو يختارون.</div></div>
+        <div class="legend">«على أربع» = يستعمل إيديه بالمشي (مثل القرد). «على طيزه» = قاعد لو زاحف (الطيز لو الجذع على الأرض). محد يگولهم شنو يختارون.</div></div>
       <div class="sec"><h3>📈 الأجيال</h3><canvas id="chart" class="small"></canvas>
         <div class="legend"><span style="color:var(--good)">■</span> شگد واحد وصل للدافي (%) &nbsp; <span style="color:var(--warn)">■</span> أبعد مسافة مشاها واحد</div></div>
       <div class="sec"><h3>🧠 عقل البطل</h3><div class="legend" id="champ" style="margin:0 0 4px;color:var(--warn)"></div><canvas id="brain" class="small"></canvas>
         <div class="legend">يمين: الحواس (زاوية كل مفصل، ميلان الجسم وسرعته وطوله، شنو لامس الأرض: القدمين والإيدين والراس، البرد، الصحة، هل هو بالدافي، ونبض داخلي) • يسار: 11 عضلة (الرگبة، الچتفين، المرافق، الورك، الركب، الچواحل). الأخضر يدفع، والأحمر يمنع.</div></div>
       <div class="sec"><h3>📜 اليوميات</h3><div id="log"></div></div>
-      <div class="sec"><h3>❓ شلون يتعلم</h3><p class="note"><b>v0.5:</b> الجسم صار شبه الإنسان: جذع مستطيل، راس دائري ورگبة، إيدين (چتف ومرفق) ورجلين (ورك وركبة وچاحل). كل مفصل بيه عضلة، والعقل يگول لكل عضلة وين تروح. محد علّمهم يوقفون ولا يمشون: أول جيل يوقع مثل التمثال. الثلج يزلگ ويبرّد، وكل ما تبعد عن النص أبرد، والأرض الدافية بالنص تدفّي. إذا الراس يندگ بالأرض يتأذى. اللي يعيش أطول يورّث عقله للجيل الجاي ويا تغييرات صغيرة. فنشوف: يكتشفون المشي على رجلين مثل الإنسان، لو على أربع مثل القرد، لو يزحفون؟ البطل (ذهبي) = أحسن عقل من الجيل اللي قبله، وهو بالحارة الگدامية. الفيزياء بمستوى واحد (لگدام/لورا وفوق/جوه) حتى يتعلمون أسرع، والرسم ثلاثي الأبعاد.</p></div>
+      <div class="sec"><h3>❓ شلون يتعلم</h3><p class="note"><b>v0.5:</b> الجسم صار شبه الإنسان: جذع مستطيل، راس دائري ورگبة، إيدين (چتف ومرفق) ورجلين (ورك وركبة وچاحل). كل مفصل بيه عضلة، والعقل يگول لكل عضلة وين تروح. محد علّمهم يوقفون ولا يمشون: أول جيل يوقع مثل التمثال. الثلج يزلگ ويبرّد، وكل ما تبعد عن النص أبرد، والأرض الدافية بالنص تدفّي. إذا الراس يندگ بالأرض يتأذى. وأي جلد يلمس الثلج يبرد (القعدة والزحف على الثلج تجمّد)، بس القدم جلدها سميك. اللي يعيش أطول يورّث عقله للجيل الجاي ويا تغييرات صغيرة. فنشوف: يكتشفون المشي على رجلين مثل الإنسان، لو على أربع مثل القرد، لو يزحفون؟ البطل (ذهبي) = أحسن عقل من الجيل اللي قبله، وهو بالحارة الگدامية. الفيزياء بمستوى واحد (لگدام/لورا وفوق/جوه) حتى يتعلمون أسرع، والرسم ثلاثي الأبعاد.</p></div>
     </div>
   </aside>
 </div>
@@ -162,7 +162,7 @@ function moveCam(){
 const SPEEDS=[[0,'⏸'],[1,'1×'],[3,'3×'],[10,'10×'],[100,'⏩ أقصى']];
 let speed=1;
 function buildSpeeds(){$('speeds').innerHTML='';for(const [v,l] of SPEEDS){const b=document.createElement('button');b.textContent=l;b.className=v===speed?'on':'';b.onclick=()=>{speed=v;buildSpeeds()};$('speeds').appendChild(b)}}
-const STY=[['two','على رجلين 🧍'],['four','على أربع 🐒'],['crawl','يزحف 🐛'],['still','ما مشى']];
+const STY=[['two','على رجلين 🧍'],['four','على أربع 🐒'],['crawl','على طيزه 🍑'],['still','ما مشى']];
 function resizeAll(){
   const r=cv.getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();
   for(const c of [$('chart'),$('brain')]){const q=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(q.width*d));c.height=Math.max(1,Math.round(q.height*d))}
