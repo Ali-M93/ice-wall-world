@@ -7,7 +7,7 @@ const V=pl.Vec2;
 const C={
   WARM:9, OUTER:40, START:15, POP:30, LIFE:60, DT:1/60, THINK:2, TURN:1.5, RAYS:7, RAYLEN:30, YAW:1.4, DOORW:0.09,
   NI:54, NH:16, NO:20, ELITE:6, POOL:14, MRATE:0.05, MSIZE:0.2, PAIRS:8, ELDERS:2,
-  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.022, HEAD:0.027, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.006, STORM:0.5, VMAX:2.5, STORMGAP:3, RUNLIFE:40, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
+  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.022, LIVES:+((typeof process!=='undefined'&&process.env.LIVES)||3), PAIN:(typeof process!=='undefined'&&process.env.PAIN==='0')?0:1, HEAD:0.027, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.006, STORM:0.5, VMAX:2.5, STORMGAP:3, RUNLIFE:40, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
 };
 const GROUND=1, BODY=2;
 // ================= الجسم (واقف ووجهه لليمين، الأصل = بين القدمين على الأرض) =================
@@ -51,12 +51,24 @@ const TOUCH=[['footL','toeL'],['footR','toeR'],['handL','fingL','farmL'],['handR
 let S=null;
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 const NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
-function randBrain(){return Array.from({length:NW},()=>gauss()*0.15)}
+// آخر رقم بالعقل = شگد يتعلم من الألم وهو عايش (جين يتطور). التعلم ما ينورث: الطفل ياخذ العقل الأصلي مال أهله.
+function randBrain(){const b=Array.from({length:NW},()=>gauss()*0.15);b.push(0);return b}
+const fixLen=b=>b.length===NW?[...b,0]:b;
+// الألم (طلب علي: منو يعرف الغلط إذا اللي يغلط ينمحي؟): كل ما تنزل الصحة، الوصلات اللي كانت شغالة هسه تتغير شوية.
+// الاتجاه والقوة يقررهن الجين، فإذا هالتعلم ما ينفع التطور يطفيه بروحه.
+function learn(a,pain){
+  if(!C.PAIN||pain<=0||!a.hid) return;
+  const g=a.brain[NW]; if(!g) return;
+  const w=a.w, inp=a.inp, h=a.hid, o=a.out, NI=C.NI,NH=C.NH,NO=C.NO, r=-0.02*g*pain; let k=0;
+  for(let j=0;j<NH;j++){k++;const hj=h[j];for(let i=0;i<NI;i++,k++){w[k]=Math.max(-5,Math.min(5,w[k]+r*inp[i]*hj))}}
+  for(let j=0;j<NO;j++){k++;const oj=o[j];for(let i=0;i<NH;i++,k++){w[k]=Math.max(-5,Math.min(5,w[k]+r*h[i]*oj))}}
+}
 function think(w,inp,keep){
   const NI=C.NI,NH=C.NH,NO=C.NO,h=new Array(NH),o=new Array(NO);let k=0;
   for(let j=0;j<NH;j++){let s=w[k++];for(let i=0;i<NI;i++)s+=w[k++]*inp[i];h[j]=Math.tanh(s)}
   for(let j=0;j<NO;j++){let s=w[k++];for(let i=0;i<NH;i++)s+=w[k++]*h[i];o[j]=Math.tanh(s)}
   if(keep) keep.h=h;
+  think.h=h;
   return o;
 }
 // النار بالنص: حارة كلش عليها، وتدفي شوية حواليها
@@ -112,9 +124,10 @@ function makeAgent(brain,id){
   const world=new pl.World({gravity:V(0,-10)}), dir=1, x0=0;
   // يبدون بمكان عشوائي. الاتجاه: بالمستوى 0 تقريباً للنص (±30°)، وكل ما يصعب يصير أعشوائي لحد ما يصير أي اتجاه
   const th=Math.random()*6.283, r0=S.startR;
-  const a={id,brain,dir,x0,world,b:{},j:[],hp:1,alive:true,age:0,reached:false,best:0,out:new Array(C.NO).fill(0),inp:null,
+  const a={id,brain:fixLen(brain),hpThink:1,hpLast:1,dir,x0,world,b:{},j:[],hp:1,alive:true,age:0,reached:false,best:0,out:new Array(C.NO).fill(0),inp:null,
     touch:[0,0,0,0,0],bare:0,headSum:0,handT:0,footT:0,torsoT:0,moveT:0,lane:id,
     X:Math.cos(th)*r0,Y:Math.sin(th)*r0,H:th+Math.PI+S.startOff,r0,fr:0.35,lastX:0,turn:0,yaw:0,airT:0};
+  a.w=a.brain.slice(0,NW); // العقل اللي يشتغل ويتغير بالألم
   if(RUN()){a.X=0;a.Y=(id-C.POP/2)*0;a.H=0;a.r0=0}
   const g=world.createBody(); g.createFixture(pl.Box(500,0.5,V(0,-0.5),0),{friction:1,filterCategoryBits:GROUND,filterMaskBits:0xFFFF});
   world.on('pre-solve',c=>c.setFriction(a.fr)); // الثلج يزلگ، الدافي لا
@@ -149,7 +162,7 @@ function senses(a){
   // الجلد يحس الحرارة هنا، وشلون تتغير الحرارة والبرد لگدام ويمين/يسار
   inp[26]=heat(X,Y); inp[27]=(heat(X+fx,Y+fy)-heat(X,Y))*2; inp[28]=(cold(X+fx,Y+fy)-cold(X,Y))*5;
   look(a,inp,36);                                                   // 36..49: العينين (7 أخضر + 7 جدار)
-  inp[50]=a.yaw/C.YAW; inp[51]=0;                                    // 50: وين ملتفت راسه
+  inp[50]=a.yaw/C.YAW; inp[51]=Math.min(1,(a.pain||0)/0.2); // 51: الألم (شگد تنزل صحته هسه)                                    // 50: وين ملتفت راسه
   inp[52]=(cold(X-fy,Y+fx)-cold(X+fy,Y-fx))*5; inp[53]=(heat(X-fy,Y+fx)-heat(X+fy,Y-fx))*2;
   return inp;
 }
@@ -177,7 +190,7 @@ function placeObstacles(a,x){
 function stepAgent(a,doThink,keep){
   if(!a.alive) return;
   const torso=readTouch(a);
-  if(doThink){a.inp=senses(a);a.out=think(a.brain,a.inp,keep)}
+  if(doThink){const hpNow=a.hp;learn(a,Math.min(3,Math.max(0,(a.hpThink-hpNow)/(C.DT*C.THINK))/0.1));a.hpThink=hpNow;a.pain=Math.max(0,(a.hpLast-hpNow)/(C.DT*C.THINK));a.hpLast=hpNow;a.inp=senses(a);a.out=think(a.w,a.inp,keep);a.hid=think.h}
   for(let i=0;i<NJ;i++){
     const J=a.j[i], o=a.out[i], tgt=a.dir*(o>0?o*J.hi:-o*J.lo); // 0 = الوقفة الطبيعية
     const sp=Math.max(-7,Math.min(7,8*(tgt-J.jt.getJointAngle())));
@@ -217,7 +230,14 @@ function stepAgent(a,doThink,keep){
   if(a.hp<=0){a.hp=0;a.alive=false;for(const J of a.j){J.jt.setMotorSpeed(0);J.jt.setMaxMotorTorque(J.jt.getMaxMotorTorque()*0.15)}}
 }
 function headH(a){return a.moveT>0?a.headSum/a.moveT:a.b.head.getPosition().y}
-function fitness(a){return a.age+(a.alive?a.hp*5:0)}
+function lifeFit(a){return a.age+(a.alive?a.hp*5:0)}
+// فكرة علي: كل عقل عنده كذا روح بالجيل. التقييم = معدل عمره بكل أرواحه، فاللي يتعلم من غلطه (بالألم) يطلع أحسن.
+function fitness(a){const L=a.lives||[];return (L.reduce((x,y)=>x+y,0)+lifeFit(a))/(L.length+1)}
+// روح جديدة: نفس العقل اللي تغير بالألم، بجسم جديد من خط البداية
+function nextLife(){
+  S.life=(S.life||0)+1; S.t=0; S.storm=-C.STORMGAP;
+  S.pop=S.pop.map((a,i)=>{const b=makeAgent(a.brain,a.id);b.w=a.w;b.lives=[...(a.lives||[]),lifeFit(a)];b.champ=a.champ;return b});
+}
 // شلون يمشي: على رجلين، على أربع (مثل القرد)، يزحف، لو ما مشى
 function style(a){
   if(a.best<2||a.moveT<3) return 'still';
@@ -232,13 +252,16 @@ function style(a){
 // وشوية طفرات صغيرة.
 function child(fa,mo){
   const NI=C.NI,NH=C.NH,NO=C.NO;
-  const o=new Array(NW), from=[]; let k=0;
+  fa=fixLen(fa); mo=fixLen(mo); const o=new Array(NW+1), from=[]; let k=0;
   for(let j=0;j<NH;j++){const p=Math.random()<0.5?fa:mo;from.push(p);for(let i=0;i<=NI;i++,k++)o[k]=p[k]}
   for(let j=0;j<NO;j++){o[k]=(Math.random()<0.5?fa:mo)[k];k++;for(let i=0;i<NH;i++,k++)o[k]=from[i][k]}
+  o[NW]=(Math.random()<0.5?fa:mo)[NW];
   for(let i=0;i<NW;i++) if(Math.random()<C.MRATE) o[i]+=gauss()*C.MSIZE;
+  if(Math.random()<0.3) o[NW]+=gauss()*0.3; // جين التعلم بالألم
   return o;
 }
 function upgrade(b,oldNI,oldNH){
+  if(b.length===NW||b.length===NW+1) return fixLen(b.slice());
   oldNH=oldNH||14;
   const oldNO=(b.length-(oldNI+1)*oldNH)/(oldNH+1);
   if(oldNI===C.NI&&oldNH===C.NH&&oldNO===C.NO) return b.slice();
@@ -251,6 +274,7 @@ function upgrade(b,oldNI,oldNH){
     if(j<oldNO){out.push(b[k++]);for(let i=0;i<oldNH;i++)out.push(b[k++]);}else{out.push(0);for(let i=0;i<oldNH;i++)out.push(sm());}
     for(let i=oldNH;i<C.NH;i++)out.push(sm());
   }
+  out.push(0);
   return out;
 }
 function newWorld(ancestors){
@@ -267,7 +291,7 @@ function newWorld(ancestors){
   }
 }
 function spawnGen(brains){
-  S.t=0; S.doorA=Math.random()*6.283; S.storm=-C.STORMGAP;
+  S.t=0; S.life=0; S.doorA=Math.random()*6.283; S.storm=-C.STORMGAP;
   // كل الجيل يبدي بنفس البعد ونفس الميلان عن النص (بس كل واحد من جهة)، حتى المقارنة بيناتهم عادلة وما يلعب الحظ
   S.startR=C.START+(Math.random()*2-1); S.startOff=(Math.random()*2-1)*(0.5+lvl()*Math.PI); // الباب بمكان جديد كل جيل، فلازم يدورون عليه بعيونهم
   S.pop=brains.map((b,i)=>makeAgent(b,i));
@@ -319,11 +343,11 @@ function step(){
   for(const a of S.pop) stepAgent(a,doThink,a.champ?keep:null);
   for(const a of S.pop) a.world.step(C.DT,8,3);
   S.t+=C.DT; if(RUN()&&S.t>2) S.storm+=stormV()*C.DT;
-  if(S.t>=(RUN()?C.RUNLIFE:C.LIFE)||S.pop.every(a=>!a.alive)){endGen();return true}
+  if(S.t>=(RUN()?C.RUNLIFE:C.LIFE)||S.pop.every(a=>!a.alive)){if((S.life||0)<C.LIVES-1){nextLife();return false}endGen();return true}
   return false;
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
-function importState(o){if(!o||o.v!==9||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
+function importState(o){if(!o||o.v!==9||!o.pop)return false;const p=o.pop.map(fixLen);S=o;S.pop=null;spawnGen(p);return true}
 return {bodyOf,doorH,fireW,heat,headH,C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},doorHalf,stormV};
 }
 root.IceSim=IceSim;

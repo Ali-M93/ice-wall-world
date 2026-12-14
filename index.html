@@ -246,7 +246,7 @@ function drawBrain(){
 function ui(){
   const c=champ();
   const S=sim.S,P=S.pop,alive=P.filter(a=>a.alive).length,warm=P.filter(a=>a.alive&&Math.hypot(a.X,a.Y)<C.WARM).length,last=S.hist[S.hist.length-1];
-  const run=RUNM(); $('sub').textContent=`${run?'🏃 مضمار الركض':'⭕ العالم الدائري'} • الجيل ${S.gen} • ${Math.floor(S.t)} من ${run?C.RUNLIFE:C.LIFE} ثانية`;
+  const run=RUNM(); $('sub').textContent=`${run?'🏃 مضمار الركض':'⭕ العالم الدائري'} • الجيل ${S.gen} • الروح ${(S.life||0)+1} من ${C.LIVES} • ${Math.floor(S.t)} من ${run?C.RUNLIFE:C.LIFE} ثانية`;
   const st=[[S.gen,'الجيل'],[`${alive} / ${P.length}`,'عايشين هسه'],[warm,'بالأرض الدافية هسه'],[last?Math.round(last.r*100)+'%':'—','وصلوا بالجيل اللي قبله'],[last&&last.up?Math.round(last.up*100)+' سم':'—','طول الراس وهم يمشون (الواگف 170)'],[c?c.best.toFixed(1)+' م':'—','مشى البطل'],[`${Math.round((S.level||0)*10)} / 10`,'صعوبة العالم'],[`${Math.round(sim.doorH()*100)} سم`,'طول الباب']];
   const st2=[[S.gen,'الجيل'],[`${alive} / ${P.length}`,'عايشين هسه'],[last?Math.round(last.r*100)+'%':'—','نجوا للآخر بالجيل اللي قبله'],[`${sim.stormV().toFixed(2)} م/ث`,'سرعة العاصفة'],[c?(c.X-S.storm).toFixed(1)+' م':'—','البطل گدام العاصفة بـ'],[last&&last.v?last.v.toFixed(2)+' م/ث':'—','أسرع واحد بالجيل اللي قبله'],[last&&last.up?Math.round(last.up*100)+' سم':'—','طول الراس وهم يمشون (الواگف 170)'],[`${Math.round((S.level||0)*10)} / 10`,'صعوبة العالم']];
   $('stats').innerHTML=(run?st2:st).map(([b,s])=>`<div class="st"><b>${b}</b><span>${s}</span></div>`).join('');
