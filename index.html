@@ -147,7 +147,7 @@ function syncBodies(){
 
 // ================= الكامرة =================
 let follow=true, viewIdx=0, camX=0;
-const VIEWS=[[0,3.5,13],[9,6,10],[0,16,6],[-9,4,9]];
+const VIEWS=[[0,2.2,7.5],[6,4,7],[0,14,5],[-7,3,6],[0,4,16]];
 function champ(){const P=sim.S.pop;return P.find(a=>a.champ)||P.reduce((b,a)=>a.b.torso.getPosition().x*a.dir>b.b.torso.getPosition().x*b.dir?a:b,P[0])}
 function setView(){const c=champ(),x=c.b.torso.getPosition().x,v=VIEWS[viewIdx];ctl.target.set(x,1,laneZ(sim.S.pop.indexOf(c)));cam.position.set(x+v[0],v[1],ctl.target.z+v[2]);camX=x}
 $('camBtn').onclick=()=>{follow=!follow;$('camBtn').classList.toggle('on',follow)};

@@ -139,8 +139,10 @@ function endGen(){
   if(!F.reach&&reached>0){F.reach=S.gen;say(`🌿 أول واحد وصل للأرض الدافية! وصل ${SN[style(P.find(a=>a.reached))]}`,true)}
   if(!F.half&&reached>=n/2){F.half=S.gen;say('🧭 نصهم صاروا يوصلون للدافي',true)}
   if(!F.most&&reached>=n*0.9){F.most=S.gen;say('🏆 تقريباً كلهم يوصلون. تعلموا يمشون!',true)}
-  if(S.lastStyle&&champStyle!==S.lastStyle&&champStyle!=='still') say(`🔄 البطل غيّر طريقته: صار يمشي ${SN[champStyle]}`,true);
-  S.lastStyle=champStyle;
+  // نسجّل طريقة البطل إذا ثبتت 3 أجيال ورا بعض
+  if(champStyle===S.prevStyle) S.styleRun=(S.styleRun||0)+1; else S.styleRun=1;
+  S.prevStyle=champStyle;
+  if(champStyle!=='still'&&S.styleRun===3&&champStyle!==S.lastStyle){say(S.lastStyle?`🔄 البطل غيّر طريقته: صار يمشي ${SN[champStyle]}`:`🚶 البطل صار يمشي ${SN[champStyle]}`,true);S.lastStyle=champStyle}
   if(S.gen%10===0) say(`${reached} من ${n} وصلوا. أبعد واحد مشى ${bestD.toFixed(1)} متر`);
   const elite=sorted.slice(0,C.ELITE), pool=sorted.slice(0,C.POOL), next=elite.map(a=>a.brain.slice());
   while(next.length<C.POP){
