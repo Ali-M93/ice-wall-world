@@ -7,7 +7,7 @@ const C={
   POP:30, DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, RKP:4, RKV:0.25, HEAL:0.05,
+  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.05, KHEAT:0.0002, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05,
   OSC:1.2, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
@@ -27,7 +27,7 @@ function build(){
     return {rq:jq[root],rd:jd[root],J,u0,T,pelvis:bd('pelvis'),chest:bd('chest'),head:bd('head'),mass:model.body_subtreemass[bd('pelvis')],parts:m.parts};
   });
   C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
-  C.NE=1; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
+  C.NE=2; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
   C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
   // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
   C.SKIN=meta[0].parts.map((n,i)=>/^(foot|toe)/.test(n)?-1:i).filter(i=>i>=0);
@@ -95,7 +95,7 @@ const inWarm=X=>STAND()&&X>=warmX();
 function cold(X){if(STAND()){const d=warmX()-X;return d<=0?0:0.25+0.35*Math.min(1,d/10)}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
 function newAgent(brain,id){
   return {id,sex:sexes[id],brain,w:Float64Array.from(brain.slice(0,C.NW)),hp:1,alive:true,age:0,best:0,
-    inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,
+    inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,temp:37,pwSum:0,fat:new Float64Array(C.NM),
     moveT:0,upT:0,airT:0,handT:0,sitT:0,headSum:0,x0:0,lastX:0,impMax:0,lives:[]};
 }
 function resetLife(){
@@ -126,6 +126,7 @@ function senses(a,v){
   inp[k++]=see*Math.max(0,1-(X-S.storm)/30);
   inp[k++]=inWarm(X)?1:0;
   // العين تشوف الأرض الخضرة إذا الوجه متجه لگدام (وكل ما تقرب تبين أكبر)
+  inp[k++]=(a.temp-35)/2;                                      // حرارة جسمه
   inp[k++]=STAND()&&!inWarm(X)?Math.max(0,fx)*Math.max(0,1-Math.abs(fz)*1.5)*Math.max(0,1-(warmX()-X)/30):0;
 }
 // ================= الخطوة =================
@@ -143,7 +144,8 @@ function step(){
     // تتقلصن بروحهن حسب شگد المفصل بعيد عن هالمكان وشگد ينمط بسرعة (مثل مطرقة الركبة). العضلة بس تسحب.
     const co=0.15*(a.out[C.NJ]+1);
     for(let i=0;i<C.NJ;i++){const j=P.J[i],o=a.out[i],tgt=o>0?o*j.hi:-o*j.lo,e=C.RKP*(tgt-v.qpos[j.q])-C.RKV*v.qvel[j.d];
-      v.ctrl[P.u0+2*i]=Math.max(0,Math.min(1,co+e)); v.ctrl[P.u0+2*i+1]=Math.max(0,Math.min(1,co-e));}
+      const f1=a.fat[2*i],f2=a.fat[2*i+1];
+      v.ctrl[P.u0+2*i]=Math.max(0,Math.min(1,co+e))*(1-0.7*f1); v.ctrl[P.u0+2*i+1]=Math.max(0,Math.min(1,co-e))*(1-0.7*f2);}
   }
   mj.mj_step(model,data);
   const w=views();
@@ -158,14 +160,22 @@ function step(){
     const headHit=w.sens[P.T[C.HEADP]]>1;
     // البرد: يزيد كل ما تقرب العاصفة، والهوا يم الثلج أبرد (الراس الواطي يبرد أكثر)
     const low=Math.max(0,Math.min(1,1-hz/1.7));
-    a.hp-=C.COLD*cold(X)*(1+C.LOWAIR*low)*dt;
+    // حرارة الجسم (طلب علي: نرتب الجسم): البرد والجلد على الثلج يسحبون حرارة، والعضلات اللي تشتغل تولّد حرارة.
+    // إذا نزلت الحرارة تحت 35 يبدي يتأذى. بالأرض الدافية يدفى ويتعالج.
+    const warm=inWarm(X);
+    const loss=C.KLOSS*(cold(X)*(1+C.LOWAIR*low)+(warm?0:C.BARET*bare));
+    let pw=0,hold=0; for(let u=P.u0;u<P.u0+C.NM;u++){pw+=Math.abs(w.af[u]*w.av[u]);hold+=w.ctrl[u]*w.ctrl[u]}
+    a.pwSum+=pw*dt;
+    a.temp+=(C.META+C.KHEAT*pw-loss+(warm?0.5*Math.max(0,37.5-a.temp):0))*dt; a.temp=Math.min(38.5,a.temp);
+    if(a.temp<35) a.hp-=C.HYPO*(35-a.temp)*dt;
     if(X<S.storm) a.hp-=C.STORM*dt;
-    const warm=inWarm(X); if(warm){a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
-    if(!warm) a.hp-=C.BARE*bare*dt; if(headHit) a.hp-=C.HEAD*dt;
+    if(warm){a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
+    if(headHit) a.hp-=C.HEAD*dt;
     const gF=feet/W; a.impMax=Math.max(a.impMax,gF); if(gF>2.5) a.hp-=C.IMPACT*(gF-2.5)*dt; // النزول القوي يأذي
     // العضلات تتعب: شغل (قوة × سرعة) + مسكة (العضلة المشدودة تصرف حتى لو ما تتحرك)
-    let pw=0,hold=0; for(let u=P.u0;u<P.u0+C.NM;u++){pw+=Math.abs(w.af[u]*w.av[u]);hold+=w.ctrl[u]*w.ctrl[u]}
     a.hp-=(C.EFFORT*pw+C.HOLD*hold/C.NM*10)*dt;
+    // تعب كل عضلة لوحدها: اللي تشتغل بقوة تتعب وتضعف (لحد 70%)، وترتاح لما ترخي
+    for(let u=0;u<C.NM;u++){const c=w.ctrl[P.u0+u],f=a.fat[u];a.fat[u]=Math.max(0,Math.min(1,f+(C.FUP*c*c-C.FDN*(1-c)*f)*dt))}
     a.age+=dt; a.best=Math.max(a.best,X); if(hz>1.2) a.upT+=dt; // وقت الوكفة (الراس أعلى من 120 سم)
     const vx=w.qvel[P.rd];
     if(Math.abs(vx)>0.15){a.moveT+=dt;a.headSum+=hz*dt;if(hands)a.handT+=dt;if(sit)a.sitT+=dt;if(feet<1&&!bare)a.airT+=dt}

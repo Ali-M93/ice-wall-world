@@ -35,10 +35,10 @@ function bodyXML(id,sex,x0,y0){
     </body>`};
   const arm=(L)=>{const sg=L?1:-1,n=L?'L':'R';return `
     <body name="${p}uarm${n}" pos="${P([0,sg*S.sh/s,0.22])}">
-      ${jx(J('shF'+n,'0 -1 0',-50,180,90*k,90*k))}${jx(J('shA'+n,`${sg} 0 0`,-10,150,80*k,80*k))}
+      ${jx(J('shF'+n,'0 -1 0',-50,180,90*k,90*k))}${jx(J('shA'+n,`${sg} 0 0`,-10,150,80*k,80*k))}${jx(J('shR'+n,'0 0 1',-60,90,40*k,40*k))}
       ${cap('uarm'+n,[0,0,0,0,0,-0.27],0.042)}
       <body name="${p}farm${n}" pos="${P([0,0,-0.29])}">
-        ${jx(J('elb'+n,'0 -1 0',0,145,60*k,50*k))}
+        ${jx(J('elb'+n,'0 -1 0',0,145,60*k,50*k))}${jx(J('pro'+n,'0 0 1',-80,80,10*k,10*k))}
         ${cap('farm'+n,[0,0,0,0,0,-0.24],0.035)}
         <body name="${p}hand${n}" pos="${P([0,0,-0.26])}">
           ${jx(J('wr'+n,'0 -1 0',-70,70,15*k,15*k))}
@@ -60,7 +60,7 @@ function bodyXML(id,sex,x0,y0){
       <body name="${p}chest" pos="${P([0,0,0.17])}">
         ${cap('chest',[0,-S.sh/s+0.05,0.12,0,S.sh/s-0.05,0.12],0.12)}
         <body name="${p}head" pos="${P([0,0,0.3])}">
-          ${jx(J('nkF','0 -1 0',-60,50,30*k,30*k))}${jx(J('nkY','0 0 1',-80,80,20*k,20*k))}
+          ${jx(J('nkF','0 -1 0',-60,50,30*k,30*k))}${jx(J('nkY','0 0 1',-80,80,20*k,20*k))}${jx(J('nkS','1 0 0',-40,40,20*k,20*k))}
           ${cap('neck',[0,0,-0.04,0,0,0.06],0.05)}${sph('head',[0.01,0,0.15],0.105)}
         </body>
         ${arm(true)}${arm(false)}
@@ -68,7 +68,7 @@ function bodyXML(id,sex,x0,y0){
     </body>
     ${leg(true)}${leg(false)}
   </body>`;
-  const NEWJ=['toeL','toeR','wrL','wrR','fgL','fgR'], NEWP=['toeL','toeR','fingL','fingR'];
+  const NEWJ=['toeL','toeR','wrL','wrR','fgL','fgR','shRL','shRR','proL','proR','nkS'], NEWP=['toeL','toeR','fingL','fingR'];
   const geoms=sites.slice();
   const jc=[...joints.filter(j=>!NEWJ.includes(j.name)),...NEWJ.map(n=>joints.find(j=>j.name===n))];
   const sc=[...sites.filter(x=>!NEWP.includes(x.slice(p.length))),...NEWP.map(n=>p+n)];
