@@ -6,29 +6,36 @@ function IceSim(pl){
 const V=pl.Vec2;
 const C={
   WARM:6, WALLX:44, START:16, POP:30, LIFE:60, DT:1/60, THINK:2,
-  NI:29, NH:14, NO:11, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
+  NI:36, NH:16, NO:18, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
   DOOR:1.35, FIRE:0.8, HEAT:0.25, COLD:0.05, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
 };
 const GROUND=1, BODY=2;
 // ================= الجسم (واقف ووجهه لليمين، الأصل = بين القدمين على الأرض) =================
 // أجزاء: [اسم، نوع، عرض/نص قطر، طول، x، y، كثافة]
 const PARTS=[
-  ['torso','box',0.32,0.62,0,1.22,1],
+  ['torso','box',0.32,0.40,0,1.33,1],     // الصدر
+  ['pelvis','box',0.30,0.24,0,1.03,1],    // الحوض
   ['head','head',0.12,0.10,0,1.56,1],     // الرگبة + الراس جسم واحد
-  ['uarmL','box',0.08,0.30,0,1.33,1],['farmL','box',0.07,0.30,0,1.04,1],
-  ['uarmR','box',0.08,0.30,0,1.33,1],['farmR','box',0.07,0.30,0,1.04,1],
-  ['thighL','box',0.13,0.44,0,0.72,1],['shinL','box',0.10,0.42,0,0.29,1],['footL','box',0.24,0.06,0.05,0.03,1],
-  ['thighR','box',0.13,0.44,0,0.72,1],['shinR','box',0.10,0.42,0,0.29,1],['footR','box',0.24,0.06,0.05,0.03,1],
+  ['uarmL','box',0.08,0.30,0,1.33,1],['farmL','box',0.07,0.26,0,1.05,1],['handL','box',0.06,0.10,0,0.87,1],['fingL','box',0.05,0.08,0,0.78,1],
+  ['uarmR','box',0.08,0.30,0,1.33,1],['farmR','box',0.07,0.26,0,1.05,1],['handR','box',0.06,0.10,0,0.87,1],['fingR','box',0.05,0.08,0,0.78,1],
+  ['thighL','box',0.13,0.44,0,0.72,1],['shinL','box',0.10,0.42,0,0.29,1],['footL','box',0.18,0.06,0.02,0.03,1],['toeL','box',0.07,0.05,0.145,0.025,1],
+  ['thighR','box',0.13,0.44,0,0.72,1],['shinR','box',0.10,0.42,0,0.29,1],['footR','box',0.18,0.06,0.02,0.03,1],['toeR','box',0.07,0.05,0.145,0.025,1],
 ];
-// مفاصل: [اسم، أب، ابن، x، y، أقل زاوية، أكثر زاوية، قوة]. الزاوية الموجبة = لگدام (عكس عقارب الساعة)
+// مفاصل: [اسم، أب، ابن، x، y، أقل زاوية، أكثر زاوية، قوة]. الزاوية الموجبة = عكس عقارب الساعة (الإيد والرجل لگدام).
+// الحدود من مدى حركة مفاصل الإنسان. أول 11 نفس الترتيب القديم حتى الأجداد ما ينسون.
 const JOINTS=[
-  ['neck','torso','head',0,1.52,-0.4,0.4,30],
-  ['shoulderL','torso','uarmL',0,1.48,-1.2,3.0,90],['elbowL','uarmL','farmL',0,1.18,0,2.6,50],
-  ['shoulderR','torso','uarmR',0,1.48,-1.2,3.0,90],['elbowR','uarmR','farmR',0,1.18,0,2.6,50],
-  ['hipL','torso','thighL',0,0.94,-0.7,2.2,240],['kneeL','thighL','shinL',0,0.50,-2.5,0,200],['ankleL','shinL','footL',0,0.08,-0.7,0.7,90],
-  ['hipR','torso','thighR',0,0.94,-0.7,2.2,240],['kneeR','thighR','shinR',0,0.50,-2.5,0,200],['ankleR','shinR','footR',0,0.08,-0.7,0.7,90],
+  ['neck','torso','head',0,1.52,-0.87,1.05,30],               // الراس لجوه 50° ولورا 60°
+  ['shoulderL','torso','uarmL',0,1.48,-0.87,3.14,90],['elbowL','uarmL','farmL',0,1.18,0,2.53,50],  // الچتف لگدام 180° ولورا 50°، المرفق 145°
+  ['shoulderR','torso','uarmR',0,1.48,-0.87,3.14,90],['elbowR','uarmR','farmR',0,1.18,0,2.53,50],
+  ['hipL','pelvis','thighL',0,0.94,-0.52,2.09,240],['kneeL','thighL','shinL',0,0.50,-2.36,0,200],['ankleL','shinL','footL',0,0.08,-0.87,0.35,90], // الورك 120°/30°، الركبة 135°، الچاحل 50°/20°
+  ['hipR','pelvis','thighR',0,0.94,-0.52,2.09,240],['kneeR','thighR','shinR',0,0.50,-2.36,0,200],['ankleR','shinR','footR',0,0.08,-0.87,0.35,90],
+  ['waist','pelvis','torso',0,1.14,-1.4,0.45,220],            // الظهر ينحني لگدام 80° ولورا 25°
+  ['wristL','farmL','handL',0,0.92,-1.2,1.2,20],['wristR','farmR','handR',0,0.92,-1.2,1.2,20],   // الرسغ 70°
+  ['fingL','handL','fingL',0,0.82,0,1.6,8],['fingR','handR','fingR',0,0.82,0,1.6,8],             // الأصابع تتسكر 90°
+  ['toeL','footL','toeL',0.11,0.02,-0.35,0.9,30],['toeR','footR','toeR',0.11,0.02,-0.35,0.9,30], // أصابع الرجل
 ];
-const TOUCH=['footL','footR','farmL','farmR','head']; // يحس إذا لمسن الأرض
+const NJ=JOINTS.length;
+const TOUCH=[['footL','toeL'],['footR','toeR'],['handL','fingL','farmL'],['handR','fingR','farmR'],['head']]; // يحس إذا لمسن الأرض
 
 let world=null, S=null;
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
@@ -77,8 +84,9 @@ function makeAgent(brain,id){
 function senses(a){
   const d=a.dir, t=a.b.torso, inp=new Array(C.NI);
   for(let i=0;i<11;i++) inp[i]=d*a.j[i].jt.getJointAngle()/2;
+  for(let i=11;i<NJ;i++) inp[18+i]=d*a.j[i].jt.getJointAngle()/2; // المفاصل الجديدة بآخر الحواس (29..35)
   const v=t.getLinearVelocity();
-  inp[11]=d*t.getAngle(); inp[12]=d*t.getAngularVelocity()/5; inp[13]=d*v.x/3; inp[14]=v.y/3; inp[15]=t.getPosition().y-1.2;
+  inp[11]=d*t.getAngle(); inp[12]=d*t.getAngularVelocity()/5; inp[13]=d*v.x/3; inp[14]=v.y/3; inp[15]=t.getPosition().y-1.31;
   for(let i=0;i<5;i++) inp[16+i]=a.touch[i]?1:-1;
   const x=t.getPosition().x;
   inp[21]=cold(x); inp[22]=a.hp; inp[23]=Math.abs(x)<C.WARM?1:0;
@@ -88,13 +96,13 @@ function senses(a){
   return inp;
 }
 const touching=b=>{for(let e=b.getContactList();e;e=e.next)if(e.contact.isTouching())return true;return false};
-const SKIN=['torso','head','uarmL','farmL','uarmR','farmR','thighL','shinL','thighR','shinR']; // كل شي عدا القدمين
+const SKIN=PARTS.map(p=>p[0]).filter(n=>!/^(foot|toe)/.test(n)); // كل شي عدا القدمين وأصابعهن
 function readTouch(a){
   a.touch=[0,0,0,0,0];
-  for(let i=0;i<5;i++) if(touching(a.b[TOUCH[i]])) a.touch[i]=1;
+  for(let i=0;i<5;i++) if(TOUCH[i].some(n=>touching(a.b[n]))) a.touch[i]=1;
   // الجلد اللي يلمس الثلج يبرد. القدم بس جلدها سميك
   let bare=0, sit=0;
-  for(const n of SKIN){const b=a.b[n];if(touching(b)){if(Math.abs(b.getPosition().x)>=C.WARM)bare++;if(n==='torso'||n.startsWith('thigh'))sit=1}}
+  for(const n of SKIN){const b=a.b[n];if(touching(b)){if(Math.abs(b.getPosition().x)>=C.WARM)bare++;if(n==='torso'||n==='pelvis'||n.startsWith('thigh'))sit=1}}
   a.bare=bare;
   return sit;
 }
@@ -102,7 +110,7 @@ function stepAgent(a,doThink,keep){
   if(!a.alive) return;
   const torso=readTouch(a);
   if(doThink){a.inp=senses(a);a.out=think(a.brain,a.inp,keep)}
-  for(let i=0;i<11;i++){
+  for(let i=0;i<NJ;i++){
     const J=a.j[i], o=a.out[i], tgt=a.dir*(o>0?o*J.hi:-o*J.lo); // 0 = الوقفة الطبيعية
     const sp=Math.max(-7,Math.min(7,8*(tgt-J.jt.getJointAngle())));
     J.jt.setMotorSpeed(sp);
@@ -137,15 +145,23 @@ function style(a){
 }
 
 // عقل من عالم v0.5 الأول (26 حاسة) ← هسه (29): الحواس الجديدة تبدي بأوزان صغيرة
-function upgrade(b,oldNI){
-  if(b.length===NW) return b.slice();
-  const out=[]; let k=0;
-  for(let j=0;j<C.NH;j++){out.push(b[k++]);for(let i=0;i<oldNI;i++)out.push(b[k++]);for(let i=oldNI;i<C.NI;i++)out.push(gauss()*0.1)}
-  while(k<b.length) out.push(b[k++]);
+function upgrade(b,oldNI,oldNH){
+  oldNH=oldNH||14;
+  const oldNO=(b.length-(oldNI+1)*oldNH)/(oldNH+1);
+  if(oldNI===C.NI&&oldNH===C.NH&&oldNO===C.NO) return b.slice();
+  const out=[]; let k=0, sm=()=>gauss()*0.05;
+  for(let j=0;j<C.NH;j++){
+    if(j<oldNH){out.push(b[k++]);for(let i=0;i<oldNI;i++)out.push(b[k++]);}else{out.push(sm());for(let i=0;i<oldNI;i++)out.push(sm());}
+    for(let i=oldNI;i<C.NI;i++)out.push(sm());
+  }
+  for(let j=0;j<C.NO;j++){
+    if(j<oldNO){out.push(b[k++]);for(let i=0;i<oldNH;i++)out.push(b[k++]);}else{out.push(0);for(let i=0;i<oldNH;i++)out.push(sm());}
+    for(let i=oldNH;i<C.NH;i++)out.push(sm());
+  }
   return out;
 }
 function newWorld(ancestors){
-  S={v:6,gen:1,t:0,hist:[],firsts:{},log:[]};
+  S={v:7,gen:1,t:0,hist:[],firsts:{},log:[]};
   if(ancestors&&ancestors.length){
     const A=ancestors.map(b=>upgrade(b,26)), P=A.slice(0,C.POP);
     while(P.length<C.POP) P.push(A[P.length%A.length].map(w=>Math.random()<C.MRATE?w+gauss()*C.MSIZE:w));
@@ -201,7 +217,7 @@ function step(){
   return false;
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
-function importState(o){if(!o||o.v!==6||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
+function importState(o){if(!o||o.v!==7||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
 return {heat,headH,C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},get world(){return world}};
 }
 root.IceSim=IceSim;
