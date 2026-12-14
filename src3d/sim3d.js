@@ -7,7 +7,7 @@ const C={
   POP:30, DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:1.5, BARE:0.006, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015,
+  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015,
   OSC:1.2, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
@@ -72,7 +72,7 @@ function cold(X){if(STAND())return 0.2;const d=X-S.storm;return d<=0?1:Math.min(
 function newAgent(brain,id){
   return {id,sex:sexes[id],brain,w:Float64Array.from(brain.slice(0,C.NW)),hp:1,alive:true,age:0,best:0,
     inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,
-    moveT:0,airT:0,handT:0,sitT:0,headSum:0,x0:0,lastX:0,impMax:0,lives:[]};
+    moveT:0,upT:0,airT:0,handT:0,sitT:0,headSum:0,x0:0,lastX:0,impMax:0,lives:[]};
 }
 function resetLife(){
   mj.mj_resetData(model,data); S.t=0; S.storm=STAND()?-1e6:-C.STORMGAP; S.tick=0; setGravity();
@@ -135,7 +135,7 @@ function step(){
     // العضلات تتعب: شغل (قوة × سرعة) + مسكة (العضلة المشدودة تصرف حتى لو ما تتحرك)
     let pw=0,hold=0; for(let u=P.u0;u<P.u0+C.NO;u++){pw+=Math.abs(w.af[u]*w.av[u]);hold+=w.ctrl[u]*w.ctrl[u]}
     a.hp-=(C.EFFORT*pw+C.HOLD*hold/C.NO*10)*dt;
-    a.age+=dt; a.best=Math.max(a.best,X);
+    a.age+=dt; a.best=Math.max(a.best,X); if(hz>1.2) a.upT+=dt; // وقت الوكفة (الراس أعلى من 120 سم)
     const vx=w.qvel[P.rd];
     if(Math.abs(vx)>0.15){a.moveT+=dt;a.headSum+=hz*dt;if(hands)a.handT+=dt;if(sit)a.sitT+=dt;if(feet<1&&!bare)a.airT+=dt}
     if(a.hp<=0){a.hp=0;a.alive=false}
@@ -169,10 +169,13 @@ function endGen(){
   const bestD=Math.max(...P.map(a=>a.best)), movers=P.filter(a=>style(a)!=='still');
   const up=movers.length?movers.reduce((s,a)=>s+headH(a),0)/movers.length:0;
   const avgLife=P.reduce((s,a)=>s+fitness(a),0)/n, vTop=Math.max(...P.map(a=>a.age>0?a.best/a.age:0));
-  S.hist.push({g:gravity()/9.81,r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
+  const upTop=Math.max(...P.map(a=>a.upT)), upAvg=P.reduce((x,a)=>x+a.upT,0)/n;
+  S.hist.push({upTop,upAvg,g:gravity()/9.81,r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
   if(S.hist.length>400) S.hist.shift();
   const F=S.firsts;
   if(!F.stand&&sorted[0].lives.length&&fitness(sorted[0])>20){F.stand=S.gen;say('🧍 أول واحد صار يعيش أكثر من 20 ثانية بالمعدل',true)}
+  if(!F.up5&&upTop>5){F.up5=S.gen;say(`🧍 أول واحد وكف ${upTop.toFixed(0)} ثواني!`,true)}
+  if(!F.up30&&upTop>30){F.up30=S.gen;say('🧍‍♂️ أول واحد بقى واكف أكثر من 30 ثانية',true)}
   if(!F.move&&bestD>3){F.move=S.gen;say(`💡 أول واحد تحرك أكثر من 3 متر (${SN[style(P.find(a=>a.best===bestD))]})`,true)}
   if(!F.surv&&surv>0){F.surv=S.gen;say('🌬️ أول واحد نجا من العاصفة لآخر عمره!',true)}
   if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
