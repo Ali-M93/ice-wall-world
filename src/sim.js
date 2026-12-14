@@ -291,26 +291,24 @@ function endGen(){
   if(!RUN()&&!F.half&&reached>=n/2){F.half=S.gen;say('🧭 نصهم صاروا يوصلون للدافي',true)}
   if(!RUN()&&!F.most&&reached>=n*0.9){F.most=S.gen;say('🏆 تقريباً كلهم يوصلون. تعلموا يمشون!',true)}
   // العالم يصعب إذا نصهم نجحوا، ويرجع يسهل شوية إذا علگوا هواية
-  if(reached>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.1).toFixed(2));S.hard=0;say(RUN()?`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} متر/ثانية (المستوى ${Math.round(S.level*10)} من 10)`:`🧱 العالم صعب شوية: الباب نزل لـ ${Math.round(doorH()*100)} سم والنار صار عرضها ${Math.round(fireW()*200)} سم (المستوى ${Math.round(S.level*10)} من 10)`,true)}
-  else if(reached<n*0.05&&S.level>0){if(++S.hard>=10){S.level=Math.max(0,+(S.level-0.1).toFixed(2));S.hard=0;say(`↩️ علگوا هواية، فالعالم رجع أسهل شوية (المستوى ${Math.round(S.level*10)} من 10)`)}}
+  const stp=RUN()?0.05:0.1; if(reached>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+stp).toFixed(2));S.hard=0;say(RUN()?`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} متر/ثانية (المستوى ${Math.round(S.level*20)} من 20)`:`🧱 العالم صعب شوية: الباب نزل لـ ${Math.round(doorH()*100)} سم والنار صار عرضها ${Math.round(fireW()*200)} سم (المستوى ${Math.round(S.level*10)} من 10)`,true)}
+  else if(reached<n*0.05&&S.level>0){if(++S.hard>=10){S.level=Math.max(0,+(S.level-stp).toFixed(2));S.hard=0;say(`↩️ علگوا هواية، فالعالم رجع أسهل شوية (المستوى ${Math.round(S.level*10)} من 10)`)}}
   else S.hard=0;
   // نسجّل طريقة البطل إذا ثبتت 3 أجيال ورا بعض
   if(champStyle===S.prevStyle) S.styleRun=(S.styleRun||0)+1; else S.styleRun=1;
   S.prevStyle=champStyle;
   if(champStyle!=='still'&&S.styleRun===3&&champStyle!==S.lastStyle){say(S.lastStyle?`🔄 البطل غيّر طريقته: صار يمشي ${SN[champStyle]}`:`🚶 البطل صار يمشي ${SN[champStyle]}`,true);S.lastStyle=champStyle}
   if(S.gen%10===0) say(RUN()?`${reached} من ${n} نجوا من العاصفة. أبعد واحد ${bestD.toFixed(1)} متر`:`${reached} من ${n} وصلوا. أبعد واحد مشى ${bestD.toFixed(1)} متر`);
-  // ===== أزواج (فكرة علي): ذكر وأنثى، والطفل عقله نص من الأب ونص من الأم =====
-  // ماكو أحد يختار: الأكثر عمراً من الذكور يتزوج الأكثر عمراً من الإناث، وهكذا.
-  // الزوج اللي عاش أطول يجيب أطفال أكثر، واللي مات بسرعة ما يجيب. الكبار (أطول 2 ذكور و2 إناث) يعيشون جيل ثاني.
-  const M=P.filter(a=>a.id%2===0).sort((p,q)=>fitness(q)-fitness(p)), Fm=P.filter(a=>a.id%2===1).sort((p,q)=>fitness(q)-fitness(p));
-  const nc=Math.min(M.length,Fm.length), pairs=[]; for(let k=0;k<nc;k++) pairs.push([M[k],Fm[k]]);
-  pairs.sort((x,y)=>fitness(y[0])+fitness(y[1])-fitness(x[0])-fitness(x[1]));
-  const NB=Math.min(C.PAIRS,pairs.length), wt=pairs.slice(0,NB).map((_,k)=>NB-k), wsum=wt.reduce((x,y)=>x+y,0);
-  const pick=()=>{let r=Math.random()*wsum;for(let k=0;k<NB;k++){r-=wt[k];if(r<=0)return pairs[k]}return pairs[0]};
-  const next=new Array(n), kids={};
-  for(let k=0;k<C.ELDERS;k++){next[2*k]=M[k].brain.slice();next[2*k+1]=Fm[k].brain.slice()}
-  for(let i=2*C.ELDERS;i<n;i++){const [f,m]=pick();next[i]=child(f.brain,m.brain);kids[f.id]=(kids[f.id]||0)+1}
-  S.lastPairs=pairs.slice(0,NB).map(([f,m])=>({f:f.id,m:m.id,kids:kids[f.id]||0}));
+  // ===== فكرة علي: أفضل 15 (بطول العمر) يعيشون، والـ15 الأفشل ينشالون، وكل واحد من الأفضل يصير اثنين =====
+  // هو نفسه يعيش جيل ثاني بنفس عقله (فما ينسون)، وطفل من أب وأم من بين الأفضل (عقله نص من هذا ونص من هذا، وبيه طفرات صغيرة).
+  // كل جسم يبقى بنفس جنسه (المكان الزوجي ذكر والفردي أنثى).
+  const top=sorted.slice(0,Math.floor(n/2)), next=new Array(n), free={m:[],f:[]};
+  const topM=top.filter(a=>a.id%2===0), topF=top.filter(a=>a.id%2===1);
+  for(let i=0;i<n;i++) free[i%2?'f':'m'].push(i);
+  for(const a of top){const sx=a.id%2?'f':'m';next[free[sx].shift()]=a.brain.slice()}
+  const rest=[...free.m,...free.f].sort((x,y)=>x-y), dads=topM.length?topM:top, moms=topF.length?topF:top;
+  rest.forEach((slot,k)=>{const d=dads[k%dads.length], m=moms[(k+Math.floor(k/dads.length))%moms.length];next[slot]=child(d.brain,m.brain)});
+  S.lastPairs={m:topM.length,f:topF.length};
   S.gen++; spawnGen(next); S.chartDirty=true;
   return true;
 }
