@@ -6,8 +6,8 @@ function IceSim(pl){
 const V=pl.Vec2;
 const C={
   WARM:6, WALLX:44, START:16, POP:30, LIFE:60, DT:1/60, THINK:2,
-  NI:26, NH:14, NO:11, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
-  COLD:0.05, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025
+  NI:29, NH:14, NO:11, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
+  DOOR:1.35, FIRE:0.8, HEAT:0.25, COLD:0.05, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
 };
 const GROUND=1, BODY=2;
 // ================= الجسم (واقف ووجهه لليمين، الأصل = بين القدمين على الأرض) =================
@@ -41,6 +41,8 @@ function think(w,inp,keep){
   if(keep) keep.h=h;
   return o;
 }
+// النار بالنص: حارة كلش عليها، وتدفي شوية حواليها
+function heat(x){const ax=Math.abs(x);if(ax<C.FIRE)return 1;if(ax<C.FIRE+1.2)return 0.5*(1-(ax-C.FIRE)/1.2);return 0}
 function cold(x){const ax=Math.abs(x);if(ax<C.WARM)return 0;return Math.min(1,0.35+0.65*(ax-C.WARM)/(C.WALLX-C.WARM))}
 
 function buildWorld(){
@@ -51,11 +53,13 @@ function buildWorld(){
   fx(sn,0.5,-C.WARM-sn,-0.5,0.35); fx(sn,0.5,C.WARM+sn,-0.5,0.35);   // ثلج يزلگ
   fx(C.WARM,0.5,0,-0.5,1.0);                                          // أرض دافية
   fx(0.5,4,-C.WALLX-0.5,4,0.3); fx(0.5,4,C.WALLX+0.5,4,0.3);         // جدار الثلج
+  // جدار بكل جهة من الدافي، بيه باب واحد واطي من تحت
+  const dh=(6-C.DOOR)/2; fx(0.15,dh,-C.WARM,C.DOOR+dh,0.3); fx(0.15,dh,C.WARM,C.DOOR+dh,0.3);
 }
 function makeAgent(brain,id){
   const dir=Math.random()<0.5?1:-1, x0=-dir*(C.START+(Math.random()*2-1)*1.5);
   const a={id,brain,dir,x0,b:{},j:[],hp:1,alive:true,age:0,reached:false,best:0,out:new Array(C.NO).fill(0),inp:null,
-    touch:[0,0,0,0,0],bare:0,handT:0,footT:0,torsoT:0,moveT:0,lane:id};
+    touch:[0,0,0,0,0],bare:0,headSum:0,handT:0,footT:0,torsoT:0,moveT:0,lane:id};
   for(const [n,t,w,h,x,y] of PARTS){
     const b=world.createBody({type:'dynamic',position:V(x0+dir*x,y),angularDamping:0.1});
     const f={density:C.DENS,friction:1,filterCategoryBits:BODY,filterMaskBits:GROUND};
@@ -79,6 +83,8 @@ function senses(a){
   const x=t.getPosition().x;
   inp[21]=cold(x); inp[22]=a.hp; inp[23]=Math.abs(x)<C.WARM?1:0;
   inp[24]=Math.sin(S.t*C.OSC*6.283); inp[25]=Math.cos(S.t*C.OSC*6.283);
+  // الجلد يحس الحرارة هنا، وشلون تتغير الحرارة والبرد لگدام
+  inp[26]=heat(x); inp[27]=(heat(x+d)-heat(x))*2; inp[28]=(cold(x+d)-cold(x))*5;
   return inp;
 }
 const touching=b=>{for(let e=b.getContactList();e;e=e.next)if(e.contact.isTouching())return true;return false};
@@ -102,16 +108,25 @@ function stepAgent(a,doThink,keep){
     J.jt.setMotorSpeed(sp);
   }
   const t=a.b.torso, x=t.getPosition().x, dt=C.DT;
-  if(Math.abs(x)<C.WARM){a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
-  else a.hp-=C.COLD*cold(x)*dt;
+  const hx=heat(x);
+  if(hx>0) a.hp-=C.HEAT*hx*dt;                           // النار تحرگ
+  if(Math.abs(x)<C.WARM){if(hx===0)a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
+  else { // البرد ينزل لتحت: الهوا يم الثلج أبرد، فالراس الواطي يبرد أكثر
+    const hy=a.b.head.getPosition().y, low=Math.max(0,Math.min(1,1-hy/1.7));
+    a.hp-=C.COLD*cold(x)*(1+C.LOWAIR*low)*dt;
+  }
   if(a.touch[4]) a.hp-=C.HEAD*dt;                       // الراس يندگ بالأرض
   a.hp-=C.BARE*a.bare*dt;                               // الجلد على الثلج يبرد
+  // العضلات تتعب: كل شغل (عزم × سرعة المفصل) يصرف من الصحة
+  let pw=0; for(const J of a.j) pw+=Math.abs(J.jt.getMotorTorque(1/dt)*J.jt.getJointSpeed());
+  a.power=pw; a.hp-=C.EFFORT*pw*dt;
   a.age+=dt;
   a.best=Math.max(a.best,a.dir*(x-a.x0));
   const sp=Math.abs(t.getLinearVelocity().x);
-  if(sp>0.15){a.moveT+=dt; if(a.touch[2]||a.touch[3]) a.handT+=dt; if(a.touch[0]||a.touch[1]) a.footT+=dt; if(torso) a.torsoT+=dt}
+  if(sp>0.15){a.moveT+=dt; a.headSum+=a.b.head.getPosition().y*dt; if(a.touch[2]||a.touch[3]) a.handT+=dt; if(a.touch[0]||a.touch[1]) a.footT+=dt; if(torso) a.torsoT+=dt}
   if(a.hp<=0){a.hp=0;a.alive=false;for(const J of a.j){J.jt.setMotorSpeed(0);J.jt.setMaxMotorTorque(J.jt.getMaxMotorTorque()*0.15)}}
 }
+function headH(a){return a.moveT>0?a.headSum/a.moveT:a.b.head.getPosition().y}
 function fitness(a){return a.age+(a.alive?a.hp*5:0)}
 // شلون يمشي: على رجلين، على أربع (مثل القرد)، يزحف، لو ما مشى
 function style(a){
@@ -122,7 +137,7 @@ function style(a){
 }
 
 function newWorld(){
-  S={v:5,gen:1,t:0,hist:[],firsts:{},log:[]};
+  S={v:6,gen:1,t:0,hist:[],firsts:{},log:[]};
   spawnGen(Array.from({length:C.POP},randBrain));
   say('أول جيل: 30 جسم بإيدين ورجلين وراس، على الثلج. عقولهم عشوائية وما يعرفون شي 🧊',true);
 }
@@ -138,7 +153,8 @@ function endGen(){
   const reached=P.filter(a=>a.reached).length, sorted=[...P].sort((p,q)=>fitness(q)-fitness(p));
   const styles={two:0,four:0,crawl:0,still:0}; for(const a of P) styles[style(a)]++;
   const bestD=Math.max(...P.map(a=>a.best)), champStyle=style(sorted[0]);
-  S.hist.push({r:reached/n,d:bestD,st:styles});
+  const movers=P.filter(a=>style(a)!=='still'), up=movers.length?movers.reduce((s,a)=>s+headH(a),0)/movers.length:0;
+  S.hist.push({r:reached/n,d:bestD,st:styles,up});
   if(S.hist.length>400) S.hist.shift();
   const F=S.firsts;
   if(!F.move&&bestD>3){F.move=S.gen;say(`💡 أول واحد تحرك أكثر من 3 متر (${SN[style(P.find(a=>a.best===bestD))]})`,true)}
@@ -170,8 +186,8 @@ function step(){
   return false;
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
-function importState(o){if(!o||o.v!==5||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
-return {C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},get world(){return world}};
+function importState(o){if(!o||o.v!==6||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
+return {heat,headH,C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},get world(){return world}};
 }
 root.IceSim=IceSim;
 if(typeof module!=='undefined') module.exports=IceSim;
