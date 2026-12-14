@@ -7,7 +7,7 @@ const V=pl.Vec2;
 const C={
   WARM:9, OUTER:40, START:15, POP:30, LIFE:60, DT:1/60, THINK:2, TURN:1.5, RAYS:7, RAYLEN:30, YAW:1.4, DOORW:0.09,
   NI:54, NH:16, NO:20, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
-  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.035, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
+  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.022, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
 };
 const GROUND=1, BODY=2;
 // ================= الجسم (واقف ووجهه لليمين، الأصل = بين القدمين على الأرض) =================
