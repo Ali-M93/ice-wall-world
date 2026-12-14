@@ -5,8 +5,8 @@
 function IceSim(pl){
 const V=pl.Vec2;
 const C={
-  WARM:9, OUTER:40, START:15, POP:30, LIFE:60, DT:1/60, THINK:2, TURN:1.5, RAYS:8, RAYLEN:30, DOORW:0.09,
-  NI:54, NH:16, NO:19, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
+  WARM:9, OUTER:40, START:15, POP:30, LIFE:60, DT:1/60, THINK:2, TURN:1.5, RAYS:7, RAYLEN:30, YAW:1.4, DOORW:0.09,
+  NI:54, NH:16, NO:20, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
   DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.035, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
 };
 const GROUND=1, BODY=2;
@@ -74,10 +74,12 @@ function obstacleAhead(a,sg){
   }
   return best;
 }
-// العيون: 8 عيون تدور ويا الجسم. كل عين تشوف شگد قريب الأخضر (أو الباب المفتوح)، وشگد قريب الجدار
+// العينين بالراس مثل الإنسان: يشوفن لگدام بس (180°)، 7 خطوط نظر من اليسار لليمين.
+// الراس يلتفت (عضلة 20) لحد 80° يمين ويسار، فحتى يشوف وراه لازم يلتفت أو يلف جسمه.
+// كل خط نظر يشوف شگد قريب الأخضر (أو الباب المفتوح)، وشگد قريب الجدار.
 function look(a,inp,base){
   for(let k=0;k<C.RAYS;k++){
-    const ang=a.H+k*Math.PI*2/C.RAYS, ux=Math.cos(ang), uy=Math.sin(ang); let land=0, wall=0;
+    const ang=a.H+a.yaw+(k/(C.RAYS-1)-0.5)*Math.PI, ux=Math.cos(ang), uy=Math.sin(ang); let land=0, wall=0;
     const h1=lvl()>0?hitCircle(a.X,a.Y,ux,uy,C.WARM):null, inside=Math.hypot(a.X,a.Y)<C.WARM;
     let tRing=null; if(h1) for(const t of h1) if(t>0.02){tRing=t;break}
     if(tRing!==null&&tRing<=C.RAYLEN&&!inDoor(Math.atan2(a.Y+uy*tRing,a.X+ux*tRing))) wall=1-tRing/C.RAYLEN;
@@ -91,10 +93,10 @@ function makeAgent(brain,id){
   // كل جسم عنده عالم فيزياء صغير إله (المشي بمستوى جسمه)، وموقعه بالعالم الدائري X,Y واتجاهه H
   const world=new pl.World({gravity:V(0,-10)}), dir=1, x0=0;
   // يبدون بمكان عشوائي. الاتجاه: بالمستوى 0 تقريباً للنص (±30°)، وكل ما يصعب يصير أعشوائي لحد ما يصير أي اتجاه
-  const th=Math.random()*6.283, r0=C.START+(Math.random()*2-1);
+  const th=Math.random()*6.283, r0=S.startR;
   const a={id,brain,dir,x0,world,b:{},j:[],hp:1,alive:true,age:0,reached:false,best:0,out:new Array(C.NO).fill(0),inp:null,
     touch:[0,0,0,0,0],bare:0,headSum:0,handT:0,footT:0,torsoT:0,moveT:0,lane:id,
-    X:Math.cos(th)*r0,Y:Math.sin(th)*r0,H:th+Math.PI+(Math.random()*2-1)*(0.5+lvl()*Math.PI),r0,fr:0.35,lastX:0,turn:0};
+    X:Math.cos(th)*r0,Y:Math.sin(th)*r0,H:th+Math.PI+S.startOff,r0,fr:0.35,lastX:0,turn:0,yaw:0};
   const g=world.createBody(); g.createFixture(pl.Box(500,0.5,V(0,-0.5),0),{friction:1,filterCategoryBits:GROUND,filterMaskBits:0xFFFF});
   world.on('pre-solve',c=>c.setFriction(a.fr)); // الثلج يزلگ، الدافي لا
   // الجدار اللي گدامه واللي وراه: جسم ثابت يتحرك ويا وين يباوع
@@ -126,7 +128,8 @@ function senses(a){
   inp[24]=Math.sin(S.t*C.OSC*6.283); inp[25]=Math.cos(S.t*C.OSC*6.283);
   // الجلد يحس الحرارة هنا، وشلون تتغير الحرارة والبرد لگدام ويمين/يسار
   inp[26]=heat(X,Y); inp[27]=(heat(X+fx,Y+fy)-heat(X,Y))*2; inp[28]=(cold(X+fx,Y+fy)-cold(X,Y))*5;
-  look(a,inp,36);                                                   // 36..51: العيون
+  look(a,inp,36);                                                   // 36..49: العينين (7 أخضر + 7 جدار)
+  inp[50]=a.yaw/C.YAW; inp[51]=0;                                    // 50: وين ملتفت راسه
   inp[52]=(cold(X-fy,Y+fx)-cold(X+fy,Y-fx))*5; inp[53]=(heat(X-fy,Y+fx)-heat(X+fy,Y-fx))*2;
   return inp;
 }
@@ -164,6 +167,7 @@ function stepAgent(a,doThink,keep){
   // يتحرك بالعالم الدائري بقد ما تحرك جسمه لگدام/لورا، ويلف إذا رجله على الأرض (عضلة اللف بالورك)
   const dx=x-a.lastX; a.lastX=x;
   if(a.touch[0]||a.touch[1]){const tr=a.out[18]*C.TURN*dt;a.H+=tr;a.turn+=Math.abs(tr)}
+  a.yaw+=Math.max(-3*dt,Math.min(3*dt,a.out[19]*C.YAW-a.yaw)); // الراس يلتفت (مو أسرع من 3 راديان/ثانية)
   let nX=a.X+Math.cos(a.H)*dx, nY=a.Y+Math.sin(a.H)*dx;
   const r1=Math.hypot(a.X,a.Y), r2=Math.hypot(nX,nY);
   // ما يعبر الجدار إلا من الباب (احتياط، الجدار الفيزيائي گدامه يوكفه)
@@ -218,7 +222,7 @@ function upgrade(b,oldNI,oldNH){
   return out;
 }
 function newWorld(ancestors){
-  S={v:8,gen:1,t:0,hist:[],firsts:{},log:[],level:+((typeof process!=='undefined'&&process.env.LEVEL)||0),hard:0};
+  S={v:9,gen:1,t:0,hist:[],firsts:{},log:[],level:+((typeof process!=='undefined'&&process.env.LEVEL)||0),hard:0};
   if(ancestors&&(ancestors.length||ancestors.brains)){
     const A=(ancestors.brains||ancestors).map(b=>upgrade(b,ancestors.ni||26,ancestors.nh||14)), P=A.slice(0,C.POP);
     while(P.length<C.POP) P.push(A[P.length%A.length].map(w=>Math.random()<C.MRATE?w+gauss()*C.MSIZE:w));
@@ -230,7 +234,9 @@ function newWorld(ancestors){
   }
 }
 function spawnGen(brains){
-  S.t=0; S.doorA=Math.random()*6.283; // الباب بمكان جديد كل جيل، فلازم يدورون عليه بعيونهم
+  S.t=0; S.doorA=Math.random()*6.283;
+  // كل الجيل يبدي بنفس البعد ونفس الميلان عن النص (بس كل واحد من جهة)، حتى المقارنة بيناتهم عادلة وما يلعب الحظ
+  S.startR=C.START+(Math.random()*2-1); S.startOff=(Math.random()*2-1)*(0.5+lvl()*Math.PI); // الباب بمكان جديد كل جيل، فلازم يدورون عليه بعيونهم
   S.pop=brains.map((b,i)=>makeAgent(b,i));
   if(S.gen>1) S.pop[0].champ=true;
 }
@@ -278,7 +284,7 @@ function step(){
   return false;
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
-function importState(o){if(!o||o.v!==8||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
+function importState(o){if(!o||o.v!==9||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
 return {doorH,fireW,heat,headH,C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},doorHalf};
 }
 root.IceSim=IceSim;
