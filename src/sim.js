@@ -6,8 +6,8 @@ function IceSim(pl){
 const V=pl.Vec2;
 const C={
   WARM:9, OUTER:40, START:15, POP:30, LIFE:60, DT:1/60, THINK:2, TURN:1.5, RAYS:7, RAYLEN:30, YAW:1.4, DOORW:0.09,
-  NI:54, NH:16, NO:20, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
-  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.022, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025, STORM:0.5, VMAX:2.5, STORMGAP:3, RUNLIFE:40, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
+  NI:54, NH:16, NO:20, ELITE:6, POOL:14, MRATE:0.05, MSIZE:0.2, PAIRS:8, ELDERS:2,
+  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.022, HEAD:0.027, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.006, STORM:0.5, VMAX:2.5, STORMGAP:3, RUNLIFE:40, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
 };
 const GROUND=1, BODY=2;
 // ================= الجسم (واقف ووجهه لليمين، الأصل = بين القدمين على الأرض) =================
@@ -228,6 +228,16 @@ function style(a){
 }
 
 // عقل من عالم v0.5 الأول (26 حاسة) ← هسه (29): الحواس الجديدة تبدي بأوزان صغيرة
+// الطفل: كل عصبون بالعقل (وصلاته الداخلة والطالعة) ياخذه كامل من الأب لو من الأم، حتى ما تتخربط المهارة.
+// وشوية طفرات صغيرة.
+function child(fa,mo){
+  const NI=C.NI,NH=C.NH,NO=C.NO;
+  const o=new Array(NW), from=[]; let k=0;
+  for(let j=0;j<NH;j++){const p=Math.random()<0.5?fa:mo;from.push(p);for(let i=0;i<=NI;i++,k++)o[k]=p[k]}
+  for(let j=0;j<NO;j++){o[k]=(Math.random()<0.5?fa:mo)[k];k++;for(let i=0;i<NH;i++,k++)o[k]=from[i][k]}
+  for(let i=0;i<NW;i++) if(Math.random()<C.MRATE) o[i]+=gauss()*C.MSIZE;
+  return o;
+}
 function upgrade(b,oldNI,oldNH){
   oldNH=oldNH||14;
   const oldNO=(b.length-(oldNI+1)*oldNH)/(oldNH+1);
@@ -289,12 +299,18 @@ function endGen(){
   S.prevStyle=champStyle;
   if(champStyle!=='still'&&S.styleRun===3&&champStyle!==S.lastStyle){say(S.lastStyle?`🔄 البطل غيّر طريقته: صار يمشي ${SN[champStyle]}`:`🚶 البطل صار يمشي ${SN[champStyle]}`,true);S.lastStyle=champStyle}
   if(S.gen%10===0) say(RUN()?`${reached} من ${n} نجوا من العاصفة. أبعد واحد ${bestD.toFixed(1)} متر`:`${reached} من ${n} وصلوا. أبعد واحد مشى ${bestD.toFixed(1)} متر`);
-  const elite=sorted.slice(0,C.ELITE), pool=sorted.slice(0,C.POOL), next=elite.map(a=>a.brain.slice());
-  while(next.length<C.POP){
-    const p1=pool[Math.floor(Math.random()*pool.length)].brain, p2=pool[Math.floor(Math.random()*pool.length)].brain;
-    const cut=Math.random()<0.5?-1:Math.floor(Math.random()*NW);
-    next.push(p1.map((w,i)=>{let v=(cut>=0&&i>cut)?p2[i]:w;if(Math.random()<C.MRATE)v+=gauss()*C.MSIZE;return v}));
-  }
+  // ===== أزواج (فكرة علي): ذكر وأنثى، والطفل عقله نص من الأب ونص من الأم =====
+  // ماكو أحد يختار: الأكثر عمراً من الذكور يتزوج الأكثر عمراً من الإناث، وهكذا.
+  // الزوج اللي عاش أطول يجيب أطفال أكثر، واللي مات بسرعة ما يجيب. الكبار (أطول 2 ذكور و2 إناث) يعيشون جيل ثاني.
+  const M=P.filter(a=>a.id%2===0).sort((p,q)=>fitness(q)-fitness(p)), Fm=P.filter(a=>a.id%2===1).sort((p,q)=>fitness(q)-fitness(p));
+  const nc=Math.min(M.length,Fm.length), pairs=[]; for(let k=0;k<nc;k++) pairs.push([M[k],Fm[k]]);
+  pairs.sort((x,y)=>fitness(y[0])+fitness(y[1])-fitness(x[0])-fitness(x[1]));
+  const NB=Math.min(C.PAIRS,pairs.length), wt=pairs.slice(0,NB).map((_,k)=>NB-k), wsum=wt.reduce((x,y)=>x+y,0);
+  const pick=()=>{let r=Math.random()*wsum;for(let k=0;k<NB;k++){r-=wt[k];if(r<=0)return pairs[k]}return pairs[0]};
+  const next=new Array(n), kids={};
+  for(let k=0;k<C.ELDERS;k++){next[2*k]=M[k].brain.slice();next[2*k+1]=Fm[k].brain.slice()}
+  for(let i=2*C.ELDERS;i<n;i++){const [f,m]=pick();next[i]=child(f.brain,m.brain);kids[f.id]=(kids[f.id]||0)+1}
+  S.lastPairs=pairs.slice(0,NB).map(([f,m])=>({f:f.id,m:m.id,kids:kids[f.id]||0}));
   S.gen++; spawnGen(next); S.chartDirty=true;
   return true;
 }
