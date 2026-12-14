@@ -107,7 +107,13 @@ function obstacleAhead(a,sg){
 // الراس يلتفت (عضلة 20) لحد 80° يمين ويسار، فحتى يشوف وراه لازم يلتفت أو يلف جسمه.
 // كل خط نظر يشوف شگد قريب الأخضر (أو الباب المفتوح)، وشگد قريب الجدار.
 function look(a,inp,base){
-  if(RUN()){for(let k=0;k<2*C.RAYS;k++)inp[base+k]=0;return}
+  // العين تشوف بس إذا الراس متجه لگدام تقريباً: إذا رفع راسه للسما (أو نزله هواية) ما يشوف شي (خلل لاحظه علي)
+  const vis=Math.max(0,Math.min(1,1.6-1.6*Math.abs(a.b.head.getAngle())));
+  if(RUN()){ // بالمضمار: العين تشوف العاصفة إذا لف راسه أو جسمه لوراه
+    for(let k=0;k<C.RAYS;k++){const ang=a.H+a.yaw+(k/(C.RAYS-1)-0.5)*Math.PI, ux=Math.cos(ang); let w=0;
+      if(ux<-0.05){const t=(a.X-S.storm)/(-ux); if(t>=0&&t<=C.RAYLEN) w=1-t/C.RAYLEN}
+      inp[base+k]=0; inp[base+C.RAYS+k]=w*vis}
+    return}
   for(let k=0;k<C.RAYS;k++){
     const ang=a.H+a.yaw+(k/(C.RAYS-1)-0.5)*Math.PI, ux=Math.cos(ang), uy=Math.sin(ang); let land=0, wall=0;
     const h1=lvl()>0?hitCircle(a.X,a.Y,ux,uy,C.WARM):null, inside=Math.hypot(a.X,a.Y)<C.WARM;
@@ -116,7 +122,7 @@ function look(a,inp,base){
     else if(inside) land=1;
     else { const h=hitCircle(a.X,a.Y,ux,uy,C.WARM); if(h&&h[0]>0&&h[0]<=C.RAYLEN) land=1-h[0]/C.RAYLEN; }
     if(!wall){const ho=hitCircle(a.X,a.Y,ux,uy,C.OUTER);if(ho&&ho[1]<=C.RAYLEN&&!(land>0))wall=1-ho[1]/C.RAYLEN}
-    inp[base+k]=land; inp[base+C.RAYS+k]=wall;
+    inp[base+k]=land*vis; inp[base+C.RAYS+k]=wall*vis;
   }
 }
 function makeAgent(brain,id){
