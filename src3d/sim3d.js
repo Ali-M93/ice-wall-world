@@ -1,0 +1,199 @@
+// أرض الثلج 3D: نفس الفكرة، بس فيزياء حقيقية (MuJoCo). نبرمج الجسم والعالم بس، والسلوك يتعلمونه بالتطور.
+// الهدف الوحيد يعيشون. التقييم = معدل عمرهم بالأرواح الثلاث.
+(function(root){
+function IceSim3D(mj,B){
+const env=k=>(typeof process!=='undefined'&&process.env&&process.env[k]);
+const C={
+  POP:30, DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
+  NH:24, MRATE:0.05, MSIZE:0.2,
+  STORM:0.5, STORMGAP:3, VMAX:2.5,
+  COLD:0.022, LOWAIR:1.5, BARE:0.006, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015,
+  OSC:1.2, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
+};
+let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
+// ================= بناء العالم =================
+const sexes=Array.from({length:C.POP},(_,i)=>i%2?'f':'m');
+function build(){
+  const w=B.worldXML(sexes,{dt:C.DT}); meta=w.meta;
+  model=mj.MjModel.from_xml_string(w.xml); data=new mj.MjData(model);
+  const id=(t,n)=>mj.mj_name2id(model,t,n), OBJ=mj.mjtObj;
+  const jq=model.jnt_qposadr, jd=model.jnt_dofadr, sa=model.sensor_adr;
+  A=meta.map((m,i)=>{const p=`a${i}_`;
+    const root=id(OBJ.mjOBJ_JOINT.value,p+'root');
+    const J=m.joints.map(n=>{const j=id(OBJ.mjOBJ_JOINT.value,p+n);return {q:jq[j],d:jd[j],lo:model.jnt_range[2*j],hi:model.jnt_range[2*j+1]}});
+    const u0=id(OBJ.mjOBJ_ACTUATOR.value,p+m.joints[0]+'+');
+    const T=m.parts.map(n=>sa[id(OBJ.mjOBJ_SENSOR.value,p+n+'_t')]);
+    const bd=n=>id(OBJ.mjOBJ_BODY.value,p+n);
+    return {rq:jq[root],rd:jd[root],J,u0,T,pelvis:bd('pelvis'),chest:bd('chest'),head:bd('head'),mass:model.body_subtreemass[bd('pelvis')],parts:m.parts};
+  });
+  C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NO=2*C.NJ;
+  C.NI=2*C.NJ+6+6+2+C.NT+8; // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
+  C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
+  // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
+  C.SKIN=meta[0].parts.map((n,i)=>/^foot/.test(n)?-1:i).filter(i=>i>=0);
+  C.FEET=meta[0].parts.map((n,i)=>/^foot/.test(n)?i:-1).filter(i=>i>=0);
+  C.HANDS=meta[0].parts.map((n,i)=>/^(hand|farm)/.test(n)?i:-1).filter(i=>i>=0);
+  C.SIT=meta[0].parts.map((n,i)=>/^(pelvis|abd|chest|thigh)/.test(n)?i:-1).filter(i=>i>=0);
+  C.HEADP=meta[0].parts.indexOf('head');
+}
+// ================= العقل =================
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function randBrain(){const b=new Array(C.NW+1);for(let i=0;i<C.NW;i++)b[i]=gauss()*0.15;b[C.NW]=0;return b}
+function think(a){
+  const w=a.w,inp=a.inp,NI=C.NI,NH=C.NH,NO=C.NO,h=a.hid,o=a.out;let k=0;
+  for(let j=0;j<NH;j++){let s=w[k++];for(let i=0;i<NI;i++)s+=w[k++]*inp[i];h[j]=Math.tanh(s)}
+  for(let j=0;j<NO;j++){let s=w[k++];for(let i=0;i<NH;i++)s+=w[k++]*h[i];o[j]=Math.tanh(s)}
+}
+// الألم: كل ما تنزل الصحة، الوصلات اللي كانت شغالة تتغير شوية. القوة والاتجاه بالجين (آخر رقم)، والتعلم ما ينورث.
+function learn(a,pain){
+  if(!C.PAIN||pain<=0) return; const g=a.brain[C.NW]; if(!g) return;
+  const w=a.w,inp=a.inp,h=a.hid,o=a.out,NI=C.NI,NH=C.NH,NO=C.NO,r=-0.02*g*pain;let k=0;
+  for(let j=0;j<NH;j++){k++;const hj=h[j];for(let i=0;i<NI;i++,k++)w[k]=Math.max(-5,Math.min(5,w[k]+r*inp[i]*hj))}
+  for(let j=0;j<NO;j++){k++;const oj=o[j];for(let i=0;i<NH;i++,k++)w[k]=Math.max(-5,Math.min(5,w[k]+r*h[i]*oj))}
+}
+function child(fa,mo){
+  const NI=C.NI,NH=C.NH,NO=C.NO,o=new Array(C.NW+1),from=[];let k=0;
+  for(let j=0;j<NH;j++){const p=Math.random()<0.5?fa:mo;from.push(p);for(let i=0;i<=NI;i++,k++)o[k]=p[k]}
+  for(let j=0;j<NO;j++){o[k]=(Math.random()<0.5?fa:mo)[k];k++;for(let i=0;i<NH;i++,k++)o[k]=from[i][k]}
+  o[C.NW]=(Math.random()<0.5?fa:mo)[C.NW];
+  for(let i=0;i<C.NW;i++) if(Math.random()<C.MRATE) o[i]+=gauss()*C.MSIZE;
+  if(Math.random()<0.3) o[C.NW]+=gauss()*0.3;
+  return o;
+}
+// ================= العالم =================
+const lvl=()=>S?S.level||0:0;
+function stormV(){return 0.1+(C.VMAX-0.1)*Math.pow(lvl(),1.5)}
+function cold(X){const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
+function newAgent(brain,id){
+  return {id,sex:sexes[id],brain,w:Float64Array.from(brain.slice(0,C.NW)),hp:1,alive:true,age:0,best:0,
+    inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,
+    moveT:0,airT:0,handT:0,sitT:0,headSum:0,x0:0,lastX:0,impMax:0,lives:[]};
+}
+function resetLife(){
+  mj.mj_resetData(model,data); S.t=0; S.storm=-C.STORMGAP; S.tick=0;
+  mj.mj_forward(model,data);
+}
+function spawnGen(brains){
+  S.life=0; S.pop=brains.map((b,i)=>newAgent(b,i)); resetLife();
+  if(S.gen>1) S.pop[0].champ=true;
+}
+// ================= الحواس =================
+function senses(a,v){
+  const P=A[a.id], inp=a.inp; let k=0;
+  for(const j of P.J){const q=v.qpos[j.q];inp[k++]=2*(q-j.lo)/(j.hi-j.lo)-1}
+  for(const j of P.J) inp[k++]=Math.max(-1,Math.min(1,v.qvel[j.d]/10));
+  const m=P.chest*9; // اتجاه الصدر: لفوگ وين؟ ولگدام وين؟ (مثل الأذن الداخلية)
+  inp[k++]=v.xmat[m+2];inp[k++]=v.xmat[m+5];inp[k++]=v.xmat[m+8];inp[k++]=v.xmat[m+0];inp[k++]=v.xmat[m+3];inp[k++]=v.xmat[m+6];
+  for(let i=0;i<3;i++) inp[k++]=v.qvel[P.rd+i]/3;           // سرعة الحوض
+  for(let i=3;i<6;i++) inp[k++]=v.qvel[P.rd+i]/5;           // دورانه
+  inp[k++]=v.xpos[P.pelvis*3+2]-1; inp[k++]=v.xpos[P.head*3+2]-1.6;
+  for(let i=0;i<C.NT;i++) inp[k++]=Math.min(1,v.sens[P.T[i]]/(P.mass*10));  // اللمس بكل الجلد (نسبة لوزنه)
+  const X=v.xpos[P.pelvis*3];
+  inp[k++]=cold(X); inp[k++]=a.hp; inp[k++]=Math.min(1,a.pain/0.2);
+  inp[k++]=Math.sin(S.t*C.OSC*6.283); inp[k++]=Math.cos(S.t*C.OSC*6.283);
+  inp[k++]=(cold(X+1)-cold(X))*5;                              // البرد يزيد لورا لو لگدام
+  // العين: تشوف العاصفة إذا الوجه متجه لوراه (لازم يلف راسه أو جسمه)، وإذا الراس متجه للأرض أو السما ما يشوف زين
+  const hm=P.head*9, fx=v.xmat[hm+0], fz=v.xmat[hm+6], see=Math.max(0,-fx)*Math.max(0,1-Math.abs(fz)*1.5);
+  inp[k++]=see*Math.max(0,1-(X-S.storm)/30);
+  inp[k++]=0;
+}
+// ================= الخطوة =================
+function views(){return {qpos:data.qpos,qvel:data.qvel,xpos:data.xpos,xmat:data.xmat,sens:data.sensordata,ctrl:data.ctrl,af:data.actuator_force,av:data.actuator_velocity,act:data.act}}
+function step(){
+  const v=views(), doThink=(S.tick++%C.THINK)===0, dt=C.DT;
+  for(const a of S.pop){
+    const P=A[a.id];
+    if(!a.alive){for(let u=0;u<C.NO;u++)v.ctrl[P.u0+u]=0;continue}
+    if(doThink){
+      const hp=a.hp, pain=Math.max(0,(a.hpThink-hp)/(dt*C.THINK)); a.pain=pain; a.hpThink=hp;
+      learn(a,Math.min(3,pain/0.1)); senses(a,v); think(a);
+      for(let u=0;u<C.NO;u++) v.ctrl[P.u0+u]=Math.max(0,a.out[u]); // العضلة بس تسحب (0 لـ 1)
+    }
+  }
+  mj.mj_step(model,data);
+  const w=views();
+  S.t+=dt; if(S.t>2) S.storm+=stormV()*dt;
+  for(const a of S.pop){ if(!a.alive) continue;
+    const P=A[a.id], X=w.xpos[P.pelvis*3], hz=w.xpos[P.head*3+2], W=P.mass*10;
+    let bare=0,feet=0,hands=0,sit=0;
+    for(const i of C.SKIN) if(w.sens[P.T[i]]>1) bare++;
+    for(const i of C.FEET) feet+=w.sens[P.T[i]];
+    for(const i of C.HANDS) if(w.sens[P.T[i]]>1) hands=1;
+    for(const i of C.SIT) if(w.sens[P.T[i]]>1) sit=1;
+    const headHit=w.sens[P.T[C.HEADP]]>1;
+    // البرد: يزيد كل ما تقرب العاصفة، والهوا يم الثلج أبرد (الراس الواطي يبرد أكثر)
+    const low=Math.max(0,Math.min(1,1-hz/1.7));
+    a.hp-=C.COLD*cold(X)*(1+C.LOWAIR*low)*dt;
+    if(X<S.storm) a.hp-=C.STORM*dt;
+    a.hp-=C.BARE*bare*dt; if(headHit) a.hp-=C.HEAD*dt;
+    const gF=feet/W; a.impMax=Math.max(a.impMax,gF); if(gF>2.5) a.hp-=C.IMPACT*(gF-2.5)*dt; // النزول القوي يأذي
+    // العضلات تتعب: شغل (قوة × سرعة) + مسكة (العضلة المشدودة تصرف حتى لو ما تتحرك)
+    let pw=0,hold=0; for(let u=P.u0;u<P.u0+C.NO;u++){pw+=Math.abs(w.af[u]*w.av[u]);hold+=w.ctrl[u]*w.ctrl[u]}
+    a.hp-=(C.EFFORT*pw+C.HOLD*hold/C.NO*10)*dt;
+    a.age+=dt; a.best=Math.max(a.best,X);
+    const vx=w.qvel[P.rd];
+    if(Math.abs(vx)>0.15){a.moveT+=dt;a.headSum+=hz*dt;if(hands)a.handT+=dt;if(sit)a.sitT+=dt;if(feet<1&&!bare)a.airT+=dt}
+    if(a.hp<=0){a.hp=0;a.alive=false}
+  }
+  if(S.t>=C.LIFE||S.pop.every(a=>!a.alive)){
+    if(S.life<C.LIVES-1){nextLife();return false}
+    endGen(); return true;
+  }
+  return false;
+}
+function lifeFit(a){return a.age+(a.alive?a.hp*5:0)}
+function fitness(a){const L=a.lives;return (L.reduce((x,y)=>x+y,0)+lifeFit(a))/(L.length+1)}
+function nextLife(){
+  S.life++;
+  S.pop=S.pop.map(a=>{const b=newAgent(a.brain,a.id);b.w=a.w;b.lives=[...a.lives,lifeFit(a)];b.champ=a.champ;return b});
+  resetLife();
+}
+function headH(a){return a.moveT>0?a.headSum/a.moveT:0}
+function style(a){
+  if(a.best<1.5||a.moveT<3) return 'still';
+  if(a.sitT/a.moveT>0.35) return 'crawl';
+  if(a.handT/a.moveT>0.25) return 'four';
+  if(a.airT/a.moveT>0.12) return 'run';
+  return 'two';
+}
+const SN={run:'يركض 🏃',two:'على رجلين 🧍',four:'على أربع 🐒',crawl:'على طيزه 🍑',still:'ما مشى'};
+function say(m,big){S.log.unshift({g:S.gen,m,big:!!big});if(S.log.length>60)S.log.length=60;S.logDirty=true}
+function endGen(){
+  const P=S.pop,n=P.length, sorted=[...P].sort((p,q)=>fitness(q)-fitness(p));
+  const surv=P.filter(a=>a.alive).length, styles={run:0,two:0,four:0,crawl:0,still:0}; for(const a of P) styles[style(a)]++;
+  const bestD=Math.max(...P.map(a=>a.best)), movers=P.filter(a=>style(a)!=='still');
+  const up=movers.length?movers.reduce((s,a)=>s+headH(a),0)/movers.length:0;
+  const avgLife=P.reduce((s,a)=>s+fitness(a),0)/n, vTop=Math.max(...P.map(a=>a.age>0?a.best/a.age:0));
+  S.hist.push({r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
+  if(S.hist.length>400) S.hist.shift();
+  const F=S.firsts;
+  if(!F.stand&&sorted[0].lives.length&&fitness(sorted[0])>20){F.stand=S.gen;say('🧍 أول واحد صار يعيش أكثر من 20 ثانية بالمعدل',true)}
+  if(!F.move&&bestD>3){F.move=S.gen;say(`💡 أول واحد تحرك أكثر من 3 متر (${SN[style(P.find(a=>a.best===bestD))]})`,true)}
+  if(!F.surv&&surv>0){F.surv=S.gen;say('🌬️ أول واحد نجا من العاصفة لآخر عمره!',true)}
+  if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
+  if(surv>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.05).toFixed(2));say(`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} م/ث`,true)}
+  if(S.gen%10===0) say(`معدل العمر ${avgLife.toFixed(1)} ثانية، ونجا ${surv} من ${n}. أبعد واحد ${bestD.toFixed(1)} م`);
+  // فكرة علي: أفضل 15 يعيشون جيل ثاني، والـ15 الباقين أطفالهم (أب وأم من الأفضل). كل واحد يبقى بجنسه.
+  const top=sorted.slice(0,n/2), next=new Array(n), free={m:[],f:[]};
+  for(let i=0;i<n;i++) free[sexes[i]].push(i);
+  for(const a of top) next[free[a.sex].shift()]=a.brain.slice();
+  const topM=top.filter(a=>a.sex==='m'), topF=top.filter(a=>a.sex==='f');
+  const rest=[...free.m,...free.f].sort((x,y)=>x-y), dads=topM.length?topM:top, moms=topF.length?topF:top;
+  rest.forEach((slot,k)=>{next[slot]=child(dads[k%dads.length].brain,moms[(k+Math.floor(k/dads.length))%moms.length].brain)});
+  S.gen++; spawnGen(next); S.chartDirty=true;
+}
+function newWorld(brains){
+  if(!model) build();
+  S={v:1,mode:'run3d',gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
+  const ok=brains&&brains.length&&brains[0].length===C.NW+1;
+  spawnGen(ok?brains.map(b=>b.slice()):Array.from({length:C.POP},randBrain));
+  say(ok?'رجعوا من آخر مكان وصلوه':'أول جيل بالعالم الحقيقي (3D): 30 جسم بعضلات وأوتار وجلد يحس. عقولهم عشوائية وما يعرفون حتى يوكفون 🧊',true);
+}
+function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
+function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const p=o.pop;S=o;S.pop=null;if(p[0].length!==C.NW+1)return false;spawnGen(p);return true}
+function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
+return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
+  newWorld,step,fitness,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
+}
+if(typeof module!=='undefined') module.exports=IceSim3D; else root.IceSim3D=IceSim3D;
+})(typeof window!=='undefined'?window:globalThis);

@@ -1,0 +1,91 @@
+// جسم بشري مبسّط بـ3D لـ MuJoCo: عظام (كبسولات)، مفاصل بنفس مدى الإنسان، وعضلات حقيقية بأزواج متقابلة (وحدة تسحب وحدة ترجع).
+// العضلة بس تسحب، وقوتها تتغير حسب طولها وسرعتها، وتحتاج وقت حتى تشتغل وترتاح (MuJoCo muscle).
+// الأوتار: سبرنگ بالركبة والچاحل يخزن الطاقة. الجلد: حساس لمس بكل جزء.
+// الذكر والأنثى: الأنثى أقصر 7%، أخف، حوضها أعرض وچتافها أضيق، وعضلاتها أضعف 25%.
+(function(root){
+const SEX={m:{s:1,hip:0.095,sh:0.19,mass:1,str:1},f:{s:0.93,hip:0.105,sh:0.165,mass:1,str:0.75}};
+// [اسم المفصل، المحور، أقل، أكثر، قوة السحب للموجب (نيوتن.متر)، قوة السحب للسالب]
+// الموجب: الثني لگدام بالورك/الچتف/المرفق، الركبة لورا، الچاحل يدفع الأرض (أصابع لتحت)
+function J(name,axis,lo,hi,tpos,tneg,stiff,ref){return {name,axis,lo,hi,tpos,tneg,stiff:stiff||0,ref:ref||0}}
+function bodyXML(id,sex,x0,y0){
+  const S=SEX[sex], s=S.s, k=S.str, d=1000*S.mass, p=`a${id}_`;
+  const f=v=>(+(v*s).toFixed(4));
+  const joints=[]; const sites=[];
+  const jx=(j)=>{joints.push(j);const st=j.stiff?` stiffness="${j.stiff*s*s}" springref="${j.ref}"`:'';return `<joint name="${p+j.name}" type="hinge" axis="${j.axis}" range="${j.lo} ${j.hi}" damping="${(2*s).toFixed(2)}" armature="0.02"${st}/>`};
+  const cap=(n,ft,r)=>{const fr=ft.map(f).join(' ');sites.push(p+n);return `<geom name="${p+n}" type="capsule" fromto="${fr}" size="${f(r)}" density="${d}"/><site name="${p+n}_s" type="capsule" fromto="${fr}" size="${f(r)+0.01}" rgba="0 0 0 0"/>`};
+  const sph=(n,pos,r)=>{sites.push(p+n);return `<geom name="${p+n}" type="sphere" pos="${pos.map(f).join(' ')}" size="${f(r)}" density="${d}"/><site name="${p+n}_s" type="sphere" pos="${pos.map(f).join(' ')}" size="${f(r)+0.01}" rgba="0 0 0 0"/>`};
+  const box=(n,pos,sz)=>{sites.push(p+n);return `<geom name="${p+n}" type="box" pos="${pos.map(f).join(' ')}" size="${sz.map(f).join(' ')}" density="${d}"/><site name="${p+n}_s" type="box" pos="${pos.map(f).join(' ')}" size="${sz.map(v=>f(v)+0.01).join(' ')}" rgba="0 0 0 0"/>`};
+  const P=v=>v.map(f).join(' ');
+  const leg=(L)=>{const sg=L?1:-1,n=L?'L':'R';return `
+    <body name="${p}thigh${n}" pos="${P([0,sg*S.hip/s,-0.05])}">
+      ${jx(J('hipF'+n,'0 -1 0',-30,120,160*k,250*k))}${jx(J('hipA'+n,`${sg} 0 0`,-25,45,130*k,150*k))}${jx(J('hipR'+n,'0 0 1',-40,40,60*k,60*k))}
+      ${cap('thigh'+n,[0,0,0,0,0,-0.40],0.065)}
+      <body name="${p}shin${n}" pos="${P([0,0,-0.43])}">
+        ${jx(J('knee'+n,'0 1 0',0,145,130*k,260*k,40,10))}
+        ${cap('shin'+n,[0,0,0,0,0,-0.39],0.048)}
+        <body name="${p}foot${n}" pos="${P([0,0,-0.43])}">
+          ${jx(J('ankF'+n,'0 1 0',-20,50,220*k,70*k,60,5))}${jx(J('ankI'+n,`${sg} 0 0`,-25,25,40*k,40*k))}
+          ${box('foot'+n,[0.055,0,-0.02],[0.115,0.045,0.025])}
+        </body>
+      </body>
+    </body>`};
+  const arm=(L)=>{const sg=L?1:-1,n=L?'L':'R';return `
+    <body name="${p}uarm${n}" pos="${P([0,sg*S.sh/s,0.22])}">
+      ${jx(J('shF'+n,'0 -1 0',-50,180,90*k,90*k))}${jx(J('shA'+n,`${sg} 0 0`,-10,150,80*k,80*k))}
+      ${cap('uarm'+n,[0,0,0,0,0,-0.27],0.042)}
+      <body name="${p}farm${n}" pos="${P([0,0,-0.29])}">
+        ${jx(J('elb'+n,'0 -1 0',0,145,60*k,50*k))}
+        ${cap('farm'+n,[0,0,0,0,0,-0.24],0.035)}${cap('hand'+n,[0,0,-0.27,0,0,-0.36],0.032)}
+      </body>
+    </body>`};
+  const xml=`
+  <body name="${p}pelvis" pos="${x0} ${y0} ${f(0.97)}">
+    <freejoint name="${p}root"/>
+    ${cap('pelvis',[0,-S.hip/s-0.02,0,0,S.hip/s+0.02,0],0.09)}
+    <body name="${p}abd" pos="${P([0,0,0.1])}">
+      ${jx(J('waF','0 -1 0',-25,80,200*k,220*k))}${jx(J('waS','1 0 0',-30,30,150*k,150*k))}${jx(J('waT','0 0 1',-35,35,70*k,70*k))}
+      ${cap('abd',[0,0,0,0,0,0.14],0.10)}
+      <body name="${p}chest" pos="${P([0,0,0.17])}">
+        ${cap('chest',[0,-S.sh/s+0.05,0.12,0,S.sh/s-0.05,0.12],0.12)}
+        <body name="${p}head" pos="${P([0,0,0.3])}">
+          ${jx(J('nkF','0 -1 0',-60,50,30*k,30*k))}${jx(J('nkY','0 0 1',-80,80,20*k,20*k))}
+          ${cap('neck',[0,0,-0.04,0,0,0.06],0.05)}${sph('head',[0.01,0,0.15],0.105)}
+        </body>
+        ${arm(true)}${arm(false)}
+      </body>
+    </body>
+    ${leg(true)}${leg(false)}
+  </body>`;
+  return {xml,joints,sites};
+}
+const MOMENT=0.05; // ذراع العضلة (متر): القوة = العزم / الذراع
+function worldXML(sexes,opt){
+  opt=opt||{}; const gap=opt.gap||1.2, n=sexes.length;
+  let bodies='', acts='', sens='', meta=[];
+  sexes.forEach((sx,i)=>{
+    const b=bodyXML(i,sx,0,((i-(n-1)/2)*gap).toFixed(2)); bodies+=b.xml;
+    for(const j of b.joints){
+      const nm=`a${i}_${j.name}`;
+      const r0=j.lo*Math.PI/180*MOMENT, r1=j.hi*Math.PI/180*MOMENT, lr=(a,b)=>`lengthrange="${Math.min(a,b).toFixed(4)} ${Math.max(a,b).toFixed(4)}"`;
+      acts+=`<muscle name="${nm}+" joint="${nm}" gear="${-MOMENT}" force="${(j.tpos/MOMENT).toFixed(0)}" ${lr(-r0,-r1)}/>`; // يسحب للموجب
+      acts+=`<muscle name="${nm}-" joint="${nm}" gear="${MOMENT}" force="${(j.tneg/MOMENT).toFixed(0)}" ${lr(r0,r1)}/>`;  // يسحب للسالب
+    }
+    for(const st of b.sites) sens+=`<touch name="${st}_t" site="${st}_s"/>`;
+    meta.push({sex:sx,joints:b.joints.map(j=>j.name),parts:b.sites.map(s=>s.slice(`a${i}_`.length))});
+  });
+  const xml=`<mujoco model="ice">
+  <compiler angle="degree" autolimits="true"><lengthrange useexisting="true" mode="muscle"/></compiler>
+  <option timestep="${opt.dt||0.005}" integrator="implicitfast"/>
+  <default><geom contype="1" conaffinity="0" friction="${opt.fr||0.6} 0.02 0.01" condim="3"/><muscle ctrllimited="true" ctrlrange="0 1"/></default>
+  <worldbody>
+    <geom name="floor" type="plane" size="500 60 0.1" pos="200 0 0" contype="0" conaffinity="1"/>
+    ${bodies}
+  </worldbody>
+  <actuator>${acts}</actuator>
+  <sensor>${sens}</sensor>
+</mujoco>`;
+  return {xml,meta};
+}
+const api={bodyXML,worldXML,SEX,MOMENT};
+if(typeof module!=='undefined') module.exports=api; else root.IceBody=api;
+})(typeof window!=='undefined'?window:globalThis);

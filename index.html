@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>أرض الثلج</title>
-<meta name="claude:search" content="محاكاة تطور ثلاثية الأبعاد بالمتصفح: أجسام شبه الإنسان (جذع وخصر وراس ورگبة وإيدين وأصابع ورجلين بمفاصل) تبدي على ثلج بعالم دائري، ولازم تكتشف بالتطور شلون تمشي وتلف وتلگى الباب للأرض الدافية بالنص وتبعد عن النار. كامرة تدور بالإصبع، ولوحة بالأجيال وطريقة المشي وعقل البطل. A neuroevolution walking-creatures sandbox.">
+<meta name="claude:search" content="محاكاة تطور بفيزياء ثلاثية الأبعاد حقيقية (MuJoCo) بالمتصفح: 30 جسم بشري بعضلات متقابلة وأوتار وجلد يحس، ذكور وإناث، على مضمار ثلج وعاصفة تلحكهم. ما يعرفون حتى يوكفون، ولازم يتعلمون بالتطور والألم. كامرة تدور بالإصبع، ولوحة بالأجيال وطريقة المشي وعقل البطل. A neuroevolution walking-creatures sandbox.">
 <style>
 :root{--bg:#0d1521;--panel:#152233;--line:#24364d;--txt:#e6eef8;--dim:#8aa0b8;--acc:#6fd3ff;--good:#7be08a;--warn:#ffc75a;--bad:#ff6b6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -45,250 +45,151 @@ p.note{font-size:13px;color:var(--dim);line-height:1.6;margin:0}
 </head>
 <body>
 <div id="app">
-  <div id="stage"><canvas id="gl"></canvas><div id="load">يحمّل العالم…</div><div id="hint">اسحب بإصبع حتى تدور الكامرة • إصبعين للتقريب • «↻ زاوية» آخر وحدة تشوف العالم كله من فوگ</div></div>
+  <div id="stage"><canvas id="gl"></canvas><div id="load">يحمّل الفيزياء الحقيقية (MuJoCo)…</div><div id="hint">اسحب بإصبع حتى تدور الكامرة • إصبعين للتقريب • «↻ زاوية» تغير مكان الكامرة</div></div>
   <aside id="side">
     <header>
-      <h1>🧊 أرض الثلج</h1>
+      <h1>🧊 أرض الثلج 3D</h1>
       <div id="sub"></div>
       <div class="bar" id="speeds"></div>
-      <div class="bar"><button id="camBtn" class="on">🎥 تابع البطل</button><button id="viewBtn">↻ زاوية</button><button id="modeBtn">⭕ العالم الدائري</button><button id="ancBtn">👴 من الأجداد</button><button id="resetBtn">🧊 من الصفر</button></div>
+      <div class="bar"><button id="camBtn" class="on">🎥 تابع البطل</button><button id="viewBtn">↻ زاوية</button><button id="resetBtn">🧊 من الصفر</button></div>
     </header>
     <div id="scroll">
       <div class="sec"><div class="stats" id="stats"></div></div>
       <div class="sec"><h3>🚶 شلون مشوا بالجيل اللي قبله</h3><div class="sty" id="styles"></div>
-        <div class="legend">«على أربع» = يستعمل إيديه بالمشي (مثل القرد). «على طيزه» = قاعد لو زاحف (الطيز لو الجذع على الأرض). محد يگولهم شنو يختارون.</div></div>
+        <div class="legend">«على أربع» = يستعمل إيديه. «على طيزه» = قاعد لو زاحف. «يركض» = رجلينه الثنين بالهوا بين خطوة وخطوة. محد يگولهم شنو يختارون.</div></div>
       <div class="sec"><h3>📈 الأجيال</h3><canvas id="chart" class="small"></canvas>
-        <div class="legend"><span style="color:var(--good)">■</span> شگد واحد وصل للدافي (%) &nbsp; <span style="color:var(--warn)">■</span> أبعد مسافة مشاها واحد &nbsp; <span style="color:var(--acc)">■</span> طول الراس وهم يمشون</div></div>
+        <div class="legend"><span style="color:var(--good)">■</span> معدل العمر (من 40 ثانية) &nbsp; <span style="color:var(--warn)">■</span> أبعد مسافة &nbsp; <span style="color:var(--acc)">■</span> نجوا من العاصفة (%)</div></div>
       <div class="sec"><h3>🧠 عقل البطل</h3><div class="legend" id="champ" style="margin:0 0 4px;color:var(--warn)"></div><canvas id="brain" class="small"></canvas>
-        <div class="legend">يمين: الحواس (العينين، وين ملتفت راسه، زاوية كل مفصل، ميلان الجسم وسرعته وطوله، شنو لامس الأرض: القدمين والإيدين والراس، البرد، الصحة، هل هو بالدافي، ونبض داخلي، والحرارة هنا، وشلون تتغير الحرارة والبرد لگدام) • يسار: 20 عضلة (الرگبة، الچتفين، المرافق، الوركين، الركب، الچواحل، الخصر، الرسغين، أصابع الإيدين، أصابع الرجلين، لف الجسم، التفات الراس). الأخضر يدفع، والأحمر يمنع.</div></div>
+        <div class="legend">يمين: 85 حاسة (زاوية وسرعة كل مفصل، اتجاه الصدر مثل الأذن الداخلية، سرعة الحوض ودورانه، طول الحوض والراس، اللمس بـ17 جزء من الجلد، البرد، الصحة، الألم، نبض داخلي، والعين) • يسار: 46 عضلة (لكل مفصل عضلتين متقابلتين). الأخضر يدفع والأحمر يمنع.</div></div>
       <div class="sec"><h3>📜 اليوميات</h3><div id="log"></div></div>
-      <div class="sec"><h3>❓ شلون يتعلم</h3><p class="note"><b>v0.6 العالم الدائري:</b> العالم صار دائرة من فوگ، والأرض الدافية دائرة بالنص. كل جسم يكدر يلف (عضلة لف بالورك، بس ورجله على الأرض)، وعنده عينين بالراس يشوفن لگدام بس (180°) مثل الإنسان، والراس يلتفت يمين ويسار لحد 80°. العين تشوف شگد قريب الأخضر وشگد قريب الجدار، فحتى يشوف وراه لازم يلتفت. ويحس البرد والحرارة لگدام ويمين/يسار. كل جيل يبدون بنفس البعد ونفس الميلان عن النص (كل واحد من جهة حتى المقارنة عادلة)، والميلان يكبر ويا الصعوبة، فلازم يتعلمون وين يروحون. الباب يتغير مكانه كل جيل، فما يكدرون يحفظون طريق. الخط الأصفر طريق البطل.<br><br><b>بالتدريج:</b> الباب يبدي أعلى من طولهم والنار مطفية. كل جيل نصهم يوصلون، الباب ينزل 10 سم تقريباً والنار تكبر، لحد ما الباب يصير 135 سم (أوطى منهم). وإذا علگوا 10 أجيال، يرجع أسهل شوية.<br><br><b>ذكر وأنثى:</b> نصهم ذكور ونصهم إناث (الشعر الطويل). هسه يختلفون بالشكل والبنية بس: الأنثى أقصر 7%، چتافها أضيق وحوضها أعرض، وعضلاتها أخف. العقل من نفس العائلة، وماكو تكاثر بعد.<br><br><b>الجسم:</b> مفاصل مثل الإنسان وبنفس مداها: رگبة، چتف، مرفق، رسغ، أصابع، خصر (الظهر ينحني)، ورك، ركبة، چاحل، وأصابع رجل. 20 عضلة.<br><br><b>الأجداد:</b> من الصفر بهالعالم الصعب ما يتعلمون (جربنا 130 جيل). فالعالم يبدي بأحفاد ناس تعلموا المشي واگفين بالتطور بعالم بلا جدار ولا نار، والجدار والنار لازم يتعلمون عليهم بروحهم. زر «🧊 من الصفر» يبدي بعقول عشوائية.<br><br><b>جديد:</b> الأرض الدافية بيها جدار بكل جهة وباب واحد واطي (أوطى من طولهم)، وبنصها خط نار يحرگ. يعني المكان الزين بين الباب والنار. الجلد يحس الحرارة والبرد، ومحد يگولهم يدنّون أو يوكفون.<br><br><b>v0.5:</b> الجسم صار شبه الإنسان: جذع مستطيل، راس دائري ورگبة، إيدين (چتف ومرفق) ورجلين (ورك وركبة وچاحل). كل مفصل بيه عضلة، والعقل يگول لكل عضلة وين تروح. محد علّمهم يوقفون ولا يمشون: أول جيل يوقع مثل التمثال. الثلج يزلگ ويبرّد، وكل ما تبعد عن النص أبرد، والأرض الدافية بالنص تدفّي. إذا الراس يندگ بالأرض يتأذى. وأي جلد يلمس الثلج يبرد (القعدة والزحف على الثلج تجمّد)، بس القدم جلدها سميك. اللي يعيش أطول يورّث عقله للجيل الجاي ويا تغييرات صغيرة. فنشوف: يكتشفون المشي على رجلين مثل الإنسان، لو على أربع مثل القرد، لو يزحفون؟ البطل (ذهبي) = أحسن عقل من الجيل اللي قبله،. الفيزياء بمستوى واحد (لگدام/لورا وفوق/جوه) حتى يتعلمون أسرع، والرسم ثلاثي الأبعاد.</p></div>
+      <div class="sec"><h3>❓ شنو الجديد (v1.0)</h3><p class="note"><b>فيزياء حقيقية:</b> العالم صار 3D كامل بمحرك MuJoCo (نفسه اللي يستعملونه العلماء لمحاكاة جسم الإنسان). ما بقى أي قانون مخترع للف أو للحركة: إذا رجله اليسرى راحت لگدام، جسمه يلف بالفيزياء، وإيده تكدر تعادله.<br><br><b>الجسم:</b> 23 مفصل بمدى الإنسان (الرگبة، الخصر بثلاث اتجاهات، الچتف، المرفق، الورك بثلاث اتجاهات، الركبة، والچاحل باتجاهين). كل مفصل بيه عضلتين متقابلتين: وحدة تسحب ووحدة ترجع، والعضلة بس تسحب، وقوتها تتغير حسب طولها وسرعتها، وتحتاج وقت حتى تشتغل وترتاح. أوتار بالركبة والچاحل تخزن الطاقة مثل السبرنگ.<br><br><b>الجلد يحس:</b> 17 جزء (القدمين، الساقين، الفخذين، الحوض، البطن، الصدر، الراس والرگبة، الإيدين). أي جلد عدا القدم يلمس الثلج يبرد، والراس على الأرض يتأذى، والنزول القوي (أكثر من مرتين ونص وزنه) يأذي المفاصل.<br><br><b>التعب:</b> العضلة تصرف طاقة لما تشتغل، وحتى لما تبقى مشدودة.<br><br><b>ذكر وأنثى:</b> الذكر 72 كغم، والأنثى أقصر 7% و58 كغم، حوضها أعرض وچتافها أضيق وعضلاتها أضعف 25%. كل جسم يبقى بنفس جنسه.<br><br><b>أفكار علي:</b> أفضل 15 يعيشون الجيل الجاي، والـ15 الباقين أطفالهم من أب وأم من الأفضل. كل عقل عنده 3 أرواح، والتقييم معدلها. ويتعلمون بالألم وهم عايشين (كل ما تنزل صحته، الوصلات اللي كانت شغالة تتغير)، وقوة هالتعلم جين يتطور. الطفل ياخذ عقل أهله الأصلي، مو الذكريات.<br><br><b>من الصفر:</b> هذا التصفير الكامل اللي قرره علي: عقول عشوائية، ما يعرفون حتى يوكفون. العاصفة تبدي بطيئة (0.1 م/ث) وتسرع كل ما ينجون نصهم.<br><br>النسخ القديمة (2.5D) بمجلد old بالريبو.</p></div>
     </div>
   </aside>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/planck@1.5.1/dist/planck.min.js"></script>
-<script src="src/sim.js"></script>
-<script src="src/ancestors.js"></script>
-<script>
-{
-"use strict";
+<script src="src3d/body.js"></script>
+<script src="src3d/sim3d.js"></script>
+<script type="module">
 const $=id=>document.getElementById(id);
-if(!window.THREE||!window.planck||!window.IceSim){$('load').textContent='ما گدرت أحمّل المكتبات. تأكد من النت وحدّث الصفحة.';throw new Error('libs')}
+if(!window.THREE){$('load').textContent='ما گدرت أحمّل three.js. تأكد من النت وحدّث الصفحة.';throw new Error('libs')}
+let mj;
+try{ const m=await import('./src3d/mujoco.js'); mj=await m.default(); }
+catch(e){ $('load').textContent='ما گدرت أشغّل MuJoCo: '+(e&&e.message||e); throw e }
+const sim=IceSim3D(mj,IceBody), C=sim.C, SAVE='iceWallWorld3d.v1';
+function save(){try{const st=sim.exportState();st.pop=st.pop.map(b=>b.map(v=>+v.toFixed(4)));localStorage.setItem(SAVE,JSON.stringify(st))}catch(e){}}
+function load(){try{return sim.importState(JSON.parse(localStorage.getItem(SAVE)||'null'))}catch(e){return false}}
+if(!load()) sim.newWorld();
 $('load').remove();
-const sim=IceSim(planck), C=sim.C;
-let MODE=localStorage.getItem('iceWallWorld.mode')||'run'; const SAVE=()=>'iceWallWorld.v9.'+MODE;
-
 // ================= المشهد =================
 const cv=$('gl'), R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
-const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1a2a40); scene.fog=new THREE.Fog(0x1a2a40,40,110);
-const cam=new THREE.PerspectiveCamera(45,1,0.1,300);
-const ctl=new THREE.OrbitControls(cam,cv); ctl.enableDamping=true; ctl.maxPolarAngle=Math.PI*0.49; ctl.minDistance=3; ctl.maxDistance=95;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1a2a40); scene.fog=new THREE.Fog(0x1a2a40,30,90);
+const cam=new THREE.PerspectiveCamera(45,1,0.05,300);
+const ctl=new THREE.OrbitControls(cam,cv); ctl.enableDamping=true; ctl.maxPolarAngle=Math.PI*0.49; ctl.minDistance=1.5; ctl.maxDistance=80;
 scene.add(new THREE.HemisphereLight(0xdfefff,0x445566,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.7); sun.position.set(10,25,18); scene.add(sun);
-const lam=(col,op)=>new THREE.MeshLambertMaterial({color:col,transparent:!!op,opacity:op||1});
-const ringG=new THREE.Group(); scene.add(ringG);
-// الأرض دائرية: الثلج يزرگ كل ما يبعد، والدافي أخضر بالنص (العالم X,Y = three x,z)
-for(let k=8;k>=1;k--){const r=C.WARM+(C.OUTER-C.WARM)*k/8, c=sim.cold(C.WARM+(C.OUTER-C.WARM)*(k-0.5)/8,0);
-  const m=new THREE.Mesh(new THREE.CircleGeometry(r,72),lam(new THREE.Color().setRGB(0.93-c*0.25,0.96-c*0.15,1)));m.rotation.x=-Math.PI/2;m.position.y=-0.01+k*0.0005;ringG.add(m)}
-{const m=new THREE.Mesh(new THREE.CircleGeometry(C.WARM,64),lam(0x4f9a4a));m.rotation.x=-Math.PI/2;m.position.y=0.006;ringG.add(m)}
-{const m=new THREE.Mesh(new THREE.CylinderGeometry(C.OUTER+0.5,C.OUTER+0.5,4,96,1,true),new THREE.MeshLambertMaterial({color:0x9fd8ff,transparent:true,opacity:0.5,side:THREE.DoubleSide}));m.position.y=2;ringG.add(m)}
-// الجدار الدائري حوالين الدافي: قطع صغيرة، اللي بالباب يصير سقف واطي بس
-const NSEG=120, SEGW=2*Math.PI*C.WARM/NSEG+0.02, WALLH=3;
-const wallM=lam(0x9fd8ff,0.7), lintM=lam(0x5fa8d8);
-const SEGS=[];
-for(let i=0;i<NSEG;i++){const ang=(i+0.5)/NSEG*2*Math.PI;const m=new THREE.Mesh(new THREE.BoxGeometry(0.3,1,SEGW),wallM);
-  m.position.set(Math.cos(ang)*C.WARM,0,Math.sin(ang)*C.WARM);m.rotation.y=-ang;ringG.add(m);SEGS.push({m,ang})}
-// النار بالنص
-const fireM=new THREE.MeshBasicMaterial({color:0xff5a1f});
-const fireMesh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.06,40),fireM);fireMesh.position.y=0.03;ringG.add(fireMesh);
-const glow=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:0.35}));glow.rotation.x=-Math.PI/2;glow.position.y=0.012;ringG.add(glow);
-const fireL=new THREE.PointLight(0xff7a30,1.2,10);fireL.position.set(0,1.5,0);ringG.add(fireL);
-const sparks=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffb040,size:0.1}));
-{const n=300,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random());p[i*3]=Math.cos(a)*r;p[i*3+1]=Math.random()*1.5;p[i*3+2]=Math.sin(a)*r}sparks.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));ringG.add(sparks)}
-// الباب والنار يتغيرون ويا مستوى العالم، والباب يتغير مكانه كل جيل
-let lastKey='';
-function syncLevel(){
-  const run=RUNM(); ringG.visible=!run; trackG.visible=run;
-  if(run){const x=sim.S.storm;stormBox.position.set(x-40,4.5,0);stormEdge.position.set(x+0.5,3.5,0);gust.position.x=x;fireL.intensity=0;return}
-  const L=sim.S.level||0, D=sim.doorH(), fw=sim.fireW(), on=fw>0.01, half=sim.doorHalf(), dA=sim.S.doorA, key=L+'|'+dA;
-  if(key!==lastKey){lastKey=key;
-    for(const s of SEGS){let d=s.ang-dA;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
-      const door=Math.abs(d)<=half;
-      if(L<=0){s.m.visible=false;continue}
-      s.m.visible=true;
-      if(door){const h=WALLH-D;if(h<=0.05){s.m.visible=false;continue}s.m.material=lintM;s.m.scale.y=h;s.m.position.y=D+h/2}
-      else{s.m.material=wallM;s.m.scale.y=WALLH;s.m.position.y=WALLH/2}
-    }}
-  fireMesh.visible=glow.visible=sparks.visible=on;fireL.intensity=on?1.2:0;
-  if(on){fireMesh.scale.set(fw,1,fw);glow.scale.set(fw+1.2,fw+1.2,1);sparks.scale.set(fw,1,fw)}
-}
-// ================= مضمار الركض: ثلج مستقيم، وعاصفة بيضة جاية من اليسار =================
-const trackG=new THREE.Group(); scene.add(trackG);
-{const m=new THREE.Mesh(new THREE.PlaneGeometry(600,18),lam(0xe8f2fb));m.rotation.x=-Math.PI/2;m.position.set(280,-0.01,0);trackG.add(m)}
-for(let x=0;x<=500;x+=10){const m=new THREE.Mesh(new THREE.PlaneGeometry(x%50?0.08:0.2,17),new THREE.MeshBasicMaterial({color:x%50?0x9cb7cf:0x4f7fa8}));m.rotation.x=-Math.PI/2;m.position.set(x,0.002,0);trackG.add(m)}
-const stormM=new THREE.MeshLambertMaterial({color:0xf4f9ff,transparent:true,opacity:0.82});
-const stormBox=new THREE.Mesh(new THREE.BoxGeometry(80,9,20),stormM);trackG.add(stormBox);
-const stormEdge=new THREE.Mesh(new THREE.BoxGeometry(2.5,7,20),new THREE.MeshLambertMaterial({color:0xdbeaf8,transparent:true,opacity:0.45}));trackG.add(stormEdge);
+const lam=(c,op)=>new THREE.MeshLambertMaterial({color:c,transparent:!!op,opacity:op||1});
+const W=(C.POP-1)/2*1.2+3;
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(600,2*W),lam(0xe8f2fb));m.rotation.x=-Math.PI/2;m.position.set(280,-0.001,0);scene.add(m)}
+for(let x=0;x<=500;x+=5){const m=new THREE.Mesh(new THREE.PlaneGeometry(x%10?0.04:0.12,2*W-1),new THREE.MeshBasicMaterial({color:x%50?0x9cb7cf:0x4f7fa8}));m.rotation.x=-Math.PI/2;m.position.set(x,0.002,0);scene.add(m)}
+const stormBox=new THREE.Mesh(new THREE.BoxGeometry(80,9,2*W+2),lam(0xf4f9ff,0.82));scene.add(stormBox);
+const stormEdge=new THREE.Mesh(new THREE.BoxGeometry(2.5,7,2*W+2),lam(0xdbeaf8,0.45));scene.add(stormEdge);
 const gust=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffffff,size:0.12}));
-{const n=700,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=-Math.random()*6;p[i*3+1]=Math.random()*6;p[i*3+2]=(Math.random()*2-1)*9}gust.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));trackG.add(gust)}
-const RUNM=()=>sim.S.mode==='run';
-const LANE=i=>RUNM()?(i-(C.POP-1)/2)*0.3:0; // بالمضمار كلهم يركضون بنفس الخط، بس نرسمهم جنب بعض حتى نشوفهم
-// ثلج نازل
-const flakes=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffffff,size:0.1}));
-{const n=1500,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()*2-1)*C.OUTER;p[i*3+1]=Math.random()*12;p[i*3+2]=(Math.random()*2-1)*C.OUTER}flakes.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(flakes)}
-// طريق البطل (أصفر) حتى نشوف شلون يختار الاتجاه
-const TRN=600, trailG=new THREE.BufferGeometry(); trailG.setAttribute('position',new THREE.BufferAttribute(new Float32Array(TRN*3),3)); trailG.setDrawRange(0,0);
-const trail=new THREE.Line(trailG,new THREE.LineBasicMaterial({color:0xffc020})); scene.add(trail); let trailN=0, trailGen=-1, trailT=0;
-
-// ================= الأجسام =================
-// كل جزء: هندسة + وين بالعمق (z) بجسمه
-const DZ={torso:0,pelvis:0,head:0,uarmL:0.2,farmL:0.2,handL:0.2,fingL:0.2,uarmR:-0.2,farmR:-0.2,handR:-0.2,fingR:-0.2,thighL:0.09,shinL:0.09,footL:0.09,toeL:0.09,thighR:-0.09,shinR:-0.09,footR:-0.09,toeR:-0.09};
-const hairM=new THREE.MeshLambertMaterial({color:0x3a2616});
-function partGeo(n,t,w,h,k,sex){
-  if(t==='head'){const g=new THREE.Group();
-    const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.045*k,0.05*k,0.14*k,8));neck.position.y=0.02*k;g.add(neck);
-    const hd=new THREE.Mesh(new THREE.SphereGeometry(w,14,10));hd.position.y=0.16*k;g.add(hd);
-    const eye=new THREE.Mesh(new THREE.SphereGeometry(0.022,6,4),new THREE.MeshBasicMaterial({color:0x111111}));eye.userData.eye=true;eye.position.set(0.1*k,0.19*k,0.045);g.add(eye);
-    const eye2=eye.clone();eye2.position.z=-0.045;g.add(eye2);
-    // الشعر: الذكر قصير، والأنثى طويل لورا
-    const cap=new THREE.Mesh(new THREE.SphereGeometry(w*1.06,14,8,0,Math.PI*2,0,Math.PI*0.5),hairM);cap.userData.eye=true;cap.position.y=0.17*k;cap.rotation.z=0.35;g.add(cap);
-    if(sex==='f'){const tail=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.26,0.16),hairM);tail.userData.eye=true;tail.position.set(-0.11*k,0.06*k,0);g.add(tail)}
-    return g}
-  if(n.startsWith('fing')){const g=new THREE.Group(); // 4 أصابع جنب بعض وإبهام
-    for(let k=0;k<4;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(0.016,h*(k===0||k===3?0.8:1),0.016));f.position.set(0,k===0||k===3?h*0.1:0,(k-1.5)*0.02);g.add(f)}
-    const th=new THREE.Mesh(new THREE.BoxGeometry(0.018,0.06,0.018));th.position.set(0.025,0.06,0.03);th.rotation.z=0.6;g.add(th);return g}
-  const d=n==='torso'?0.22:n==='pelvis'?0.2:n.startsWith('hand')?0.08:/^(foot|toe)/.test(n)?0.1:0.09;
-  return new THREE.Mesh(new THREE.BoxGeometry(w,h,d));
+{const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=-Math.random()*6;p[i*3+1]=Math.random()*6;p[i*3+2]=(Math.random()*2-1)*W}gust.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(gust)}
+const flakes=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffffff,size:0.08}));
+{const n=1500,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()*2-1)*30;p[i*3+1]=Math.random()*12;p[i*3+2]=(Math.random()*2-1)*W}flakes.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(flakes)}
+// ================= الأجسام: كل شكل بـ MuJoCo نرسمه بـ three =================
+// MuJoCo: z لفوگ. three: y لفوگ. (x,y,z) ← (x,z,-y)
+const M=sim.model, NG=M.ngeom, gtype=M.geom_type, gsize=M.geom_size, gbody=M.geom_bodyid;
+const meta=sim.meta(), GPA=(NG-1)/C.POP;
+const hairM=lam(0x3a2616), eyeM=new THREE.MeshBasicMaterial({color:0x111111});
+const AG=Array.from({length:C.POP},(_,i)=>({mat:lam(0xffb347),matD:lam(0xd9894a),meshes:[]}));
+const GM=[];
+for(let g=1;g<NG;g++){
+  const ai=Math.floor((g-1)/GPA), G=AG[ai], t=gtype[g], s0=gsize[3*g], s1=gsize[3*g+1], s2=gsize[3*g+2];
+  const name=meta[ai].parts[(g-1)%GPA]||'', right=/R$/.test(name), mat=right?G.matD:G.mat;
+  let obj;
+  if(t===2){obj=new THREE.Mesh(new THREE.SphereGeometry(s0,14,10),mat);
+    if(name==='head'){const e=new THREE.Mesh(new THREE.SphereGeometry(0.018,6,4),eyeM);e.position.set(s0*0.88,s0*0.25,0.035);obj.add(e);const e2=e.clone();e2.position.z=-0.035;obj.add(e2);
+      const cap=new THREE.Mesh(new THREE.SphereGeometry(s0*1.06,14,8,0,Math.PI*2,0,Math.PI*0.5),hairM);cap.rotation.z=0.35;cap.position.y=0.01;obj.add(cap);
+      if(meta[ai].sex==='f'){const tail=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.24,0.12),hairM);tail.position.set(-s0,-0.06,0);obj.add(tail)}}}
+  else if(t===3){obj=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(s0,s0,2*s1,12),mat);obj.add(c);
+    for(const sg of [1,-1]){const b=new THREE.Mesh(new THREE.SphereGeometry(s0,12,8),mat);b.position.y=sg*s1;obj.add(b)}}
+  else if(t===6){obj=new THREE.Mesh(new THREE.BoxGeometry(2*s0,2*s2,2*s1),mat)}
+  else continue;
+  obj.matrixAutoUpdate=false; scene.add(obj); GM.push({g,obj,ai});
 }
-const AG=[];
-for(let i=0;i<C.POP;i++){
-  const mat=new THREE.MeshLambertMaterial({color:0xffb347}), matD=new THREE.MeshLambertMaterial({color:0xd9894a});
-  const root=new THREE.Group(); scene.add(root);
-  const parts={}, sex=i%2?'f':'m', BD=sim.bodyOf(sex);
-  for(const [n,t,w,h] of BD.parts){
-    const m=partGeo(n,t,w,h,BD.k,sex); if(n==='head') m.rotation.order='YZX';
-    if(m.isGroup) m.children.forEach(c=>{if(!c.userData.eye)c.material=mat}); else m.material=n.endsWith('R')?matD:mat;
-    root.add(m); parts[n]=m;
-  }
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.04,6,20),new THREE.MeshBasicMaterial({color:0xffd23f}));ring.rotation.x=Math.PI/2;ring.position.y=0.03;ring.visible=false;root.add(ring);
-  const shadow=new THREE.Mesh(new THREE.CircleGeometry(0.35,16),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.18}));shadow.rotation.x=-Math.PI/2;shadow.position.y=0.015;root.add(shadow);
-  AG.push({root,parts,mat,matD,ring,shadow,k:BD.k});
-}
+const ring=new THREE.Mesh(new THREE.TorusGeometry(0.45,0.035,6,24),new THREE.MeshBasicMaterial({color:0xffd23f}));ring.rotation.x=Math.PI/2;scene.add(ring);
 const tmp=new THREE.Color();
+function champ(){const P=sim.S.pop;return P.find(a=>a.champ)||P[0]}
+function pelvisXYZ(a){const x=sim.data.xpos, b=sim.A[a.id].pelvis;return [x[3*b],x[3*b+1],x[3*b+2]]}
 function syncBodies(){
-  const P=sim.S.pop;
-  P.forEach((a,i)=>{
-    const G=AG[i], tx=a.b.torso.getPosition().x;
-    G.root.position.set(a.X,0,a.Y+LANE(i)); G.root.rotation.y=-a.H;
-    for(const [n] of sim.PARTS){const b=a.b[n], p=b.getPosition(), m=G.parts[n];m.position.set(p.x-tx,p.y,DZ[n]*G.k);m.rotation.z=b.getAngle();if(n==='head')m.rotation.y=-a.yaw}
-    if(!a.alive) tmp.setRGB(0.55,0.68,0.8);
-    else if(a.champ) tmp.setRGB(1,0.78,0.2);
-    else {const h=a.hp;tmp.setRGB(0.6+0.4*h,0.45+0.25*h,0.55-0.25*h)}
-    G.mat.color.copy(tmp); G.matD.color.copy(tmp).multiplyScalar(0.8);
-    G.ring.visible=!!a.champ;
-  });
-  // طريق البطل
-  const c=champ();
-  if(trailGen!==sim.S.gen){trailGen=sim.S.gen;trailN=0}
-  if(c&&c.alive&&++trailT%4===0&&trailN<TRN){const p=trailG.attributes.position;p.setXYZ(trailN++,c.X,0.05,c.Y+LANE(P.indexOf(c)));p.needsUpdate=true;trailG.setDrawRange(0,trailN)}
+  const xp=sim.data.geom_xpos, xm=sim.data.geom_xmat;
+  for(const {g,obj} of GM){const p=3*g,m=9*g;
+    obj.matrix.set(xm[m],xm[m+2],-xm[m+1],xp[p], xm[m+6],xm[m+8],-xm[m+7],xp[p+2], -xm[m+3],-xm[m+5],xm[m+4],-xp[p+1], 0,0,0,1)}
+  sim.S.pop.forEach((a,i)=>{const G=AG[i];
+    if(!a.alive) tmp.setRGB(0.55,0.68,0.8); else if(a.champ) tmp.setRGB(1,0.78,0.2); else {const h=a.hp;tmp.setRGB(0.6+0.4*h,0.45+0.25*h,0.55-0.25*h)}
+    G.mat.color.copy(tmp); G.matD.color.copy(tmp).multiplyScalar(0.8)});
+  const c=champ(), p=pelvisXYZ(c); ring.position.set(p[0],0.02,-p[1]); ring.visible=!!c.champ;
+  const x=sim.S.storm; stormBox.position.set(x-40,4.5,0); stormEdge.position.set(x+0.5,3.5,0); gust.position.x=x;
 }
-
 // ================= الكامرة =================
 let follow=true, viewIdx=0;
-const VIEWS=[[0,3,8],[7,5,7],[0,16,3],[-7,3,6],[0,60,1]]; // آخر وحدة: العالم كله من فوگ
-function champ(){const P=sim.S.pop;return P.find(a=>a.champ)||P[0]}
-const RVIEWS=[[1,4.5,14],[8,5,9],[0,20,4],[-10,3,4],[0,28,1]];
-function setView(){const c=champ(),v=(RUNM()?RVIEWS:VIEWS)[viewIdx];if(viewIdx===VIEWS.length-1){const x=RUNM()?c.X-5:0;ctl.target.set(x,0,0);cam.position.set(x,RUNM()?28:v[1],v[2]);return}
-  const cz=RUNM()?0:c.Y;ctl.target.set(c.X,1,cz);cam.position.set(c.X+v[0],v[1],cz+v[2])}
+const VIEWS=[[1,2.2,6],[4,2.5,3],[0,12,2],[-5,2,2],[2,20,14]];
+function setView(){const p=pelvisXYZ(champ()),v=VIEWS[viewIdx];ctl.target.set(p[0],0.9,-p[1]);cam.position.set(p[0]+v[0],v[1],-p[1]+v[2])}
 $('camBtn').onclick=()=>{follow=!follow;$('camBtn').classList.toggle('on',follow)};
 $('viewBtn').onclick=()=>{viewIdx=(viewIdx+1)%VIEWS.length;setView()};
-function moveCam(){
-  if(!follow||(viewIdx===VIEWS.length-1&&!RUNM())) return;
-  const c=champ(), cz=RUNM()?0:c.Y, dx=(c.X-(viewIdx===VIEWS.length-1?5:0)-ctl.target.x)*0.06, dz=((viewIdx===VIEWS.length-1?0:cz)-ctl.target.z)*0.06;
-  ctl.target.x+=dx; ctl.target.z+=dz; cam.position.x+=dx; cam.position.z+=dz;
-}
-
+function moveCam(){if(!follow)return;const p=pelvisXYZ(champ()),dx=(p[0]-ctl.target.x)*0.06,dz=(-p[1]-ctl.target.z)*0.06;ctl.target.x+=dx;ctl.target.z+=dz;cam.position.x+=dx;cam.position.z+=dz}
 // ================= اللوحة =================
 const SPEEDS=[[0,'⏸'],[1,'1×'],[3,'3×'],[10,'10×'],[100,'⏩ أقصى']];
 let speed=1;
 function buildSpeeds(){$('speeds').innerHTML='';for(const [v,l] of SPEEDS){const b=document.createElement('button');b.textContent=l;b.className=v===speed?'on':'';b.onclick=()=>{speed=v;buildSpeeds()};$('speeds').appendChild(b)}}
 const STY=[['run','يركض 🏃'],['two','على رجلين 🧍'],['four','على أربع 🐒'],['crawl','على طيزه 🍑'],['still','ما مشى']];
-function resizeAll(){
-  const r=cv.getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();
-  for(const c of [$('chart'),$('brain')]){const q=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(q.width*d));c.height=Math.max(1,Math.round(q.height*d))}
-  sim.S.chartDirty=true;
-}
+function resizeAll(){const r=cv.getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();
+  for(const c of [$('chart'),$('brain')]){const q=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(q.width*d));c.height=Math.max(1,Math.round(q.height*d))}sim.S.chartDirty=true}
 window.addEventListener('resize',resizeAll);
-function drawChart(){
-  const c=$('chart'),g=c.getContext('2d'),w=c.width,h=c.height,H=sim.S.hist,d=window.devicePixelRatio||1;
-  g.clearRect(0,0,w,h); if(H.length<2) return;
-  const pad=6*d, maxD=RUNM()?Math.max(10,...H.map(p=>p.d)):C.START+2;
-  const line=(f,col)=>{g.strokeStyle=col;g.lineWidth=2*d;g.beginPath();H.forEach((p,i)=>{const x=w-pad-(w-2*pad)*i/(H.length-1),y=h-pad-(h-2*pad)*Math.min(1,f(p));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()};
-  line(p=>p.d/maxD,'#ffc75a'); line(p=>p.r,'#7be08a'); line(p=>(p.up||0)/1.8,'#6fd3ff');
-}
-function drawBrain(){
-  const c=$('brain'),g=c.getContext('2d'),w=c.width,h=c.height,d=window.devicePixelRatio||1;
-  g.clearRect(0,0,w,h); const b=champ(); if(!b) return; const W=b.brain, NI=C.NI,NH=C.NH,NO=C.NO;
-  const pos=(n,i,cnt)=>[n===0?w-14*d:n===1?w/2:14*d,8*d+(h-16*d)*(cnt===1?0.5:i/(cnt-1))];
-  const edge=(wt,p,q,lw)=>{const al=Math.min(.7,Math.abs(wt)/3);if(al<0.05)return;g.strokeStyle=wt>0?`rgba(123,224,138,${al})`:`rgba(255,107,107,${al})`;g.lineWidth=lw;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()};
-  let k=0;
-  for(let j=0;j<NH;j++){k++;for(let i=0;i<NI;i++)edge(W[k++],pos(0,i,NI),pos(1,j,NH),d*0.7)}
-  for(let j=0;j<NO;j++){k++;for(let i=0;i<NH;i++)edge(W[k++],pos(1,i,NH),pos(2,j,NO),d*1.2)}
-  const dot=(p,v)=>{g.fillStyle=`rgba(111,211,255,${0.25+0.75*Math.min(1,Math.abs(v||0))})`;g.beginPath();g.arc(p[0],p[1],3.2*d,0,7);g.fill()};
-  const inp=b.inp||[];
-  for(let i=0;i<NI;i++)dot(pos(0,i,NI),inp[i]);
-  for(let i=0;i<NH;i++)dot(pos(1,i,NH),b.alive&&sim.keep.h?sim.keep.h[i]:0);
-  for(let i=0;i<NO;i++)dot(pos(2,i,NO),b.out[i]);
-}
+function drawChart(){const c=$('chart'),g=c.getContext('2d'),w=c.width,h=c.height,H=sim.S.hist,d=window.devicePixelRatio||1;g.clearRect(0,0,w,h);if(H.length<2)return;
+  const pad=6*d,maxD=Math.max(5,...H.map(p=>p.d));
+  const line=(f,col)=>{g.strokeStyle=col;g.lineWidth=2*d;g.beginPath();H.forEach((p,i)=>{const x=w-pad-(w-2*pad)*i/(H.length-1),y=h-pad-(h-2*pad)*Math.max(0,Math.min(1,f(p)));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()};
+  line(p=>p.d/maxD,'#ffc75a');line(p=>p.r,'#6fd3ff');line(p=>p.life/C.LIFE,'#7be08a')}
+function drawBrain(){const c=$('brain'),g=c.getContext('2d'),w=c.width,h=c.height,d=window.devicePixelRatio||1;g.clearRect(0,0,w,h);const b=champ();if(!b)return;
+  const Wt=b.w,NI=C.NI,NH=C.NH,NO=C.NO,pos=(n,i,cnt)=>[n===0?w-10*d:n===1?w/2:10*d,6*d+(h-12*d)*i/(cnt-1)];
+  let k=0;g.lineWidth=d*0.6;
+  for(let j=0;j<NH;j++){k++;for(let i=0;i<NI;i++){const wt=Wt[k++],al=Math.min(.5,Math.abs(wt)/3);if(al<0.12)continue;g.strokeStyle=wt>0?`rgba(123,224,138,${al})`:`rgba(255,107,107,${al})`;const p=pos(0,i,NI),q=pos(1,j,NH);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}}
+  for(let j=0;j<NO;j++){k++;for(let i=0;i<NH;i++){const wt=Wt[k++],al=Math.min(.6,Math.abs(wt)/3);if(al<0.1)continue;g.strokeStyle=wt>0?`rgba(123,224,138,${al})`:`rgba(255,107,107,${al})`;const p=pos(1,i,NH),q=pos(2,j,NO);g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()}}
+  const dot=(p,v)=>{g.fillStyle=`rgba(111,211,255,${0.25+0.75*Math.min(1,Math.abs(v||0))})`;g.beginPath();g.arc(p[0],p[1],2.2*d,0,7);g.fill()};
+  for(let i=0;i<NI;i++)dot(pos(0,i,NI),b.inp[i]);for(let i=0;i<NH;i++)dot(pos(1,i,NH),b.hid[i]);for(let i=0;i<NO;i++)dot(pos(2,i,NO),b.out[i])}
 function ui(){
-  const c=champ();
-  const S=sim.S,P=S.pop,alive=P.filter(a=>a.alive).length,warm=P.filter(a=>a.alive&&Math.hypot(a.X,a.Y)<C.WARM).length,last=S.hist[S.hist.length-1];
-  const run=RUNM(); $('sub').textContent=`${run?'🏃 مضمار الركض':'⭕ العالم الدائري'} • الجيل ${S.gen} • الروح ${(S.life||0)+1} من ${C.LIVES} • ${Math.floor(S.t)} من ${run?C.RUNLIFE:C.LIFE} ثانية`;
-  const st=[[S.gen,'الجيل'],[`${alive} / ${P.length}`,'عايشين هسه'],[warm,'بالأرض الدافية هسه'],[last?Math.round(last.r*100)+'%':'—','وصلوا بالجيل اللي قبله'],[last&&last.up?Math.round(last.up*100)+' سم':'—','طول الراس وهم يمشون (الواگف 170)'],[c?c.best.toFixed(1)+' م':'—','مشى البطل'],[`${Math.round((S.level||0)*10)} / 10`,'صعوبة العالم'],[`${Math.round(sim.doorH()*100)} سم`,'طول الباب']];
-  const st2=[[S.gen,'الجيل'],[`${alive} / ${P.length}`,'عايشين هسه'],[last?Math.round(last.r*100)+'%':'—','نجوا للآخر بالجيل اللي قبله'],[`${sim.stormV().toFixed(2)} م/ث`,'سرعة العاصفة'],[c?(c.X-S.storm).toFixed(1)+' م':'—','البطل گدام العاصفة بـ'],[last&&last.v?last.v.toFixed(2)+' م/ث':'—','أسرع واحد بالجيل اللي قبله'],[last&&last.up?Math.round(last.up*100)+' سم':'—','طول الراس وهم يمشون (الواگف 170)'],[`${Math.round((S.level||0)*10)} / 10`,'صعوبة العالم']];
-  $('stats').innerHTML=(run?st2:st).map(([b,s])=>`<div class="st"><b>${b}</b><span>${s}</span></div>`).join('');
-  if(0)$('stats').innerHTML=st.map(([b,s])=>`<div class="st"><b>${b}</b><span>${s}</span></div>`).join('');
+  const S=sim.S,P=S.pop,c=champ(),alive=P.filter(a=>a.alive).length,last=S.hist[S.hist.length-1], cx=pelvisXYZ(c)[0];
+  $('sub').textContent=`الجيل ${S.gen} • الروح ${S.life+1} من ${C.LIVES} • ${Math.floor(S.t)} من ${C.LIFE} ثانية`;
+  const st=[[S.gen,'الجيل'],[`${alive} / ${P.length}`,'عايشين هسه'],[last?last.life.toFixed(1)+' ث':'—','معدل العمر بالجيل اللي قبله'],[last?Math.round(last.r*100)+'%':'—','نجوا للآخر'],[`${sim.stormV().toFixed(2)} م/ث`,'سرعة العاصفة'],[(cx-S.storm).toFixed(1)+' م','البطل گدام العاصفة بـ'],[last&&last.up?Math.round(last.up*100)+' سم':'—','طول الراس وهم يمشون'],[`${Math.round((S.level||0)*20)} / 20`,'صعوبة العالم']];
+  $('stats').innerHTML=st.map(([b,s])=>`<div class="st"><b>${b}</b><span>${s}</span></div>`).join('');
   const sty=Object.assign({run:0,two:0,four:0,crawl:0,still:0},last?last.st:{still:P.length});
   $('styles').innerHTML=STY.map(([k,l])=>`<span>${l}</span><i style="width:${Math.max(2,sty[k]/P.length*100)}%;opacity:${k==='still'?0.35:1}"></i><em>${sty[k]}</em>`).join('');
-  $('champ').textContent=c?`مشى ${c.best.toFixed(1)} متر • صحته ${Math.round(c.hp*100)}% • ${sim.SN[sim.style(c)]}`:'';
+  $('champ').textContent=`${c.sex==='f'?'أنثى':'ذكر'} • صحته ${Math.round(c.hp*100)}% • عاش ${c.age.toFixed(0)} ث بهالروح • جين الألم ${(c.brain[C.NW]||0).toFixed(2)}`;
   if(S.logDirty){$('log').innerHTML=S.log.map(l=>`<div class="${l.big?'big':''}"><b>جيل ${l.g}</b>‏ ${l.m}</div>`).join('');S.logDirty=false}
   if(S.chartDirty){drawChart();S.chartDirty=false}
   drawBrain();
 }
-function save(){try{localStorage.setItem(SAVE(),JSON.stringify(sim.exportState()))}catch(e){}}
-function load(){try{return sim.importState(JSON.parse(localStorage.getItem(SAVE())||'null'))}catch(e){return false}}
-$('resetBtn').onclick=()=>{sim.newWorld({mode:MODE});setView();resizeAll();save()};
-$('ancBtn').onclick=()=>{sim.newWorld(anc());setView();resizeAll();save()};
-// المضمار يبدي من آخر ناس تدربوا عليه (إذا موجودين)، والدائري من الأجداد اللي يمشون
-function anc(){return MODE==='run'?{...(window.ICE_RUNNERS||window.ICE_ANCESTORS),mode:'run'}:window.ICE_ANCESTORS}
-function start(){if(!load()) sim.newWorld(anc()); $('modeBtn').textContent=MODE==='run'?'⭕ العالم الدائري':'🏃 مضمار الركض'; trailGen=-1; lastKey='';}
-$('modeBtn').onclick=()=>{save();MODE=MODE==='run'?'ring':'run';localStorage.setItem('iceWallWorld.mode',MODE);start();setView();resizeAll()};
-
+$('resetBtn').onclick=()=>{sim.newWorld();setView();resizeAll();save()};
 // ================= الحلقة =================
-let last=performance.now(),acc=0,lastUi=0,lastGen=0;
+let lastT=performance.now(),acc=0,lastUi=0;
 function loop(now){
-  const dt=Math.min(0.1,(now-last)/1000);last=now;
-  acc+=dt*speed;
+  const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;acc+=dt*speed;
   const t0=performance.now();
-  while(acc>=C.DT&&performance.now()-t0<20){if(sim.step()){if(sim.S.gen%2===0)save();if(follow)setView()}acc-=C.DT}
-  if(acc>0.5)acc=0;
-  syncLevel(); syncBodies(); moveCam(); ctl.update(); flakes.position.x=RUNM()?ctl.target.x:0;
-  const fp=flakes.geometry.attributes.position;for(let i=0;i<fp.count;i++){let y=fp.getY(i)-dt*0.8;if(y<0)y+=12;fp.setY(i,y)}fp.needsUpdate=true;
-  const spk=sparks.geometry.attributes.position;for(let i=0;i<spk.count;i++){let y=spk.getY(i)+dt*1.2;if(y>1.5)y=0;spk.setY(i,y)}spk.needsUpdate=true;
-  if(RUNM()){const gp=gust.geometry.attributes.position;for(let i=0;i<gp.count;i++){let x=gp.getX(i)+dt*4;if(x>1.5)x=-6;gp.setX(i,x)}gp.needsUpdate=true}
-  fireM.color.setHSL(0.04+0.03*Math.sin(now*0.01),1,0.55);
+  while(acc>=C.DT&&performance.now()-t0<28){if(sim.step()){save();if(follow)setView()}acc-=C.DT}
+  if(acc>0.3)acc=0;
+  syncBodies(); moveCam(); ctl.update();
+  const fp=flakes.geometry.attributes.position;for(let i=0;i<fp.count;i++){let y=fp.getY(i)-dt*0.8;if(y<0)y+=12;fp.setY(i,y)}fp.needsUpdate=true;flakes.position.x=ctl.target.x;
+  const gp=gust.geometry.attributes.position;for(let i=0;i<gp.count;i++){let x=gp.getX(i)+dt*4;if(x>1.5)x=-6;gp.setX(i,x)}gp.needsUpdate=true;
   R.render(scene,cam);
   if(now-lastUi>250){ui();lastUi=now}
   requestAnimationFrame(loop);
 }
-start();
 buildSpeeds(); resizeAll(); setView();
 window.__iw={sim,setView,get speed(){return speed},set speed(v){speed=v;buildSpeeds()}};
 requestAnimationFrame(loop);
-}
 </script>
 </body>
 </html>
