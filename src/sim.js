@@ -7,7 +7,7 @@ const V=pl.Vec2;
 const C={
   WARM:9, OUTER:40, START:15, POP:30, LIFE:60, DT:1/60, THINK:2, TURN:1.5, RAYS:7, RAYLEN:30, YAW:1.4, DOORW:0.09,
   NI:54, NH:16, NO:20, ELITE:6, POOL:14, MRATE:0.05, MSIZE:0.2, PAIRS:8, ELDERS:2,
-  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.022, LIVES:+((typeof process!=='undefined'&&process.env.LIVES)||3), PAIN:(typeof process!=='undefined'&&process.env.PAIN==='0')?0:1, HEAD:0.027, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.006, STORM:0.5, VMAX:2.5, STORMGAP:3, RUNLIFE:40, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
+  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.022, TWIST:+((typeof process!=='undefined'&&process.env.TWIST)||0), TURNE:0.004, IMPACT:+((typeof process!=='undefined'&&process.env.IMPACT)||0.08), TENDON:(typeof process!=='undefined'&&process.env.TENDON==='0')?0:1, LIVES:+((typeof process!=='undefined'&&process.env.LIVES)||3), PAIN:(typeof process!=='undefined'&&process.env.PAIN==='0')?0:1, HEAD:0.027, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.006, STORM:0.5, VMAX:2.5, STORMGAP:3, RUNLIFE:40, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
 };
 const GROUND=1, BODY=2;
 // ================= الجسم (واقف ووجهه لليمين، الأصل = بين القدمين على الأرض) =================
@@ -35,6 +35,10 @@ const JOINTS=[
   ['toeL','footL','toeL',0.11,0.02,-0.35,0.9,30],['toeR','footR','toeR',0.11,0.02,-0.35,0.9,30], // أصابع الرجل
 ];
 const NJ=JOINTS.length;
+// وين كل جزء على العرض (يسار + ويمين -). نحتاجه للف: الرجل اليسرى لگدام تلف الجسم، والإيد العكسية تكدر تعادله
+const DZ={torso:0,pelvis:0,head:0,uarmL:0.2,farmL:0.2,handL:0.2,fingL:0.2,uarmR:-0.2,farmR:-0.2,handR:-0.2,fingR:-0.2,thighL:0.09,shinL:0.09,footL:0.09,toeL:0.09,thighR:-0.09,shinR:-0.09,footR:-0.09,toeR:-0.09};
+// [رقم المفصل، قوة الوتر، الزاوية اللي يرتاح بيها]: الركبتين والچاحلين
+const TENDONS=[[6,60,-0.15],[9,60,-0.15],[7,80,0],[10,80,0]];
 // ذكر وأنثى (طلب علي): هسه يختلفون بالشكل والبنية بس. الأنثى أقصر 7%، چتافها أضيق وحوضها أعرض، وعضلاتها أخف 20%.
 const SEX={m:{s:1,torso:0.32,pelvis:0.30,tq:1},f:{s:0.93,torso:0.28,pelvis:0.33,tq:0.8}};
 function bodyOf(sex){
@@ -153,6 +157,9 @@ function makeAgent(brain,id){
     const jt=world.createJoint(pl.RevoluteJoint({enableLimit:true,lowerAngle:L,upperAngle:H,enableMotor:true,maxMotorTorque:tq,motorSpeed:0},a.b[pa],a.b[ch],V(x0+dir*x,y)));
     a.j.push({jt,lo,hi,n});
   }
+  // الضربة: شگد تدفع الأرض الجسم (نقيسها حتى النزول القوي يأذي المفاصل)
+  a.mass=0; a.Iy=0; for(const n in a.b){const m=a.b[n].getMass();a.mass+=m;a.Iy+=m*(DZ[n]*a.k)**2} a.Iy+=a.b.torso.getMass()*0.012+a.b.pelvis.getMass()*0.012; a.imp=0; a.impMax=0; a.Lz=null; a.twistSum=0;
+  world.on('post-solve',(c,im)=>{const ni=im.normalImpulses;for(let i=0;i<ni.length;i++)a.imp+=ni[i]});
   return a;
 }
 function senses(a){
@@ -203,9 +210,21 @@ function stepAgent(a,doThink,keep){
     J.jt.setMotorSpeed(sp);
   }
   const t=a.b.torso, x=t.getPosition().x, dt=C.DT;
+  // الأوتار (سبرنگ) بالركبة والچاحل: تخزن الطاقة لما تنثني وترجعها، ببلاش بدون تعب العضلة
+  if(C.TENDON) for(const [ji,K,rest] of TENDONS){const J=a.j[ji].jt,th=J.getJointAngle(),tq=-K*a.k*a.k*(th-a.dir*rest);J.getBodyB().applyTorque(tq);J.getBodyA().applyTorque(-tq)}
+  // النزول القوي يأذي: إذا دفعة الأرض أكثر من 2.5 مرات وزنه (البشر بالركض ~2.5)
+  // اللف (زخم حول المحور العمودي): Lz = مجموع الكتلة × السرعة لگدام × البعد عن النص بالعرض.
+  // إذا تغير وهو بالهوا، الجسم يلف بالعكس. إذا رجله على الأرض، الأرض تمسكه بس الورك يتعب.
+  if(C.TWIST){let L=0;for(const n in a.b){const z=DZ[n];if(z)L+=a.b[n].getMass()*a.b[n].getLinearVelocity().x*z*a.k}
+    if(a.Lz!==null){const dL=L-a.Lz, foot=a.touch[0]||a.touch[1];
+      if(foot){a.hp-=C.TWIST*Math.abs(dL);a.twistSum+=Math.abs(dL)}   // الرجل على الأرض تمسك الجسم، بس الورك يتعب
+      else if(!torso&&!a.bare&&!a.touch.some(v=>v)) a.H-=a.dir*dL/a.Iy;}                          // بالهوا (بالركض) ماكو شي يمسكه: الجسم يلف
+    a.Lz=L;}
+  const gF=a.imp/dt/(a.mass*10); a.imp=0; a.impMax=Math.max(a.impMax,gF);
+  if(C.IMPACT&&gF>2.5) a.hp-=C.IMPACT*(gF-2.5)*dt;
   // يتحرك بالعالم الدائري بقد ما تحرك جسمه لگدام/لورا، ويلف إذا رجله على الأرض (عضلة اللف بالورك)
   const dx=x-a.lastX; a.lastX=x;
-  if(a.touch[0]||a.touch[1]){const tr=a.out[18]*C.TURN*dt;a.H+=tr;a.turn+=Math.abs(tr)}
+  if(a.touch[0]||a.touch[1]){const tr=a.out[18]*C.TURN*dt;a.H+=tr;a.turn+=Math.abs(tr);a.hp-=C.TURNE*Math.abs(tr)}
   a.yaw+=Math.max(-3*dt,Math.min(3*dt,a.out[19]*C.YAW-a.yaw)); // الراس يلتفت (مو أسرع من 3 راديان/ثانية)
   let nX=a.X+Math.cos(a.H)*dx, nY=a.Y+Math.sin(a.H)*dx;
   const r1=Math.hypot(a.X,a.Y), r2=Math.hypot(nX,nY);
