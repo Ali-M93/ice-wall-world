@@ -7,7 +7,7 @@ const C={
   POP:30, DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015,
+  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, HEAL:0.05,
   OSC:1.2, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
@@ -68,7 +68,11 @@ const STAND=()=>S&&S.stage==='stand';
 function gravity(){return 9.81*(STAND()?0.3+0.7*(S.grav||0):1)}
 function setGravity(){model.opt.gravity[2]=-gravity()}
 function stormV(){return 0.1+(C.VMAX-0.1)*Math.pow(lvl(),1.5)}
-function cold(X){if(STAND())return 0.2;const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
+// الأرض الدافية (فكرة علي، مثل قبل): بالمرحلة الأولى أرض خضرة گدامهم. بيها ما أكو برد ويتعالجون.
+// البرد يخف كل ما يقربون منها. تبدي على بعد مترين، وكل ما نصهم يوصلون تبعد نص متر والجاذبية تزيد.
+function warmX(){return 2+0.5*Math.round((S.grav||0)/0.05)}
+const inWarm=X=>STAND()&&X>=warmX();
+function cold(X){if(STAND()){const d=warmX()-X;return d<=0?0:0.25+0.35*Math.min(1,d/10)}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
 function newAgent(brain,id){
   return {id,sex:sexes[id],brain,w:Float64Array.from(brain.slice(0,C.NW)),hp:1,alive:true,age:0,best:0,
     inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,
@@ -100,7 +104,7 @@ function senses(a,v){
   // العين: تشوف العاصفة إذا الوجه متجه لوراه (لازم يلف راسه أو جسمه)، وإذا الراس متجه للأرض أو السما ما يشوف زين
   const hm=P.head*9, fx=v.xmat[hm+0], fz=v.xmat[hm+6], see=Math.max(0,-fx)*Math.max(0,1-Math.abs(fz)*1.5);
   inp[k++]=see*Math.max(0,1-(X-S.storm)/30);
-  inp[k++]=0;
+  inp[k++]=inWarm(X)?1:0;
 }
 // ================= الخطوة =================
 function views(){return {qpos:data.qpos,qvel:data.qvel,xpos:data.xpos,xmat:data.xmat,sens:data.sensordata,ctrl:data.ctrl,af:data.actuator_force,av:data.actuator_velocity,act:data.act}}
@@ -130,7 +134,8 @@ function step(){
     const low=Math.max(0,Math.min(1,1-hz/1.7));
     a.hp-=C.COLD*cold(X)*(1+C.LOWAIR*low)*dt;
     if(X<S.storm) a.hp-=C.STORM*dt;
-    a.hp-=C.BARE*bare*dt; if(headHit) a.hp-=C.HEAD*dt;
+    const warm=inWarm(X); if(warm){a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
+    if(!warm) a.hp-=C.BARE*bare*dt; if(headHit) a.hp-=C.HEAD*dt;
     const gF=feet/W; a.impMax=Math.max(a.impMax,gF); if(gF>2.5) a.hp-=C.IMPACT*(gF-2.5)*dt; // النزول القوي يأذي
     // العضلات تتعب: شغل (قوة × سرعة) + مسكة (العضلة المشدودة تصرف حتى لو ما تتحرك)
     let pw=0,hold=0; for(let u=P.u0;u<P.u0+C.NO;u++){pw+=Math.abs(w.af[u]*w.av[u]);hold+=w.ctrl[u]*w.ctrl[u]}
@@ -170,18 +175,20 @@ function endGen(){
   const up=movers.length?movers.reduce((s,a)=>s+headH(a),0)/movers.length:0;
   const avgLife=P.reduce((s,a)=>s+fitness(a),0)/n, vTop=Math.max(...P.map(a=>a.age>0?a.best/a.age:0));
   const upTop=Math.max(...P.map(a=>a.upT)), upAvg=P.reduce((x,a)=>x+a.upT,0)/n;
-  S.hist.push({upTop,upAvg,g:gravity()/9.81,r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
+  S.hist.push({reach:P.filter(a=>a.reached).length/n,upTop,upAvg,g:gravity()/9.81,r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
   if(S.hist.length>400) S.hist.shift();
   const F=S.firsts;
   if(!F.stand&&sorted[0].lives.length&&fitness(sorted[0])>20){F.stand=S.gen;say('🧍 أول واحد صار يعيش أكثر من 20 ثانية بالمعدل',true)}
+  if(!F.reach&&P.some(a=>a.reached)){F.reach=S.gen;say(`🌿 أول واحد وصل للأرض الدافية (${SN[style(P.find(a=>a.reached))]})`,true)}
   if(!F.up5&&upTop>5){F.up5=S.gen;say(`🧍 أول واحد وكف ${upTop.toFixed(0)} ثواني!`,true)}
   if(!F.up30&&upTop>30){F.up30=S.gen;say('🧍‍♂️ أول واحد بقى واكف أكثر من 30 ثانية',true)}
   if(!F.move&&bestD>3){F.move=S.gen;say(`💡 أول واحد تحرك أكثر من 3 متر (${SN[style(P.find(a=>a.best===bestD))]})`,true)}
   if(!F.surv&&surv>0){F.surv=S.gen;say('🌬️ أول واحد نجا من العاصفة لآخر عمره!',true)}
   if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
-  if(STAND()){ if(surv>=n/2){S.grav=Math.min(1,+((S.grav||0)+0.05).toFixed(2));
+  const reached=P.filter(a=>a.reached).length;
+  if(STAND()){ if(reached>=n/2){S.grav=Math.min(1,+((S.grav||0)+0.05).toFixed(2));
       if(S.grav>=1){S.stage='storm';S.level=0;say('🌍 الجاذبية صارت مثل الأرض! هسه ترجع العاصفة 🌬️',true)}
-      else say(`🪐 الجاذبية زادت: ${Math.round(gravity()/9.81*100)}% من الأرض`,true)} }
+      else say(`🪐 الجاذبية زادت: ${Math.round(gravity()/9.81*100)}% من الأرض، والأرض الدافية صارت على بعد ${warmX().toFixed(1)} م`,true)} }
   else if(surv>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.05).toFixed(2));say(`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} م/ث`,true)}
   if(S.gen%10===0) say(`معدل العمر ${avgLife.toFixed(1)} ثانية، ونجا ${surv} من ${n}. أبعد واحد ${bestD.toFixed(1)} م`);
   // فكرة علي: أفضل 15 يعيشون جيل ثاني، والـ15 الباقين أطفالهم (أب وأم من الأفضل). كل واحد يبقى بجنسه.
@@ -204,7 +211,7 @@ function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
 function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const p=o.pop;S=o;S.pop=null;if(p[0].length!==C.NW+1)return false;spawnGen(p);return true}
 function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
 return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
-  newWorld,step,fitness,gravity,STAND,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
+  newWorld,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
 }
 if(typeof module!=='undefined') module.exports=IceSim3D; else root.IceSim3D=IceSim3D;
 })(typeof window!=='undefined'?window:globalThis);
