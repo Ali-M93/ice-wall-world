@@ -90,10 +90,11 @@ function look(a,inp,base){
 function makeAgent(brain,id){
   // كل جسم عنده عالم فيزياء صغير إله (المشي بمستوى جسمه)، وموقعه بالعالم الدائري X,Y واتجاهه H
   const world=new pl.World({gravity:V(0,-10)}), dir=1, x0=0;
+  // يبدون بمكان عشوائي. الاتجاه: بالمستوى 0 تقريباً للنص (±30°)، وكل ما يصعب يصير أعشوائي لحد ما يصير أي اتجاه
   const th=Math.random()*6.283, r0=C.START+(Math.random()*2-1);
   const a={id,brain,dir,x0,world,b:{},j:[],hp:1,alive:true,age:0,reached:false,best:0,out:new Array(C.NO).fill(0),inp:null,
     touch:[0,0,0,0,0],bare:0,headSum:0,handT:0,footT:0,torsoT:0,moveT:0,lane:id,
-    X:Math.cos(th)*r0,Y:Math.sin(th)*r0,H:Math.random()*6.283,r0,fr:0.35,lastX:0,turn:0};
+    X:Math.cos(th)*r0,Y:Math.sin(th)*r0,H:th+Math.PI+(Math.random()*2-1)*(0.5+lvl()*Math.PI),r0,fr:0.35,lastX:0,turn:0};
   const g=world.createBody(); g.createFixture(pl.Box(500,0.5,V(0,-0.5),0),{friction:1,filterCategoryBits:GROUND,filterMaskBits:0xFFFF});
   world.on('pre-solve',c=>c.setFriction(a.fr)); // الثلج يزلگ، الدافي لا
   // الجدار اللي گدامه واللي وراه: جسم ثابت يتحرك ويا وين يباوع
@@ -171,7 +172,7 @@ function stepAgent(a,doThink,keep){
   a.X=nX; a.Y=nY;
   if(doThink) placeObstacles(a,x);
   const X=a.X, Y=a.Y, r=Math.hypot(X,Y);
-  a.fr=r<C.WARM?1:0.35;
+  a.fr=r<C.WARM?1:0.59; // نفس خلط الاحتكاك القديم: جذر(0.35×1)
   const hx=heat(X,Y);
   if(hx>0) a.hp-=C.HEAT*hx*dt;                           // النار تحرگ
   if(r<C.WARM){if(hx===0)a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
@@ -205,7 +206,7 @@ function upgrade(b,oldNI,oldNH){
   oldNH=oldNH||14;
   const oldNO=(b.length-(oldNI+1)*oldNH)/(oldNH+1);
   if(oldNI===C.NI&&oldNH===C.NH&&oldNO===C.NO) return b.slice();
-  const out=[]; let k=0, sm=()=>gauss()*0.05;
+  const out=[]; let k=0, sm=()=>0; // الحواس والعضلات الجديدة تبدي بصفر حتى الأجداد يمشون مثل ما تعلموا، والتغييرات تجي بالتطور
   for(let j=0;j<C.NH;j++){
     if(j<oldNH){out.push(b[k++]);for(let i=0;i<oldNI;i++)out.push(b[k++]);}else{out.push(sm());for(let i=0;i<oldNI;i++)out.push(sm());}
     for(let i=oldNI;i<C.NI;i++)out.push(sm());
@@ -218,7 +219,7 @@ function upgrade(b,oldNI,oldNH){
 }
 function newWorld(ancestors){
   S={v:8,gen:1,t:0,hist:[],firsts:{},log:[],level:+((typeof process!=='undefined'&&process.env.LEVEL)||0),hard:0};
-  if(ancestors&&ancestors.length){
+  if(ancestors&&(ancestors.length||ancestors.brains)){
     const A=(ancestors.brains||ancestors).map(b=>upgrade(b,ancestors.ni||26,ancestors.nh||14)), P=A.slice(0,C.POP);
     while(P.length<C.POP) P.push(A[P.length%A.length].map(w=>Math.random()<C.MRATE?w+gauss()*C.MSIZE:w));
     spawnGen(P); S.fromAnc=true;
