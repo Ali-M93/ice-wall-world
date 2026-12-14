@@ -51,7 +51,7 @@ p.note{font-size:13px;color:var(--dim);line-height:1.6;margin:0}
       <h1>🧊 أرض الثلج</h1>
       <div id="sub"></div>
       <div class="bar" id="speeds"></div>
-      <div class="bar"><button id="camBtn" class="on">🎥 تابع البطل</button><button id="viewBtn">↻ زاوية</button><button id="ancBtn">👴 من الأجداد</button><button id="resetBtn">🧊 من الصفر</button></div>
+      <div class="bar"><button id="camBtn" class="on">🎥 تابع البطل</button><button id="viewBtn">↻ زاوية</button><button id="modeBtn">⭕ العالم الدائري</button><button id="ancBtn">👴 من الأجداد</button><button id="resetBtn">🧊 من الصفر</button></div>
     </header>
     <div id="scroll">
       <div class="sec"><div class="stats" id="stats"></div></div>
@@ -77,7 +77,8 @@ p.note{font-size:13px;color:var(--dim);line-height:1.6;margin:0}
 const $=id=>document.getElementById(id);
 if(!window.THREE||!window.planck||!window.IceSim){$('load').textContent='ما گدرت أحمّل المكتبات. تأكد من النت وحدّث الصفحة.';throw new Error('libs')}
 $('load').remove();
-const sim=IceSim(planck), C=sim.C, SAVE='iceWallWorld.v9';
+const sim=IceSim(planck), C=sim.C;
+let MODE=localStorage.getItem('iceWallWorld.mode')||'run'; const SAVE=()=>'iceWallWorld.v9.'+MODE;
 
 // ================= المشهد =================
 const cv=$('gl'), R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
@@ -88,27 +89,30 @@ const ctl=new THREE.OrbitControls(cam,cv); ctl.enableDamping=true; ctl.maxPolarA
 scene.add(new THREE.HemisphereLight(0xdfefff,0x445566,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.7); sun.position.set(10,25,18); scene.add(sun);
 const lam=(col,op)=>new THREE.MeshLambertMaterial({color:col,transparent:!!op,opacity:op||1});
+const ringG=new THREE.Group(); scene.add(ringG);
 // الأرض دائرية: الثلج يزرگ كل ما يبعد، والدافي أخضر بالنص (العالم X,Y = three x,z)
 for(let k=8;k>=1;k--){const r=C.WARM+(C.OUTER-C.WARM)*k/8, c=sim.cold(C.WARM+(C.OUTER-C.WARM)*(k-0.5)/8,0);
-  const m=new THREE.Mesh(new THREE.CircleGeometry(r,72),lam(new THREE.Color().setRGB(0.93-c*0.25,0.96-c*0.15,1)));m.rotation.x=-Math.PI/2;m.position.y=-0.01+k*0.0005;scene.add(m)}
-{const m=new THREE.Mesh(new THREE.CircleGeometry(C.WARM,64),lam(0x4f9a4a));m.rotation.x=-Math.PI/2;m.position.y=0.006;scene.add(m)}
-{const m=new THREE.Mesh(new THREE.CylinderGeometry(C.OUTER+0.5,C.OUTER+0.5,4,96,1,true),new THREE.MeshLambertMaterial({color:0x9fd8ff,transparent:true,opacity:0.5,side:THREE.DoubleSide}));m.position.y=2;scene.add(m)}
+  const m=new THREE.Mesh(new THREE.CircleGeometry(r,72),lam(new THREE.Color().setRGB(0.93-c*0.25,0.96-c*0.15,1)));m.rotation.x=-Math.PI/2;m.position.y=-0.01+k*0.0005;ringG.add(m)}
+{const m=new THREE.Mesh(new THREE.CircleGeometry(C.WARM,64),lam(0x4f9a4a));m.rotation.x=-Math.PI/2;m.position.y=0.006;ringG.add(m)}
+{const m=new THREE.Mesh(new THREE.CylinderGeometry(C.OUTER+0.5,C.OUTER+0.5,4,96,1,true),new THREE.MeshLambertMaterial({color:0x9fd8ff,transparent:true,opacity:0.5,side:THREE.DoubleSide}));m.position.y=2;ringG.add(m)}
 // الجدار الدائري حوالين الدافي: قطع صغيرة، اللي بالباب يصير سقف واطي بس
 const NSEG=120, SEGW=2*Math.PI*C.WARM/NSEG+0.02, WALLH=3;
 const wallM=lam(0x9fd8ff,0.7), lintM=lam(0x5fa8d8);
 const SEGS=[];
 for(let i=0;i<NSEG;i++){const ang=(i+0.5)/NSEG*2*Math.PI;const m=new THREE.Mesh(new THREE.BoxGeometry(0.3,1,SEGW),wallM);
-  m.position.set(Math.cos(ang)*C.WARM,0,Math.sin(ang)*C.WARM);m.rotation.y=-ang;scene.add(m);SEGS.push({m,ang})}
+  m.position.set(Math.cos(ang)*C.WARM,0,Math.sin(ang)*C.WARM);m.rotation.y=-ang;ringG.add(m);SEGS.push({m,ang})}
 // النار بالنص
 const fireM=new THREE.MeshBasicMaterial({color:0xff5a1f});
-const fireMesh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.06,40),fireM);fireMesh.position.y=0.03;scene.add(fireMesh);
-const glow=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:0.35}));glow.rotation.x=-Math.PI/2;glow.position.y=0.012;scene.add(glow);
-const fireL=new THREE.PointLight(0xff7a30,1.2,10);fireL.position.set(0,1.5,0);scene.add(fireL);
+const fireMesh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,0.06,40),fireM);fireMesh.position.y=0.03;ringG.add(fireMesh);
+const glow=new THREE.Mesh(new THREE.CircleGeometry(1,40),new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:0.35}));glow.rotation.x=-Math.PI/2;glow.position.y=0.012;ringG.add(glow);
+const fireL=new THREE.PointLight(0xff7a30,1.2,10);fireL.position.set(0,1.5,0);ringG.add(fireL);
 const sparks=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffb040,size:0.1}));
-{const n=300,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random());p[i*3]=Math.cos(a)*r;p[i*3+1]=Math.random()*1.5;p[i*3+2]=Math.sin(a)*r}sparks.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(sparks)}
+{const n=300,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random());p[i*3]=Math.cos(a)*r;p[i*3+1]=Math.random()*1.5;p[i*3+2]=Math.sin(a)*r}sparks.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));ringG.add(sparks)}
 // الباب والنار يتغيرون ويا مستوى العالم، والباب يتغير مكانه كل جيل
 let lastKey='';
 function syncLevel(){
+  const run=RUNM(); ringG.visible=!run; trackG.visible=run;
+  if(run){const x=sim.S.storm;stormBox.position.set(x-40,4.5,0);stormEdge.position.set(x+0.5,3.5,0);gust.position.x=x;fireL.intensity=0;return}
   const L=sim.S.level||0, D=sim.doorH(), fw=sim.fireW(), on=fw>0.01, half=sim.doorHalf(), dA=sim.S.doorA, key=L+'|'+dA;
   if(key!==lastKey){lastKey=key;
     for(const s of SEGS){let d=s.ang-dA;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
@@ -121,6 +125,17 @@ function syncLevel(){
   fireMesh.visible=glow.visible=sparks.visible=on;fireL.intensity=on?1.2:0;
   if(on){fireMesh.scale.set(fw,1,fw);glow.scale.set(fw+1.2,fw+1.2,1);sparks.scale.set(fw,1,fw)}
 }
+// ================= مضمار الركض: ثلج مستقيم، وعاصفة بيضة جاية من اليسار =================
+const trackG=new THREE.Group(); scene.add(trackG);
+{const m=new THREE.Mesh(new THREE.PlaneGeometry(600,18),lam(0xe8f2fb));m.rotation.x=-Math.PI/2;m.position.set(280,-0.01,0);trackG.add(m)}
+for(let x=0;x<=500;x+=10){const m=new THREE.Mesh(new THREE.PlaneGeometry(x%50?0.08:0.2,17),new THREE.MeshBasicMaterial({color:x%50?0x9cb7cf:0x4f7fa8}));m.rotation.x=-Math.PI/2;m.position.set(x,0.002,0);trackG.add(m)}
+const stormM=new THREE.MeshLambertMaterial({color:0xf4f9ff,transparent:true,opacity:0.82});
+const stormBox=new THREE.Mesh(new THREE.BoxGeometry(80,9,20),stormM);trackG.add(stormBox);
+const stormEdge=new THREE.Mesh(new THREE.BoxGeometry(2.5,7,20),new THREE.MeshLambertMaterial({color:0xdbeaf8,transparent:true,opacity:0.45}));trackG.add(stormEdge);
+const gust=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffffff,size:0.12}));
+{const n=700,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=-Math.random()*6;p[i*3+1]=Math.random()*6;p[i*3+2]=(Math.random()*2-1)*9}gust.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));trackG.add(gust)}
+const RUNM=()=>sim.S.mode==='run';
+const LANE=i=>RUNM()?(i-(C.POP-1)/2)*0.3:0; // بالمضمار كلهم يركضون بنفس الخط، بس نرسمهم جنب بعض حتى نشوفهم
 // ثلج نازل
 const flakes=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffffff,size:0.1}));
 {const n=1500,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()*2-1)*C.OUTER;p[i*3+1]=Math.random()*12;p[i*3+2]=(Math.random()*2-1)*C.OUTER}flakes.geometry.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(flakes)}
@@ -167,7 +182,7 @@ function syncBodies(){
   const P=sim.S.pop;
   P.forEach((a,i)=>{
     const G=AG[i], tx=a.b.torso.getPosition().x;
-    G.root.position.set(a.X,0,a.Y); G.root.rotation.y=-a.H;
+    G.root.position.set(a.X,0,a.Y+LANE(i)); G.root.rotation.y=-a.H;
     for(const [n] of sim.PARTS){const b=a.b[n], p=b.getPosition(), m=G.parts[n];m.position.set(p.x-tx,p.y,DZ[n]*G.k);m.rotation.z=b.getAngle();if(n==='head')m.rotation.y=-a.yaw}
     if(!a.alive) tmp.setRGB(0.55,0.68,0.8);
     else if(a.champ) tmp.setRGB(1,0.78,0.2);
@@ -178,20 +193,21 @@ function syncBodies(){
   // طريق البطل
   const c=champ();
   if(trailGen!==sim.S.gen){trailGen=sim.S.gen;trailN=0}
-  if(c&&c.alive&&++trailT%4===0&&trailN<TRN){const p=trailG.attributes.position;p.setXYZ(trailN++,c.X,0.05,c.Y);p.needsUpdate=true;trailG.setDrawRange(0,trailN)}
+  if(c&&c.alive&&++trailT%4===0&&trailN<TRN){const p=trailG.attributes.position;p.setXYZ(trailN++,c.X,0.05,c.Y+LANE(P.indexOf(c)));p.needsUpdate=true;trailG.setDrawRange(0,trailN)}
 }
 
 // ================= الكامرة =================
 let follow=true, viewIdx=0;
 const VIEWS=[[0,3,8],[7,5,7],[0,16,3],[-7,3,6],[0,60,1]]; // آخر وحدة: العالم كله من فوگ
 function champ(){const P=sim.S.pop;return P.find(a=>a.champ)||P[0]}
-function setView(){const c=champ(),v=VIEWS[viewIdx];if(viewIdx===VIEWS.length-1){ctl.target.set(0,0,0);cam.position.set(0,v[1],v[2]);return}
-  ctl.target.set(c.X,1,c.Y);cam.position.set(c.X+v[0],v[1],c.Y+v[2])}
+const RVIEWS=[[1,4.5,14],[8,5,9],[0,20,4],[-10,3,4],[0,28,1]];
+function setView(){const c=champ(),v=(RUNM()?RVIEWS:VIEWS)[viewIdx];if(viewIdx===VIEWS.length-1){const x=RUNM()?c.X-5:0;ctl.target.set(x,0,0);cam.position.set(x,RUNM()?28:v[1],v[2]);return}
+  const cz=RUNM()?0:c.Y;ctl.target.set(c.X,1,cz);cam.position.set(c.X+v[0],v[1],cz+v[2])}
 $('camBtn').onclick=()=>{follow=!follow;$('camBtn').classList.toggle('on',follow)};
 $('viewBtn').onclick=()=>{viewIdx=(viewIdx+1)%VIEWS.length;setView()};
 function moveCam(){
-  if(!follow||viewIdx===VIEWS.length-1) return;
-  const c=champ(), dx=(c.X-ctl.target.x)*0.06, dz=(c.Y-ctl.target.z)*0.06;
+  if(!follow||(viewIdx===VIEWS.length-1&&!RUNM())) return;
+  const c=champ(), cz=RUNM()?0:c.Y, dx=(c.X-(viewIdx===VIEWS.length-1?5:0)-ctl.target.x)*0.06, dz=((viewIdx===VIEWS.length-1?0:cz)-ctl.target.z)*0.06;
   ctl.target.x+=dx; ctl.target.z+=dz; cam.position.x+=dx; cam.position.z+=dz;
 }
 
@@ -199,7 +215,7 @@ function moveCam(){
 const SPEEDS=[[0,'⏸'],[1,'1×'],[3,'3×'],[10,'10×'],[100,'⏩ أقصى']];
 let speed=1;
 function buildSpeeds(){$('speeds').innerHTML='';for(const [v,l] of SPEEDS){const b=document.createElement('button');b.textContent=l;b.className=v===speed?'on':'';b.onclick=()=>{speed=v;buildSpeeds()};$('speeds').appendChild(b)}}
-const STY=[['two','على رجلين 🧍'],['four','على أربع 🐒'],['crawl','على طيزه 🍑'],['still','ما مشى']];
+const STY=[['run','يركض 🏃'],['two','على رجلين 🧍'],['four','على أربع 🐒'],['crawl','على طيزه 🍑'],['still','ما مشى']];
 function resizeAll(){
   const r=cv.getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();
   for(const c of [$('chart'),$('brain')]){const q=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=Math.max(1,Math.round(q.width*d));c.height=Math.max(1,Math.round(q.height*d))}
@@ -209,7 +225,7 @@ window.addEventListener('resize',resizeAll);
 function drawChart(){
   const c=$('chart'),g=c.getContext('2d'),w=c.width,h=c.height,H=sim.S.hist,d=window.devicePixelRatio||1;
   g.clearRect(0,0,w,h); if(H.length<2) return;
-  const pad=6*d, maxD=C.START+2;
+  const pad=6*d, maxD=RUNM()?Math.max(10,...H.map(p=>p.d)):C.START+2;
   const line=(f,col)=>{g.strokeStyle=col;g.lineWidth=2*d;g.beginPath();H.forEach((p,i)=>{const x=w-pad-(w-2*pad)*i/(H.length-1),y=h-pad-(h-2*pad)*Math.min(1,f(p));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()};
   line(p=>p.d/maxD,'#ffc75a'); line(p=>p.r,'#7be08a'); line(p=>(p.up||0)/1.8,'#6fd3ff');
 }
@@ -230,20 +246,26 @@ function drawBrain(){
 function ui(){
   const c=champ();
   const S=sim.S,P=S.pop,alive=P.filter(a=>a.alive).length,warm=P.filter(a=>a.alive&&Math.hypot(a.X,a.Y)<C.WARM).length,last=S.hist[S.hist.length-1];
-  $('sub').textContent=`الجيل ${S.gen} • ${Math.floor(S.t)} من ${C.LIFE} ثانية`;
+  const run=RUNM(); $('sub').textContent=`${run?'🏃 مضمار الركض':'⭕ العالم الدائري'} • الجيل ${S.gen} • ${Math.floor(S.t)} من ${run?C.RUNLIFE:C.LIFE} ثانية`;
   const st=[[S.gen,'الجيل'],[`${alive} / ${P.length}`,'عايشين هسه'],[warm,'بالأرض الدافية هسه'],[last?Math.round(last.r*100)+'%':'—','وصلوا بالجيل اللي قبله'],[last&&last.up?Math.round(last.up*100)+' سم':'—','طول الراس وهم يمشون (الواگف 170)'],[c?c.best.toFixed(1)+' م':'—','مشى البطل'],[`${Math.round((S.level||0)*10)} / 10`,'صعوبة العالم'],[`${Math.round(sim.doorH()*100)} سم`,'طول الباب']];
-  $('stats').innerHTML=st.map(([b,s])=>`<div class="st"><b>${b}</b><span>${s}</span></div>`).join('');
-  const sty=last?last.st:{two:0,four:0,crawl:0,still:P.length};
+  const st2=[[S.gen,'الجيل'],[`${alive} / ${P.length}`,'عايشين هسه'],[last?Math.round(last.r*100)+'%':'—','نجوا للآخر بالجيل اللي قبله'],[`${sim.stormV().toFixed(2)} م/ث`,'سرعة العاصفة'],[c?(c.X-S.storm).toFixed(1)+' م':'—','البطل گدام العاصفة بـ'],[last&&last.v?last.v.toFixed(2)+' م/ث':'—','أسرع واحد بالجيل اللي قبله'],[last&&last.up?Math.round(last.up*100)+' سم':'—','طول الراس وهم يمشون (الواگف 170)'],[`${Math.round((S.level||0)*10)} / 10`,'صعوبة العالم']];
+  $('stats').innerHTML=(run?st2:st).map(([b,s])=>`<div class="st"><b>${b}</b><span>${s}</span></div>`).join('');
+  if(0)$('stats').innerHTML=st.map(([b,s])=>`<div class="st"><b>${b}</b><span>${s}</span></div>`).join('');
+  const sty=Object.assign({run:0,two:0,four:0,crawl:0,still:0},last?last.st:{still:P.length});
   $('styles').innerHTML=STY.map(([k,l])=>`<span>${l}</span><i style="width:${Math.max(2,sty[k]/P.length*100)}%;opacity:${k==='still'?0.35:1}"></i><em>${sty[k]}</em>`).join('');
   $('champ').textContent=c?`مشى ${c.best.toFixed(1)} متر • صحته ${Math.round(c.hp*100)}% • ${sim.SN[sim.style(c)]}`:'';
   if(S.logDirty){$('log').innerHTML=S.log.map(l=>`<div class="${l.big?'big':''}"><b>جيل ${l.g}</b>‏ ${l.m}</div>`).join('');S.logDirty=false}
   if(S.chartDirty){drawChart();S.chartDirty=false}
   drawBrain();
 }
-function save(){try{localStorage.setItem(SAVE,JSON.stringify(sim.exportState()))}catch(e){}}
-function load(){try{return sim.importState(JSON.parse(localStorage.getItem(SAVE)||'null'))}catch(e){return false}}
-$('resetBtn').onclick=()=>{sim.newWorld();setView();resizeAll();save()};
-$('ancBtn').onclick=()=>{sim.newWorld(window.ICE_ANCESTORS);setView();resizeAll();save()};
+function save(){try{localStorage.setItem(SAVE(),JSON.stringify(sim.exportState()))}catch(e){}}
+function load(){try{return sim.importState(JSON.parse(localStorage.getItem(SAVE())||'null'))}catch(e){return false}}
+$('resetBtn').onclick=()=>{sim.newWorld({mode:MODE});setView();resizeAll();save()};
+$('ancBtn').onclick=()=>{sim.newWorld(anc());setView();resizeAll();save()};
+// المضمار يبدي من آخر ناس تدربوا عليه (إذا موجودين)، والدائري من الأجداد اللي يمشون
+function anc(){return MODE==='run'?{...(window.ICE_RUNNERS||window.ICE_ANCESTORS),mode:'run'}:window.ICE_ANCESTORS}
+function start(){if(!load()) sim.newWorld(anc()); $('modeBtn').textContent=MODE==='run'?'⭕ العالم الدائري':'🏃 مضمار الركض'; trailGen=-1; lastKey='';}
+$('modeBtn').onclick=()=>{save();MODE=MODE==='run'?'ring':'run';localStorage.setItem('iceWallWorld.mode',MODE);start();setView();resizeAll()};
 
 // ================= الحلقة =================
 let last=performance.now(),acc=0,lastUi=0,lastGen=0;
@@ -253,15 +275,16 @@ function loop(now){
   const t0=performance.now();
   while(acc>=C.DT&&performance.now()-t0<20){if(sim.step()){if(sim.S.gen%2===0)save();if(follow)setView()}acc-=C.DT}
   if(acc>0.5)acc=0;
-  syncLevel(); syncBodies(); moveCam(); ctl.update();
+  syncLevel(); syncBodies(); moveCam(); ctl.update(); flakes.position.x=RUNM()?ctl.target.x:0;
   const fp=flakes.geometry.attributes.position;for(let i=0;i<fp.count;i++){let y=fp.getY(i)-dt*0.8;if(y<0)y+=12;fp.setY(i,y)}fp.needsUpdate=true;
   const spk=sparks.geometry.attributes.position;for(let i=0;i<spk.count;i++){let y=spk.getY(i)+dt*1.2;if(y>1.5)y=0;spk.setY(i,y)}spk.needsUpdate=true;
+  if(RUNM()){const gp=gust.geometry.attributes.position;for(let i=0;i<gp.count;i++){let x=gp.getX(i)+dt*4;if(x>1.5)x=-6;gp.setX(i,x)}gp.needsUpdate=true}
   fireM.color.setHSL(0.04+0.03*Math.sin(now*0.01),1,0.55);
   R.render(scene,cam);
   if(now-lastUi>250){ui();lastUi=now}
   requestAnimationFrame(loop);
 }
-if(!load()) sim.newWorld(window.ICE_ANCESTORS);
+start();
 buildSpeeds(); resizeAll(); setView();
 window.__iw={sim,setView,get speed(){return speed},set speed(v){speed=v;buildSpeeds()}};
 requestAnimationFrame(loop);

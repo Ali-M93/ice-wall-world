@@ -7,7 +7,7 @@ const V=pl.Vec2;
 const C={
   WARM:9, OUTER:40, START:15, POP:30, LIFE:60, DT:1/60, THINK:2, TURN:1.5, RAYS:7, RAYLEN:30, YAW:1.4, DOORW:0.09,
   NI:54, NH:16, NO:20, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
-  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.022, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
+  DOOR:1.35, DOOR0:2.3, FIRE:0.8, HEAT:0.25, COLD:0.022, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120, BARE:0.025, STORM:0.5, VMAX:2.5, STORMGAP:3, RUNLIFE:40, LOWAIR:1.5, EFFORT:+((typeof process!=='undefined'&&process.env.EFFORT)||2e-5)
 };
 const GROUND=1, BODY=2;
 // ================= الجسم (واقف ووجهه لليمين، الأصل = بين القدمين على الأرض) =================
@@ -64,16 +64,22 @@ function think(w,inp,keep){
 // العالم يصعب بالتدريج (طلب علي): «المستوى» من 0 لـ 1. بالصفر ماكو جدار والنار مطفية.
 // كل ما يصعب: الجدار يكبر حوالين الدافي والباب يضيق وينزل، والنار تكبر.
 const lvl=()=>S?S.level||0:0;
+// ================= مضمار الركض (طلب علي: نرجع نعلمهم المشي لحد الركض) =================
+// أرض ثلج مستقيمة، وعاصفة ثلج تمشي وراهم من اليسار لليمين. اللي تلحكه يتجمد بسرعة.
+// ما نكافئ السرعة: العاصفة بس قانون عالم. كل ما ينجون نصهم تسرع العاصفة شوية (لحد سرعة الركض).
+const RUN=()=>S&&S.mode==='run';
+function stormV(){const L=lvl();return 0.1+(C.VMAX-0.1)*Math.pow(L,1.5)}
 function doorH(){return C.DOOR0-lvl()*(C.DOOR0-C.DOOR)}
 function fireW(){return lvl()*C.FIRE}
 function doorHalf(){const L=lvl();return Math.PI*(1-L)+C.DOORW*L} // نص زاوية الباب
 const angDiff=(a,b)=>{let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 function inDoor(ang){return Math.abs(angDiff(ang,S.doorA))<=doorHalf()}
-function heat(X,Y){const L=lvl();if(L<=0)return 0;const r=Math.hypot(X,Y),fw=fireW();if(r<fw)return 1;if(r<fw+1.2)return 0.5*L*(1-(r-fw)/1.2);return 0}
-function cold(X,Y){const r=Math.hypot(X,Y);if(r<C.WARM)return 0;return Math.min(1,0.35+0.65*(r-C.WARM)/(C.OUTER-C.WARM))}
+function heat(X,Y){const L=lvl();if(L<=0||RUN())return 0;const r=Math.hypot(X,Y),fw=fireW();if(r<fw)return 1;if(r<fw+1.2)return 0.5*L*(1-(r-fw)/1.2);return 0}
+function cold(X,Y){if(RUN()){const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}const r=Math.hypot(X,Y);if(r<C.WARM)return 0;return Math.min(1,0.35+0.65*(r-C.WARM)/(C.OUTER-C.WARM))}
 function hitCircle(X,Y,ux,uy,R){const b=X*ux+Y*uy,c=X*X+Y*Y-R*R,d=b*b-c;if(d<0)return null;const q=Math.sqrt(d);return [-b-q,-b+q]}
 // شنو أكو گدامه (sg=1) أو وراه (sg=-1): جدار كامل (low=0)، باب (سقف بطول low)، لو ماكو
 function obstacleAhead(a,sg){
+  if(RUN()) return null;
   const ux=Math.cos(a.H)*sg, uy=Math.sin(a.H)*sg; let best=null;
   for(const [R,ring] of [[C.WARM,true],[C.OUTER,false]]){
     const h=hitCircle(a.X,a.Y,ux,uy,R); if(!h) continue;
@@ -89,6 +95,7 @@ function obstacleAhead(a,sg){
 // الراس يلتفت (عضلة 20) لحد 80° يمين ويسار، فحتى يشوف وراه لازم يلتفت أو يلف جسمه.
 // كل خط نظر يشوف شگد قريب الأخضر (أو الباب المفتوح)، وشگد قريب الجدار.
 function look(a,inp,base){
+  if(RUN()){for(let k=0;k<2*C.RAYS;k++)inp[base+k]=0;return}
   for(let k=0;k<C.RAYS;k++){
     const ang=a.H+a.yaw+(k/(C.RAYS-1)-0.5)*Math.PI, ux=Math.cos(ang), uy=Math.sin(ang); let land=0, wall=0;
     const h1=lvl()>0?hitCircle(a.X,a.Y,ux,uy,C.WARM):null, inside=Math.hypot(a.X,a.Y)<C.WARM;
@@ -107,7 +114,8 @@ function makeAgent(brain,id){
   const th=Math.random()*6.283, r0=S.startR;
   const a={id,brain,dir,x0,world,b:{},j:[],hp:1,alive:true,age:0,reached:false,best:0,out:new Array(C.NO).fill(0),inp:null,
     touch:[0,0,0,0,0],bare:0,headSum:0,handT:0,footT:0,torsoT:0,moveT:0,lane:id,
-    X:Math.cos(th)*r0,Y:Math.sin(th)*r0,H:th+Math.PI+S.startOff,r0,fr:0.35,lastX:0,turn:0,yaw:0};
+    X:Math.cos(th)*r0,Y:Math.sin(th)*r0,H:th+Math.PI+S.startOff,r0,fr:0.35,lastX:0,turn:0,yaw:0,airT:0};
+  if(RUN()){a.X=0;a.Y=(id-C.POP/2)*0;a.H=0;a.r0=0}
   const g=world.createBody(); g.createFixture(pl.Box(500,0.5,V(0,-0.5),0),{friction:1,filterCategoryBits:GROUND,filterMaskBits:0xFFFF});
   world.on('pre-solve',c=>c.setFriction(a.fr)); // الثلج يزلگ، الدافي لا
   // الجدار اللي گدامه واللي وراه: جسم ثابت يتحرك ويا وين يباوع
@@ -136,7 +144,7 @@ function senses(a){
   inp[11]=d*t.getAngle(); inp[12]=d*t.getAngularVelocity()/5; inp[13]=d*v.x/3; inp[14]=v.y/3; inp[15]=t.getPosition().y/a.k-1.31;
   for(let i=0;i<5;i++) inp[16+i]=a.touch[i]?1:-1;
   const X=a.X, Y=a.Y, fx=Math.cos(a.H), fy=Math.sin(a.H);
-  inp[21]=cold(X,Y); inp[22]=a.hp; inp[23]=Math.hypot(X,Y)<C.WARM?1:0;
+  inp[21]=cold(X,Y); inp[22]=a.hp; inp[23]=!RUN()&&Math.hypot(X,Y)<C.WARM?1:0;
   inp[24]=Math.sin(S.t*C.OSC*6.283); inp[25]=Math.cos(S.t*C.OSC*6.283);
   // الجلد يحس الحرارة هنا، وشلون تتغير الحرارة والبرد لگدام ويمين/يسار
   inp[26]=heat(X,Y); inp[27]=(heat(X+fx,Y+fy)-heat(X,Y))*2; inp[28]=(cold(X+fx,Y+fy)-cold(X,Y))*5;
@@ -152,7 +160,7 @@ function readTouch(a){
   for(let i=0;i<5;i++) if(TOUCH[i].some(n=>touching(a.b[n]))) a.touch[i]=1;
   // الجلد اللي يلمس الثلج يبرد. القدم بس جلدها سميك
   let bare=0, sit=0;
-  for(const n of SKIN){const b=a.b[n];if(touching(b)){if(Math.hypot(a.X,a.Y)>=C.WARM)bare++;if(n==='torso'||n==='pelvis'||n.startsWith('thigh'))sit=1}}
+  for(const n of SKIN){const b=a.b[n];if(touching(b)){if(RUN()||Math.hypot(a.X,a.Y)>=C.WARM)bare++;if(n==='torso'||n==='pelvis'||n.startsWith('thigh'))sit=1}}
   a.bare=bare;
   return sit;
 }
@@ -183,11 +191,11 @@ function stepAgent(a,doThink,keep){
   let nX=a.X+Math.cos(a.H)*dx, nY=a.Y+Math.sin(a.H)*dx;
   const r1=Math.hypot(a.X,a.Y), r2=Math.hypot(nX,nY);
   // ما يعبر الجدار إلا من الباب (احتياط، الجدار الفيزيائي گدامه يوكفه)
-  if(lvl()>0&&(r1-C.WARM)*(r2-C.WARM)<0&&!inDoor(Math.atan2(nY,nX))){nX=a.X;nY=a.Y}
-  if(r2>C.OUTER-0.3){const k=(C.OUTER-0.3)/r2;nX*=k;nY*=k}
+  if(!RUN()&&lvl()>0&&(r1-C.WARM)*(r2-C.WARM)<0&&!inDoor(Math.atan2(nY,nX))){nX=a.X;nY=a.Y}
+  if(!RUN()&&r2>C.OUTER-0.3){const k=(C.OUTER-0.3)/r2;nX*=k;nY*=k}
   a.X=nX; a.Y=nY;
   if(doThink) placeObstacles(a,x);
-  const X=a.X, Y=a.Y, r=Math.hypot(X,Y);
+  const X=a.X, Y=a.Y, r=RUN()?1e3:Math.hypot(X,Y);
   a.fr=r<C.WARM?1:0.59; // نفس خلط الاحتكاك القديم: جذر(0.35×1)
   const hx=heat(X,Y);
   if(hx>0) a.hp-=C.HEAT*hx*dt;                           // النار تحرگ
@@ -196,15 +204,16 @@ function stepAgent(a,doThink,keep){
     const hy=a.b.head.getPosition().y, low=Math.max(0,Math.min(1,1-hy/1.7));
     a.hp-=C.COLD*cold(X,Y)*(1+C.LOWAIR*low)*dt;
   }
+  if(RUN()&&X<S.storm) a.hp-=C.STORM*dt;              // جوه العاصفة يتجمد بسرعة
   if(a.touch[4]) a.hp-=C.HEAD*dt;                       // الراس يندگ بالأرض
   a.hp-=C.BARE*a.bare*dt;                               // الجلد على الثلج يبرد
   // العضلات تتعب: كل شغل (عزم × سرعة المفصل) يصرف من الصحة
   let pw=0; for(const J of a.j) pw+=Math.abs(J.jt.getMotorTorque(1/dt)*J.jt.getJointSpeed());
   a.power=pw; a.hp-=C.EFFORT*pw*dt;
   a.age+=dt;
-  a.best=Math.max(a.best,a.r0-r);
+  a.best=RUN()?Math.max(a.best,X):Math.max(a.best,a.r0-r);
   const sp=Math.abs(dx)/dt;
-  if(sp>0.15){a.moveT+=dt; a.headSum+=a.b.head.getPosition().y*dt; if(a.touch[2]||a.touch[3]) a.handT+=dt; if(a.touch[0]||a.touch[1]) a.footT+=dt; if(torso) a.torsoT+=dt}
+  if(sp>0.15){a.moveT+=dt; a.headSum+=a.b.head.getPosition().y*dt; if(a.touch[2]||a.touch[3]) a.handT+=dt; if(a.touch[0]||a.touch[1]) a.footT+=dt; else if(!a.touch[2]&&!a.touch[3]&&!a.touch[4]&&!torso) a.airT+=dt; if(torso) a.torsoT+=dt}
   if(a.hp<=0){a.hp=0;a.alive=false;for(const J of a.j){J.jt.setMotorSpeed(0);J.jt.setMaxMotorTorque(J.jt.getMaxMotorTorque()*0.15)}}
 }
 function headH(a){return a.moveT>0?a.headSum/a.moveT:a.b.head.getPosition().y}
@@ -214,6 +223,7 @@ function style(a){
   if(a.best<2||a.moveT<3) return 'still';
   if(a.torsoT/a.moveT>0.35) return 'crawl'; // قاعد أو يزحف (الطيز لو الجذع على الأرض)
   if(a.handT/a.moveT>0.25) return 'four';
+  if(a.airT/a.moveT>0.12) return 'run';
   return 'two';
 }
 
@@ -234,48 +244,51 @@ function upgrade(b,oldNI,oldNH){
   return out;
 }
 function newWorld(ancestors){
-  S={v:9,gen:1,t:0,hist:[],firsts:{},log:[],level:+((typeof process!=='undefined'&&process.env.LEVEL)||0),hard:0};
+  const mode=ancestors&&ancestors.mode||'ring';
+  S={v:9,mode,gen:1,t:0,hist:[],firsts:{},log:[],level:+((typeof process!=='undefined'&&process.env.LEVEL)||0),hard:0};
   if(ancestors&&(ancestors.length||ancestors.brains)){
     const A=(ancestors.brains||ancestors).map(b=>upgrade(b,ancestors.ni||26,ancestors.nh||14)), P=A.slice(0,C.POP);
     while(P.length<C.POP) P.push(A[P.length%A.length].map(w=>Math.random()<C.MRATE?w+gauss()*C.MSIZE:w));
     spawnGen(P); S.fromAnc=true;
-    say('أول جيل هنا: أحفاد ناس تعلموا يمشون واگفين بعالم بلا جدار ولا نار. هسه العالم تغيّر عليهم 🧱🔥',true);
+    if(RUN()) say('مضمار الركض 🏃: أحفاد الناس اللي تعلموا المشي، وعاصفة ثلج وراهم. اللي تلحكه يتجمد',true); else say('أول جيل هنا: أحفاد ناس تعلموا يمشون واگفين بعالم بلا جدار ولا نار. هسه العالم تغيّر عليهم 🧱🔥',true);
   } else {
     spawnGen(Array.from({length:C.POP},randBrain));
     say('أول جيل: 30 جسم بإيدين ورجلين وراس، على الثلج. عقولهم عشوائية وما يعرفون شي 🧊',true);
   }
 }
 function spawnGen(brains){
-  S.t=0; S.doorA=Math.random()*6.283;
+  S.t=0; S.doorA=Math.random()*6.283; S.storm=-C.STORMGAP;
   // كل الجيل يبدي بنفس البعد ونفس الميلان عن النص (بس كل واحد من جهة)، حتى المقارنة بيناتهم عادلة وما يلعب الحظ
   S.startR=C.START+(Math.random()*2-1); S.startOff=(Math.random()*2-1)*(0.5+lvl()*Math.PI); // الباب بمكان جديد كل جيل، فلازم يدورون عليه بعيونهم
   S.pop=brains.map((b,i)=>makeAgent(b,i));
   if(S.gen>1) S.pop[0].champ=true;
 }
 function say(m,big){S.log.unshift({g:S.gen,m,big:!!big});if(S.log.length>60)S.log.length=60;S.logDirty=true}
-const SN={two:'على رجلين 🧍',four:'على أربع 🐒',crawl:'على طيزه 🍑',still:'ما مشى'};
+const SN={run:'يركض 🏃',two:'على رجلين 🧍',four:'على أربع 🐒',crawl:'على طيزه 🍑',still:'ما مشى'};
 function endGen(){
   const P=S.pop,n=P.length;
-  const reached=P.filter(a=>a.reached).length, sorted=[...P].sort((p,q)=>fitness(q)-fitness(p));
-  const styles={two:0,four:0,crawl:0,still:0}; for(const a of P) styles[style(a)]++;
+  const reached=RUN()?P.filter(a=>a.alive).length:P.filter(a=>a.reached).length, sorted=[...P].sort((p,q)=>fitness(q)-fitness(p));
+  const styles={run:0,two:0,four:0,crawl:0,still:0}; for(const a of P) styles[style(a)]++;
   const bestD=Math.max(...P.map(a=>a.best)), champStyle=style(sorted[0]);
   const movers=P.filter(a=>style(a)!=='still'), up=movers.length?movers.reduce((s,a)=>s+headH(a),0)/movers.length:0;
-  S.hist.push({r:reached/n,d:bestD,st:styles,up});
+  const vTop=Math.max(...P.map(a=>a.age>0?a.best/a.age:0));
+  S.hist.push({r:reached/n,d:bestD,st:styles,up,v:vTop,sv:RUN()?stormV():0});
   if(S.hist.length>400) S.hist.shift();
   const F=S.firsts;
   if(!F.move&&bestD>3){F.move=S.gen;say(`💡 أول واحد تحرك أكثر من 3 متر (${SN[style(P.find(a=>a.best===bestD))]})`,true)}
-  if(!F.reach&&reached>0){F.reach=S.gen;say(`🌿 أول واحد وصل للأرض الدافية! وصل ${SN[style(P.find(a=>a.reached))]}`,true)}
-  if(!F.half&&reached>=n/2){F.half=S.gen;say('🧭 نصهم صاروا يوصلون للدافي',true)}
-  if(!F.most&&reached>=n*0.9){F.most=S.gen;say('🏆 تقريباً كلهم يوصلون. تعلموا يمشون!',true)}
+  if(RUN()){ if(!F.reach&&reached>0){F.reach=S.gen;say('🌬️ أول واحد نجا من العاصفة لآخر عمره!',true)} if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض! (رجلينه الثنين بالهوا بين خطوة وخطوة)',true)} }
+  else if(!F.reach&&reached>0){F.reach=S.gen;say(`🌿 أول واحد وصل للأرض الدافية! وصل ${SN[style(P.find(a=>a.reached))]}`,true)}
+  if(!RUN()&&!F.half&&reached>=n/2){F.half=S.gen;say('🧭 نصهم صاروا يوصلون للدافي',true)}
+  if(!RUN()&&!F.most&&reached>=n*0.9){F.most=S.gen;say('🏆 تقريباً كلهم يوصلون. تعلموا يمشون!',true)}
   // العالم يصعب إذا نصهم نجحوا، ويرجع يسهل شوية إذا علگوا هواية
-  if(reached>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.1).toFixed(2));S.hard=0;say(`🧱 العالم صعب شوية: الباب نزل لـ ${Math.round(doorH()*100)} سم والنار صار عرضها ${Math.round(fireW()*200)} سم (المستوى ${Math.round(S.level*10)} من 10)`,true)}
+  if(reached>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.1).toFixed(2));S.hard=0;say(RUN()?`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} متر/ثانية (المستوى ${Math.round(S.level*10)} من 10)`:`🧱 العالم صعب شوية: الباب نزل لـ ${Math.round(doorH()*100)} سم والنار صار عرضها ${Math.round(fireW()*200)} سم (المستوى ${Math.round(S.level*10)} من 10)`,true)}
   else if(reached<n*0.05&&S.level>0){if(++S.hard>=10){S.level=Math.max(0,+(S.level-0.1).toFixed(2));S.hard=0;say(`↩️ علگوا هواية، فالعالم رجع أسهل شوية (المستوى ${Math.round(S.level*10)} من 10)`)}}
   else S.hard=0;
   // نسجّل طريقة البطل إذا ثبتت 3 أجيال ورا بعض
   if(champStyle===S.prevStyle) S.styleRun=(S.styleRun||0)+1; else S.styleRun=1;
   S.prevStyle=champStyle;
   if(champStyle!=='still'&&S.styleRun===3&&champStyle!==S.lastStyle){say(S.lastStyle?`🔄 البطل غيّر طريقته: صار يمشي ${SN[champStyle]}`:`🚶 البطل صار يمشي ${SN[champStyle]}`,true);S.lastStyle=champStyle}
-  if(S.gen%10===0) say(`${reached} من ${n} وصلوا. أبعد واحد مشى ${bestD.toFixed(1)} متر`);
+  if(S.gen%10===0) say(RUN()?`${reached} من ${n} نجوا من العاصفة. أبعد واحد ${bestD.toFixed(1)} متر`:`${reached} من ${n} وصلوا. أبعد واحد مشى ${bestD.toFixed(1)} متر`);
   const elite=sorted.slice(0,C.ELITE), pool=sorted.slice(0,C.POOL), next=elite.map(a=>a.brain.slice());
   while(next.length<C.POP){
     const p1=pool[Math.floor(Math.random()*pool.length)].brain, p2=pool[Math.floor(Math.random()*pool.length)].brain;
@@ -291,13 +304,13 @@ function step(){
   const doThink=(tick++%C.THINK)===0;
   for(const a of S.pop) stepAgent(a,doThink,a.champ?keep:null);
   for(const a of S.pop) a.world.step(C.DT,8,3);
-  S.t+=C.DT;
-  if(S.t>=C.LIFE||S.pop.every(a=>!a.alive)){endGen();return true}
+  S.t+=C.DT; if(RUN()&&S.t>2) S.storm+=stormV()*C.DT;
+  if(S.t>=(RUN()?C.RUNLIFE:C.LIFE)||S.pop.every(a=>!a.alive)){endGen();return true}
   return false;
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
 function importState(o){if(!o||o.v!==9||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
-return {bodyOf,doorH,fireW,heat,headH,C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},doorHalf};
+return {bodyOf,doorH,fireW,heat,headH,C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},doorHalf,stormV};
 }
 root.IceSim=IceSim;
 if(typeof module!=='undefined') module.exports=IceSim;
