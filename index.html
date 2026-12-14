@@ -169,7 +169,7 @@ function ui(){
   $('stats').innerHTML=st.map(([b,s])=>`<div class="st"><b>${b}</b><span>${s}</span></div>`).join('');
   const sty=Object.assign({run:0,two:0,four:0,crawl:0,still:0},last?last.st:{still:P.length});
   $('styles').innerHTML=STY.map(([k,l])=>`<span>${l}</span><i style="width:${Math.max(2,sty[k]/P.length*100)}%;opacity:${k==='still'?0.35:1}"></i><em>${sty[k]}</em>`).join('');
-  $('champ').textContent=`${c.sex==='f'?'أنثى':'ذكر'} • صحته ${Math.round(c.hp*100)}% • حرارته ${c.temp.toFixed(1)}° • عاش ${c.age.toFixed(0)} ث بهالروح • جين الألم ${(c.brain[C.NW]||0).toFixed(2)}`;
+  $('champ').textContent=`${c.sex==='f'?'أنثى':'ذكر'} • صحته ${Math.round(c.hp*100)}% • حرارته ${c.temp.toFixed(1)}° • شبعه ${Math.round((c.food??1)*100)}% • عاش ${c.age.toFixed(0)} ث بهالروح • جين الألم ${(c.brain[C.NW]||0).toFixed(2)}`;
   if(S.logDirty){$('log').innerHTML=S.log.map(l=>`<div class="${l.big?'big':''}"><b>جيل ${l.g}</b>‏ ${l.m}</div>`).join('');S.logDirty=false}
   if(S.chartDirty){drawChart();S.chartDirty=false}
   drawBrain();

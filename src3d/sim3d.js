@@ -7,7 +7,7 @@ const C={
   POP:30, DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05,
+  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, FOODB:+(env('FOODB')||0.06), FOODW:0.0004, EAT:0.4, STARVE:+(env('STARVE')||0.06),
   OSC:1.2, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
@@ -27,7 +27,7 @@ function build(){
     return {rq:jq[root],rd:jd[root],J,u0,T,pelvis:bd('pelvis'),chest:bd('chest'),head:bd('head'),mass:model.body_subtreemass[bd('pelvis')],parts:m.parts};
   });
   C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
-  C.NE=2; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
+  C.NE=3; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
   C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
   // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
   C.SKIN=meta[0].parts.map((n,i)=>/^(foot|toe)/.test(n)?-1:i).filter(i=>i>=0);
@@ -95,7 +95,7 @@ const inWarm=X=>STAND()&&X>=warmX();
 function cold(X){if(STAND()){const d=warmX()-X;return d<=0?0:0.25+0.35*Math.min(1,d/10)}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
 function newAgent(brain,id){
   return {id,sex:sexes[id],brain,w:Float64Array.from(brain.slice(0,C.NW)),hp:1,alive:true,age:0,best:0,
-    inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,temp:37,pwSum:0,fat:new Float64Array(C.NM),
+    inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,temp:37,food:1,pwSum:0,fat:new Float64Array(C.NM),
     moveT:0,upT:0,airT:0,handT:0,sitT:0,headSum:0,x0:0,lastX:0,impMax:0,lives:[]};
 }
 function resetLife(){
@@ -128,6 +128,7 @@ function senses(a,v){
   // العين تشوف الأرض الخضرة إذا الوجه متجه لگدام (وكل ما تقرب تبين أكبر)
   inp[k++]=(a.temp-35)/2;                                      // حرارة جسمه
   inp[k++]=STAND()&&!inWarm(X)?Math.max(0,fx)*Math.max(0,1-Math.abs(fz)*1.5)*Math.max(0,1-(warmX()-X)/30):0;
+  inp[k++]=1-a.food;                                           // الجوع
 }
 // ================= الخطوة =================
 function views(){return {qpos:data.qpos,qvel:data.qvel,xpos:data.xpos,xmat:data.xmat,sens:data.sensordata,ctrl:data.ctrl,af:data.actuator_force,av:data.actuator_velocity,act:data.act}}
@@ -166,7 +167,12 @@ function step(){
     const loss=C.KLOSS*(cold(X)*(1+C.LOWAIR*low)+(warm?0:C.BARET*bare));
     let pw=0,hold=0; for(let u=P.u0;u<P.u0+C.NM;u++){pw+=Math.abs(w.af[u]*w.av[u]);hold+=w.ctrl[u]*w.ctrl[u]}
     a.pwSum+=pw*dt;
-    a.temp+=(C.META+C.KHEAT*pw-loss+(warm?0.5*Math.max(0,37.5-a.temp):0))*dt; a.temp=Math.min(38.5,a.temp);
+    // الأكل (فكرة علي: منطقة الأمان بيها أكل): الجسم يحرق أكله بالوقت وبالشغل. الأكل بس بالأرض الدافية.
+    // إذا الأكل قل الجسم ما يكدر يسوي حرارة، وإذا خلص يبدي يتأذى من الجوع.
+    a.food=Math.max(0,Math.min(1,a.food-(C.FOODB+C.FOODW*pw)*dt+(warm?C.EAT*dt:0)));
+    const meta=C.META*Math.min(1,a.food/0.3);
+    if(a.food<=0) a.hp-=C.STARVE*dt;
+    a.temp+=(meta+C.KHEAT*pw-loss+(warm?0.5*Math.max(0,37.5-a.temp):0))*dt; a.temp=Math.min(38.5,a.temp);
     if(a.temp<35) a.hp-=C.HYPO*(35-a.temp)*dt;
     if(X<S.storm) a.hp-=C.STORM*dt;
     if(warm){a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
