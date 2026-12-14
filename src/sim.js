@@ -136,10 +136,25 @@ function style(a){
   return 'two';
 }
 
-function newWorld(){
+// عقل من عالم v0.5 الأول (26 حاسة) ← هسه (29): الحواس الجديدة تبدي بأوزان صغيرة
+function upgrade(b,oldNI){
+  if(b.length===NW) return b.slice();
+  const out=[]; let k=0;
+  for(let j=0;j<C.NH;j++){out.push(b[k++]);for(let i=0;i<oldNI;i++)out.push(b[k++]);for(let i=oldNI;i<C.NI;i++)out.push(gauss()*0.1)}
+  while(k<b.length) out.push(b[k++]);
+  return out;
+}
+function newWorld(ancestors){
   S={v:6,gen:1,t:0,hist:[],firsts:{},log:[]};
-  spawnGen(Array.from({length:C.POP},randBrain));
-  say('أول جيل: 30 جسم بإيدين ورجلين وراس، على الثلج. عقولهم عشوائية وما يعرفون شي 🧊',true);
+  if(ancestors&&ancestors.length){
+    const A=ancestors.map(b=>upgrade(b,26)), P=A.slice(0,C.POP);
+    while(P.length<C.POP) P.push(A[P.length%A.length].map(w=>Math.random()<C.MRATE?w+gauss()*C.MSIZE:w));
+    spawnGen(P); S.fromAnc=true;
+    say('أول جيل هنا: أحفاد ناس تعلموا يمشون واگفين بعالم بلا جدار ولا نار. هسه العالم تغيّر عليهم 🧱🔥',true);
+  } else {
+    spawnGen(Array.from({length:C.POP},randBrain));
+    say('أول جيل: 30 جسم بإيدين ورجلين وراس، على الثلج. عقولهم عشوائية وما يعرفون شي 🧊',true);
+  }
 }
 function spawnGen(brains){
   buildWorld(); S.t=0;
