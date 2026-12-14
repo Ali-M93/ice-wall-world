@@ -1,0 +1,170 @@
+// أرض الثلج v0.5 — قلب المحاكاة (فيزياء + عقول + تطور). يشتغل بالمتصفح وبـ node للفحص.
+// احنا نبرمج الجسم والعالم بس. السلوك (شلون يمشي، على 2 لو على 4) يكتشفونه بالتطور.
+(function(root){
+"use strict";
+function IceSim(pl){
+const V=pl.Vec2;
+const C={
+  WARM:6, WALLX:44, START:16, POP:30, LIFE:60, DT:1/60, THINK:2,
+  NI:26, NH:14, NO:11, ELITE:6, POOL:14, MRATE:0.15, MSIZE:0.35,
+  COLD:0.05, HEAD:0.08, HEAL:0.05, OSC:1.2, DENS:120
+};
+const GROUND=1, BODY=2;
+// ================= الجسم (واقف ووجهه لليمين، الأصل = بين القدمين على الأرض) =================
+// أجزاء: [اسم، نوع، عرض/نص قطر، طول، x، y، كثافة]
+const PARTS=[
+  ['torso','box',0.32,0.62,0,1.22,1],
+  ['head','head',0.12,0.10,0,1.56,1],     // الرگبة + الراس جسم واحد
+  ['uarmL','box',0.08,0.30,0,1.33,1],['farmL','box',0.07,0.30,0,1.04,1],
+  ['uarmR','box',0.08,0.30,0,1.33,1],['farmR','box',0.07,0.30,0,1.04,1],
+  ['thighL','box',0.13,0.44,0,0.72,1],['shinL','box',0.10,0.42,0,0.29,1],['footL','box',0.24,0.06,0.05,0.03,1],
+  ['thighR','box',0.13,0.44,0,0.72,1],['shinR','box',0.10,0.42,0,0.29,1],['footR','box',0.24,0.06,0.05,0.03,1],
+];
+// مفاصل: [اسم، أب، ابن، x، y، أقل زاوية، أكثر زاوية، قوة]. الزاوية الموجبة = لگدام (عكس عقارب الساعة)
+const JOINTS=[
+  ['neck','torso','head',0,1.52,-0.4,0.4,30],
+  ['shoulderL','torso','uarmL',0,1.48,-1.2,3.0,90],['elbowL','uarmL','farmL',0,1.18,0,2.6,50],
+  ['shoulderR','torso','uarmR',0,1.48,-1.2,3.0,90],['elbowR','uarmR','farmR',0,1.18,0,2.6,50],
+  ['hipL','torso','thighL',0,0.94,-0.7,2.2,240],['kneeL','thighL','shinL',0,0.50,-2.5,0,200],['ankleL','shinL','footL',0,0.08,-0.7,0.7,90],
+  ['hipR','torso','thighR',0,0.94,-0.7,2.2,240],['kneeR','thighR','shinR',0,0.50,-2.5,0,200],['ankleR','shinR','footR',0,0.08,-0.7,0.7,90],
+];
+const TOUCH=['footL','footR','farmL','farmR','head']; // يحس إذا لمسن الأرض
+
+let world=null, S=null;
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
+function randBrain(){return Array.from({length:NW},()=>gauss()*0.15)}
+function think(w,inp,keep){
+  const NI=C.NI,NH=C.NH,NO=C.NO,h=new Array(NH),o=new Array(NO);let k=0;
+  for(let j=0;j<NH;j++){let s=w[k++];for(let i=0;i<NI;i++)s+=w[k++]*inp[i];h[j]=Math.tanh(s)}
+  for(let j=0;j<NO;j++){let s=w[k++];for(let i=0;i<NH;i++)s+=w[k++]*h[i];o[j]=Math.tanh(s)}
+  if(keep) keep.h=h;
+  return o;
+}
+function cold(x){const ax=Math.abs(x);if(ax<C.WARM)return 0;return Math.min(1,0.35+0.65*(ax-C.WARM)/(C.WALLX-C.WARM))}
+
+function buildWorld(){
+  world=new pl.World({gravity:V(0,-10)});
+  const g=world.createBody();
+  const fx=(hw,hh,cx,cy,fr)=>g.createFixture(pl.Box(hw,hh,V(cx,cy),0),{friction:fr,filterCategoryBits:GROUND,filterMaskBits:0xFFFF});
+  const sn=(C.WALLX-C.WARM)/2;
+  fx(sn,0.5,-C.WARM-sn,-0.5,0.35); fx(sn,0.5,C.WARM+sn,-0.5,0.35);   // ثلج يزلگ
+  fx(C.WARM,0.5,0,-0.5,1.0);                                          // أرض دافية
+  fx(0.5,4,-C.WALLX-0.5,4,0.3); fx(0.5,4,C.WALLX+0.5,4,0.3);         // جدار الثلج
+}
+function makeAgent(brain,id){
+  const dir=Math.random()<0.5?1:-1, x0=-dir*(C.START+(Math.random()*2-1)*1.5);
+  const a={id,brain,dir,x0,b:{},j:[],hp:1,alive:true,age:0,reached:false,best:0,out:new Array(C.NO).fill(0),inp:null,
+    touch:[0,0,0,0,0],handT:0,footT:0,torsoT:0,moveT:0,lane:id};
+  for(const [n,t,w,h,x,y] of PARTS){
+    const b=world.createBody({type:'dynamic',position:V(x0+dir*x,y),angularDamping:0.1});
+    const f={density:C.DENS,friction:1,filterCategoryBits:BODY,filterMaskBits:GROUND};
+    if(t==='box') b.createFixture(pl.Box(w/2,h/2),f);
+    else {b.createFixture(pl.Box(0.04,0.05),f);b.createFixture(pl.Circle(V(0,0.16),w),f)}
+    b.setUserData({a,n}); a.b[n]=b;
+  }
+  for(const [n,pa,ch,x,y,lo,hi,tq] of JOINTS){
+    const L=dir>0?lo:-hi, H=dir>0?hi:-lo;
+    const jt=world.createJoint(pl.RevoluteJoint({enableLimit:true,lowerAngle:L,upperAngle:H,enableMotor:true,maxMotorTorque:tq,motorSpeed:0},a.b[pa],a.b[ch],V(x0+dir*x,y)));
+    a.j.push({jt,lo,hi,n});
+  }
+  return a;
+}
+function senses(a){
+  const d=a.dir, t=a.b.torso, inp=new Array(C.NI);
+  for(let i=0;i<11;i++) inp[i]=d*a.j[i].jt.getJointAngle()/2;
+  const v=t.getLinearVelocity();
+  inp[11]=d*t.getAngle(); inp[12]=d*t.getAngularVelocity()/5; inp[13]=d*v.x/3; inp[14]=v.y/3; inp[15]=t.getPosition().y-1.2;
+  for(let i=0;i<5;i++) inp[16+i]=a.touch[i]?1:-1;
+  const x=t.getPosition().x;
+  inp[21]=cold(x); inp[22]=a.hp; inp[23]=Math.abs(x)<C.WARM?1:0;
+  inp[24]=Math.sin(S.t*C.OSC*6.283); inp[25]=Math.cos(S.t*C.OSC*6.283);
+  return inp;
+}
+function readTouch(a){
+  a.touch=[0,0,0,0,0]; let torso=0;
+  for(let i=0;i<5;i++){for(let e=a.b[TOUCH[i]].getContactList();e;e=e.next){if(e.contact.isTouching()){a.touch[i]=1;break}}}
+  for(let e=a.b.torso.getContactList();e;e=e.next){if(e.contact.isTouching()){torso=1;break}}
+  return torso;
+}
+function stepAgent(a,doThink,keep){
+  if(!a.alive) return;
+  const torso=readTouch(a);
+  if(doThink){a.inp=senses(a);a.out=think(a.brain,a.inp,keep)}
+  for(let i=0;i<11;i++){
+    const J=a.j[i], o=a.out[i], tgt=a.dir*(o>0?o*J.hi:-o*J.lo); // 0 = الوقفة الطبيعية
+    const sp=Math.max(-7,Math.min(7,8*(tgt-J.jt.getJointAngle())));
+    J.jt.setMotorSpeed(sp);
+  }
+  const t=a.b.torso, x=t.getPosition().x, dt=C.DT;
+  if(Math.abs(x)<C.WARM){a.hp=Math.min(1,a.hp+C.HEAL*dt);if(!a.reached){a.reached=true;a.reachT=a.age}}
+  else a.hp-=C.COLD*cold(x)*dt;
+  if(a.touch[4]) a.hp-=C.HEAD*dt;                       // الراس يندگ بالأرض
+  a.age+=dt;
+  a.best=Math.max(a.best,a.dir*(x-a.x0));
+  const sp=Math.abs(t.getLinearVelocity().x);
+  if(sp>0.15){a.moveT+=dt; if(a.touch[2]||a.touch[3]) a.handT+=dt; if(a.touch[0]||a.touch[1]) a.footT+=dt; if(torso) a.torsoT+=dt}
+  if(a.hp<=0){a.hp=0;a.alive=false;for(const J of a.j){J.jt.setMotorSpeed(0);J.jt.setMaxMotorTorque(J.jt.getMaxMotorTorque()*0.15)}}
+}
+function fitness(a){return a.age+(a.alive?a.hp*5:0)}
+// شلون يمشي: على رجلين، على أربع (مثل القرد)، يزحف، لو ما مشى
+function style(a){
+  if(a.best<2||a.moveT<3) return 'still';
+  if(a.torsoT/a.moveT>0.35) return 'crawl';
+  if(a.handT/a.moveT>0.25) return 'four';
+  return 'two';
+}
+
+function newWorld(){
+  S={v:5,gen:1,t:0,hist:[],firsts:{},log:[]};
+  spawnGen(Array.from({length:C.POP},randBrain));
+  say('أول جيل: 30 جسم بإيدين ورجلين وراس، على الثلج. عقولهم عشوائية وما يعرفون شي 🧊',true);
+}
+function spawnGen(brains){
+  buildWorld(); S.t=0;
+  S.pop=brains.map((b,i)=>makeAgent(b,i));
+  if(S.gen>1) S.pop[0].champ=true;
+}
+function say(m,big){S.log.unshift({g:S.gen,m,big:!!big});if(S.log.length>60)S.log.length=60;S.logDirty=true}
+const SN={two:'على رجلين 🧍',four:'على أربع 🐒',crawl:'يزحف 🐛',still:'ما مشى'};
+function endGen(){
+  const P=S.pop,n=P.length;
+  const reached=P.filter(a=>a.reached).length, sorted=[...P].sort((p,q)=>fitness(q)-fitness(p));
+  const styles={two:0,four:0,crawl:0,still:0}; for(const a of P) styles[style(a)]++;
+  const bestD=Math.max(...P.map(a=>a.best)), champStyle=style(sorted[0]);
+  S.hist.push({r:reached/n,d:bestD,st:styles});
+  if(S.hist.length>400) S.hist.shift();
+  const F=S.firsts;
+  if(!F.move&&bestD>3){F.move=S.gen;say(`💡 أول واحد تحرك أكثر من 3 متر (${SN[style(P.find(a=>a.best===bestD))]})`,true)}
+  if(!F.reach&&reached>0){F.reach=S.gen;say(`🌿 أول واحد وصل للأرض الدافية! وصل ${SN[style(P.find(a=>a.reached))]}`,true)}
+  if(!F.half&&reached>=n/2){F.half=S.gen;say('🧭 نصهم صاروا يوصلون للدافي',true)}
+  if(!F.most&&reached>=n*0.9){F.most=S.gen;say('🏆 تقريباً كلهم يوصلون. تعلموا يمشون!',true)}
+  if(S.lastStyle&&champStyle!==S.lastStyle&&champStyle!=='still') say(`🔄 البطل غيّر طريقته: صار يمشي ${SN[champStyle]}`,true);
+  S.lastStyle=champStyle;
+  if(S.gen%10===0) say(`${reached} من ${n} وصلوا. أبعد واحد مشى ${bestD.toFixed(1)} متر`);
+  const elite=sorted.slice(0,C.ELITE), pool=sorted.slice(0,C.POOL), next=elite.map(a=>a.brain.slice());
+  while(next.length<C.POP){
+    const p1=pool[Math.floor(Math.random()*pool.length)].brain, p2=pool[Math.floor(Math.random()*pool.length)].brain;
+    const cut=Math.random()<0.5?-1:Math.floor(Math.random()*NW);
+    next.push(p1.map((w,i)=>{let v=(cut>=0&&i>cut)?p2[i]:w;if(Math.random()<C.MRATE)v+=gauss()*C.MSIZE;return v}));
+  }
+  S.gen++; spawnGen(next); S.chartDirty=true;
+  return true;
+}
+let tick=0;
+const keep={};
+function step(){
+  const doThink=(tick++%C.THINK)===0;
+  for(const a of S.pop) stepAgent(a,doThink,a.champ?keep:null);
+  world.step(C.DT,8,3);
+  S.t+=C.DT;
+  if(S.t>=C.LIFE||S.pop.every(a=>!a.alive)){endGen();return true}
+  return false;
+}
+function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
+function importState(o){if(!o||o.v!==5||!o.pop)return false;const p=o.pop;S=o;S.pop=null;spawnGen(p);return true}
+return {C,PARTS,JOINTS,newWorld,step,endGen,fitness,style,SN,cold,exportState,importState,keep,get S(){return S},get world(){return world}};
+}
+root.IceSim=IceSim;
+if(typeof module!=='undefined') module.exports=IceSim;
+})(typeof window!=='undefined'?window:globalThis);
