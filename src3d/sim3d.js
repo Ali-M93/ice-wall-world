@@ -8,7 +8,7 @@ const C={
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), FOODB:+(env('FOODB')||0.06), FOODW:0.0004, EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:2, CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
+  OSC:1.2, NC:4, CPGWING:0.7, BAL:+(env('BAL')||1), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
@@ -29,10 +29,10 @@ function build(){
   C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1+C.NC; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
   C.NE=3; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
   C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
-  const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR')}; C.CPG=new Float64Array(C.NJ);
+  const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR'),wgFL:jn.indexOf('wgFL'),wgFR:jn.indexOf('wgFR'),ankFL:jn.indexOf('ankFL'),ankFR:jn.indexOf('ankFR'),hipFR_:0}; C.CPG=new Float64Array(C.NJ);
   // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
-  C.SKIN=meta[0].parts.map((n,i)=>/^(foot|toe)/.test(n)?-1:i).filter(i=>i>=0);
-  C.FEET=meta[0].parts.map((n,i)=>/^(foot|toe)/.test(n)?i:-1).filter(i=>i>=0);
+  C.SKIN=meta[0].parts.map((n,i)=>/^(foot|toe|claw|tail|wing|wbone)/.test(n)?-1:i).filter(i=>i>=0);
+  C.FEET=meta[0].parts.map((n,i)=>/^(foot|toe|claw)/.test(n)?i:-1).filter(i=>i>=0);
   C.HANDS=meta[0].parts.map((n,i)=>/^(hand|farm|fing)/.test(n)?i:-1).filter(i=>i>=0);
   C.SIT=meta[0].parts.map((n,i)=>/^(pelvis|abd|chest|thigh)/.test(n)?i:-1).filter(i=>i>=0);
   C.HEADP=meta[0].parts.indexOf('head');
@@ -154,6 +154,13 @@ function step(){
     if(amp>0){const sL=Math.sin(a.ph),cL=Math.cos(a.ph);
       cpg[C.LEG.hipFL]=amp*C.CPGHIP*sL; cpg[C.LEG.hipFR]=-amp*C.CPGHIP*sL;
       cpg[C.LEG.kneeL]=amp*C.CPGKNEE*Math.max(0,cL); cpg[C.LEG.kneeR]=amp*C.CPGKNEE*Math.max(0,-cL);}
+    // رفرفة الأجنحة: نفس الإيقاع، الجناحين سوا (مثل الطيور). يبدي مطفي، والعقل يختار قوته.
+    const wamp=Math.max(0,a.out[C.NJ+3]||0);
+    // فطرة التوازن (فكرة علي، مثل الإنسان): الأذن الداخلية تحس إذا الجسم مايل لگدام لو لورا، والحبل الشوكي
+    // بروحه يدفع بأصابع الرجل ويرجع الورك حتى ما يوكع. يتولد شغال، والعقل يكدر يقويه أو يضعفه.
+    {const lean=v.xmat[P.chest*9+2], g=C.BAL*(1+a.out[C.NJ+4]||0)*3*lean;
+      cpg[C.LEG.ankFL]+=g; cpg[C.LEG.ankFR]+=g; cpg[C.LEG.hipFL]-=g*0.5; cpg[C.LEG.hipFR]-=g*0.5;}
+    if(wamp>0&&C.LEG.wgFL>=0){const w=wamp*C.CPGWING*Math.sin(a.ph);cpg[C.LEG.wgFL]+=w;cpg[C.LEG.wgFR]+=w;}
     for(let i=0;i<C.NJ;i++){const j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),tgt=o>0?o*j.hi:-o*j.lo,e=C.RKP*(tgt-v.qpos[j.q])-C.RKV*v.qvel[j.d];
       const f1=a.fat[2*i],f2=a.fat[2*i+1];
       v.ctrl[P.u0+2*i]=Math.max(0,Math.min(1,co+e))*(1-0.7*f1); v.ctrl[P.u0+2*i+1]=Math.max(0,Math.min(1,co-e))*(1-0.7*f2);}
