@@ -130,7 +130,16 @@ for(let g=1;g<NG;g++){
       const cap=new THREE.Mesh(new THREE.SphereGeometry(s0*1.06,14,8,0,Math.PI*2,0,Math.PI*0.5),hairM);cap.rotation.z=0.35;cap.position.y=0.01;obj.add(cap);
       if(meta[ai].sex==='f'){const tail=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.24,0.12),hairM);tail.position.set(-s0,-0.06,0);obj.add(tail)}}}
   else if(t===3){obj=new THREE.Group();const c=new THREE.Mesh(new THREE.CylinderGeometry(s0,s0,2*s1,12),mat);obj.add(c);
-    for(const sg of [1,-1]){const b=new THREE.Mesh(new THREE.SphereGeometry(s0,12,8),mat);b.position.y=sg*s1;obj.add(b)}}
+    for(const sg of [1,-1]){const b=new THREE.Mesh(new THREE.SphereGeometry(s0,12,8),mat);b.position.y=sg*s1;obj.add(b)}
+    // للشكل بس (طلب علي): هنا x لگدام، y للجنب، z لفوگ
+    const sx=meta[ai].sex;
+    if(name==='chest'){
+      for(const sg of [1,-1]){ // بداية جناح: نتوء صغير على الظهر، بعده ما متطور
+        const bud=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),wingM[sx]);bud.scale.set(0.035,0.05,0.1);bud.position.set(-s0*0.95,sg*0.09,0.06);bud.rotation.x=-sg*0.5;obj.add(bud)}
+      if(sx==='f') for(const sg of [1,-1]){const br=new THREE.Mesh(new THREE.SphereGeometry(0.062,12,10),mat);br.position.set(s0*0.78,sg*0.075,-0.035);obj.add(br)}}
+    if(name==='pelvis'){
+      if(sx==='m'){const gg=new THREE.CylinderGeometry(0.016,0.018,0.06,8);gg.rotateX(Math.PI/2);const g=new THREE.Mesh(gg,G.matD);g.position.set(s0*0.92,0,-0.075);g.rotation.y=0.35;obj.add(g)}
+      else{const g=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),G.matD);g.scale.set(0.012,0.028,0.035);g.position.set(s0*0.95,0,-0.06);obj.add(g)}}}
   else if(t===6){obj=new THREE.Mesh(new THREE.BoxGeometry(2*s0,2*s2,2*s1),/^claw/.test(name)?hairM:mat)}
   else if(t===4&&/^wing/.test(name)){obj=new THREE.Mesh(wingGeo(s0,s1,/R$/.test(name)),wingM[meta[ai].sex])} // الجناح بريش: أسود للولد، أبيض للبنت
   else if(t===4){obj=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),mat);obj.geometry.scale(s0,s2,s1)}
@@ -217,7 +226,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 buildSpeeds(); resizeAll(); setView();
-window.__iw={sim,setView,get speed(){return speed},set speed(v){speed=v;buildSpeeds()}};
+window.__iw={sim,setView,cam,ctl,get speed(){return speed},set speed(v){speed=v;buildSpeeds()}};
 requestAnimationFrame(loop);
 </script>
 </body>
