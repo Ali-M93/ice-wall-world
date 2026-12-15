@@ -7,8 +7,8 @@ const C={
   POP:30, DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:0.02, ESLR:+(env('ESLR')||0.01), FOODB:+(env('FOODB')||0.06), FOODW:0.0004, EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
+  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), FOODB:+(env('FOODB')||0.06), FOODW:0.0004, EAT:0.4, STARVE:+(env('STARVE')||0.06),
+  OSC:1.2, NC:2, CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
@@ -26,9 +26,10 @@ function build(){
     const bd=n=>id(OBJ.mjOBJ_BODY.value,p+n);
     return {rq:jq[root],rd:jd[root],J,u0,T,pelvis:bd('pelvis'),chest:bd('chest'),head:bd('head'),mass:model.body_subtreemass[bd('pelvis')],parts:m.parts};
   });
-  C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
+  C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1+C.NC; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
   C.NE=3; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
   C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
+  const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR')}; C.CPG=new Float64Array(C.NJ);
   // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
   C.SKIN=meta[0].parts.map((n,i)=>/^(foot|toe)/.test(n)?-1:i).filter(i=>i>=0);
   C.FEET=meta[0].parts.map((n,i)=>/^(foot|toe)/.test(n)?i:-1).filter(i=>i>=0);
@@ -41,7 +42,7 @@ function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();r
 function randBrain(){const b=new Array(C.NW+1);for(let i=0;i<C.NW;i++)b[i]=gauss()*0.05;b[C.NW]=0;return b}
 // الجسم كبر (أصابع رجل، رسغ، أصابع إيد، عين للأخضر): العقول القديمة تنقل لمكانها الجديد، والوصلات الجديدة تبدي صفر
 // حتى اللي تعلموا الوكفة ما ينسون، والجديد يتعلمونه بالتطور.
-function layoutOf(L){const NI=2*L.NJ+14+L.NT+8+L.NE;return {...L,NI,NO:L.NJ+1,NW:(NI+1)*C.NH+(C.NH+1)*(L.NJ+1)}}
+function layoutOf(L){const NI=2*L.NJ+14+L.NT+8+L.NE,NO=L.NJ+1+(L.NC||0);return {...L,NI,NO,NW:(NI+1)*C.NH+(C.NH+1)*NO}}
 function mapIn(i,o,n){ // رقم الحاسة بالقديم ← بالجديد
   if(i<o.NJ) return i; i-=o.NJ;
   if(i<o.NJ) return n.NJ+i; i-=o.NJ;
@@ -51,12 +52,12 @@ function mapIn(i,o,n){ // رقم الحاسة بالقديم ← بالجديد
   return 2*n.NJ+14+n.NT+8+i;
 }
 function upgrade(b,L){
-  const o=layoutOf(L), n=layoutOf({NJ:C.NJ,NT:C.NT,NE:C.NE});
+  const o=layoutOf(L), n=layoutOf({NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC});
   if(o.NW===n.NW) return b.slice();
   const w=new Array(n.NW+1).fill(0); let k=0;
   for(let j=0;j<C.NH;j++){const base=j*(n.NI+1);w[base]=b[k++];for(let i=0;i<o.NI;i++)w[base+1+mapIn(i,o,n)]=b[k++]}
   const ob=C.NH*(n.NI+1);
-  for(let j=0;j<o.NO;j++){const nj=j<o.NJ?j:n.NJ, base=ob+nj*(C.NH+1);for(let i=0;i<=C.NH;i++)w[base+i]=b[k++]}
+  for(let j=0;j<o.NO;j++){const nj=j<o.NJ?j:n.NJ+(j-o.NJ), base=ob+nj*(C.NH+1);for(let i=0;i<=C.NH;i++)w[base+i]=b[k++]}
   w[n.NW]=b[o.NW]||0; return w;
 }
 function think(a){
@@ -96,7 +97,7 @@ const inWarm=X=>STAND()&&X>=warmX();
 function cold(X){if(STAND()){const d=warmX()-X;return d<=0?0:0.1+0.5*Math.min(1,d/4)}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
 function newAgent(brain,id){
   return {id,sex:sexes[id],brain,w:Float64Array.from(brain.slice(0,C.NW)),hp:1,alive:true,age:0,best:0,
-    inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,temp:37,food:1,pwSum:0,fat:new Float64Array(C.NM),
+    inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,ph:Math.random()*6.283,temp:37,food:1,pwSum:0,fat:new Float64Array(C.NM),
     moveT:0,upT:0,airT:0,handT:0,sitT:0,headSum:0,x0:0,lastX:0,impMax:0,lives:[]};
 }
 function resetLife(){
@@ -120,7 +121,7 @@ function senses(a,v){
   for(let i=0;i<C.NT;i++) inp[k++]=Math.min(1,v.sens[P.T[i]]/(P.mass*10));  // اللمس بكل الجلد (نسبة لوزنه)
   const X=v.xpos[P.pelvis*3];
   inp[k++]=cold(X); inp[k++]=a.hp; inp[k++]=Math.min(1,a.pain/0.2);
-  inp[k++]=Math.sin(S.t*C.OSC*6.283); inp[k++]=Math.cos(S.t*C.OSC*6.283);
+  inp[k++]=Math.sin(a.ph); inp[k++]=Math.cos(a.ph);   // يحس بإيقاع حبله الشوكي
   inp[k++]=(cold(X+1)-cold(X))*5;                              // البرد يزيد لورا لو لگدام
   // العين: تشوف العاصفة إذا الوجه متجه لوراه (لازم يلف راسه أو جسمه)، وإذا الراس متجه للأرض أو السما ما يشوف زين
   const hm=P.head*9, fx=v.xmat[hm+0], fz=v.xmat[hm+6], see=Math.max(0,-fx)*Math.max(0,1-Math.abs(fz)*1.5);
@@ -145,7 +146,15 @@ function step(){
     // الحبل الشوكي (رد فعل الإنسان، مو تعلّم): العقل يختار وين يكون كل مفصل، والعضلتين المتقابلتين
     // تتقلصن بروحهن حسب شگد المفصل بعيد عن هالمكان وشگد ينمط بسرعة (مثل مطرقة الركبة). العضلة بس تسحب.
     const co=0.15*(a.out[C.NJ]+1);
-    for(let i=0;i<C.NJ;i++){const j=P.J[i],o=a.out[i],tgt=o>0?o*j.hi:-o*j.lo,e=C.RKP*(tgt-v.qpos[j.q])-C.RKV*v.qvel[j.d];
+    // منعكس الخطوة (اختيار علي، مثل الطفل اللي يتولد): بالحبل الشوكي مولد إيقاع يحرك الرجلين بالتناوب
+    // (ورك لگدام ولورا، والركبة تنثني وهي رايحة لگدام). يبدي مطفي، والعقل يختار شگد قوته وسرعته.
+    const amp=Math.max(0,a.out[C.NJ+1]), fr=0.6+0.45*(a.out[C.NJ+2]+1);
+    a.ph=(a.ph+6.283*fr*dt)%6.283;
+    const cpg=C.CPG; for(let i=0;i<cpg.length;i++) cpg[i]=0;
+    if(amp>0){const sL=Math.sin(a.ph),cL=Math.cos(a.ph);
+      cpg[C.LEG.hipFL]=amp*C.CPGHIP*sL; cpg[C.LEG.hipFR]=-amp*C.CPGHIP*sL;
+      cpg[C.LEG.kneeL]=amp*C.CPGKNEE*Math.max(0,cL); cpg[C.LEG.kneeR]=amp*C.CPGKNEE*Math.max(0,-cL);}
+    for(let i=0;i<C.NJ;i++){const j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),tgt=o>0?o*j.hi:-o*j.lo,e=C.RKP*(tgt-v.qpos[j.q])-C.RKV*v.qvel[j.d];
       const f1=a.fat[2*i],f2=a.fat[2*i+1];
       v.ctrl[P.u0+2*i]=Math.max(0,Math.min(1,co+e))*(1-0.7*f1); v.ctrl[P.u0+2*i+1]=Math.max(0,Math.min(1,co-e))*(1-0.7*f2);}
   }
@@ -276,23 +285,23 @@ function esStart(brains){const best=brains[0]||randBrain();S.algo='es';S.es={mea
 // أحسن واحد بيهم يصير بداية تعلم جديد (ES). العالم يرجع لنفس المرحلة اللي وصلوها.
 function fromAncestors(A){
   if(!model) build();
-  const L=A.layout||{NJ:C.NJ,NT:C.NT,NE:C.NE};
+  const L=A.layout||{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};
   const top=A.top.map(t=>upgrade(t.b,L));
-  S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE},stage:A.stage||'stand',grav:A.grav||0,warmLv:A.warmLv||0,gen:1,t:0,hist:[],firsts:{},log:[],level:A.level||0,algo:'es',es:null};
+  S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},stage:A.stage||'stand',grav:A.grav||0,warmLv:A.warmLv||0,gen:1,t:0,hist:[],firsts:{},log:[],level:A.level||0,algo:'es',es:null};
   ESeps=null;
   spawnGen(Array.from({length:C.POP},(_,i)=>top[Math.floor(i/2)%top.length].slice()));
   say(`🧬 رجعوا من الأجداد: أفضل ${top.length} عقل من جيل ${A.gen} توزعوا على الكل، ويبدون تعلم جديد منهم`,true);
 }
 function newWorld(brains){
   if(!model) build();
-  S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE},stage:env('STAGE')||'stand',grav:+(env('GRAV')||0),gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
+  S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},stage:env('STAGE')||'stand',grav:+(env('GRAV')||0),gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
   const ok=brains&&brains.length&&brains[0].length===C.NW+1;
   const init=ok?brains.map(b=>b.slice()):Array.from({length:C.POP},randBrain);
   if((env('ALGO')||'es')==='es') spawnGen(esStart(init)); else spawnGen(init);
   say(ok?'رجعوا من آخر مكان وصلوه':'أول جيل بالعالم الحقيقي (3D): 30 جسم بعضلات وأوتار وجلد يحس. عقولهم عشوائية وما يعرفون حتى يوكفون 🧊. المرحلة الأولى: بلا عاصفة، والجاذبية خفيفة مثل القمر 🪐',true);
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
-function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const L=o.layout||{NJ:23,NT:17,NE:0};const p=o.pop.map(b=>upgrade(b,L));S=o;S.layout={NJ:C.NJ,NT:C.NT,NE:C.NE};S.pop=null;if((env('ALGO')||'es')==='es'&&S.algo!=='es'){spawnGen(esStart(p));return true}if(S.algo==='es'&&S.es){spawnGen(esSample());return true}spawnGen(p);return true}
+function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const L=o.layout||{NJ:23,NT:17,NE:0};const p=o.pop.map(b=>upgrade(b,L));S=o;S.layout={NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};S.pop=null;if(S.es){if(S.es.mean.length!==C.NW+1){S.es.mean=upgrade(S.es.mean,L);S.es.m=new Array(C.NW+1).fill(0);S.es.v=new Array(C.NW+1).fill(0);S.es.t=0}S.es.sig=C.ESSIG}if((env('ALGO')||'es')==='es'&&S.algo!=='es'){spawnGen(esStart(p));return true}if(S.algo==='es'&&S.es){spawnGen(esSample());return true}spawnGen(p);return true}
 function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
 return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
   newWorld,fromAncestors,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
