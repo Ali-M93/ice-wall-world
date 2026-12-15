@@ -41,6 +41,10 @@ canvas.small{width:100%;background:#0f1a28;border:1px solid var(--line);border-r
 #log b{color:var(--dim);font-weight:400;font-size:11px;margin-inline-end:5px}
 #log .big{color:var(--warn)}
 p.note{font-size:13px;color:var(--dim);line-height:1.6;margin:0}
+#pup{padding:8px 12px;border-bottom:1px solid var(--line);max-height:62%;overflow-y:auto;background:#122030}
+.sl{display:grid;grid-template-columns:7.8em 1fr 3em;gap:6px;align-items:center;font-size:12.5px;margin:3px 0}
+.sl input{width:100%;accent-color:var(--acc)}.sl em{font-style:normal;color:var(--dim);text-align:end}
+.slh{font-size:12px;color:var(--acc);margin:8px 0 2px}
 </style>
 </head>
 <body>
@@ -51,10 +55,18 @@ p.note{font-size:13px;color:var(--dim);line-height:1.6;margin:0}
       <h1>🧊 أرض الثلج 3D</h1>
       <div id="sub"></div>
       <div class="bar" id="speeds"></div>
-      <div class="bar"><button id="camBtn" class="on">🎥 تابع البطل</button><button id="viewBtn">↻ زاوية</button><button id="ancBtn">🧬 من الأجداد</button><button id="resetBtn">🧊 من الصفر</button></div>
+      <div class="bar"><button id="camBtn" class="on">🎥 تابع البطل</button><button id="viewBtn">↻ زاوية</button><button id="ancBtn">🧬 من الأجداد</button><button id="resetBtn">🧊 من الصفر</button><button id="pupBtn">🦴 المجسم</button></div>
       <div class="bar"><button id="plBtn">🎮 تحكم بواحد</button><button id="pWalk" class="pc" hidden>🚶 امشي</button><button id="pFast" class="pc" hidden>🏃 أسرع</button><button id="pFlap" class="pc" hidden style="display:none">🪽 رفرف</button></div>
       <div class="legend" id="plHint" hidden>الأزرق هو مالتك 🔵 العقل يمسك توازنه، وإنت تگله. اضغط واثبت على الزر، أو بالكيبورد: ↑ امشي، Shift أسرع.</div>
     </header>
+    <div id="pup" hidden>
+      <div class="legend" style="color:var(--txt)">🦴 <b>المجسم</b>: حرك كل مفصل بإيدك. التطور واكف هسه. <span style="color:#ff6b6b">●</span> الأحمر بالأرض = مركز ثقله، و<span style="color:#6fd3ff">■</span> الأزرق = وين رجليه لازگة بالأرض. إذا الأحمر طلع برا الأزرق يوكع.</div>
+      <div class="bar"><button id="pPhys">▶ جرّب بالجاذبية</button><button id="pBack">↺ رجّعه للوكفة</button><button id="pZero">⟲ صفّر</button></div>
+      <div class="bar"><button id="pGrav">🪐 جاذبية 30%</button><button id="pMus" class="on">💪 العضلات تمسك</button><button id="pMir" class="on">⇄ الجهتين سوا</button></div>
+      <div class="bar"><button id="pSet" style="background:#2c6b3a">✅ خليها الوكفة الأولى للكل</button><button id="pCopy">📋 انسخ</button><button id="pExit">✖ طلّع</button></div>
+      <div class="legend" id="pInfo"></div>
+      <div id="pSl" style="margin-top:6px"></div>
+    </div>
     <div id="scroll">
       <div class="sec"><div class="stats" id="stats"></div></div>
       <div class="sec"><h3>🚶 شلون مشوا بالجيل اللي قبله</h3><div class="sty" id="styles"></div>
@@ -80,6 +92,7 @@ let mj;
 try{ const m=await import('./src3d/mujoco.js'); mj=await m.default(); }
 catch(e){ $('load').textContent='ما گدرت أشغّل MuJoCo: '+(e&&e.message||e); throw e }
 const sim=IceSim3D(mj,IceBody), C=sim.C, SAVE='iceWallWorld3d.v6';
+try{const p=JSON.parse(localStorage.getItem('iceWallPose0')||'null');if(p)C.POSE0=p}catch(e){}
 function save(){try{const st=sim.exportState();st.pop=st.pop.map(b=>b.map(v=>+v.toFixed(4)));localStorage.setItem(SAVE,JSON.stringify(st))}catch(e){}}
 function load(){try{return sim.importState(JSON.parse(localStorage.getItem(SAVE)||'null'))}catch(e){return false}}
 if(!load()){if(window.IceAncestors3D)sim.fromAncestors(window.IceAncestors3D);else sim.newWorld()}
@@ -211,14 +224,68 @@ function ui(){
 }
 $('ancBtn').onclick=()=>{if(!window.IceAncestors3D)return;sim.fromAncestors(window.IceAncestors3D);setView();resizeAll();save()};
 $('resetBtn').onclick=()=>{sim.newWorld();setView();resizeAll();save()};
+
+// ================= المجسم (طلب علي): جسم يحركه بإيده ويختار وكفته الأولى =================
+const JN={hipF:'ورك لگدام/ورا',hipA:'ورك للجنب',hipR:'ورك يلف',knee:'ركبة',ankF:'چاحل (كعب/أصابع)',ankI:'چاحل للجنب',toe:'أصابع الرجل',waF:'خصر ينحني',waS:'خصر للجنب',waT:'خصر يلف',nkF:'رگبة لگدام',nkY:'رگبة تلف',nkS:'رگبة للجنب',shF:'چتف لگدام/ورا',shA:'چتف للجنب',shR:'چتف يلف',elb:'مرفق',pro:'ساعد يلف',wr:'رسغ',fg:'أصابع الإيد',tlF:'ذيل فوگ/جوه',tlS:'ذيل للجنب',tl2F:'طرف الذيل فوگ/جوه',tl2S:'طرف الذيل للجنب'};
+const GRP=[['🦵 الرجلين',/^(hip|knee|ank|toe)/],['🧍 الجذع والراس',/^(wa|nk)/],['💪 الإيدين',/^(sh|elb|pro|wr|fg)/],['🦎 الذيل',/^tl/]];
+const PUP={on:false,ai:28,phys:false,grav:0,mus:true,mir:true,pose:{pitch:0,j:{}}};
+try{const p=JSON.parse(localStorage.getItem('iceWallPose0')||'null');if(p){C.POSE0=p;PUP.pose=JSON.parse(JSON.stringify(p))}}catch(e){}
+const comDot=new THREE.Mesh(new THREE.CircleGeometry(0.05,20),new THREE.MeshBasicMaterial({color:0xff3b3b,depthTest:false}));comDot.rotation.x=-Math.PI/2;comDot.renderOrder=9;comDot.visible=false;scene.add(comDot);
+const supM=new THREE.MeshBasicMaterial({color:0x2fa8ff,transparent:true,opacity:0.45,depthTest:false});let supMesh=null;
+const pJ=()=>meta[PUP.ai].joints, pA=()=>sim.A[PUP.ai];
+const deg=r=>Math.round(r*180/Math.PI);
+function pupReset(){$('pInfo').innerHTML='';mj.mj_resetData(sim.model,sim.data);sim.setPose(PUP.ai,PUP.pose);sim.groundAll([PUP.ai]);PUP.phys=false;$('pPhys').classList.remove('on');$('pPhys').textContent='▶ جرّب بالجاذبية';PUP.t=0}
+function pupGrav(){sim.model.opt.gravity[2]=-9.81*(PUP.grav?1:sim.gravity()/9.81);$('pGrav').textContent=PUP.grav?'🌍 جاذبية كاملة':`🪐 جاذبية ${Math.round(sim.gravity()/9.81*100)}%`}
+function buildSliders(){const P=pA(),names=pJ();let h=`<div class="sl"><span>ميلان الجسم كله (+ لگدام)</span><input type="range" min="-45" max="45" step="1" data-j="pitch" value="${PUP.pose.pitch||0}"><em>${PUP.pose.pitch||0}°</em></div>`;
+  for(const [g,re] of GRP){const list=names.map((n,i)=>[n,i]).filter(([n])=>re.test(n)&&(!PUP.mir||!/R$/.test(n)||!names.includes(n.slice(0,-1)+'L')));if(!list.length)continue;h+=`<div class="slh">${g}</div>`;
+    for(const [n,i] of list){const j=P.J[i],b=n.replace(/[LR]$/,''),sd=/L$/.test(n)?(PUP.mir&&names.includes(b+'R')?' (الثنين)':' يسار'):/R$/.test(n)?' يمين':'',v=PUP.pose.j[n]||0;
+      h+=`<div class="sl"><span>${JN[b]||b}${sd}</span><input type="range" min="${deg(j.lo)}" max="${deg(j.hi)}" step="1" data-j="${n}" value="${v}"><em>${v}°</em></div>`}}
+  $('pSl').innerHTML=h;
+  $('pSl').querySelectorAll('input').forEach(el=>el.oninput=()=>{const n=el.dataset.j,v=+el.value;el.nextElementSibling.textContent=v+'°';
+    if(n==='pitch')PUP.pose.pitch=v;else{PUP.pose.j[n]=v;if(PUP.mir&&/L$/.test(n)){const r=n.slice(0,-1)+'R';if(pJ().includes(r))PUP.pose.j[r]=v}}
+    if(!PUP.phys)pupReset()})}
+function pupOn(on){PUP.on=on;$('pup').hidden=!on;$('pupBtn').classList.toggle('on',on);
+  if(on){speed=0;buildSpeeds();if(sim.PL.on)$('plBtn').onclick();for(const m of GM)m.obj.visible=m.ai===PUP.ai;ring.visible=false;pupGrav();pupReset();buildSliders();
+    follow=false;$('camBtn').classList.remove('on');const p=pelvisXYZ(sim.S.pop[PUP.ai]);ctl.target.set(p[0],0.75,-p[1]);cam.position.set(p[0]+1.4,1.3,-p[1]+2.6)}
+  else location.reload()}
+$('pupBtn').onclick=()=>pupOn(!PUP.on);$('pExit').onclick=()=>pupOn(false);
+$('pPhys').onclick=()=>{if(PUP.phys){PUP.phys=false;$('pPhys').classList.remove('on');$('pPhys').textContent='▶ جرّب بالجاذبية';return}pupReset();PUP.phys=true;$('pPhys').classList.add('on');$('pPhys').textContent='⏸ وگّف'};
+$('pBack').onclick=pupReset;$('pZero').onclick=()=>{PUP.pose={pitch:0,j:{}};buildSliders();pupReset()};
+$('pGrav').onclick=()=>{PUP.grav=!PUP.grav;pupGrav()};
+$('pMus').onclick=()=>{PUP.mus=!PUP.mus;$('pMus').classList.toggle('on',PUP.mus);$('pMus').textContent=PUP.mus?'💪 العضلات تمسك':'🫠 العضلات رخوة'};
+$('pMir').onclick=()=>{PUP.mir=!PUP.mir;$('pMir').classList.toggle('on',PUP.mir);buildSliders()};
+function poseTxt(){const j={};for(const [k,v] of Object.entries(PUP.pose.j))if(v)j[k]=v;return JSON.stringify({pitch:PUP.pose.pitch||0,j})}
+$('pCopy').onclick=()=>{const t=poseTxt();navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});$('pInfo').innerHTML='انسخ هذا ودزه إلي:<br><code style="user-select:all;word-break:break-all;color:var(--txt)">'+t+'</code>'};
+$('pSet').onclick=()=>{const p=JSON.parse(poseTxt());C.POSE0=p;localStorage.setItem('iceWallPose0',JSON.stringify(p));$('pInfo').innerHTML='✅ صارت الوكفة الأولى للكل بهالصفحة. دز إلي الكود حتى أخليها بالتطور الطويل هم:<br><code style="user-select:all;word-break:break-all;color:var(--txt)">'+JSON.stringify(p)+'</code>'};
+function pupStep(){const P=pA(),d=sim.data,names=pJ();
+  for(let u=0;u<d.ctrl.length;u++)d.ctrl[u]=0;
+  if(PUP.mus)names.forEach((n,i)=>{const j=P.J[i],v=PUP.pose.j[n]||0,tgt=Math.max(j.lo,Math.min(j.hi,v*Math.PI/180)),e=C.RKP*(tgt-d.qpos[j.q])-C.RKV*d.qvel[j.d],co=0.15;
+    d.ctrl[P.u0+2*i]=Math.max(0,Math.min(1,co+e));d.ctrl[P.u0+2*i+1]=Math.max(0,Math.min(1,co-e))});
+  mj.mj_step(sim.model,d);PUP.t+=C.DT}
+function pupFrame(dt){if(PUP.phys){const n=Math.round(dt/C.DT);for(let i=0;i<Math.min(n,12);i++)pupStep()}
+  const d=sim.data,P=pA(),sc=d.subtree_com,b=P.pelvis,cx=sc[3*b],cy=sc[3*b+1];comDot.position.set(cx,0.01,-cy);comDot.visible=true;
+  // مكان الرجلين اللازگ بالأرض: نقاط القدم والأصابع والمخالب القريبة من الأرض
+  const GPA2=(sim.model.ngeom-1)/C.POP,gx=d.geom_xpos,pts=[];
+  for(let g=1+PUP.ai*GPA2;g<1+(PUP.ai+1)*GPA2;g++){const nm=meta[PUP.ai].geoms[(g-1)%GPA2]||'';if(!/^(foot|toe|claw)/.test(nm))continue;const m=9*g,s=sim.model.geom_size;
+    for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1]){const x=gx[3*g]+d.geom_xmat[m]*sx*s[3*g]+d.geom_xmat[m+1]*sy*s[3*g+1]+d.geom_xmat[m+2]*sz*s[3*g+2],y=gx[3*g+1]+d.geom_xmat[m+3]*sx*s[3*g]+d.geom_xmat[m+4]*sy*s[3*g+1]+d.geom_xmat[m+5]*sz*s[3*g+2],z=gx[3*g+2]+d.geom_xmat[m+6]*sx*s[3*g]+d.geom_xmat[m+7]*sy*s[3*g+1]+d.geom_xmat[m+8]*sz*s[3*g+2];if(z<0.02)pts.push([x,y])}}
+  if(supMesh){scene.remove(supMesh);supMesh.geometry.dispose();supMesh=null}
+  let inside=false;
+  if(pts.length>=3){pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+    for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+    for(const p of pts.slice().reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+    const H=lo.slice(0,-1).concat(up.slice(0,-1));if(H.length>=3){const sh=new THREE.Shape();H.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));supMesh=new THREE.Mesh(new THREE.ShapeGeometry(sh),supM);supMesh.rotation.x=-Math.PI/2;supMesh.position.y=0.006;supMesh.renderOrder=8;scene.add(supMesh);
+      inside=H.every((p,i)=>{const q=H[(i+1)%H.length];return cr(p,q,[cx,cy])>=0})}}
+  const ch=d.xmat[9*P.chest+8],hz=d.xpos[3*P.head+2];
+  if(!$('pInfo').querySelector('code'))$('pInfo').innerHTML=`${PUP.phys?`⏱ ${PUP.t.toFixed(1)} ث • `:''}طول الراس ${hz.toFixed(2)} م • الصدر ${ch>0.9?'عدل ⬆':'مايل '+Math.round(Math.acos(Math.min(1,ch))*180/Math.PI)+'°'} • ${inside?'<span style="color:#7be08a">الثقل فوگ رجليه ✔</span>':'<span style="color:#ff6b6b">الثقل برا رجليه ✖</span>'} • الوزن ${P.mass.toFixed(0)} كغم`}
 // ================= الحلقة =================
 let lastT=performance.now(),acc=0,lastUi=0;
 function loop(now){
   const dt=Math.min(0.1,(now-lastT)/1000);lastT=now;acc+=dt*speed;
   const t0=performance.now();
-  while(acc>=C.DT&&performance.now()-t0<28){if(sim.step()){save();if(follow)setView()}acc-=C.DT}
+  while(!PUP.on&&acc>=C.DT&&performance.now()-t0<28){if(sim.step()){save();if(follow)setView()}acc-=C.DT}
   if(acc>0.3)acc=0;
-  syncBodies(); moveCam(); ctl.update();
+  if(PUP.on){pupFrame(dt);acc=0}
+  syncBodies(); if(PUP.on){ring.visible=false;plRing.visible=false} moveCam(); ctl.update();
   const fp=flakes.geometry.attributes.position;for(let i=0;i<fp.count;i++){let y=fp.getY(i)-dt*0.8;if(y<0)y+=12;fp.setY(i,y)}fp.needsUpdate=true;flakes.position.x=ctl.target.x;
   const gp=gust.geometry.attributes.position;for(let i=0;i<gp.count;i++){let x=gp.getX(i)+dt*4;if(x>1.5)x=-6;gp.setX(i,x)}gp.needsUpdate=true;
   R.render(scene,cam);
@@ -226,7 +293,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 buildSpeeds(); resizeAll(); setView();
-window.__iw={sim,setView,cam,ctl,get speed(){return speed},set speed(v){speed=v;buildSpeeds()}};
+window.__iw={sim,PUP,pupOn,setView,cam,ctl,get speed(){return speed},set speed(v){speed=v;buildSpeeds()}};
 requestAnimationFrame(loop);
 </script>
 </body>

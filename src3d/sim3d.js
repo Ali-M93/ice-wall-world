@@ -4,7 +4,7 @@
 function IceSim3D(mj,B){
 const env=k=>(typeof process!=='undefined'&&process.env&&process.env[k]);
 const C={
-  POP:30, PLAYER:28, WINGS:env('WINGS')==='1', DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
+  POP:30, PLAYER:28, POSE0:null, WINGS:env('WINGS')==='1', DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
@@ -103,8 +103,23 @@ function newAgent(brain,id){
     inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,ph:Math.random()*6.283,temp:37,food:1,pwSum:0,fat:new Float64Array(C.NM),
     moveT:0,upT:0,airT:0,handT:0,sitT:0,headSum:0,x0:0,lastX:0,impMax:0,lives:[]};
 }
+// الوكفة الأولى (فكرة علي): علي يرتب جسم المجسم بإيده (زاوية كل مفصل + ميلان الجسم)، وكلهم يتولدون بهالوكفة،
+// ورجولهم على الأرض بالضبط. هذا شكل الجسم بأول لحظة بس، بعدها العقل هو اللي يحرك.
+function lowZ(ai){const GPA=(model.ngeom-1)/C.POP, gx=data.geom_xpos, gm=data.geom_xmat, gs=model.geom_size, gt=model.geom_type;let mn=1e9;
+  for(let g=1+ai*GPA;g<1+(ai+1)*GPA;g++){const z=gx[3*g+2],m=9*g,s=3*g;let d;
+    if(gt[g]===6) d=Math.abs(gm[m+6])*gs[s]+Math.abs(gm[m+7])*gs[s+1]+Math.abs(gm[m+8])*gs[s+2];
+    else if(gt[g]===3) d=Math.abs(gm[m+8])*gs[s+1]+gs[s];
+    else if(gt[g]===4) d=Math.sqrt((gm[m+6]*gs[s])**2+(gm[m+7]*gs[s+1])**2+(gm[m+8]*gs[s+2])**2);
+    else d=gs[s];
+    mn=Math.min(mn,z-d)}
+  return mn}
+function setPose(ai,P0){const P=A[ai],q=data.qpos,names=meta[ai].joints;
+  const pt=(P0.pitch||0)*Math.PI/360; q[P.rq+2]=0.97; q[P.rq+3]=Math.cos(pt);q[P.rq+4]=0;q[P.rq+5]=Math.sin(pt);q[P.rq+6]=0;
+  names.forEach((n,i)=>{const j=P.J[i],v=P0.j&&P0.j[n];q[j.q]=v==null?0:Math.max(j.lo,Math.min(j.hi,v*Math.PI/180))})}
+function groundAll(list){mj.mj_forward(model,data);for(const ai of list)data.qpos[A[ai].rq+2]+=0.003-lowZ(ai);mj.mj_forward(model,data)}
 function resetLife(){
   mj.mj_resetData(model,data); S.t=0; S.storm=STAND()?-1e6:-C.STORMGAP; S.tick=0; setGravity();
+  const P0=S.pose0||C.POSE0; if(P0){for(let i=0;i<C.POP;i++)setPose(i,P0);groundAll([...Array(C.POP).keys()])}
   mj.mj_forward(model,data);
 }
 function spawnGen(brains){
@@ -321,7 +336,7 @@ function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
 function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const L=o.layout||{NJ:23,NT:17,NE:0};const p=o.pop.map(b=>upgrade(b,L));S=o;S.layout={NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};S.pop=null;if(S.es){if(S.es.mean.length!==C.NW+1){S.es.mean=upgrade(S.es.mean,L);S.es.m=new Array(C.NW+1).fill(0);S.es.v=new Array(C.NW+1).fill(0);S.es.t=0}S.es.sig=C.ESSIG}if((env('ALGO')||'es')==='es'&&S.algo!=='es'){spawnGen(esStart(p));return true}if(S.algo==='es'&&S.es){spawnGen(esSample());return true}spawnGen(p);return true}
 function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
 return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
-  PL,newWorld,fromAncestors,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
+  PL,newWorld,fromAncestors,setPose,groundAll,lowZ,setGravity,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
 }
 if(typeof module!=='undefined') module.exports=IceSim3D; else root.IceSim3D=IceSim3D;
 })(typeof window!=='undefined'?window:globalThis);
