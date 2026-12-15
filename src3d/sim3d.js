@@ -7,7 +7,7 @@ const C={
   POP:30, PLAYER:28, POSE0:env('NOPOSE')==='1'?null:{pitch:0,j:{hipFL:16,hipFR:16,hipAL:8,hipAR:8,kneeL:39,kneeR:39,ankFL:-20,ankFR:-20,toeL:-8,toeR:-8,waF:-15,nkF:-13,shFL:12,shFR:12,shAL:11,shAR:11,elbL:32,elbR:32,proL:-1,proR:-1,tlF:-40,tl2F:-1}}, /* وكفة علي: ركب منثنية لگدام، ورك لورا، مثل الطير */ WINGS:env('WINGS')==='1', DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
+  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, UPCOLD:+(env('UPCOLD')||0.2), ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
   OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
@@ -95,9 +95,12 @@ function stormV(){return 0.1+(C.VMAX-0.1)*Math.pow(lvl(),1.5)}
 // الأرض الدافية (فكرة علي، مثل قبل): بالمرحلة الأولى أرض خضرة گدامهم. بيها ما أكو برد ويتعالجون.
 // البرد يخف كل ما يقربون منها. تبدي على بعد مترين، وكل ما نصهم يوصلون تبعد نص متر والجاذبية تزيد.
 function warmX(){return 3+0.5*(S.warmLv||0)}  // (طلب علي) أبعد من طول الوكعة، فلازم يمشي. تبدي 3 م وتبعد نص متر كل ما نصهم يوصلون
-const inWarm=X=>STAND()&&X>=warmX();
+const inWarm=X=>STAND()&&!S.up&&X>=warmX();
+// مرحلة الوكفة (فكرة علي): بالأول ماكو أرض دافية ولا اتجاه، بس برد خفيف بكل مكان. الهوا البارد نازل لتحت،
+// والجلد اللي يلزگ بالثلج يبرد، فاللي يوكع يبرد ويموت، واللي يبقى واكف يعيش. من أغلبهم يعيشون للآخر تطلع الأرض الدافية.
+const UP=()=>STAND()&&!!S.up;
 // الأرض الدافية تدفي الهوا اللي يمها: كل ما تقرب منها الهوا أدفى (فرق واضح بكل خطوة)
-function cold(X){if(STAND()){const d=warmX()-X;return d<=0?0:0.05+0.55*Math.min(1,d/8)}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
+function cold(X){if(UP())return C.UPCOLD;if(STAND()){const d=warmX()-X;return d<=0?0:0.05+0.55*Math.min(1,d/8)}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
 function newAgent(brain,id){
   return {id,sex:sexes[id],brain,w:Float64Array.from(brain.slice(0,C.NW)),hp:1,alive:true,age:0,best:0,
     inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,ph:Math.random()*6.283,temp:37,food:1,pwSum:0,fat:new Float64Array(C.NM),
@@ -147,7 +150,7 @@ function senses(a,v){
   inp[k++]=inWarm(X)?1:0;
   // العين تشوف الأرض الخضرة إذا الوجه متجه لگدام (وكل ما تقرب تبين أكبر)
   inp[k++]=(a.temp-35)/2;                                      // حرارة جسمه
-  inp[k++]=STAND()&&!inWarm(X)?Math.max(0,fx)*Math.max(0,1-Math.abs(fz)*1.5)*Math.max(0,1-(warmX()-X)/30):0;
+  inp[k++]=STAND()&&!S.up&&!inWarm(X)?Math.max(0,fx)*Math.max(0,1-Math.abs(fz)*1.5)*Math.max(0,1-(warmX()-X)/30):0;
   inp[k++]=1-a.food;                                           // الجوع
 }
 // ================= الخطوة =================
@@ -270,7 +273,8 @@ function endGen(){
   if(!F.surv&&surv>0){F.surv=S.gen;say('🌬️ أول واحد نجا من العاصفة لآخر عمره!',true)}
   if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
   const reached=P.filter(a=>a.reached).length;
-  if(STAND()){
+  if(UP()){if(surv>=n/2){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
+  else if(STAND()){
     // وكفوا: نصهم عاشوا عمرهم كامل ← الجاذبية تزيد. وصلوا: نصهم وصلوا للدافي ← الدافي يبعد نص متر.
     if(reached>=n/2){S.warmLv=(S.warmLv||0)+1;say(`🌿 نصهم وصلوا للدافي! هسه صار أبعد: ${warmX().toFixed(1)} م`,true)}
     if(surv>=n/2||reached>=n/2){S.grav=Math.min(1,+((S.grav||0)+0.05).toFixed(2));
@@ -319,14 +323,14 @@ function fromAncestors(A){
   if(!model) build();
   const L=A.layout||{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};
   const top=(A.mean?[{b:A.mean},...A.top]:A.top).map(t=>upgrade(t.b,L)); // العقل الوسط أول واحد
-  S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},stage:A.stage||'stand',grav:A.grav||0,warmLv:A.warmLv||0,gen:1,t:0,hist:[],firsts:{},log:[],level:A.level||0,algo:'es',es:null};
+  S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},stage:A.stage||'stand',up:A.up!==undefined?!!A.up:true,grav:A.grav||0,warmLv:A.warmLv||0,gen:1,t:0,hist:[],firsts:{},log:[],level:A.level||0,algo:'es',es:null};
   ESeps=null;
   spawnGen(Array.from({length:C.POP},(_,i)=>top[Math.floor(i/2)%top.length].slice()));
   say(`🧬 رجعوا من الأجداد: أفضل ${top.length} عقل من جيل ${A.gen} توزعوا على الكل، ويبدون تعلم جديد منهم`,true);
 }
 function newWorld(brains){
   if(!model) build();
-  S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},stage:env('STAGE')||'stand',grav:+(env('GRAV')||0),gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
+  S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},stage:env('STAGE')||'stand',up:env('UP')!=='0',grav:+(env('GRAV')||0),gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
   const ok=brains&&brains.length&&brains[0].length===C.NW+1;
   const init=ok?brains.map(b=>b.slice()):Array.from({length:C.POP},randBrain);
   if((env('ALGO')||'es')==='es') spawnGen(esStart(init)); else spawnGen(init);
@@ -336,7 +340,7 @@ function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
 function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const L=o.layout||{NJ:23,NT:17,NE:0};const p=o.pop.map(b=>upgrade(b,L));S=o;S.layout={NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};S.pop=null;if(S.es){if(S.es.mean.length!==C.NW+1){S.es.mean=upgrade(S.es.mean,L);S.es.m=new Array(C.NW+1).fill(0);S.es.v=new Array(C.NW+1).fill(0);S.es.t=0}S.es.sig=C.ESSIG}if((env('ALGO')||'es')==='es'&&S.algo!=='es'){spawnGen(esStart(p));return true}if(S.algo==='es'&&S.es){spawnGen(esSample());return true}spawnGen(p);return true}
 function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
 return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
-  PL,newWorld,fromAncestors,setPose,groundAll,lowZ,setGravity,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
+  PL,UP,newWorld,fromAncestors,setPose,groundAll,lowZ,setGravity,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
 }
 if(typeof module!=='undefined') module.exports=IceSim3D; else root.IceSim3D=IceSim3D;
 })(typeof window!=='undefined'?window:globalThis);
