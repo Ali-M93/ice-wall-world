@@ -1,6 +1,6 @@
 name: evolve
-# تطور أرض الثلج بلا متصفح: 3 تجارب، كل وحدة لحد 5 ساعات ونص، وبعدين تحفظ النتايج بالريبو.
-# يشتغل لما يتغير evo/go.txt
+# تطور أرض الثلج بلا متصفح: 3 تجارب، كل وحدة لحد 5 ساعات ونص.
+# كل 20 دقيقة تحفظ النتايج بالريبو (evo/out) حتى نشوف التقدم. يشتغل لما يتغير evo/go.txt
 on:
   push:
     paths: ['evo/go.txt']
@@ -8,7 +8,7 @@ permissions:
   contents: write
 concurrency:
   group: evolve-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -25,25 +25,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save @mujoco/mujoco@4.1.0
-      - name: evolve
-        env: {OUT: out, MAXMIN: '320', ESSIG: '${{ matrix.essig }}'}
-        run: node tools/run3.mjs 100000 ${{ matrix.name }} ${{ matrix.seed }} | tee out_${{ matrix.name }}.log || true
-      - run: mkdir -p out && cp out_${{ matrix.name }}.log out/
-      - uses: actions/upload-artifact@v4
-        with: {name: '${{ matrix.name }}', path: out}
-  save:
-    needs: run
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: {path: dl}
-      - run: |
+      - name: evolve (saves every 20 min)
+        env: {OUT: evo/out, MAXMIN: '325', ESSIG: '${{ matrix.essig }}', N: '${{ matrix.name }}'}
+        run: |
           mkdir -p evo/out
-          for d in dl/*/; do cp $d* evo/out/ 2>/dev/null || true; done
-          tail -n 2 evo/out/*.log || true
           git config user.name "evolve-bot"; git config user.email "actions@github.com"
-          git add evo/out
-          git commit -m "evolve: results $(date -u +%F_%H%M)" || exit 0
-          git push
+          push(){ git add evo/out/*_$N.* 2>/dev/null; git commit -qm "evolve $N: $(tail -n1 evo/out/log_$N.txt | cut -c1-60)" || return 0
+            for i in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push -q && return 0; sleep $((RANDOM%20+5)); done; }
+          node tools/run3.mjs 100000 $N ${{ matrix.seed }} > evo/out/log_$N.txt 2>&1 &
+          P=$!
+          while kill -0 $P 2>/dev/null; do for t in $(seq 120); do kill -0 $P 2>/dev/null || break; sleep 10; done; push; done
+          push
