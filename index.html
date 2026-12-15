@@ -92,7 +92,7 @@ let mj;
 try{ const m=await import('./src3d/mujoco.js'); mj=await m.default(); }
 catch(e){ $('load').textContent='ما گدرت أشغّل MuJoCo: '+(e&&e.message||e); throw e }
 const sim=IceSim3D(mj,IceBody), C=sim.C, SAVE='iceWallWorld3d.v6';
-try{const p=JSON.parse(localStorage.getItem('iceWallPose0')||'null');if(p)C.POSE0=p}catch(e){}
+try{const p=JSON.parse(localStorage.getItem('iceWallPose1')||'null');if(p)C.POSE0=p}catch(e){}
 function save(){try{const st=sim.exportState();st.pop=st.pop.map(b=>b.map(v=>+v.toFixed(4)));localStorage.setItem(SAVE,JSON.stringify(st))}catch(e){}}
 function load(){try{return sim.importState(JSON.parse(localStorage.getItem(SAVE)||'null'))}catch(e){return false}}
 if(!load()){if(window.IceAncestors3D)sim.fromAncestors(window.IceAncestors3D);else sim.newWorld()}
@@ -240,7 +240,7 @@ $('resetBtn').onclick=()=>{sim.newWorld();setView();resizeAll();save()};
 const JN={hipF:'ورك لگدام/ورا',hipA:'ورك للجنب',hipR:'ورك يلف',knee:'ركبة',ankF:'چاحل (كعب/أصابع)',ankI:'چاحل للجنب',toe:'أصابع الرجل',waF:'خصر ينحني',waS:'خصر للجنب',waT:'خصر يلف',nkF:'رگبة لگدام',nkY:'رگبة تلف',nkS:'رگبة للجنب',shF:'چتف لگدام/ورا',shA:'چتف للجنب',shR:'چتف يلف',elb:'مرفق',pro:'ساعد يلف',wr:'رسغ',fg:'أصابع الإيد',tlF:'ذيل فوگ/جوه',tlS:'ذيل للجنب',tl2F:'طرف الذيل فوگ/جوه',tl2S:'طرف الذيل للجنب',th:'إبهام',wgF:'جناح فوگ/جوه',wgS:'جناح لگدام/ورا',wgT:'جناح يلف'};
 const GRP=[['🦵 الرجلين',/^(hip|knee|ank|toe)/],['🧍 الجذع والراس',/^(wa|nk)/],['💪 الإيدين',/^(sh|elb|pro|wr|fg)/],['🦎 الذيل',/^tl/],['🪽 الجناحين',/^wg/]];
 const PUP={on:false,ai:28,phys:false,grav:0,mus:true,mir:true,pose:{pitch:0,j:{}}};
-try{const p=JSON.parse(localStorage.getItem('iceWallPose0')||'null');if(p){C.POSE0=p;PUP.pose=JSON.parse(JSON.stringify(p))}}catch(e){}
+try{const p=JSON.parse(localStorage.getItem('iceWallPose1')||'null');if(p){C.POSE0=p;PUP.pose=JSON.parse(JSON.stringify(p))}}catch(e){}
 const comDot=new THREE.Mesh(new THREE.CircleGeometry(0.05,20),new THREE.MeshBasicMaterial({color:0xff3b3b,depthTest:false}));comDot.rotation.x=-Math.PI/2;comDot.renderOrder=9;comDot.visible=false;scene.add(comDot);
 const supM=new THREE.MeshBasicMaterial({color:0x2fa8ff,transparent:true,opacity:0.45,depthTest:false});let supMesh=null;
 const pJ=()=>meta[PUP.ai].joints, pA=()=>sim.A[PUP.ai];
@@ -267,7 +267,7 @@ $('pMus').onclick=()=>{PUP.mus=!PUP.mus;$('pMus').classList.toggle('on',PUP.mus)
 $('pMir').onclick=()=>{PUP.mir=!PUP.mir;$('pMir').classList.toggle('on',PUP.mir);buildSliders()};
 function poseTxt(){const j={};for(const [k,v] of Object.entries(PUP.pose.j))if(v)j[k]=v;return JSON.stringify({pitch:PUP.pose.pitch||0,j})}
 $('pCopy').onclick=()=>{const t=poseTxt();navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});$('pInfo').innerHTML='انسخ هذا ودزه إلي:<br><code style="user-select:all;word-break:break-all;color:var(--txt)">'+t+'</code>'};
-$('pSet').onclick=()=>{const p=JSON.parse(poseTxt());C.POSE0=p;localStorage.setItem('iceWallPose0',JSON.stringify(p));$('pInfo').innerHTML='✅ صارت الوكفة الأولى للكل بهالصفحة. دز إلي الكود حتى أخليها بالتطور الطويل هم:<br><code style="user-select:all;word-break:break-all;color:var(--txt)">'+JSON.stringify(p)+'</code>'};
+$('pSet').onclick=()=>{const p=JSON.parse(poseTxt());C.POSE0=p;localStorage.setItem('iceWallPose1',JSON.stringify(p));$('pInfo').innerHTML='✅ صارت الوكفة الأولى للكل بهالصفحة. دز إلي الكود حتى أخليها بالتطور الطويل هم:<br><code style="user-select:all;word-break:break-all;color:var(--txt)">'+JSON.stringify(p)+'</code>'};
 function pupStep(){const P=pA(),d=sim.data,names=pJ();
   for(let u=0;u<d.ctrl.length;u++)d.ctrl[u]=0;
   if(PUP.mus)names.forEach((n,i)=>{const j=P.J[i],v=PUP.pose.j[n]||0,tgt=Math.max(j.lo,Math.min(j.hi,v*Math.PI/180)),e=C.RKP*(tgt-d.qpos[j.q])-C.RKV*d.qvel[j.d],co=0.15;

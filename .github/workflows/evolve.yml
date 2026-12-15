@@ -17,16 +17,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: R1, seed: evo/seed/s1.json, essig: '0.04', lowair: '', upcold: '', life: ''}
-          - {name: R2, seed: evo/seed/s2.json, essig: '0.04', lowair: '3', upcold: '', life: ''}
-          - {name: R3, seed: evo/seed/s3.json, essig: '0.07', lowair: '3', upcold: '0.3', life: '20'}
+          - {name: R1, seed: evo/seed/s1.json, essig: '0.04', lowair: '', upcold: '', life: '', rest: '0'}
+          - {name: R2, seed: evo/seed/s2.json, essig: '0.04', lowair: '3', upcold: '', life: '', rest: '1'}
+          - {name: R3, seed: evo/seed/s3.json, essig: '0.07', lowair: '3', upcold: '0.3', life: '20', rest: '1'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save @mujoco/mujoco@4.1.0
       - name: evolve (saves every 15 min)
-        env: {OUT: evo/out, MAXMIN: '325', ESSIG: '${{ matrix.essig }}', N: '${{ matrix.name }}', LOWAIR: '${{ matrix.lowair }}', UPCOLD: '${{ matrix.upcold }}', LIFE: '${{ matrix.life }}'}
+        env: {OUT: evo/out, MAXMIN: '325', ESSIG: '${{ matrix.essig }}', N: '${{ matrix.name }}', LOWAIR: '${{ matrix.lowair }}', UPCOLD: '${{ matrix.upcold }}', LIFE: '${{ matrix.life }}', REST: '${{ matrix.rest }}'}
         run: |
           mkdir -p evo/out
           git config user.name "evolve-bot"; git config user.email "actions@github.com"
