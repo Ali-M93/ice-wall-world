@@ -7,7 +7,7 @@ const C={
   POP:30, PLAYER:28, POSE0:env('POSEJ')?JSON.parse(env('POSEJ')):env('NOPOSE')==='1'?null:{pitch:0,j:{hipFL:16,hipFR:16,hipAL:8,hipAR:8,kneeL:39,kneeR:39,ankFL:-20,ankFR:-20,toeL:-8,toeR:-8,waF:15,nkF:-13,shFL:12,shFR:12,shAL:11,shAR:11,elbL:32,elbR:32,proL:-1,proR:-1,tlF:-15,tl2F:-1}}, /* وكفة علي: ركب منثنية لگدام، ورك لورا، مثل الطير */ WINGS:env('WINGS')!=='0', WINGSC:+(env('WINGSC')||0.3), DT:0.005, THINK:4, LIFE:+(env('LIFE')||40), LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||3e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||0.5), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, UPCOLD:+(env('UPCOLD')||0.2), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
+  COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||3e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||0.5), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
   OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
@@ -120,10 +120,12 @@ function setPose(ai,P0){const P=A[ai],q=data.qpos,names=meta[ai].joints;
   const pt=(P0.pitch||0)*Math.PI/360; q[P.rq+2]=0.97; q[P.rq+3]=Math.cos(pt);q[P.rq+4]=0;q[P.rq+5]=Math.sin(pt);q[P.rq+6]=0;
   names.forEach((n,i)=>{const j=P.J[i],v=P0.j&&P0.j[n];q[j.q]=v==null?0:Math.max(j.lo,Math.min(j.hi,v*Math.PI/180))})}
 function groundAll(list){mj.mj_forward(model,data);for(const ai of list)data.qpos[A[ai].rq+2]+=0.003-lowZ(ai);mj.mj_forward(model,data)}
+function markAnchors(){if(!S.pop)return;for(const a of S.pop){const b=A[a.id].chest;a.ax=data.xpos[3*b];a.ay=data.xpos[3*b+1];a.az=data.xpos[3*b+2]}}
 function resetLife(){
   mj.mj_resetData(model,data); S.t=0; S.storm=STAND()?-1e6:-C.STORMGAP; S.tick=0; setGravity();
+  if(S.assist==null&&S.up&&C.ASSIST) S.assist=1;
   const P0=S.pose0||C.POSE0; C.P0T=P0?meta[0].joints.map(n=>(P0.j[n]||0)*Math.PI/180):null; if(P0){for(let i=0;i<C.POP;i++)setPose(i,P0);groundAll([...Array(C.POP).keys()])}
-  mj.mj_forward(model,data);
+  mj.mj_forward(model,data); markAnchors();
 }
 function spawnGen(brains){
   S.life=0; S.pop=brains.map((b,i)=>newAgent(b,i)); resetLife();
@@ -193,6 +195,13 @@ function step(){
       const f1=a.fat[2*i],f2=a.fat[2*i+1];
       v.ctrl[P.u0+2*i]=Math.max(0,Math.min(1,co+e))*(1-0.7*f1); v.ctrl[P.u0+2*i+1]=Math.max(0,Math.min(1,co-e))*(1-0.7*f2);}
   }
+  // إيد الأم (تجربة الليل، مثل الطفل اللي يتعلم يوكف): قوة ناعمة تمسك صدره بمكان الوكفة، وتضعف كل ما يتعلمون، لحد ما تختفي.
+  // ما تنطي نقاط، بس تخليه يحس شلون الوكفة. القوة أقصاها (المساعدة × وزنه).
+  {const xf=data.xfrc_applied; xf.fill(0);
+   if(C.ASSIST&&UP()&&(S.assist||0)>0){const g=gravity();
+    for(const a of S.pop){if(!a.alive||a.ax==null)continue;const P=A[a.id],b=P.chest,cx=data.xpos[3*b],cy=data.xpos[3*b+1],cz=data.xpos[3*b+2],v=data.qvel,cap=S.assist*P.mass*g,k=S.assist*P.mass*g/0.15;
+     const cl=f=>Math.max(-cap,Math.min(cap,f));
+     xf[6*b]=cl(-k*(cx-a.ax)-0.3*k*v[P.rd]*0.1);xf[6*b+1]=cl(-k*(cy-a.ay)-0.3*k*v[P.rd+1]*0.1);xf[6*b+2]=cl(Math.max(0,k*(a.az-cz))-0.3*k*v[P.rd+2]*0.1);}}}
   mj.mj_step(model,data);
   const w=views();
   S.t+=dt; if(S.t>2&&!STAND()) S.storm+=stormV()*dt;
@@ -262,7 +271,7 @@ function endGen(){
   const up=movers.length?movers.reduce((s,a)=>s+headH(a),0)/movers.length:0;
   const avgLife=P.reduce((s,a)=>s+fitness(a),0)/n, vTop=Math.max(...P.map(a=>a.age>0?a.best/a.age:0));
   const upTop=Math.max(...P.map(a=>a.upT)), upAvg=P.reduce((x,a)=>x+a.upT,0)/n;
-  S.hist.push({reach:P.filter(a=>a.reached).length/n,upTop,upAvg,g:gravity()/9.81,r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
+  S.hist.push({as:S.assist,reach:P.filter(a=>a.reached).length/n,upTop,upAvg,g:gravity()/9.81,r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
   if(S.hist.length>400) S.hist.shift();
   const F=S.firsts;
   if(!F.stand&&sorted[0].lives.length&&fitness(sorted[0])>20){F.stand=S.gen;say('🧍 أول واحد صار يعيش أكثر من 20 ثانية بالمعدل',true)}
@@ -273,7 +282,8 @@ function endGen(){
   if(!F.surv&&surv>0){F.surv=S.gen;say('🌬️ أول واحد نجا من العاصفة لآخر عمره!',true)}
   if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
   const reached=P.filter(a=>a.reached).length;
-  if(UP()){if(surv>=n/2){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
+  if(UP()&&C.ASSIST&&(S.assist||0)>0){if(upAvg>0.6*C.LIFE){S.assist=Math.max(0,+(S.assist-0.1).toFixed(2));say(`🤱 تعلموا يوكفون والإيد تمسكهم: هسه الإيد تضعف لـ ${Math.round(S.assist*100)}%`,true)}}
+  else if(UP()){if(surv>=n/2){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
   else if(STAND()){
     // وكفوا: نصهم عاشوا عمرهم كامل ← الجاذبية تزيد. وصلوا: نصهم وصلوا للدافي ← الدافي يبعد نص متر.
     if(reached>=n/2){S.warmLv=(S.warmLv||0)+1;say(`🌿 نصهم وصلوا للدافي! هسه صار أبعد: ${warmX().toFixed(1)} م`,true)}
