@@ -94,7 +94,7 @@ function setGravity(){model.opt.gravity[2]=-gravity()}
 function stormV(){return 0.1+(C.VMAX-0.1)*Math.pow(lvl(),1.5)}
 // الأرض الدافية (فكرة علي، مثل قبل): بالمرحلة الأولى أرض خضرة گدامهم. بيها ما أكو برد ويتعالجون.
 // البرد يخف كل ما يقربون منها. تبدي على بعد مترين، وكل ما نصهم يوصلون تبعد نص متر والجاذبية تزيد.
-function warmX(){return 5+0.5*(S.warmLv||0)}  // (طلب علي) أبعد من طول الوكعة، فلازم يمشي
+function warmX(){return 3+0.5*(S.warmLv||0)}  // (طلب علي) أبعد من طول الوكعة، فلازم يمشي. تبدي 3 م وتبعد نص متر كل ما نصهم يوصلون
 const inWarm=X=>STAND()&&X>=warmX();
 // الأرض الدافية تدفي الهوا اللي يمها: كل ما تقرب منها الهوا أدفى (فرق واضح بكل خطوة)
 function cold(X){if(STAND()){const d=warmX()-X;return d<=0?0:0.05+0.55*Math.min(1,d/8)}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
