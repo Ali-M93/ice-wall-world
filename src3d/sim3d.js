@@ -7,7 +7,7 @@ const C={
   POP:30, PLAYER:28, POSE0:env('NOPOSE')==='1'?null:{pitch:0,j:{hipFL:16,hipFR:16,hipAL:8,hipAR:8,kneeL:39,kneeR:39,ankFL:-20,ankFR:-20,toeL:-8,toeR:-8,waF:-15,nkF:-13,shFL:12,shFR:12,shAL:11,shAR:11,elbL:32,elbR:32,proL:-1,proR:-1,tlF:-40,tl2F:-1}}, /* وكفة علي: ركب منثنية لگدام، ورك لورا، مثل الطير */ WINGS:env('WINGS')==='1', DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, UPCOLD:+(env('UPCOLD')||0.2), ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
+  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, UPCOLD:+(env('UPCOLD')||0.2), WAKE:+(env('WAKE')||1), ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
   OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
@@ -122,7 +122,7 @@ function setPose(ai,P0){const P=A[ai],q=data.qpos,names=meta[ai].joints;
 function groundAll(list){mj.mj_forward(model,data);for(const ai of list)data.qpos[A[ai].rq+2]+=0.003-lowZ(ai);mj.mj_forward(model,data)}
 function resetLife(){
   mj.mj_resetData(model,data); S.t=0; S.storm=STAND()?-1e6:-C.STORMGAP; S.tick=0; setGravity();
-  const P0=S.pose0||C.POSE0; if(P0){for(let i=0;i<C.POP;i++)setPose(i,P0);groundAll([...Array(C.POP).keys()])}
+  const P0=S.pose0||C.POSE0; C.P0T=P0?meta[0].joints.map(n=>(P0.j[n]||0)*Math.PI/180):null; if(P0){for(let i=0;i<C.POP;i++)setPose(i,P0);groundAll([...Array(C.POP).keys()])}
   mj.mj_forward(model,data);
 }
 function spawnGen(brains){
@@ -189,7 +189,7 @@ function step(){
       const leanS=v.xmat[P.chest*9+5], gs=C.BALS*Math.max(0,1+(a.out[C.NJ+5]||0))*3*leanS;
       cpg[C.LEG.ankIL]+=gs; cpg[C.LEG.ankIR]-=gs; cpg[C.LEG.hipAL]+=gs*0.5; cpg[C.LEG.hipAR]-=gs*0.5;}
     if(wamp>0&&C.LEG.wgFL>=0){a.wph=((a.wph||0)+6.283*fr*C.WINGF*dt)%6.283; const w=wamp*C.CPGWING*Math.sin(a.wph),tw=wamp*C.CPGTWIST*Math.cos(a.wph);cpg[C.LEG.wgFL]+=w;cpg[C.LEG.wgFR]+=w;cpg[C.LEG.wgTL]+=tw;cpg[C.LEG.wgTR]+=tw;}
-    for(let i=0;i<C.NJ;i++){const j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),tgt=o>0?o*j.hi:-o*j.lo,e=C.RKPJ[i]*(tgt-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
+    for(let i=0;i<C.NJ;i++){const j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),tgt0=o>0?o*j.hi:-o*j.lo,/* أول ثانية من الولادة العضلات تصحى شوية شوية من الوكفة الأولى، ما تنفض مرة وحدة */tgt=C.P0T&&a.age<C.WAKE?C.P0T[i]+(tgt0-C.P0T[i])*a.age/C.WAKE:tgt0,e=C.RKPJ[i]*(tgt-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
       const f1=a.fat[2*i],f2=a.fat[2*i+1];
       v.ctrl[P.u0+2*i]=Math.max(0,Math.min(1,co+e))*(1-0.7*f1); v.ctrl[P.u0+2*i+1]=Math.max(0,Math.min(1,co-e))*(1-0.7*f2);}
   }
