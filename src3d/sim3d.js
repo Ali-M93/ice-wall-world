@@ -36,7 +36,7 @@ function build(){
   // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
   C.SKIN=meta[0].parts.map((n,i)=>/^(foot|toe|claw|tail|wing|wbone)/.test(n)?-1:i).filter(i=>i>=0);
   C.FEET=meta[0].parts.map((n,i)=>/^(foot|toe|claw)/.test(n)?i:-1).filter(i=>i>=0);
-  C.HANDS=meta[0].parts.map((n,i)=>/^(hand|farm|fing)/.test(n)?i:-1).filter(i=>i>=0);
+  C.HANDS=meta[0].parts.map((n,i)=>/^(hand|farm|fing|thumb)/.test(n)?i:-1).filter(i=>i>=0);
   C.SIT=meta[0].parts.map((n,i)=>/^(pelvis|abd|chest|thigh)/.test(n)?i:-1).filter(i=>i>=0);
   C.HEADP=meta[0].parts.indexOf('head');
 }

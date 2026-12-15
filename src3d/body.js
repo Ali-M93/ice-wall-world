@@ -64,6 +64,8 @@ function bodyXML(id,sex,x0,y0,o){
         </body>
       </body>
     </body>`};
+  // فكرة علي: إيد تمسك الأشياء: إبهام بمفصل يتقابل ويا الأصابع (يسكرون على بعض)، وجلد الكف والأصابع خشن يمسك
+  const grip=g=>g.replace(`density="${d}"`,`density="${d}" friction="1.2 0.02 0.01"`);
   const arm=(L)=>{const sg=L?1:-1,n=L?'L':'R';return `
     <body name="${p}uarm${n}" pos="${P([0,sg*S.sh/s,0.22])}">
       ${jx(J('shF'+n,'0 -1 0',-50,180,90*k,90*k))}${jx(J('shA'+n,`${sg} 0 0`,-10,150,80*k,80*k))}${jx(J('shR'+n,'0 0 1',-60,90,40*k,40*k))}
@@ -73,10 +75,14 @@ function bodyXML(id,sex,x0,y0,o){
         ${cap('farm'+n,[0,0,0,0,0,-0.24],0.035)}
         <body name="${p}hand${n}" pos="${P([0,0,-0.26])}">
           ${jx(J('wr'+n,'0 -1 0',-70,70,15*k,15*k))}
-          ${cap('hand'+n,[0,0,-0.01,0,0,-0.08],0.03)}
+          ${grip(cap('hand'+n,[0,0,-0.01,0,0,-0.08],0.03))}
           <body name="${p}fing${n}" pos="${P([0.01,0,-0.10])}">
             ${jx(J('fg'+n,'0 -1 0',0,100,8*k,8*k))}
-            ${cap('fing'+n,[0,0,0,0,0,-0.07],0.022)}
+            ${grip(cap('fing'+n,[0,0,0,0,0,-0.07],0.022))}
+          </body>
+          <body name="${p}thumb${n}" pos="${P([0.03,0,-0.03])}">
+            ${jx(J('th'+n,'0 1 0',-20,80,6*k,6*k))}
+            ${grip(cap('thumb'+n,[0,0,0,0.02,0,-0.05],0.014))}
           </body>
         </body>
       </body>
@@ -99,7 +105,7 @@ function bodyXML(id,sex,x0,y0,o){
     </body>
     ${leg(true)}${leg(false)}${tail()}
   </body>`;
-  const NEWJ=['toeL','toeR','wrL','wrR','fgL','fgR','shRL','shRR','proL','proR','nkS','tlF','tlS','tl2F','tl2S',...(WINGS?['wgFL','wgSL','wgTL','wgFR','wgSR','wgTR']:[])], NEWP=['toeL','toeR','fingL','fingR','clawL','clawR','tail1','tail2',...(WINGS?['wboneL','wingL','wboneR','wingR']:[])];
+  const NEWJ=['toeL','toeR','wrL','wrR','fgL','fgR','shRL','shRR','proL','proR','nkS','tlF','tlS','tl2F','tl2S',...(WINGS?['wgFL','wgSL','wgTL','wgFR','wgSR','wgTR']:[]),'thL','thR'], NEWP=['toeL','toeR','fingL','fingR','clawL','clawR','tail1','tail2',...(WINGS?['wboneL','wingL','wboneR','wingR']:[]),'thumbL','thumbR'];
   const geoms=sites.slice();
   const jc=[...joints.filter(j=>!NEWJ.includes(j.name)),...NEWJ.map(n=>joints.find(j=>j.name===n))];
   const sc=[...sites.filter(x=>!NEWP.includes(x.slice(p.length))),...NEWP.map(n=>p+n)];

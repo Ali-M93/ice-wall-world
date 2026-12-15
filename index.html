@@ -157,7 +157,6 @@ for(let g=1;g<NG;g++){
     if(name==='abd'){const nv=new THREE.Mesh(new THREE.SphereGeometry(0.011,8,6),new THREE.MeshBasicMaterial({color:0x7a4a2a}));nv.position.set(s0*0.97,-0.02,0);obj.add(nv)} // السرة
     if(name==='fing'+(/R$/.test(name)?'R':'L')){c.visible=false;obj.children.forEach(ch=>ch.visible=false); // أصابع: 4 + إبهام
       for(let i=0;i<4;i++){const fg=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.009,2*s1+0.03,6),mat);fg.position.set(0,0,(i-1.5)*0.012);obj.add(fg)}}
-    if(/^hand[LR]$/.test(name)){const th=new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.01,0.05,6),mat);th.position.set(0.025,-0.02,0);th.rotation.z=0.6;obj.add(th)}
     if(name==='pelvis'){
       for(const sg of [1,-1]){const bt=new THREE.Mesh(new THREE.SphereGeometry(sx==='f'?0.085:0.07,12,10),mat);bt.scale.set(0.85,1,1);bt.position.set(-s0*0.55,sg*0.055,-0.035);obj.add(bt)} // الطيز
       if(sx==='m'){const gg=new THREE.CylinderGeometry(0.021,0.024,0.095,10);gg.rotateX(Math.PI/2);const g=new THREE.Mesh(gg,G.matD);g.position.set(s0*0.72,0,-0.14);g.rotation.y=0.25;obj.add(g);
@@ -238,7 +237,7 @@ $('ancBtn').onclick=()=>{if(!window.IceAncestors3D)return;sim.fromAncestors(wind
 $('resetBtn').onclick=()=>{sim.newWorld();setView();resizeAll();save()};
 
 // ================= المجسم (طلب علي): جسم يحركه بإيده ويختار وكفته الأولى =================
-const JN={hipF:'ورك لگدام/ورا',hipA:'ورك للجنب',hipR:'ورك يلف',knee:'ركبة',ankF:'چاحل (كعب/أصابع)',ankI:'چاحل للجنب',toe:'أصابع الرجل',waF:'خصر ينحني',waS:'خصر للجنب',waT:'خصر يلف',nkF:'رگبة لگدام',nkY:'رگبة تلف',nkS:'رگبة للجنب',shF:'چتف لگدام/ورا',shA:'چتف للجنب',shR:'چتف يلف',elb:'مرفق',pro:'ساعد يلف',wr:'رسغ',fg:'أصابع الإيد',tlF:'ذيل فوگ/جوه',tlS:'ذيل للجنب',tl2F:'طرف الذيل فوگ/جوه',tl2S:'طرف الذيل للجنب',wgF:'جناح فوگ/جوه',wgS:'جناح لگدام/ورا',wgT:'جناح يلف'};
+const JN={hipF:'ورك لگدام/ورا',hipA:'ورك للجنب',hipR:'ورك يلف',knee:'ركبة',ankF:'چاحل (كعب/أصابع)',ankI:'چاحل للجنب',toe:'أصابع الرجل',waF:'خصر ينحني',waS:'خصر للجنب',waT:'خصر يلف',nkF:'رگبة لگدام',nkY:'رگبة تلف',nkS:'رگبة للجنب',shF:'چتف لگدام/ورا',shA:'چتف للجنب',shR:'چتف يلف',elb:'مرفق',pro:'ساعد يلف',wr:'رسغ',fg:'أصابع الإيد',tlF:'ذيل فوگ/جوه',tlS:'ذيل للجنب',tl2F:'طرف الذيل فوگ/جوه',tl2S:'طرف الذيل للجنب',th:'إبهام',wgF:'جناح فوگ/جوه',wgS:'جناح لگدام/ورا',wgT:'جناح يلف'};
 const GRP=[['🦵 الرجلين',/^(hip|knee|ank|toe)/],['🧍 الجذع والراس',/^(wa|nk)/],['💪 الإيدين',/^(sh|elb|pro|wr|fg)/],['🦎 الذيل',/^tl/],['🪽 الجناحين',/^wg/]];
 const PUP={on:false,ai:28,phys:false,grav:0,mus:true,mir:true,pose:{pitch:0,j:{}}};
 try{const p=JSON.parse(localStorage.getItem('iceWallPose0')||'null');if(p){C.POSE0=p;PUP.pose=JSON.parse(JSON.stringify(p))}}catch(e){}
