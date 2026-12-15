@@ -9,7 +9,8 @@ const SEX={m:{s:1,hip:0.095,sh:0.19,mass:1,str:1},f:{s:0.93,hip:0.105,sh:0.165,m
 // عظام مجوفة مثل الطيور (الكائن المجنح): الجسم أخف بالنص حتى الأجنحة تكدر ترفعه
 const BONE=0.5;
 function J(name,axis,lo,hi,tpos,tneg,stiff,ref){return {name,axis,lo,hi,tpos,tneg,stiff:stiff||0,ref:ref||0}}
-function bodyXML(id,sex,x0,y0){
+function bodyXML(id,sex,x0,y0,o){
+  o=o||{}; const WINGS=!!o.wings; // الأجنحة (قرار علي): نشيلها هسه، ونرجعها بعد ما يتعلمون المشي والركض
   const S=SEX[sex], s=S.s, k=S.str, d=BONE*1000*S.mass, p=`a${id}_`;
   const f=v=>(+(v*s).toFixed(4));
   const joints=[]; const sites=[];
@@ -91,12 +92,12 @@ function bodyXML(id,sex,x0,y0){
           ${jx(J('nkF','0 -1 0',-60,50,30*k,30*k))}${jx(J('nkY','0 0 1',-80,80,20*k,20*k))}${jx(J('nkS','1 0 0',-40,40,20*k,20*k))}
           ${cap('neck',[0,0,-0.04,0,0,0.06],0.05)}${sph('head',[0.01,0,0.15],0.105)}
         </body>
-        ${arm(true)}${arm(false)}${wing(true)}${wing(false)}
+        ${arm(true)}${arm(false)}${WINGS?wing(true)+wing(false):''}
       </body>
     </body>
     ${leg(true)}${leg(false)}${tail()}
   </body>`;
-  const NEWJ=['toeL','toeR','wrL','wrR','fgL','fgR','shRL','shRR','proL','proR','nkS','tlF','tlS','tl2F','tl2S','wgFL','wgSL','wgTL','wgFR','wgSR','wgTR'], NEWP=['toeL','toeR','fingL','fingR','clawL','clawR','tail1','tail2','wboneL','wingL','wboneR','wingR'];
+  const NEWJ=['toeL','toeR','wrL','wrR','fgL','fgR','shRL','shRR','proL','proR','nkS','tlF','tlS','tl2F','tl2S',...(WINGS?['wgFL','wgSL','wgTL','wgFR','wgSR','wgTR']:[])], NEWP=['toeL','toeR','fingL','fingR','clawL','clawR','tail1','tail2',...(WINGS?['wboneL','wingL','wboneR','wingR']:[])];
   const geoms=sites.slice();
   const jc=[...joints.filter(j=>!NEWJ.includes(j.name)),...NEWJ.map(n=>joints.find(j=>j.name===n))];
   const sc=[...sites.filter(x=>!NEWP.includes(x.slice(p.length))),...NEWP.map(n=>p+n)];
@@ -104,10 +105,10 @@ function bodyXML(id,sex,x0,y0){
 }
 const MOMENT=0.05; // ذراع العضلة (متر): القوة = العزم / الذراع
 function worldXML(sexes,opt){
-  opt=opt||{}; const gap=opt.gap||5, n=sexes.length;
+  opt=opt||{}; const gap=opt.gap||(opt.wings?5:2), n=sexes.length;
   let bodies='', acts='', sens='', meta=[];
   sexes.forEach((sx,i)=>{
-    const b=bodyXML(i,sx,0,((i-(n-1)/2)*gap).toFixed(2)); bodies+=b.xml;
+    const b=bodyXML(i,sx,0,((i-(n-1)/2)*gap).toFixed(2),opt); bodies+=b.xml;
     for(const j of b.joints){
       const nm=`a${i}_${j.name}`;
       const r0=j.lo*Math.PI/180*MOMENT, r1=j.hi*Math.PI/180*MOMENT, lr=(a,b)=>`lengthrange="${Math.min(a,b).toFixed(4)} ${Math.max(a,b).toFixed(4)}"`;

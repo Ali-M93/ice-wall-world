@@ -4,7 +4,7 @@
 function IceSim3D(mj,B){
 const env=k=>(typeof process!=='undefined'&&process.env&&process.env[k]);
 const C={
-  POP:30, PLAYER:28, DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
+  POP:30, PLAYER:28, WINGS:env('WINGS')==='1', DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), FOODB:+(env('FOODB')||0.06), FOODW:0.0004, EAT:0.4, STARVE:+(env('STARVE')||0.06),
@@ -15,7 +15,7 @@ let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل ج
 const PL={on:false,walk:0,fast:0,flap:0};
 const sexes=Array.from({length:C.POP},(_,i)=>i%2?'f':'m');
 function build(){
-  const w=B.worldXML(sexes,{dt:C.DT}); meta=w.meta;
+  const w=B.worldXML(sexes,{dt:C.DT,wings:C.WINGS}); meta=w.meta;
   model=mj.MjModel.from_xml_string(w.xml); data=new mj.MjData(model);
   const id=(t,n)=>mj.mj_name2id(model,t,n), OBJ=mj.mjtObj;
   const jq=model.jnt_qposadr, jd=model.jnt_dofadr, sa=model.sensor_adr;
