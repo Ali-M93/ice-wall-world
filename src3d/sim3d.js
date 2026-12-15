@@ -7,7 +7,7 @@ const C={
   POP:30, DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, FOODB:+(env('FOODB')||0.06), FOODW:0.0004, EAT:0.4, STARVE:+(env('STARVE')||0.06),
+  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:0.02, ESLR:+(env('ESLR')||0.01), FOODB:+(env('FOODB')||0.06), FOODW:0.0004, EAT:0.4, STARVE:+(env('STARVE')||0.06),
   OSC:1.2, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
@@ -92,7 +92,8 @@ function stormV(){return 0.1+(C.VMAX-0.1)*Math.pow(lvl(),1.5)}
 // البرد يخف كل ما يقربون منها. تبدي على بعد مترين، وكل ما نصهم يوصلون تبعد نص متر والجاذبية تزيد.
 function warmX(){return 2+0.5*(S.warmLv||0)}
 const inWarm=X=>STAND()&&X>=warmX();
-function cold(X){if(STAND()){const d=warmX()-X;return d<=0?0:0.25+0.35*Math.min(1,d/10)}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
+// الأرض الدافية تدفي الهوا اللي يمها: كل ما تقرب منها الهوا أدفى (فرق واضح بكل خطوة)
+function cold(X){if(STAND()){const d=warmX()-X;return d<=0?0:0.1+0.5*Math.min(1,d/4)}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
 function newAgent(brain,id){
   return {id,sex:sexes[id],brain,w:Float64Array.from(brain.slice(0,C.NW)),hp:1,alive:true,age:0,best:0,
     inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,temp:37,food:1,pwSum:0,fat:new Float64Array(C.NM),
@@ -236,6 +237,7 @@ function endGen(){
       else say(`🪐 الجاذبية زادت: ${Math.round(gravity()/9.81*100)}% من الأرض`,true)} }
   else if(surv>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.05).toFixed(2));say(`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} م/ث`,true)}
   if(S.gen%10===0) say(`معدل العمر ${avgLife.toFixed(1)} ثانية، ونجا ${surv} من ${n}. أبعد واحد ${bestD.toFixed(1)} م`);
+  if(S.algo==='es'){S.gen++;spawnGen(esNext(P));S.chartDirty=true;return}
   // فكرة علي: أفضل 15 يعيشون جيل ثاني، والـ15 الباقين أطفالهم (أب وأم من الأفضل). كل واحد يبقى بجنسه.
   const top=sorted.slice(0,n/2), next=new Array(n), free={m:[],f:[]};
   for(let i=0;i<n;i++) free[sexes[i]].push(i);
@@ -245,15 +247,38 @@ function endGen(){
   rest.forEach((slot,k)=>{next[slot]=child(dads[k%dads.length].brain,moms[(k+Math.floor(k/dads.length))%moms.length].brain)});
   S.gen++; spawnGen(next); S.chartDirty=true;
 }
+// ===== تطور ES: عقل واحد "وسط" للعشيرة، وكل جيل نجرب حواليه نسخ صغيرة مختلفة (+ و−)، والوسط يمشي باتجاه اللي عاشت أطول =====
+// المقياس الوحيد يبقى العيش. أزواج: (0،2) (1،3) (4،6) (5،7)... كل زوج نفس الجنس، و28 و29 هم الوسط نفسه (ذكر وأنثى).
+let ESeps=null;
+function esPairs(){const pr=[];for(let b=0;b+3<C.POP-2;b+=4){pr.push([b,b+2],[b+1,b+3])}return pr}
+function esSample(){const E=S.es,N=C.NW+1,pr=esPairs(),out=new Array(C.POP);ESeps=[];
+  for(const [i,j] of pr){const e=new Float64Array(N);for(let k=0;k<N;k++)e[k]=gauss();ESeps.push(e);
+    out[i]=E.mean.map((x,k)=>x+E.sig*e[k]); out[j]=E.mean.map((x,k)=>x-E.sig*e[k])}
+  for(let i=0;i<C.POP;i++) if(!out[i]) out[i]=E.mean.slice();
+  return out}
+function esNext(P){const E=S.es,N=C.NW+1,pr=esPairs();
+  if(ESeps&&ESeps.length===pr.length){
+    const idx=[];pr.forEach(([i,j])=>{idx.push(i,j)});
+    const f=idx.map(i=>fitness(P[i])), ord=[...f.keys()].sort((a,b)=>f[a]-f[b]), u=new Array(f.length);
+    ord.forEach((k,r)=>u[k]=r/(f.length-1)-0.5);
+    const g=new Float64Array(N);
+    pr.forEach((_,q)=>{const d=u[2*q]-u[2*q+1],e=ESeps[q];for(let k=0;k<N;k++)g[k]+=d*e[k]});
+    E.t++;const b1=0.9,b2=0.999,lr=C.ESLR;
+    for(let k=0;k<N;k++){const gk=g[k]/(pr.length*2*E.sig);E.m[k]=b1*E.m[k]+(1-b1)*gk;E.v[k]=b2*E.v[k]+(1-b2)*gk*gk;
+      E.mean[k]+=lr*(E.m[k]/(1-b1**E.t))/(Math.sqrt(E.v[k]/(1-b2**E.t))+1e-8)-0.002*lr*E.mean[k]}
+  }
+  return esSample()}
+function esStart(brains){const best=brains[0]||randBrain();S.algo='es';S.es={mean:best.slice(),m:new Array(C.NW+1).fill(0),v:new Array(C.NW+1).fill(0),t:0,sig:C.ESSIG};return esSample()}
 function newWorld(brains){
   if(!model) build();
   S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE},stage:env('STAGE')||'stand',grav:+(env('GRAV')||0),gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
   const ok=brains&&brains.length&&brains[0].length===C.NW+1;
-  spawnGen(ok?brains.map(b=>b.slice()):Array.from({length:C.POP},randBrain));
+  const init=ok?brains.map(b=>b.slice()):Array.from({length:C.POP},randBrain);
+  if((env('ALGO')||'es')==='es') spawnGen(esStart(init)); else spawnGen(init);
   say(ok?'رجعوا من آخر مكان وصلوه':'أول جيل بالعالم الحقيقي (3D): 30 جسم بعضلات وأوتار وجلد يحس. عقولهم عشوائية وما يعرفون حتى يوكفون 🧊. المرحلة الأولى: بلا عاصفة، والجاذبية خفيفة مثل القمر 🪐',true);
 }
 function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
-function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const L=o.layout||{NJ:23,NT:17,NE:0};const p=o.pop.map(b=>upgrade(b,L));S=o;S.layout={NJ:C.NJ,NT:C.NT,NE:C.NE};S.pop=null;spawnGen(p);return true}
+function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const L=o.layout||{NJ:23,NT:17,NE:0};const p=o.pop.map(b=>upgrade(b,L));S=o;S.layout={NJ:C.NJ,NT:C.NT,NE:C.NE};S.pop=null;if((env('ALGO')||'es')==='es'&&S.algo!=='es'){spawnGen(esStart(p));return true}if(S.algo==='es'&&S.es){spawnGen(esSample());return true}spawnGen(p);return true}
 function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
 return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
   newWorld,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
