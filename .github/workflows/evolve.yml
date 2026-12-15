@@ -1,0 +1,49 @@
+name: evolve
+# تطور أرض الثلج بلا متصفح: 3 تجارب، كل وحدة لحد 5 ساعات ونص، وبعدين تحفظ النتايج بالريبو.
+# يشتغل لما يتغير evo/go.txt
+on:
+  push:
+    paths: ['evo/go.txt']
+permissions:
+  contents: write
+concurrency:
+  group: evolve-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: R1, seed: evo/seed/s1.json, essig: '0.04'}
+          - {name: R2, seed: evo/seed/s2.json, essig: '0.04'}
+          - {name: R3, seed: evo/seed/s2.json, essig: '0.07'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm i --no-save @mujoco/mujoco@4.1.0
+      - name: evolve
+        env: {OUT: out, MAXMIN: '320', ESSIG: '${{ matrix.essig }}'}
+        run: node tools/run3.mjs 100000 ${{ matrix.name }} ${{ matrix.seed }} | tee out_${{ matrix.name }}.log || true
+      - run: mkdir -p out && cp out_${{ matrix.name }}.log out/
+      - uses: actions/upload-artifact@v4
+        with: {name: '${{ matrix.name }}', path: out}
+  save:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: dl}
+      - run: |
+          mkdir -p evo/out
+          for d in dl/*/; do cp $d* evo/out/ 2>/dev/null || true; done
+          tail -n 2 evo/out/*.log || true
+          git config user.name "evolve-bot"; git config user.email "actions@github.com"
+          git add evo/out
+          git commit -m "evolve: results $(date -u +%F_%H%M)" || exit 0
+          git push
