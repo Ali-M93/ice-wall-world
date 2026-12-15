@@ -7,8 +7,8 @@ const C={
   POP:30, PLAYER:28, WINGS:env('WINGS')==='1', DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), FOODB:+(env('FOODB')||0.06), FOODW:0.0004, EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:4, CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||1), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
+  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), FOODB:+(env('FOODB')||0.06), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
+  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
@@ -30,7 +30,7 @@ function build(){
   C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1+C.NC; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
   C.NE=3; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
   C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
-  const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR'),wgFL:jn.indexOf('wgFL'),wgFR:jn.indexOf('wgFR'),wgTL:jn.indexOf('wgTL'),wgTR:jn.indexOf('wgTR'),ankFL:jn.indexOf('ankFL'),ankFR:jn.indexOf('ankFR'),hipFR_:0}; C.CPG=new Float64Array(C.NJ);
+  const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR'),wgFL:jn.indexOf('wgFL'),wgFR:jn.indexOf('wgFR'),wgTL:jn.indexOf('wgTL'),wgTR:jn.indexOf('wgTR'),ankFL:jn.indexOf('ankFL'),ankFR:jn.indexOf('ankFR'),ankIL:jn.indexOf('ankIL'),ankIR:jn.indexOf('ankIR'),hipAL:jn.indexOf('hipAL'),hipAR:jn.indexOf('hipAR'),hipFR_:0}; C.CPG=new Float64Array(C.NJ);
   // عضلات الجناح سريعة (مثل الطيور): ما تقاوم السرعة مثل عضلات الرجل
   C.RKPJ=jn.map(n=>/^wg/.test(n)?8:C.RKP); C.RKVJ=jn.map(n=>/^wg/.test(n)?0.02:C.RKV);
   // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
@@ -153,7 +153,9 @@ function step(){
     // (ورك لگدام ولورا، والركبة تنثني وهي رايحة لگدام). يبدي مطفي، والعقل يختار شگد قوته وسرعته.
     // علي يتحكم بواحد (رقم 28، نسخة العقل الوسط، ما يدخل بحساب التطور): هو يگله امشي/أسرع/رفرف، والعقل يمسك التوازن
     const pl=PL.on&&a.id===C.PLAYER;
-    const amp=pl?PL.walk*(PL.fast?1:0.75):Math.max(0,a.out[C.NJ+1]), fr=pl?(PL.fast?1.5:0.95):0.6+0.45*(a.out[C.NJ+2]+1);
+    // خطوة النجاة (فطرة، مثل الطفل): إذا مال لگدام، الحبل الشوكي بروحه يشغل الخطوة. العقل يكدر يقويها أو يضعفها.
+    const leanF=v.xmat[P.chest*9+2], stepAuto=C.STEPT*Math.max(0,1+(a.out[C.NJ+6]||0))*Math.max(0,leanF-0.05);
+    const amp=Math.min(1.5,Math.max(stepAuto,pl?PL.walk*(PL.fast?1:0.75):Math.max(0,a.out[C.NJ+1]))), fr=pl?(PL.fast?1.5:0.95):0.6+0.45*(a.out[C.NJ+2]+1);
     a.ph=(a.ph+6.283*fr*dt)%6.283;
     const cpg=C.CPG; for(let i=0;i<cpg.length;i++) cpg[i]=0;
     if(amp>0){const sL=Math.sin(a.ph),cL=Math.cos(a.ph);
@@ -164,7 +166,10 @@ function step(){
     // فطرة التوازن (فكرة علي، مثل الإنسان): الأذن الداخلية تحس إذا الجسم مايل لگدام لو لورا، والحبل الشوكي
     // بروحه يدفع بأصابع الرجل ويرجع الورك حتى ما يوكع. يتولد شغال، والعقل يكدر يقويه أو يضعفه.
     {const lean=v.xmat[P.chest*9+2], g=C.BAL*(1+a.out[C.NJ+4]||0)*3*lean;
-      cpg[C.LEG.ankFL]+=g; cpg[C.LEG.ankFR]+=g; cpg[C.LEG.hipFL]-=g*0.5; cpg[C.LEG.hipFR]-=g*0.5;}
+      cpg[C.LEG.ankFL]+=g; cpg[C.LEG.ankFR]+=g; cpg[C.LEG.hipFL]-=g*0.5; cpg[C.LEG.hipFR]-=g*0.5;
+      // التوازن للجنب: إذا مال لليمين لو اليسار، الچاحل والورك يرجعونه
+      const leanS=v.xmat[P.chest*9+5], gs=C.BALS*Math.max(0,1+(a.out[C.NJ+5]||0))*3*leanS;
+      cpg[C.LEG.ankIL]+=gs; cpg[C.LEG.ankIR]-=gs; cpg[C.LEG.hipAL]+=gs*0.5; cpg[C.LEG.hipAR]-=gs*0.5;}
     if(wamp>0&&C.LEG.wgFL>=0){a.wph=((a.wph||0)+6.283*fr*C.WINGF*dt)%6.283; const w=wamp*C.CPGWING*Math.sin(a.wph),tw=wamp*C.CPGTWIST*Math.cos(a.wph);cpg[C.LEG.wgFL]+=w;cpg[C.LEG.wgFR]+=w;cpg[C.LEG.wgTL]+=tw;cpg[C.LEG.wgTR]+=tw;}
     for(let i=0;i<C.NJ;i++){const j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),tgt=o>0?o*j.hi:-o*j.lo,e=C.RKPJ[i]*(tgt-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
       const f1=a.fat[2*i],f2=a.fat[2*i+1];
@@ -298,7 +303,7 @@ function esStart(brains){const best=brains[0]||randBrain();S.algo='es';S.es={mea
 function fromAncestors(A){
   if(!model) build();
   const L=A.layout||{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};
-  const top=A.top.map(t=>upgrade(t.b,L));
+  const top=(A.mean?[{b:A.mean},...A.top]:A.top).map(t=>upgrade(t.b,L)); // العقل الوسط أول واحد
   S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},stage:A.stage||'stand',grav:A.grav||0,warmLv:A.warmLv||0,gen:1,t:0,hist:[],firsts:{},log:[],level:A.level||0,algo:'es',es:null};
   ESeps=null;
   spawnGen(Array.from({length:C.POP},(_,i)=>top[Math.floor(i/2)%top.length].slice()));
