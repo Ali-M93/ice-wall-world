@@ -38,12 +38,12 @@ function bodyXML(id,sex,x0,y0,o){
           <site name="${p}wing${n}_s" type="ellipsoid" pos="${wpos}" size="${f(0.5*ws+0.01)} ${f(1.2*ws+0.01)} 0.025" rgba="0 0 0 0"/>
         </body>`};
   const tail=()=>`
-    <body name="${p}tail1" pos="${P([-0.09,0,0])}">
+    <body name="${p}tail1" pos="${P([-0.1,0,0.1])}">
       ${jx(J('tlF','0 1 0',-40,60,40*k,40*k))}${jx(J('tlS','0 0 1',-50,50,30*k,30*k))}
-      ${cap('tail1',[0,0,0,-0.32,0,-0.06],0.045)}
-      <body name="${p}tail2" pos="${P([-0.34,0,-0.065])}">
+      ${cap('tail1',[0,0,0,-0.32,0,0.03],0.045)}
+      <body name="${p}tail2" pos="${P([-0.34,0,0.032])}">
         ${jx(J('tl2F','0 1 0',-50,50,15*k,15*k))}${jx(J('tl2S','0 0 1',-50,50,12*k,12*k))}
-        ${cap('tail2',[0,0,0,-0.30,0,-0.02],0.032)}
+        ${cap('tail2',[0,0,0,-0.30,0,0.02],0.032)}
       </body>
     </body>`;
   const leg=(L)=>{const sg=L?1:-1,n=L?'L':'R';return `
