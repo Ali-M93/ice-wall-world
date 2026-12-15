@@ -32,7 +32,7 @@ jobs:
           git config user.name "evolve-bot"; git config user.email "actions@github.com"
           push(){ git add evo/out/*_$N.* 2>/dev/null; git commit -qm "evolve $N: $(tail -n1 evo/out/log_$N.txt | cut -c1-60)" || return 0
             for i in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push -q && return 0; sleep $((RANDOM%20+5)); done; }
-          node tools/run3.mjs 100000 $N ${{ matrix.seed }} > evo/out/log_$N.txt 2>&1 &
+          LOG=evo/out/log_$N.txt node tools/run3.mjs 100000 $N ${{ matrix.seed }} > /dev/null 2>run_err.txt &
           P=$!
           while kill -0 $P 2>/dev/null; do for t in $(seq 120); do kill -0 $P 2>/dev/null || break; sleep 10; done; push; done
           push
