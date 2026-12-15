@@ -12,7 +12,7 @@ const SEX={m:{s:1,hip:0.095,sh:0.19,mass:1,str:1},f:{s:0.93,hip:0.105,sh:0.165,m
 const BONE=0.5;
 function J(name,axis,lo,hi,tpos,tneg,stiff,ref){return {name,axis,lo,hi,tpos,tneg,stiff:stiff||0,ref:ref||0}}
 function bodyXML(id,sex,x0,y0,o){
-  o=o||{}; const WINGS=!!o.wings; // الأجنحة (قرار علي): نشيلها هسه، ونرجعها بعد ما يتعلمون المشي والركض
+  o=o||{}; const WINGS=!!o.wings, ws=o.wingScale||1; // فكرة علي: جناح صغير حقيقي من هسه (ws<1) يكبر بعدين، حتى العقل يتعود عليه // الأجنحة (قرار علي): نشيلها هسه، ونرجعها بعد ما يتعلمون المشي والركض
   const S=SEX[sex], s=S.s, k=S.str, d=BONE*1000*S.mass, p=`a${id}_`;
   const f=v=>(+(v*s).toFixed(4));
   const joints=[]; const sites=[];
@@ -27,15 +27,15 @@ function bodyXML(id,sex,x0,y0,o){
   // الأجنحة (فكرة علي): على الظهر ورا الچتاف. ترفرف (لفوگ وجوه)، تنسحب لگدام ولورا، وتلف (تميل الريش).
   // الهوا حقيقي: محرك MuJoCo يحسب قوة الهوا على الجناح حسب سرعته وميلانه، فإذا رفرف بقوة يرتفع.
   const wing=(L)=>{const sg=L?1:-1,n=L?'L':'R';
-    const wpos=P([-0.02,sg*1.2,0]), wsz=`${f(0.5)} ${f(1.2)} 0.012`;
-    const js=jx(J('wgF'+n,`${sg} 0 0`,-55,80,450*k,600*k))+jx(J('wgS'+n,`0 0 ${-sg}`,-45,45,60*k,60*k))+jx(J('wgT'+n,`0 ${sg} 0`,-45,45,40*k,40*k));
-    const bone=cap('wbone'+n,[0,0,0,0,sg*1.15,0],0.025).replace(`density="${d}"`,'density="250"'); sites.push(p+'wing'+n);
+    const wpos=P([-0.02,sg*1.2*ws,0]), wsz=`${f(0.5*ws)} ${f(1.2*ws)} 0.012`;
+    const js=jx(J('wgF'+n,`${sg} 0 0`,-55,80,450*k*ws,600*k*ws))+jx(J('wgS'+n,`0 0 ${-sg}`,-45,45,60*k*ws,60*k*ws))+jx(J('wgT'+n,`0 ${sg} 0`,-45,45,40*k*ws,40*k*ws));
+    const bone=cap('wbone'+n,[0,0,0,0,sg*1.15*ws,0],0.025).replace(`density="${d}"`,'density="250"'); sites.push(p+'wing'+n);
     return `
         <body name="${p}wing${n}" pos="${P([-0.12,sg*0.1,0.16])}">
           ${js}
           ${bone}
           <geom name="${p}wing${n}" type="ellipsoid" pos="${wpos}" size="${wsz}" density="25" fluidshape="ellipsoid"/>
-          <site name="${p}wing${n}_s" type="ellipsoid" pos="${wpos}" size="${f(0.51)} ${f(1.21)} 0.025" rgba="0 0 0 0"/>
+          <site name="${p}wing${n}_s" type="ellipsoid" pos="${wpos}" size="${f(0.5*ws+0.01)} ${f(1.2*ws+0.01)} 0.025" rgba="0 0 0 0"/>
         </body>`};
   const tail=()=>`
     <body name="${p}tail1" pos="${P([-0.09,0,0])}">
@@ -107,7 +107,7 @@ function bodyXML(id,sex,x0,y0,o){
 }
 const MOMENT=0.05; // ذراع العضلة (متر): القوة = العزم / الذراع
 function worldXML(sexes,opt){
-  opt=opt||{}; const gap=opt.gap||(opt.wings?5:2), n=sexes.length;
+  opt=opt||{}; const gap=opt.gap||(opt.wings&&(opt.wingScale||1)>0.5?5:2), n=sexes.length;
   let bodies='', acts='', sens='', meta=[];
   sexes.forEach((sx,i)=>{
     const b=bodyXML(i,sx,0,((i-(n-1)/2)*gap).toFixed(2),opt); bodies+=b.xml;

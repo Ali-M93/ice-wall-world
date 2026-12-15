@@ -106,7 +106,7 @@ const ctl=new THREE.OrbitControls(cam,cv); ctl.enableDamping=true; ctl.maxPolarA
 scene.add(new THREE.HemisphereLight(0xdfefff,0x445566,0.75));
 const sun=new THREE.DirectionalLight(0xffffff,0.7); sun.position.set(10,25,18); scene.add(sun);
 const lam=(c,op)=>new THREE.MeshLambertMaterial({color:c,transparent:!!op,opacity:op||1});
-const W=(C.POP-1)/2*(C.WINGS?5:2)+4;
+const W=(C.POP-1)/2*(C.WINGS&&C.WINGSC>0.5?5:2)+4;
 {const m=new THREE.Mesh(new THREE.PlaneGeometry(600,2*W),lam(0xe8f2fb));m.rotation.x=-Math.PI/2;m.position.set(280,-0.001,0);scene.add(m)}
 for(let x=0;x<=500;x+=5){const m=new THREE.Mesh(new THREE.PlaneGeometry(x%10?0.04:0.12,2*W-1),new THREE.MeshBasicMaterial({color:x%50?0x9cb7cf:0x4f7fa8}));m.rotation.x=-Math.PI/2;m.position.set(x,0.002,0);scene.add(m)}
 const warmG=new THREE.Mesh(new THREE.PlaneGeometry(400,2*W),lam(0x4f9a4a));warmG.rotation.x=-Math.PI/2;scene.add(warmG);
@@ -146,13 +146,16 @@ for(let g=1;g<NG;g++){
     for(const sg of [1,-1]){const b=new THREE.Mesh(new THREE.SphereGeometry(s0,12,8),mat);b.position.y=sg*s1;obj.add(b)}
     // للشكل بس (طلب علي): هنا x لگدام، y للجنب، z لفوگ
     const sx=meta[ai].sex;
-    if(name==='chest'){
+    if(name==='chest'&&!C.WINGS){
       for(const sg of [1,-1]){ // بداية جناح: نتوء صغير على الظهر، بعده ما متطور
         const bud=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),wingM[sx]);bud.scale.set(0.035,0.05,0.1);bud.position.set(-s0*0.95,sg*0.09,0.06);bud.rotation.x=-sg*0.5;obj.add(bud)}
       if(sx==='f') for(const sg of [1,-1]){const br=new THREE.Mesh(new THREE.SphereGeometry(0.062,12,10),mat);br.position.set(s0*0.78,sg*0.075,-0.035);obj.add(br)}}
     if(name==='pelvis'){
-      if(sx==='m'){const gg=new THREE.CylinderGeometry(0.016,0.018,0.06,8);gg.rotateX(Math.PI/2);const g=new THREE.Mesh(gg,G.matD);g.position.set(s0*0.92,0,-0.075);g.rotation.y=0.35;obj.add(g)}
-      else{const g=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),G.matD);g.scale.set(0.012,0.028,0.035);g.position.set(s0*0.95,0,-0.06);obj.add(g)}}}
+      if(sx==='m'){const gg=new THREE.CylinderGeometry(0.021,0.024,0.095,10);gg.rotateX(Math.PI/2);const g=new THREE.Mesh(gg,G.matD);g.position.set(s0*0.98,0,-0.1);g.rotation.y=0.3;obj.add(g);
+        const tip=new THREE.Mesh(new THREE.SphereGeometry(0.022,10,8),G.matD);tip.position.set(s0*1.0+0.012,0,-0.145);obj.add(tip);
+        for(const sg of [1,-1]){const t=new THREE.Mesh(new THREE.SphereGeometry(0.024,10,8),G.matD);t.position.set(s0*0.82,sg*0.022,-0.085);obj.add(t)}}
+      else{const mons=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),G.mat);mons.scale.set(0.022,0.045,0.04);mons.position.set(s0*0.9,0,-0.05);obj.add(mons);
+        const slit=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshLambertMaterial({color:0xb5655f}));slit.scale.set(0.012,0.008,0.038);slit.position.set(s0*0.9+0.018,0,-0.075);obj.add(slit)}}}
   else if(t===6){obj=new THREE.Mesh(new THREE.BoxGeometry(2*s0,2*s2,2*s1),/^claw/.test(name)?hairM:mat)}
   else if(t===4&&/^wing/.test(name)){obj=new THREE.Mesh(wingGeo(s0,s1,/R$/.test(name)),wingM[meta[ai].sex])} // الجناح بريش: أسود للولد، أبيض للبنت
   else if(t===4){obj=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),mat);obj.geometry.scale(s0,s2,s1)}
@@ -226,8 +229,8 @@ $('ancBtn').onclick=()=>{if(!window.IceAncestors3D)return;sim.fromAncestors(wind
 $('resetBtn').onclick=()=>{sim.newWorld();setView();resizeAll();save()};
 
 // ================= المجسم (طلب علي): جسم يحركه بإيده ويختار وكفته الأولى =================
-const JN={hipF:'ورك لگدام/ورا',hipA:'ورك للجنب',hipR:'ورك يلف',knee:'ركبة',ankF:'چاحل (كعب/أصابع)',ankI:'چاحل للجنب',toe:'أصابع الرجل',waF:'خصر ينحني',waS:'خصر للجنب',waT:'خصر يلف',nkF:'رگبة لگدام',nkY:'رگبة تلف',nkS:'رگبة للجنب',shF:'چتف لگدام/ورا',shA:'چتف للجنب',shR:'چتف يلف',elb:'مرفق',pro:'ساعد يلف',wr:'رسغ',fg:'أصابع الإيد',tlF:'ذيل فوگ/جوه',tlS:'ذيل للجنب',tl2F:'طرف الذيل فوگ/جوه',tl2S:'طرف الذيل للجنب'};
-const GRP=[['🦵 الرجلين',/^(hip|knee|ank|toe)/],['🧍 الجذع والراس',/^(wa|nk)/],['💪 الإيدين',/^(sh|elb|pro|wr|fg)/],['🦎 الذيل',/^tl/]];
+const JN={hipF:'ورك لگدام/ورا',hipA:'ورك للجنب',hipR:'ورك يلف',knee:'ركبة',ankF:'چاحل (كعب/أصابع)',ankI:'چاحل للجنب',toe:'أصابع الرجل',waF:'خصر ينحني',waS:'خصر للجنب',waT:'خصر يلف',nkF:'رگبة لگدام',nkY:'رگبة تلف',nkS:'رگبة للجنب',shF:'چتف لگدام/ورا',shA:'چتف للجنب',shR:'چتف يلف',elb:'مرفق',pro:'ساعد يلف',wr:'رسغ',fg:'أصابع الإيد',tlF:'ذيل فوگ/جوه',tlS:'ذيل للجنب',tl2F:'طرف الذيل فوگ/جوه',tl2S:'طرف الذيل للجنب',wgF:'جناح فوگ/جوه',wgS:'جناح لگدام/ورا',wgT:'جناح يلف'};
+const GRP=[['🦵 الرجلين',/^(hip|knee|ank|toe)/],['🧍 الجذع والراس',/^(wa|nk)/],['💪 الإيدين',/^(sh|elb|pro|wr|fg)/],['🦎 الذيل',/^tl/],['🪽 الجناحين',/^wg/]];
 const PUP={on:false,ai:28,phys:false,grav:0,mus:true,mir:true,pose:{pitch:0,j:{}}};
 try{const p=JSON.parse(localStorage.getItem('iceWallPose0')||'null');if(p){C.POSE0=p;PUP.pose=JSON.parse(JSON.stringify(p))}}catch(e){}
 const comDot=new THREE.Mesh(new THREE.CircleGeometry(0.05,20),new THREE.MeshBasicMaterial({color:0xff3b3b,depthTest:false}));comDot.rotation.x=-Math.PI/2;comDot.renderOrder=9;comDot.visible=false;scene.add(comDot);
