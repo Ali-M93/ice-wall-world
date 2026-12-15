@@ -237,6 +237,9 @@ function endGen(){
       else say(`🪐 الجاذبية زادت: ${Math.round(gravity()/9.81*100)}% من الأرض`,true)} }
   else if(surv>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.05).toFixed(2));say(`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} م/ث`,true)}
   if(S.gen%10===0) say(`معدل العمر ${avgLife.toFixed(1)} ثانية، ونجا ${surv} من ${n}. أبعد واحد ${bestD.toFixed(1)} م`);
+  // أفضل 15 عقل بهالجيل: نحفظهم حتى نكدر نورثهم (زر «من الأجداد»)
+  S.top=sorted.slice(0,15).map(a=>({b:a.brain.map(v=>+v.toFixed(4)),f:+fitness(a).toFixed(2),sex:a.sex}));
+  if(S.algo==='es'&&!S.es){esStart([sorted[0].brain]);S.gen++;spawnGen(esSample());S.chartDirty=true;return}
   if(S.algo==='es'){S.gen++;spawnGen(esNext(P));S.chartDirty=true;return}
   // فكرة علي: أفضل 15 يعيشون جيل ثاني، والـ15 الباقين أطفالهم (أب وأم من الأفضل). كل واحد يبقى بجنسه.
   const top=sorted.slice(0,n/2), next=new Array(n), free={m:[],f:[]};
@@ -269,6 +272,17 @@ function esNext(P){const E=S.es,N=C.NW+1,pr=esPairs();
   }
   return esSample()}
 function esStart(brains){const best=brains[0]||randBrain();S.algo='es';S.es={mean:best.slice(),m:new Array(C.NW+1).fill(0),v:new Array(C.NW+1).fill(0),t:0,sig:C.ESSIG};return esSample()}
+// فكرة علي: الأجداد. أفضل 15 عقل يتوزعون على الكل (كل عقل بجسم ذكر وجسم أنثى)، وبعد أول جيل
+// أحسن واحد بيهم يصير بداية تعلم جديد (ES). العالم يرجع لنفس المرحلة اللي وصلوها.
+function fromAncestors(A){
+  if(!model) build();
+  const L=A.layout||{NJ:C.NJ,NT:C.NT,NE:C.NE};
+  const top=A.top.map(t=>upgrade(t.b,L));
+  S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE},stage:A.stage||'stand',grav:A.grav||0,warmLv:A.warmLv||0,gen:1,t:0,hist:[],firsts:{},log:[],level:A.level||0,algo:'es',es:null};
+  ESeps=null;
+  spawnGen(Array.from({length:C.POP},(_,i)=>top[Math.floor(i/2)%top.length].slice()));
+  say(`🧬 رجعوا من الأجداد: أفضل ${top.length} عقل من جيل ${A.gen} توزعوا على الكل، ويبدون تعلم جديد منهم`,true);
+}
 function newWorld(brains){
   if(!model) build();
   S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE},stage:env('STAGE')||'stand',grav:+(env('GRAV')||0),gen:1,t:0,hist:[],firsts:{},log:[],level:+(env('LEVEL')||0)};
@@ -281,7 +295,7 @@ function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
 function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const L=o.layout||{NJ:23,NT:17,NE:0};const p=o.pop.map(b=>upgrade(b,L));S=o;S.layout={NJ:C.NJ,NT:C.NT,NE:C.NE};S.pop=null;if((env('ALGO')||'es')==='es'&&S.algo!=='es'){spawnGen(esStart(p));return true}if(S.algo==='es'&&S.es){spawnGen(esSample());return true}spawnGen(p);return true}
 function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
 return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
-  newWorld,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
+  newWorld,fromAncestors,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
 }
 if(typeof module!=='undefined') module.exports=IceSim3D; else root.IceSim3D=IceSim3D;
 })(typeof window!=='undefined'?window:globalThis);
