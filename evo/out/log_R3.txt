@@ -26,3 +26,15 @@ gen 261 stage stand g 0.30 lvl 0 life 33.2 upTop 8.5 upAvg 2.9 best 45.0 reach 4
 gen 262 stage stand g 0.30 lvl 0 life 32.7 upTop 6.5 upAvg 2.9 best 45.0 reach 33% surv 30% bestX 6.1 up 0.51 {"run":21,"two":0,"four":1,"crawl":0,"still":8} 982s
 gen 263 stage stand g 0.30 lvl 0 life 31.8 upTop 5.9 upAvg 2.7 best 44.8 reach 37% surv 37% bestX 11.0 up 0.52 {"run":21,"two":0,"four":1,"crawl":0,"still":8} 1079s
 gen 264 stage stand g 0.30 lvl 0 life 33.0 upTop 6.1 upAvg 2.6 best 45.0 reach 43% surv 40% bestX 7.0 up 0.50 {"run":18,"two":0,"four":3,"crawl":0,"still":9} 1177s
+gen 265 stage stand g 0.30 lvl 0 life 34.6 upTop 5.1 upAvg 2.7 best 45.0 reach 47% surv 47% bestX 5.3 up 0.52 {"run":16,"two":0,"four":5,"crawl":0,"still":9} 1274s
+gen 266 stage stand g 0.30 lvl 0 life 32.2 upTop 5.9 upAvg 2.8 best 45.0 reach 23% surv 23% bestX 5.5 up 0.54 {"run":21,"two":0,"four":4,"crawl":0,"still":5} 1371s
+gen 267 stage stand g 0.30 lvl 0 life 29.9 upTop 4.7 upAvg 2.4 best 45.0 reach 33% surv 33% bestX 6.0 up 0.54 {"run":19,"two":0,"four":1,"crawl":0,"still":10} 1469s
+gen 268 stage stand g 0.30 lvl 0 life 33.5 upTop 39.3 upAvg 4.0 best 45.0 reach 27% surv 33% bestX 9.5 up 0.54 {"run":17,"two":0,"four":3,"crawl":0,"still":10} 1566s
+gen 269 stage stand g 0.30 lvl 0 life 33.0 upTop 5.0 upAvg 2.8 best 45.0 reach 40% surv 40% bestX 6.2 up 0.51 {"run":21,"two":0,"four":3,"crawl":0,"still":6} 1664s
+gen 270 stage stand g 0.30 lvl 0 life 33.2 upTop 4.9 upAvg 2.8 best 45.0 reach 37% surv 33% bestX 6.6 up 0.53 {"run":21,"two":0,"four":3,"crawl":0,"still":6} 1761s
+gen 271 stage stand g 0.30 lvl 0 life 33.8 upTop 6.0 upAvg 2.6 best 45.0 reach 43% surv 40% bestX 5.1 up 0.50 {"run":22,"two":0,"four":1,"crawl":1,"still":6} 1857s
+gen 272 stage stand g 0.30 lvl 0 life 32.5 upTop 4.9 upAvg 2.7 best 45.0 reach 30% surv 30% bestX 6.8 up 0.51 {"run":20,"two":0,"four":3,"crawl":0,"still":7} 1954s
+gen 273 stage stand g 0.30 lvl 0 life 32.4 upTop 5.2 upAvg 2.6 best 45.0 reach 37% surv 33% bestX 5.4 up 0.49 {"run":17,"two":0,"four":2,"crawl":0,"still":11} 2052s
+gen 274 stage stand g 0.30 lvl 0 life 32.6 upTop 3.8 upAvg 2.4 best 45.0 reach 33% surv 33% bestX 7.3 up 0.52 {"run":19,"two":0,"four":4,"crawl":0,"still":7} 2148s
+gen 275 stage stand g 0.30 lvl 0 life 30.2 upTop 4.7 upAvg 2.4 best 39.3 reach 27% surv 23% bestX 9.9 up 0.56 {"run":13,"two":0,"four":6,"crawl":0,"still":11} 2246s
+gen 276 stage stand g 0.30 lvl 0 life 33.1 upTop 6.8 upAvg 2.6 best 45.0 reach 33% surv 33% bestX 6.8 up 0.53 {"run":16,"two":0,"four":4,"crawl":0,"still":10} 2344s
