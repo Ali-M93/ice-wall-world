@@ -24,15 +24,15 @@ function bodyXML(id,sex,x0,y0){
   // الأجنحة (فكرة علي): على الظهر ورا الچتاف. ترفرف (لفوگ وجوه)، تنسحب لگدام ولورا، وتلف (تميل الريش).
   // الهوا حقيقي: محرك MuJoCo يحسب قوة الهوا على الجناح حسب سرعته وميلانه، فإذا رفرف بقوة يرتفع.
   const wing=(L)=>{const sg=L?1:-1,n=L?'L':'R';
-    const wpos=P([-0.02,sg*1.05,0]), wsz=`${f(0.42)} ${f(1.05)} 0.012`;
-    const js=jx(J('wgF'+n,`${sg} 0 0`,-55,80,160*k,320*k))+jx(J('wgS'+n,`0 0 ${-sg}`,-45,45,60*k,60*k))+jx(J('wgT'+n,`0 ${sg} 0`,-45,45,40*k,40*k));
-    const bone=cap('wbone'+n,[0,0,0,0,sg*1.0,0],0.028); sites.push(p+'wing'+n);
+    const wpos=P([-0.02,sg*1.2,0]), wsz=`${f(0.5)} ${f(1.2)} 0.012`;
+    const js=jx(J('wgF'+n,`${sg} 0 0`,-55,80,450*k,600*k))+jx(J('wgS'+n,`0 0 ${-sg}`,-45,45,60*k,60*k))+jx(J('wgT'+n,`0 ${sg} 0`,-45,45,40*k,40*k));
+    const bone=cap('wbone'+n,[0,0,0,0,sg*1.15,0],0.025).replace(`density="${d}"`,'density="250"'); sites.push(p+'wing'+n);
     return `
         <body name="${p}wing${n}" pos="${P([-0.12,sg*0.1,0.16])}">
           ${js}
           ${bone}
-          <geom name="${p}wing${n}" type="ellipsoid" pos="${wpos}" size="${wsz}" density="60" fluidshape="ellipsoid"/>
-          <site name="${p}wing${n}_s" type="ellipsoid" pos="${wpos}" size="${f(0.43)} ${f(1.06)} 0.025" rgba="0 0 0 0"/>
+          <geom name="${p}wing${n}" type="ellipsoid" pos="${wpos}" size="${wsz}" density="25" fluidshape="ellipsoid"/>
+          <site name="${p}wing${n}_s" type="ellipsoid" pos="${wpos}" size="${f(0.51)} ${f(1.21)} 0.025" rgba="0 0 0 0"/>
         </body>`};
   const tail=()=>`
     <body name="${p}tail1" pos="${P([-0.09,0,0])}">
@@ -104,15 +104,16 @@ function bodyXML(id,sex,x0,y0){
 }
 const MOMENT=0.05; // ذراع العضلة (متر): القوة = العزم / الذراع
 function worldXML(sexes,opt){
-  opt=opt||{}; const gap=opt.gap||1.2, n=sexes.length;
+  opt=opt||{}; const gap=opt.gap||5, n=sexes.length;
   let bodies='', acts='', sens='', meta=[];
   sexes.forEach((sx,i)=>{
     const b=bodyXML(i,sx,0,((i-(n-1)/2)*gap).toFixed(2)); bodies+=b.xml;
     for(const j of b.joints){
       const nm=`a${i}_${j.name}`;
       const r0=j.lo*Math.PI/180*MOMENT, r1=j.hi*Math.PI/180*MOMENT, lr=(a,b)=>`lengthrange="${Math.min(a,b).toFixed(4)} ${Math.max(a,b).toFixed(4)}"`;
-      acts+=`<muscle name="${nm}+" joint="${nm}" gear="${-MOMENT}" force="${(j.tpos/MOMENT).toFixed(0)}" ${lr(-r0,-r1)}/>`; // يسحب للموجب
-      acts+=`<muscle name="${nm}-" joint="${nm}" gear="${MOMENT}" force="${(j.tneg/MOMENT).toFixed(0)}" ${lr(r0,r1)}/>`;  // يسحب للسالب
+      const fast=/^wg/.test(j.name)?' vmax="10" timeconst="0.005 0.015"':''; // عضلة الجناح سريعة مثل الطيور
+      acts+=`<muscle name="${nm}+" joint="${nm}" gear="${-MOMENT}" force="${(j.tpos/MOMENT).toFixed(0)}" ${lr(-r0,-r1)}${fast}/>`; // يسحب للموجب
+      acts+=`<muscle name="${nm}-" joint="${nm}" gear="${MOMENT}" force="${(j.tneg/MOMENT).toFixed(0)}" ${lr(r0,r1)}${fast}/>`;  // يسحب للسالب
     }
     for(const st of b.sites) sens+=`<touch name="${st}_t" site="${st}_s"/>`;
     meta.push({sex:sx,joints:b.joints.map(j=>j.name),parts:b.sites.map(s=>s.slice(`a${i}_`.length)),geoms:b.geoms.map(s=>s.slice(`a${i}_`.length))});
@@ -122,7 +123,7 @@ function worldXML(sexes,opt){
   <option timestep="${opt.dt||0.005}" integrator="implicitfast" density="1.2" viscosity="0.00002"/>
   <default><geom contype="1" conaffinity="0" friction="${opt.fr||0.6} 0.02 0.01" condim="3"/><muscle ctrllimited="true" ctrlrange="0 1"/></default>
   <worldbody>
-    <geom name="floor" type="plane" size="500 60 0.1" pos="200 0 0" contype="0" conaffinity="1"/>
+    <geom name="floor" type="plane" size="500 90 0.1" pos="200 0 0" contype="0" conaffinity="1"/>
     ${bodies}
   </worldbody>
   <actuator>${acts}</actuator>

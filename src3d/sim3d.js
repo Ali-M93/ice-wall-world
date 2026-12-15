@@ -4,14 +4,15 @@
 function IceSim3D(mj,B){
 const env=k=>(typeof process!=='undefined'&&process.env&&process.env[k]);
 const C={
-  POP:30, DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
+  POP:30, PLAYER:28, DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), FOODB:+(env('FOODB')||0.06), FOODW:0.0004, EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:4, CPGWING:0.7, BAL:+(env('BAL')||1), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
+  OSC:1.2, NC:4, CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||1), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
+const PL={on:false,walk:0,fast:0,flap:0};
 const sexes=Array.from({length:C.POP},(_,i)=>i%2?'f':'m');
 function build(){
   const w=B.worldXML(sexes,{dt:C.DT}); meta=w.meta;
@@ -29,7 +30,9 @@ function build(){
   C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1+C.NC; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
   C.NE=3; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
   C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
-  const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR'),wgFL:jn.indexOf('wgFL'),wgFR:jn.indexOf('wgFR'),ankFL:jn.indexOf('ankFL'),ankFR:jn.indexOf('ankFR'),hipFR_:0}; C.CPG=new Float64Array(C.NJ);
+  const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR'),wgFL:jn.indexOf('wgFL'),wgFR:jn.indexOf('wgFR'),wgTL:jn.indexOf('wgTL'),wgTR:jn.indexOf('wgTR'),ankFL:jn.indexOf('ankFL'),ankFR:jn.indexOf('ankFR'),hipFR_:0}; C.CPG=new Float64Array(C.NJ);
+  // عضلات الجناح سريعة (مثل الطيور): ما تقاوم السرعة مثل عضلات الرجل
+  C.RKPJ=jn.map(n=>/^wg/.test(n)?8:C.RKP); C.RKVJ=jn.map(n=>/^wg/.test(n)?0.02:C.RKV);
   // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
   C.SKIN=meta[0].parts.map((n,i)=>/^(foot|toe|claw|tail|wing|wbone)/.test(n)?-1:i).filter(i=>i>=0);
   C.FEET=meta[0].parts.map((n,i)=>/^(foot|toe|claw)/.test(n)?i:-1).filter(i=>i>=0);
@@ -148,20 +151,22 @@ function step(){
     const co=0.15*(a.out[C.NJ]+1);
     // منعكس الخطوة (اختيار علي، مثل الطفل اللي يتولد): بالحبل الشوكي مولد إيقاع يحرك الرجلين بالتناوب
     // (ورك لگدام ولورا، والركبة تنثني وهي رايحة لگدام). يبدي مطفي، والعقل يختار شگد قوته وسرعته.
-    const amp=Math.max(0,a.out[C.NJ+1]), fr=0.6+0.45*(a.out[C.NJ+2]+1);
+    // علي يتحكم بواحد (رقم 28، نسخة العقل الوسط، ما يدخل بحساب التطور): هو يگله امشي/أسرع/رفرف، والعقل يمسك التوازن
+    const pl=PL.on&&a.id===C.PLAYER;
+    const amp=pl?PL.walk*(PL.fast?1:0.75):Math.max(0,a.out[C.NJ+1]), fr=pl?(PL.fast?1.5:0.95):0.6+0.45*(a.out[C.NJ+2]+1);
     a.ph=(a.ph+6.283*fr*dt)%6.283;
     const cpg=C.CPG; for(let i=0;i<cpg.length;i++) cpg[i]=0;
     if(amp>0){const sL=Math.sin(a.ph),cL=Math.cos(a.ph);
       cpg[C.LEG.hipFL]=amp*C.CPGHIP*sL; cpg[C.LEG.hipFR]=-amp*C.CPGHIP*sL;
       cpg[C.LEG.kneeL]=amp*C.CPGKNEE*Math.max(0,cL); cpg[C.LEG.kneeR]=amp*C.CPGKNEE*Math.max(0,-cL);}
     // رفرفة الأجنحة: نفس الإيقاع، الجناحين سوا (مثل الطيور). يبدي مطفي، والعقل يختار قوته.
-    const wamp=Math.max(0,a.out[C.NJ+3]||0);
+    const wamp=pl?(PL.flap?1:0):Math.max(0,a.out[C.NJ+3]||0);
     // فطرة التوازن (فكرة علي، مثل الإنسان): الأذن الداخلية تحس إذا الجسم مايل لگدام لو لورا، والحبل الشوكي
     // بروحه يدفع بأصابع الرجل ويرجع الورك حتى ما يوكع. يتولد شغال، والعقل يكدر يقويه أو يضعفه.
     {const lean=v.xmat[P.chest*9+2], g=C.BAL*(1+a.out[C.NJ+4]||0)*3*lean;
       cpg[C.LEG.ankFL]+=g; cpg[C.LEG.ankFR]+=g; cpg[C.LEG.hipFL]-=g*0.5; cpg[C.LEG.hipFR]-=g*0.5;}
-    if(wamp>0&&C.LEG.wgFL>=0){const w=wamp*C.CPGWING*Math.sin(a.ph);cpg[C.LEG.wgFL]+=w;cpg[C.LEG.wgFR]+=w;}
-    for(let i=0;i<C.NJ;i++){const j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),tgt=o>0?o*j.hi:-o*j.lo,e=C.RKP*(tgt-v.qpos[j.q])-C.RKV*v.qvel[j.d];
+    if(wamp>0&&C.LEG.wgFL>=0){a.wph=((a.wph||0)+6.283*fr*C.WINGF*dt)%6.283; const w=wamp*C.CPGWING*Math.sin(a.wph),tw=wamp*C.CPGTWIST*Math.cos(a.wph);cpg[C.LEG.wgFL]+=w;cpg[C.LEG.wgFR]+=w;cpg[C.LEG.wgTL]+=tw;cpg[C.LEG.wgTR]+=tw;}
+    for(let i=0;i<C.NJ;i++){const j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),tgt=o>0?o*j.hi:-o*j.lo,e=C.RKPJ[i]*(tgt-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
       const f1=a.fat[2*i],f2=a.fat[2*i+1];
       v.ctrl[P.u0+2*i]=Math.max(0,Math.min(1,co+e))*(1-0.7*f1); v.ctrl[P.u0+2*i+1]=Math.max(0,Math.min(1,co-e))*(1-0.7*f2);}
   }
@@ -311,7 +316,7 @@ function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
 function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const L=o.layout||{NJ:23,NT:17,NE:0};const p=o.pop.map(b=>upgrade(b,L));S=o;S.layout={NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};S.pop=null;if(S.es){if(S.es.mean.length!==C.NW+1){S.es.mean=upgrade(S.es.mean,L);S.es.m=new Array(C.NW+1).fill(0);S.es.v=new Array(C.NW+1).fill(0);S.es.t=0}S.es.sig=C.ESSIG}if((env('ALGO')||'es')==='es'&&S.algo!=='es'){spawnGen(esStart(p));return true}if(S.algo==='es'&&S.es){spawnGen(esSample());return true}spawnGen(p);return true}
 function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
 return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
-  newWorld,fromAncestors,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
+  PL,newWorld,fromAncestors,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
 }
 if(typeof module!=='undefined') module.exports=IceSim3D; else root.IceSim3D=IceSim3D;
 })(typeof window!=='undefined'?window:globalThis);
