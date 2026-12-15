@@ -7,7 +7,7 @@ const C={
   POP:30, PLAYER:28, WINGS:env('WINGS')==='1', DT:0.005, THINK:4, LIFE:40, LIVES:+(env('LIVES')||3),
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), FOODB:+(env('FOODB')||0.06), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
+  COLD:0.022, LOWAIR:1.5, BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1.5e-5), HOLD:0.0015, KLOSS:0.3, BARET:0.5, META:0.06, KHEAT:0.00003, HYPO:0.03, FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
   OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
