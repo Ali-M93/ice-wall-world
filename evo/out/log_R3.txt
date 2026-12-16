@@ -438,3 +438,12 @@ gen 240 stage stand g 0.30 lvl 0 life 21.1 upTop 40.0 upAvg 4.2 best 42.7 reach 
 gen 241 stage stand g 0.30 lvl 0 life 20.6 upTop 40.0 upAvg 4.1 best 34.8 reach 0% surv 3% bestX 1.8 up 0.67 {"run":2,"two":0,"four":0,"crawl":0,"still":28} 6071s
 gen 242 stage stand g 0.30 lvl 0 life 21.1 upTop 6.0 upAvg 3.2 best 25.5 reach 0% surv 0% bestX 1.5 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 6148s
 gen 243 stage stand g 0.30 lvl 0 life 22.7 upTop 40.0 upAvg 5.4 best 42.3 reach 0% surv 7% bestX 1.5 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 6255s
+gen 244 stage stand g 0.30 lvl 0 life 20.2 upTop 6.3 upAvg 3.1 best 26.4 reach 0% surv 0% bestX 1.5 up 0.81 {"run":1,"two":0,"four":0,"crawl":0,"still":29} 6329s
+gen 245 stage stand g 0.30 lvl 0 life 22.8 upTop 40.0 upAvg 4.4 best 39.5 reach 0% surv 3% bestX 2.1 up 0.93 {"run":1,"two":0,"four":1,"crawl":0,"still":28} 6440s
+gen 246 stage stand g 0.30 lvl 0 life 22.7 upTop 5.4 upAvg 3.0 best 33.9 reach 0% surv 0% bestX 1.7 up 1.05 {"run":2,"two":0,"four":0,"crawl":0,"still":28} 6535s
+gen 247 stage stand g 0.30 lvl 0 life 21.7 upTop 6.0 upAvg 3.0 best 35.5 reach 0% surv 0% bestX 1.7 up 1.04 {"run":1,"two":0,"four":0,"crawl":0,"still":29} 6636s
+gen 248 stage stand g 0.30 lvl 0 life 22.2 upTop 4.9 upAvg 3.1 best 34.0 reach 0% surv 0% bestX 0.7 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 6734s
+gen 249 stage stand g 0.30 lvl 0 life 22.2 upTop 6.0 upAvg 2.9 best 33.4 reach 0% surv 0% bestX 1.7 up 0.83 {"run":1,"two":0,"four":0,"crawl":0,"still":29} 6834s
+gen 250 stage stand g 0.30 lvl 0 life 24.1 upTop 40.0 upAvg 4.4 best 41.9 reach 0% surv 3% bestX 1.8 up 1.02 {"run":2,"two":0,"four":0,"crawl":0,"still":28} 6951s
+gen 251 stage stand g 0.30 lvl 0 life 22.0 upTop 4.6 upAvg 2.7 best 30.6 reach 0% surv 0% bestX 1.6 up 0.78 {"run":1,"two":0,"four":0,"crawl":0,"still":29} 7033s
+gen 252 stage stand g 0.30 lvl 0 life 23.4 upTop 40.0 upAvg 4.9 best 40.9 reach 0% surv 3% bestX 1.8 up 0.64 {"run":0,"two":0,"four":1,"crawl":0,"still":29} 7150s
