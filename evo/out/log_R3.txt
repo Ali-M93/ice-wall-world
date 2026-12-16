@@ -420,3 +420,12 @@ gen 222 stage stand g 0.30 lvl 0 life 32.2 upTop 40.0 upAvg 20.8 best 43.3 reach
 gen 223 stage stand g 0.30 lvl 0 life 31.4 upTop 40.0 upAvg 16.3 best 43.3 reach 0% surv 27% bestX 1.0 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 4231s
 gen 224 stage stand g 0.30 lvl 0 life 30.5 upTop 40.0 upAvg 17.1 best 43.3 reach 0% surv 17% bestX 1.2 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 4338s
 gen 225 stage stand g 0.30 lvl 0 life 33.8 upTop 40.0 upAvg 22.9 best 43.3 reach 0% surv 23% bestX 1.2 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 4440s
+gen 226 stage stand g 0.30 lvl 0 life 31.5 upTop 40.0 upAvg 19.3 best 43.3 reach 0% surv 13% bestX 0.9 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 4543s
+gen 227 stage stand g 0.30 lvl 0 life 32.7 upTop 40.0 upAvg 23.0 best 43.3 reach 0% surv 23% bestX 1.3 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 4645s
+gen 228 stage stand g 0.30 lvl 0 life 35.0 upTop 40.0 upAvg 27.1 best 43.3 reach 0% surv 43% bestX 0.8 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 4747s
+gen 229 stage stand g 0.30 lvl 0 life 33.1 upTop 40.0 upAvg 25.5 best 43.3 reach 0% surv 23% bestX 1.5 up 0.49 {"run":0,"two":0,"four":1,"crawl":0,"still":29} 4851s
+gen 230 stage stand g 0.30 lvl 0 life 31.2 upTop 40.0 upAvg 22.1 best 43.3 reach 0% surv 23% bestX 1.1 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 4958s
+gen 231 stage stand g 0.30 lvl 0 life 30.2 upTop 40.0 upAvg 19.6 best 43.3 reach 0% surv 33% bestX 1.0 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 5067s
+gen 232 stage stand g 0.30 lvl 0 life 27.2 upTop 40.0 upAvg 15.0 best 43.3 reach 0% surv 30% bestX 0.7 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 5176s
+gen 233 stage stand g 0.30 lvl 0 life 26.3 upTop 40.0 upAvg 14.3 best 43.3 reach 0% surv 30% bestX 1.3 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 5283s
+gen 234 stage stand g 0.30 lvl 0 life 27.9 upTop 40.0 upAvg 19.3 best 43.3 reach 0% surv 43% bestX 1.4 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 5390s
