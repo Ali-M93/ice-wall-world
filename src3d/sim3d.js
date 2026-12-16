@@ -4,10 +4,10 @@
 function IceSim3D(mj,B){
 const env=k=>(typeof process!=='undefined'&&process.env&&process.env[k]);
 const C={
-  POP:30, PLAYER:28, POSE0:env('POSEJ')?JSON.parse(env('POSEJ')):env('NOPOSE')==='1'?null:{pitch:0,j:{hipFL:16,hipFR:16,hipAL:8,hipAR:8,kneeL:39,kneeR:39,ankFL:-20,ankFR:-20,toeL:-8,toeR:-8,waF:15,nkF:-13,shFL:12,shFR:12,shAL:11,shAR:11,elbL:32,elbR:32,proL:-1,proR:-1,tlF:-15,tl2F:-1}}, /* وكفة علي: ركب منثنية لگدام، ورك لورا، مثل الطير */ WINGS:env('WINGS')!=='0', WINGSC:+(env('WINGSC')||0.3), DT:0.005, THINK:4, LIFE:+(env('LIFE')||40), LIVES:+(env('LIVES')||3),
+  POP:30, PLAYER:28, POSE0:env('POSEJ')?JSON.parse(env('POSEJ')):env('NOPOSE')==='1'?null:{pitch:0,j:{hipFL:16,hipFR:16,hipAL:8,hipAR:8,kneeL:39,kneeR:39,ankFL:-20,ankFR:-20,toeL:-8,toeR:-8,waF:15,nkF:-13,shFL:12,shFR:12,shAL:11,shAR:11,elbL:32,elbR:32,proL:-1,proR:-1,tlF:-15,tl2F:-1}}, /* وكفة علي: ركب منثنية لگدام، ورك لورا، مثل الطير */ WINGS:env('WINGS')!=='0', WINGSC:+(env('WINGSC')||0.3), DT:0.005, THINK:4, CAMP:env('CAMP')==='1', LIFE:+(env('LIFE')||(env('CAMP')==='1'?12:40)), LIVES:+(env('LIVES')||1), ELITE:+(env('ELITE')||5), /* علي: روح وحدة، وكل 5 أجيال يبقى الأفضل */
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
-  COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||0.5), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
+  COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||(env('CAMP')==='1'?8:0.5)), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
   OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
@@ -201,7 +201,11 @@ function step(){
    if(C.ASSIST&&UP()&&(S.assist||0)>0){const g=gravity();
     for(const a of S.pop){if(!a.alive||a.ax==null)continue;const P=A[a.id],b=P.chest,cx=data.xpos[3*b],cy=data.xpos[3*b+1],cz=data.xpos[3*b+2],v=data.qvel,cap=S.assist*P.mass*g,k=S.assist*P.mass*g/0.15;
      const cl=f=>Math.max(-cap,Math.min(cap,f));
-     xf[6*b]=cl(-k*(cx-a.ax)-0.3*k*v[P.rd]*0.1);xf[6*b+1]=cl(-k*(cy-a.ay)-0.3*k*v[P.rd+1]*0.1);xf[6*b+2]=cl(Math.max(0,k*(a.az-cz))-0.3*k*v[P.rd+2]*0.1);}}}
+     xf[6*b]=cl(-k*(cx-a.ax)-0.3*k*v[P.rd]*0.1);xf[6*b+1]=cl(-k*(cy-a.ay)-0.3*k*v[P.rd+1]*0.1);xf[6*b+2]=cl(Math.max(0,k*(a.az-cz))-0.3*k*v[P.rd+2]*0.1);}}
+   /* معسكر الوكفة: دفعات خفيفة من جهة عشوائية على الصدر كل 2-4 ثواني (مثل الريح)، تقوى كل ما نصهم يصمدون */
+   if(C.CAMP&&(S.push||0)>0&&S.t>1){const g=gravity();for(const a of S.pop){if(!a.alive)continue;const P=A[a.id],b=P.chest;
+     if(a.pt==null)a.pt=1+Math.random()*2;if(S.t>=a.pt){const th=Math.random()*2*Math.PI;a.pfx=Math.cos(th);a.pfy=Math.sin(th);a.pe=S.t+0.2;a.pt=S.t+2+Math.random()*2}
+     if(a.pe&&S.t<a.pe){xf[6*b]+=S.push*P.mass*g*a.pfx;xf[6*b+1]+=S.push*P.mass*g*a.pfy}}}}
   mj.mj_step(model,data);
   const w=views();
   S.t+=dt; if(S.t>2&&!STAND()) S.storm+=stormV()*dt;
@@ -271,7 +275,7 @@ function endGen(){
   const up=movers.length?movers.reduce((s,a)=>s+headH(a),0)/movers.length:0;
   const avgLife=P.reduce((s,a)=>s+fitness(a),0)/n, vTop=Math.max(...P.map(a=>a.age>0?a.best/a.age:0));
   const upTop=Math.max(...P.map(a=>a.upT)), upAvg=P.reduce((x,a)=>x+a.upT,0)/n;
-  S.hist.push({as:S.assist,reach:P.filter(a=>a.reached).length/n,upTop,upAvg,g:gravity()/9.81,r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
+  S.hist.push({as:S.assist,pu:S.push||0,reach:P.filter(a=>a.reached).length/n,upTop,upAvg,g:gravity()/9.81,r:surv/n,d:bestD,st:styles,up,v:vTop,sv:stormV(),life:avgLife,best:fitness(sorted[0])});
   if(S.hist.length>400) S.hist.shift();
   const F=S.firsts;
   if(!F.stand&&sorted[0].lives.length&&fitness(sorted[0])>20){F.stand=S.gen;say('🧍 أول واحد صار يعيش أكثر من 20 ثانية بالمعدل',true)}
@@ -283,6 +287,7 @@ function endGen(){
   if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
   const reached=P.filter(a=>a.reached).length;
   if(UP()&&C.ASSIST&&(S.assist||0)>0){/* mother's hand follows the 5-gen average: weaker when they hold, stronger again when they fall back */S.asW=(S.asW||[]).concat(upAvg).slice(-5);const mA=S.asW.reduce((x,y)=>x+y,0)/S.asW.length;if(S.asW.length>=5&&mA>=0.45*C.LIFE){S.assist=Math.max(0,+(S.assist-0.02).toFixed(2));S.asW=[];if(Math.round(S.assist*100)%10===0)say(`🤱 الإيد تضعف شوية شوية: هسه ${Math.round(S.assist*100)}%`,true)}else if(S.asW.length>=5&&mA<0.25*C.LIFE&&S.assist<1){S.assist=+(S.assist+0.02).toFixed(2);S.asW=[];say(`🤱 الإيد ترجع تسندهم شوية: ${Math.round(S.assist*100)}%`)}}
+  else if(UP()&&C.CAMP){if(survUp>=n/2){S.push=+((S.push||0)+0.02).toFixed(2);say(`💨 صمدوا! الدفعات صارت أقوى: ${Math.round(S.push*100)}% من وزنهم`,true)}}
   else if(UP()){if(survUp>=n/2&&!(C.ASSIST&&(S.assist||0)>0)){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
   else if(STAND()){
     // وكفوا: نصهم عاشوا عمرهم كامل ← الجاذبية تزيد. وصلوا: نصهم وصلوا للدافي ← الدافي يبعد نص متر.
@@ -295,6 +300,9 @@ function endGen(){
   // أفضل 15 عقل بهالجيل: نحفظهم حتى نكدر نورثهم (زر «من الأجداد»)
   S.top=sorted.slice(0,15).map(a=>({b:a.brain.map(v=>+v.toFixed(4)),f:+fitness(a).toFixed(2),sex:a.sex}));
   if(S.algo==='es'&&!S.es){esStart([sorted[0].brain]);S.gen++;spawnGen(esSample());S.chartDirty=true;return}
+  /* فكرة علي: كل ELITE أجيال، أطول واحد عاش بهالأجيال يصير هو الوسط اللي تطلع منه العشيرة */
+  if(S.algo==='es'&&S.es&&C.ELITE>0){const f0=fitness(sorted[0]);if(S.eliteF==null||f0>S.eliteF){S.eliteF=f0;S.eliteB=sorted[0].brain.slice()}
+    if(S.gen%C.ELITE===0&&S.eliteB){S.es.mean=S.eliteB.slice();S.es.m.fill(0);say(`👑 الأفضل بآخر ${C.ELITE} أجيال (عاش ${S.eliteF.toFixed(1)}) صار أبو العشيرة`);S.eliteF=null;S.eliteB=null;ESeps=null}}
   if(S.algo==='es'){S.gen++;spawnGen(esNext(P));S.chartDirty=true;return}
   // فكرة علي: أفضل 15 يعيشون جيل ثاني، والـ15 الباقين أطفالهم (أب وأم من الأفضل). كل واحد يبقى بجنسه.
   const top=sorted.slice(0,n/2), next=new Array(n), free={m:[],f:[]};

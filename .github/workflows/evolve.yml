@@ -26,7 +26,7 @@ jobs:
         with: {node-version: 20}
       - run: npm i --no-save @mujoco/mujoco@4.1.0
       - name: evolve (saves every 15 min)
-        env: {OUT: evo/out, MAXMIN: '325', ESSIG: '${{ matrix.essig }}', N: '${{ matrix.name }}', LOWAIR: '${{ matrix.lowair }}', UPCOLD: '${{ matrix.upcold }}', LIFE: '${{ matrix.life }}', REST: '${{ matrix.rest }}', EFFORT: '${{ matrix.effort }}', BARET: '${{ matrix.baret }}', ASSIST: '${{ matrix.assist }}'}
+        env: {OUT: evo/out, MAXMIN: '325', ESSIG: '${{ matrix.essig }}', N: '${{ matrix.name }}', LOWAIR: '${{ matrix.lowair }}', UPCOLD: '${{ matrix.upcold }}', LIFE: '${{ matrix.life }}', REST: '${{ matrix.rest }}', EFFORT: '${{ matrix.effort }}', BARET: '${{ matrix.baret }}', ASSIST: '${{ matrix.assist }}', CAMP: '1'}
         run: |
           mkdir -p evo/out
           git config user.name "evolve-bot"; git config user.email "actions@github.com"
