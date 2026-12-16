@@ -282,7 +282,7 @@ function endGen(){
   if(!F.surv&&surv>0){F.surv=S.gen;say('🌬️ أول واحد نجا من العاصفة لآخر عمره!',true)}
   if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
   const reached=P.filter(a=>a.reached).length;
-  if(UP()&&C.ASSIST&&(S.assist||0)>0){if(upAvg>0.6*C.LIFE){S.assist=Math.max(0,+(S.assist-0.1).toFixed(2));say(`🤱 تعلموا يوكفون والإيد تمسكهم: هسه الإيد تضعف لـ ${Math.round(S.assist*100)}%`,true)}}
+  if(UP()&&C.ASSIST&&(S.assist||0)>0){if(upAvg>=0.45*C.LIFE){S.assist=Math.max(0,+(S.assist-0.02).toFixed(2));if(Math.round(S.assist*100)%10===0)say(`🤱 الإيد تضعف شوية شوية: هسه ${Math.round(S.assist*100)}%`,true)}}
   else if(UP()){if(surv>=n/2){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
   else if(STAND()){
     // وكفوا: نصهم عاشوا عمرهم كامل ← الجاذبية تزيد. وصلوا: نصهم وصلوا للدافي ← الدافي يبعد نص متر.
