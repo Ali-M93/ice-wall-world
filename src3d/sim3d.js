@@ -42,7 +42,7 @@ function build(){
 }
 // ================= العقل =================
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
-function randBrain(){const b=new Array(C.NW+1);for(let i=0;i<C.NW;i++)b[i]=gauss()*0.05;b[C.NW]=0;return b}
+function randBrain(){const b=new Array(C.NW+1);for(let i=0;i<C.NW;i++)b[i]=gauss()*(env('RANDW')!=null&&env('RANDW')!==''?+env('RANDW'):0.05);b[C.NW]=0;return b}
 // الجسم كبر (أصابع رجل، رسغ، أصابع إيد، عين للأخضر): العقول القديمة تنقل لمكانها الجديد، والوصلات الجديدة تبدي صفر
 // حتى اللي تعلموا الوكفة ما ينسون، والجديد يتعلمونه بالتطور.
 function layoutOf(L){const NI=2*L.NJ+14+L.NT+8+L.NE,NO=L.NJ+1+(L.NC||0);return {...L,NI,NO,NW:(NI+1)*C.NH+(C.NH+1)*NO}}
