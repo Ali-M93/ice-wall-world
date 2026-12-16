@@ -385,3 +385,12 @@ gen 187 stage stand g 0.30 lvl 0 life 27.8 upTop 40.0 upAvg 5.2 best 41.9 reach 
 gen 188 stage stand g 0.30 lvl 0 life 26.1 upTop 38.9 upAvg 4.9 best 38.2 reach 0% surv 0% bestX 1.2 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 629s
 gen 189 stage stand g 0.30 lvl 0 life 25.9 upTop 40.0 upAvg 5.0 best 41.8 reach 0% surv 3% bestX 1.4 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 734s
 gen 190 stage stand g 0.30 lvl 0 life 26.7 upTop 40.0 upAvg 5.0 best 41.5 reach 0% surv 3% bestX 0.9 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 837s
+gen 191 stage stand g 0.30 lvl 0 life 25.7 upTop 40.0 upAvg 3.7 best 41.7 reach 0% surv 3% bestX 0.7 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 942s
+gen 192 stage stand g 0.30 lvl 0 life 25.8 upTop 19.1 upAvg 3.3 best 32.0 reach 0% surv 0% bestX 0.9 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 1031s
+gen 193 stage stand g 0.30 lvl 0 life 28.0 upTop 32.1 upAvg 7.5 best 42.1 reach 0% surv 7% bestX 0.9 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 1135s
+gen 194 stage stand g 0.30 lvl 0 life 26.5 upTop 35.6 upAvg 4.9 best 36.4 reach 0% surv 3% bestX 0.7 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 1238s
+gen 195 stage stand g 0.30 lvl 0 life 25.4 upTop 14.1 upAvg 3.2 best 32.9 reach 0% surv 0% bestX 1.5 up 0.63 {"run":1,"two":0,"four":0,"crawl":0,"still":29} 1328s
+gen 196 stage stand g 0.30 lvl 0 life 27.1 upTop 40.0 upAvg 4.8 best 41.5 reach 0% surv 3% bestX 0.6 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 1433s
+gen 197 stage stand g 0.30 lvl 0 life 28.2 upTop 40.0 upAvg 6.5 best 41.1 reach 0% surv 7% bestX 0.8 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 1539s
+gen 198 stage stand g 0.30 lvl 0 life 27.4 upTop 23.0 upAvg 4.1 best 39.1 reach 0% surv 0% bestX 0.7 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 1641s
+gen 199 stage stand g 0.30 lvl 0 life 27.2 upTop 39.4 upAvg 7.0 best 41.1 reach 0% surv 0% bestX 0.7 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 1745s
