@@ -287,7 +287,8 @@ function endGen(){
   if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
   const reached=P.filter(a=>a.reached).length;
   if(UP()&&C.ASSIST&&(S.assist||0)>0){/* mother's hand follows the 5-gen average: weaker when they hold, stronger again when they fall back */S.asW=(S.asW||[]).concat(upAvg).slice(-5);const mA=S.asW.reduce((x,y)=>x+y,0)/S.asW.length;if(S.asW.length>=5&&mA>=0.45*C.LIFE){S.assist=Math.max(0,+(S.assist-0.02).toFixed(2));S.asW=[];if(Math.round(S.assist*100)%10===0)say(`🤱 الإيد تضعف شوية شوية: هسه ${Math.round(S.assist*100)}%`,true)}else if(S.asW.length>=5&&mA<0.25*C.LIFE&&S.assist<1){S.assist=+(S.assist+0.02).toFixed(2);S.asW=[];say(`🤱 الإيد ترجع تسندهم شوية: ${Math.round(S.assist*100)}%`)}}
-  else if(UP()&&C.CAMP){if(survUp>=n/2){S.push=+((S.push||0)+0.02).toFixed(2);say(`💨 صمدوا! الدفعات صارت أقوى: ${Math.round(S.push*100)}% من وزنهم`,true)}}
+  else if(UP()&&C.CAMP){/* الريح تمشي على معدل آخر 5 أجيال: تقوى شوية إذا صمدوا، وتخف إذا رجعوا يطيحون */S.puW=(S.puW||[]).concat(survUp/n).slice(-5);const mP=S.puW.reduce((x,y)=>x+y,0)/S.puW.length;
+    if(S.puW.length>=5&&mP>=0.5){S.push=+((S.push||0)+0.01).toFixed(2);S.puW=[];say(`💨 صمدوا! الدفعات صارت أقوى: ${Math.round(S.push*100)}% من وزنهم`,true)}else if(S.puW.length>=5&&mP<0.2&&(S.push||0)>0){S.push=Math.max(0,+(S.push-0.01).toFixed(2));S.puW=[];say(`💨 الريح خفّت: ${Math.round(S.push*100)}%`)}}
   else if(UP()){if(survUp>=n/2&&!(C.ASSIST&&(S.assist||0)>0)){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
   else if(STAND()){
     // وكفوا: نصهم عاشوا عمرهم كامل ← الجاذبية تزيد. وصلوا: نصهم وصلوا للدافي ← الدافي يبعد نص متر.
