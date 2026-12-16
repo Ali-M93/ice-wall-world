@@ -544,3 +544,12 @@ gen 346 stage stand g 0.30 lvl 0 life 26.6 upTop 40.0 upAvg 6.4 best 42.6 reach 
 gen 347 stage stand g 0.30 lvl 0 life 26.5 upTop 40.0 upAvg 6.1 best 42.5 reach 0% surv 7% bestX 1.8 up 0.90 {"run":4,"two":0,"four":0,"crawl":0,"still":26} 16889s
 gen 348 stage stand g 0.30 lvl 0 life 24.3 upTop 4.7 upAvg 3.1 best 31.0 reach 0% surv 0% bestX 0.8 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 16973s
 gen 349 stage stand g 0.30 lvl 0 life 26.7 upTop 40.0 upAvg 6.2 best 42.4 reach 0% surv 7% bestX 0.4 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 17080s
+gen 350 stage stand g 0.30 lvl 0 life 25.2 upTop 40.0 upAvg 5.8 best 36.4 reach 0% surv 7% bestX 1.4 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 17176s
+gen 351 stage stand g 0.30 lvl 0 life 26.1 upTop 40.0 upAvg 5.8 best 39.9 reach 0% surv 3% bestX 2.2 up 0.84 {"run":2,"two":0,"four":0,"crawl":0,"still":28} 17281s
+gen 352 stage stand g 0.30 lvl 0 life 26.5 upTop 40.0 upAvg 4.8 best 42.1 reach 0% surv 3% bestX 1.8 up 1.02 {"run":1,"two":0,"four":0,"crawl":0,"still":29} 17390s
+gen 353 stage stand g 0.30 lvl 0 life 25.6 upTop 40.0 upAvg 5.7 best 42.9 reach 0% surv 3% bestX 1.6 up 0.89 {"run":1,"two":0,"four":0,"crawl":0,"still":29} 17500s
+gen 354 stage stand g 0.30 lvl 0 life 24.8 upTop 38.4 upAvg 5.7 best 41.9 reach 0% surv 3% bestX 1.9 up 0.86 {"run":1,"two":0,"four":0,"crawl":0,"still":29} 17608s
+gen 355 stage stand g 0.30 lvl 0 life 25.6 upTop 4.7 upAvg 3.5 best 37.2 reach 0% surv 0% bestX 1.2 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 17700s
+gen 356 stage stand g 0.30 lvl 0 life 25.3 upTop 6.7 upAvg 3.6 best 31.0 reach 0% surv 0% bestX 1.4 up 0.00 {"run":0,"two":0,"four":0,"crawl":0,"still":30} 17777s
+gen 357 stage stand g 0.30 lvl 0 life 25.3 upTop 8.0 upAvg 3.6 best 33.1 reach 0% surv 0% bestX 2.2 up 0.96 {"run":2,"two":0,"four":0,"crawl":0,"still":28} 17871s
+gen 358 stage stand g 0.30 lvl 0 life 24.9 upTop 40.0 upAvg 4.6 best 35.8 reach 0% surv 3% bestX 1.5 up 0.84 {"run":1,"two":0,"four":0,"crawl":0,"still":29} 17980s
