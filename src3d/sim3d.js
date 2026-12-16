@@ -266,7 +266,7 @@ const SN={run:'يركض 🏃',two:'على رجلين 🧍',four:'على أربع
 function say(m,big){S.log.unshift({g:S.gen,m,big:!!big});if(S.log.length>60)S.log.length=60;S.logDirty=true}
 function endGen(){
   const P=S.pop,n=P.length, sorted=[...P].sort((p,q)=>fitness(q)-fitness(p));
-  const surv=P.filter(a=>a.alive).length, styles={run:0,two:0,four:0,crawl:0,still:0}; for(const a of P) styles[style(a)]++;
+  const surv=P.filter(a=>a.alive).length, survUp=P.filter(a=>a.alive&&a.upT>0.5*C.LIFE).length, styles={run:0,two:0,four:0,crawl:0,still:0}; for(const a of P) styles[style(a)]++;
   const bestD=Math.max(...P.map(a=>a.best)), movers=P.filter(a=>style(a)!=='still');
   const up=movers.length?movers.reduce((s,a)=>s+headH(a),0)/movers.length:0;
   const avgLife=P.reduce((s,a)=>s+fitness(a),0)/n, vTop=Math.max(...P.map(a=>a.age>0?a.best/a.age:0));
@@ -283,11 +283,11 @@ function endGen(){
   if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
   const reached=P.filter(a=>a.reached).length;
   if(UP()&&C.ASSIST&&(S.assist||0)>0){if(upAvg>=0.45*C.LIFE){S.assist=Math.max(0,+(S.assist-0.02).toFixed(2));if(Math.round(S.assist*100)%10===0)say(`🤱 الإيد تضعف شوية شوية: هسه ${Math.round(S.assist*100)}%`,true)}}
-  else if(UP()){if(surv>=n/2){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
+  else if(UP()){if(survUp>=n/2&&!(C.ASSIST&&(S.assist||0)>0)){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
   else if(STAND()){
     // وكفوا: نصهم عاشوا عمرهم كامل ← الجاذبية تزيد. وصلوا: نصهم وصلوا للدافي ← الدافي يبعد نص متر.
     if(reached>=n/2){S.warmLv=(S.warmLv||0)+1;say(`🌿 نصهم وصلوا للدافي! هسه صار أبعد: ${warmX().toFixed(1)} م`,true)}
-    if(surv>=n/2||reached>=n/2){S.grav=Math.min(1,+((S.grav||0)+0.05).toFixed(2));
+    if(survUp>=n/2||reached>=n/2){S.grav=Math.min(1,+((S.grav||0)+0.05).toFixed(2));
       if(S.grav>=1){S.stage='storm';S.level=0;say('🌍 الجاذبية صارت مثل الأرض! هسه ترجع العاصفة 🌬️',true)}
       else say(`🪐 الجاذبية زادت: ${Math.round(gravity()/9.81*100)}% من الأرض`,true)} }
   else if(surv>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.05).toFixed(2));say(`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} م/ث`,true)}
