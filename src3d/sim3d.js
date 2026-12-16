@@ -282,7 +282,7 @@ function endGen(){
   if(!F.surv&&surv>0){F.surv=S.gen;say('🌬️ أول واحد نجا من العاصفة لآخر عمره!',true)}
   if(!F.run&&styles.run>0){F.run=S.gen;say('🏃 أول واحد ركض!',true)}
   const reached=P.filter(a=>a.reached).length;
-  if(UP()&&C.ASSIST&&(S.assist||0)>0){if(upAvg>=0.45*C.LIFE){S.assist=Math.max(0,+(S.assist-0.02).toFixed(2));if(Math.round(S.assist*100)%10===0)say(`🤱 الإيد تضعف شوية شوية: هسه ${Math.round(S.assist*100)}%`,true)}}
+  if(UP()&&C.ASSIST&&(S.assist||0)>0){/* mother's hand follows the 5-gen average: weaker when they hold, stronger again when they fall back */S.asW=(S.asW||[]).concat(upAvg).slice(-5);const mA=S.asW.reduce((x,y)=>x+y,0)/S.asW.length;if(S.asW.length>=5&&mA>=0.45*C.LIFE){S.assist=Math.max(0,+(S.assist-0.02).toFixed(2));S.asW=[];if(Math.round(S.assist*100)%10===0)say(`🤱 الإيد تضعف شوية شوية: هسه ${Math.round(S.assist*100)}%`,true)}else if(S.asW.length>=5&&mA<0.25*C.LIFE&&S.assist<1){S.assist=+(S.assist+0.02).toFixed(2);S.asW=[];say(`🤱 الإيد ترجع تسندهم شوية: ${Math.round(S.assist*100)}%`)}}
   else if(UP()){if(survUp>=n/2&&!(C.ASSIST&&(S.assist||0)>0)){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
   else if(STAND()){
     // وكفوا: نصهم عاشوا عمرهم كامل ← الجاذبية تزيد. وصلوا: نصهم وصلوا للدافي ← الدافي يبعد نص متر.
