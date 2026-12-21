@@ -8,7 +8,7 @@ const C={
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||(env('CAMP')==='1'?8:0.5)), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, NI:0, NO:0
+  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
@@ -25,10 +25,10 @@ function build(){
     const u0=id(OBJ.mjOBJ_ACTUATOR.value,p+m.joints[0]+'+');
     const T=m.parts.map(n=>sa[id(OBJ.mjOBJ_SENSOR.value,p+n+'_t')]);
     const bd=n=>id(OBJ.mjOBJ_BODY.value,p+n);
-    return {rq:jq[root],rd:jd[root],J,u0,T,pelvis:bd('pelvis'),chest:bd('chest'),head:bd('head'),mass:model.body_subtreemass[bd('pelvis')],parts:m.parts};
+    return {rq:jq[root],rd:jd[root],J,u0,T,pelvis:bd('pelvis'),chest:bd('chest'),ft:['footL','footR','toeL','toeR'].map(bd),head:bd('head'),mass:model.body_subtreemass[bd('pelvis')],parts:m.parts};
   });
   C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1+C.NC; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
-  C.NE=3; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
+  C.NE=C.COMB?5:3; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
   C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
   const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR'),wgFL:jn.indexOf('wgFL'),wgFR:jn.indexOf('wgFR'),wgTL:jn.indexOf('wgTL'),wgTR:jn.indexOf('wgTR'),ankFL:jn.indexOf('ankFL'),ankFR:jn.indexOf('ankFR'),ankIL:jn.indexOf('ankIL'),ankIR:jn.indexOf('ankIR'),hipAL:jn.indexOf('hipAL'),hipAR:jn.indexOf('hipAR'),hipFR_:0}; C.CPG=new Float64Array(C.NJ);
   // عضلات الجناح سريعة (مثل الطيور): ما تقاوم السرعة مثل عضلات الرجل
@@ -131,6 +131,14 @@ function spawnGen(brains){
   S.life=0; S.pop=brains.map((b,i)=>newAgent(b,i)); resetLife();
   if(S.gen>1) S.pop[0].champ=true;
 }
+// خريطة الجسم (فكرة علي: «تصور أولي عن حركة جسمه وهيكله»، مثل أي حيوان يتولد): الأذن الداخلية + الإحساس بالمفاصل
+// تنطي إحساس وين مركز ثقل الجسم، وين رايح، ونسبةً لرجليه. هذا جسم مو سلوك: الحيوان يتولد بيه، والعقل يتعلم شيسوي بيه.
+// cp = النقطة اللي لازم تكون عليها الرجلين حتى يوكف (مركز الثقل + سرعته × زمن الطيحة). eF لگدام/لورا، eS لليسار/اليمين.
+function comErr(a,v){const P=A[a.id],c=v.com,p=P.pelvis*3,cx=c[p],cy=c[p+1],cz=c[p+2];
+  let sx=0,sy=0,sz=0;for(const b of P.ft){sx+=v.xpos[3*b];sy+=v.xpos[3*b+1];sz+=v.xpos[3*b+2]}sx/=4;sy/=4;sz/=4;
+  const T=Math.sqrt(Math.max(0.05,cz-sz)/gravity()),vx=v.qvel[P.rd],vy=v.qvel[P.rd+1];
+  let fx=v.xmat[P.pelvis*9],fy=v.xmat[P.pelvis*9+3];const fl=Math.hypot(fx,fy)||1;fx/=fl;fy/=fl;
+  const dx=cx+C.COMV*vx*T-sx,dy=cy+C.COMV*vy*T-sy;a.eF=dx*fx+dy*fy;a.eS=-dx*fy+dy*fx;}
 // ================= الحواس =================
 function senses(a,v){
   const P=A[a.id], inp=a.inp; let k=0;
@@ -154,9 +162,10 @@ function senses(a,v){
   inp[k++]=(a.temp-35)/2;                                      // حرارة جسمه
   inp[k++]=STAND()&&!S.up&&!inWarm(X)?Math.max(0,fx)*Math.max(0,1-Math.abs(fz)*1.5)*Math.max(0,1-(warmX()-X)/30):0;
   inp[k++]=1-a.food;                                           // الجوع
+  if(C.COMB){comErr(a,v);inp[k++]=Math.max(-1,Math.min(1,a.eF/0.15));inp[k++]=Math.max(-1,Math.min(1,a.eS/0.1))} // خريطة الجسم
 }
 // ================= الخطوة =================
-function views(){return {qpos:data.qpos,qvel:data.qvel,xpos:data.xpos,xmat:data.xmat,sens:data.sensordata,ctrl:data.ctrl,af:data.actuator_force,av:data.actuator_velocity,act:data.act}}
+function views(){return {com:data.subtree_com,qpos:data.qpos,qvel:data.qvel,xpos:data.xpos,xmat:data.xmat,sens:data.sensordata,ctrl:data.ctrl,af:data.actuator_force,av:data.actuator_velocity,act:data.act}}
 function step(){
   const v=views(), doThink=(S.tick++%C.THINK)===0, dt=C.DT;
   for(const a of S.pop){
@@ -174,6 +183,7 @@ function step(){
     // علي يتحكم بواحد (رقم 28، نسخة العقل الوسط، ما يدخل بحساب التطور): هو يگله امشي/أسرع/رفرف، والعقل يمسك التوازن
     const pl=PL.on&&a.id===C.PLAYER;
     // خطوة النجاة (فطرة، مثل الطفل): إذا مال لگدام، الحبل الشوكي بروحه يشغل الخطوة. العقل يكدر يقويها أو يضعفها.
+    if(C.COMB) comErr(a,v);
     const leanF=v.xmat[P.chest*9+2], stepAuto=C.STEPT*Math.max(0,1+(a.out[C.NJ+6]||0))*Math.max(0,leanF-0.05);
     const amp=Math.min(1.5,Math.max(stepAuto,pl?PL.walk*(PL.fast?1:0.75):Math.max(0,a.out[C.NJ+1]))), fr=pl?(PL.fast?1.5:0.95):0.6+0.45*(a.out[C.NJ+2]+1);
     a.ph=(a.ph+6.283*fr*dt)%6.283;
@@ -185,10 +195,10 @@ function step(){
     const wamp=pl?(PL.flap?1:0):Math.max(0,a.out[C.NJ+3]||0);
     // فطرة التوازن (فكرة علي، مثل الإنسان): الأذن الداخلية تحس إذا الجسم مايل لگدام لو لورا، والحبل الشوكي
     // بروحه يدفع بأصابع الرجل ويرجع الورك حتى ما يوكع. يتولد شغال، والعقل يكدر يقويه أو يضعفه.
-    {const lean=v.xmat[P.chest*9+2], g=C.BAL*(1+a.out[C.NJ+4]||0)*3*lean;
+    {const lean=v.xmat[P.chest*9+2]+(C.COMB?C.COMK*a.eF/0.3:0), g=C.BAL*(1+a.out[C.NJ+4]||0)*3*lean;
       cpg[C.LEG.ankFL]+=g; cpg[C.LEG.ankFR]+=g; cpg[C.LEG.hipFL]-=g*0.5; cpg[C.LEG.hipFR]-=g*0.5;
       // التوازن للجنب: إذا مال لليمين لو اليسار، الچاحل والورك يرجعونه
-      const leanS=v.xmat[P.chest*9+5], gs=C.BALS*Math.max(0,1+(a.out[C.NJ+5]||0))*3*leanS;
+      const leanS=v.xmat[P.chest*9+5]+(C.COMB?C.COMK*a.eS/0.3:0), gs=C.BALS*Math.max(0,1+(a.out[C.NJ+5]||0))*3*leanS;
       cpg[C.LEG.ankIL]+=gs; cpg[C.LEG.ankIR]-=gs; cpg[C.LEG.hipAL]+=gs*0.5; cpg[C.LEG.hipAR]-=gs*0.5;}
     if(wamp>0&&C.LEG.wgFL>=0){a.wph=((a.wph||0)+6.283*fr*C.WINGF*dt)%6.283; const w=wamp*C.CPGWING*Math.sin(a.wph),tw=wamp*C.CPGTWIST*Math.cos(a.wph);cpg[C.LEG.wgFL]+=w;cpg[C.LEG.wgFR]+=w;cpg[C.LEG.wgTL]+=tw;cpg[C.LEG.wgTR]+=tw;}
     for(let i=0;i<C.NJ;i++){const j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),r0=C.REST&&C.P0T?C.P0T[i]:0,tgt0=o>0?r0+o*(j.hi-r0):r0+o*(r0-j.lo),/* فطرة الوضعية (فكرة علي، مثل الطفل): العقل الساكت = يمسك وكفة الولادة، والعقل يعدّل عليها *//* أول ثانية من الولادة العضلات تصحى شوية شوية من الوكفة الأولى، ما تنفض مرة وحدة */tgt=C.P0T&&a.age<C.WAKE?C.P0T[i]+(tgt0-C.P0T[i])*a.age/C.WAKE:tgt0,e=C.RKPJ[i]*(tgt-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
