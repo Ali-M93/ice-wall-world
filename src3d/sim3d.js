@@ -8,7 +8,7 @@ const C={
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||(env('CAMP')==='1'?8:0.5)), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), NI:0, NO:0
+  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')==='1', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
@@ -39,6 +39,7 @@ function build(){
   C.HANDS=meta[0].parts.map((n,i)=>/^(hand|farm|fing|thumb)/.test(n)?i:-1).filter(i=>i>=0);
   C.SIT=meta[0].parts.map((n,i)=>/^(pelvis|abd|chest|thigh)/.test(n)?i:-1).filter(i=>i>=0);
   C.HEADP=meta[0].parts.indexOf('head');
+  C.TMX=Array.from({length:model.nu},(_,u)=>Math.max(1,model.actuator_gainprm[10*u+2]*Math.abs(model.actuator_gear[6*u]))); // أقصى عزم لكل عضلة
 }
 // ================= العقل =================
 function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
@@ -139,6 +140,19 @@ function comErr(a,v){const P=A[a.id],c=v.com,p=P.pelvis*3,cx=c[p],cy=c[p+1],cz=c
   const T=Math.sqrt(Math.max(0.05,cz-sz)/gravity()),vx=v.qvel[P.rd],vy=v.qvel[P.rd+1];
   let fx=v.xmat[P.pelvis*9],fy=v.xmat[P.pelvis*9+3];const fl=Math.hypot(fx,fy)||1;fx/=fl;fy/=fl;
   const dx=cx+C.COMV*vx*T-sx,dy=cy+C.COMV*vy*T-sy;a.eF=dx*fx+dy*fy;a.eS=-dx*fy+dy*fx;}
+// المخيخ (فكرة علي: «يعرف شلون يتحكم بنفسه حسب قواعد الجسم والمفاصل والعضلات»): يتولد يعرف هيكله بالضبط
+// (وزن كل عظم، وين المفاصل، وشلون كل مفصل يحرك مركز ثقله: جاكوبيان MuJoCo). كل لحظة يحسب شگد يلوي كل مفصل
+// حتى يرجع الثقل فوك الرجلين (ويحسب سرعة الطيحة). هذا جسم مو سلوك: العقل يكدر يزيد عليه أو يعاكسه، والتطور يختار.
+let JB=null;
+function cerebellum(a,v){const P=A[a.id],nv=model.nv;
+  if(!JB)JB=new mj.DoubleBuffer(3*nv);
+  mj.mj_jacSubtreeCom(model,data,JB,P.pelvis);const J=JB.GetView(),qv=v.qvel,c=v.com,p=P.pelvis*3;
+  let vx=0,vy=0;for(let d=P.rd;d<P.rd+6;d++){vx+=J[d]*qv[d];vy+=J[nv+d]*qv[d]}
+  for(const j of P.J){vx+=J[j.d]*qv[j.d];vy+=J[nv+j.d]*qv[j.d]}
+  let sx=0,sy=0;for(const b of P.ft){sx+=v.xpos[3*b];sy+=v.xpos[3*b+1]}sx/=4;sy/=4;
+  const ex=sx-c[p]-C.CBD*vx,ey=sy-c[p+1]-C.CBD*vy;
+  if(!a.cb)a.cb=new Float64Array(C.NJ);
+  for(let i=0;i<C.NJ;i++){const d=P.J[i].d;a.cb[i]=Math.max(-0.6,Math.min(0.6,C.CBK*(J[d]*ex+J[nv+d]*ey)))}}
 // ================= الحواس =================
 function senses(a,v){
   const P=A[a.id], inp=a.inp; let k=0;
@@ -173,7 +187,7 @@ function step(){
     if(!a.alive){for(let u=0;u<C.NM;u++)v.ctrl[P.u0+u]=0;continue}
     if(doThink){
       const hp=a.hp, pain=Math.max(0,(a.hpThink-hp)/(dt*C.THINK)); a.pain=pain; a.hpThink=hp;
-      learn(a,Math.min(3,pain/0.1)); senses(a,v); think(a);
+      learn(a,Math.min(3,pain/0.1)); senses(a,v); think(a); if(C.CB) cerebellum(a,v);
     }
     // الحبل الشوكي (رد فعل الإنسان، مو تعلّم): العقل يختار وين يكون كل مفصل، والعضلتين المتقابلتين
     // تتقلصن بروحهن حسب شگد المفصل بعيد عن هالمكان وشگد ينمط بسرعة (مثل مطرقة الركبة). العضلة بس تسحب.
@@ -201,7 +215,9 @@ function step(){
       const leanS=v.xmat[P.chest*9+5]+(C.COMB?C.COMK*a.eS/0.3:0), gs=C.BALS*Math.max(0,1+(a.out[C.NJ+5]||0))*3*leanS;
       cpg[C.LEG.ankIL]+=gs; cpg[C.LEG.ankIR]-=gs; cpg[C.LEG.hipAL]+=gs*0.5; cpg[C.LEG.hipAR]-=gs*0.5;}
     if(wamp>0&&C.LEG.wgFL>=0){a.wph=((a.wph||0)+6.283*fr*C.WINGF*dt)%6.283; const w=wamp*C.CPGWING*Math.sin(a.wph),tw=wamp*C.CPGTWIST*Math.cos(a.wph);cpg[C.LEG.wgFL]+=w;cpg[C.LEG.wgFR]+=w;cpg[C.LEG.wgTL]+=tw;cpg[C.LEG.wgTR]+=tw;}
-    for(let i=0;i<C.NJ;i++){const j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),r0=C.REST&&C.P0T?C.P0T[i]:0,tgt0=o>0?r0+o*(j.hi-r0):r0+o*(r0-j.lo),/* فطرة الوضعية (فكرة علي، مثل الطفل): العقل الساكت = يمسك وكفة الولادة، والعقل يعدّل عليها *//* أول ثانية من الولادة العضلات تصحى شوية شوية من الوكفة الأولى، ما تنفض مرة وحدة */tgt=C.P0T&&a.age<C.WAKE?C.P0T[i]+(tgt0-C.P0T[i])*a.age/C.WAKE:tgt0,e=C.RKPJ[i]*(tgt-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
+    for(let i=0;i<C.NJ;i++){let j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),r0=C.REST&&C.P0T?C.P0T[i]:0,tgt0=o>0?r0+o*(j.hi-r0):r0+o*(r0-j.lo),/* فطرة الوضعية (فكرة علي، مثل الطفل): العقل الساكت = يمسك وكفة الولادة، والعقل يعدّل عليها *//* أول ثانية من الولادة العضلات تصحى شوية شوية من الوكفة الأولى، ما تنفض مرة وحدة */tgt=C.P0T&&a.age<C.WAKE?C.P0T[i]+(tgt0-C.P0T[i])*a.age/C.WAKE:tgt0,tg=a.cb?Math.max(j.lo,Math.min(j.hi,tgt+a.cb[i])):tgt,e=C.RKPJ[i]*(tg-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
+      // المخيخ يعرف وزن جسمه: يحسب العزم اللي تحتاجه كل مفصل حتى ما يطيح بالجاذبية (ناقص الأوتار) ويضيفه للعضلة الصح
+      if(C.CB&&C.CBG){const t=data.qfrc_bias[j.d]-data.qfrc_passive[j.d];e+=C.CBG*(t>0?t/C.TMX[P.u0+2*i]:t/C.TMX[P.u0+2*i+1])}
       const f1=a.fat[2*i],f2=a.fat[2*i+1];
       v.ctrl[P.u0+2*i]=Math.max(0,Math.min(1,co+e))*(1-0.7*f1); v.ctrl[P.u0+2*i+1]=Math.max(0,Math.min(1,co-e))*(1-0.7*f2);}
   }
