@@ -17,7 +17,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: R1, seed: evo/seed/s1.json, essig: '0.07', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '', assist: '0', cb: '1'}
+          - {name: R1, seed: '', essig: '0.07', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '', assist: '0', cb: '1'}
           - {name: R2, seed: '', essig: '0.04', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '', assist: '0', cb: '1'}
           - {name: R3, seed: '', essig: '0.07', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '', assist: '0', cb: '0'}
     steps:
