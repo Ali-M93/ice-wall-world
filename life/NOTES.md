@@ -103,3 +103,11 @@
 - **الحيوانات:** تنزل للنهر تشرب. ينصاد ← لحم 6 قطع مرة وحدة. ينطى ثمرة ← يتربى، حليب كل 14 ث، ويتكاثر. المربّى ما ينصاد (بأول تجربة چانوا يربّوه ويذبحوه بنفس اللحظة، فالتربية ما چان إلها فرصة).
 - 6 مخارج جديدة منفصلة: gather, spear, hoe, build, hunt, tame. ولا وحدة منها مغصوبة.
 - كل واحد يفكر كل خطوتين (`THINK`) حتى يصير أسرع.
+
+## Stage 5 result (`stock/stage5_s5.json`, 120 lessons, lands never seen in training)
+14 lands, people alive at year 90 / 200 / 300: lesson 1 37.9 / 50.1 / 54.8, lesson 80 50.8 / 62.6 / 61.9, lesson 120 **51.1 / 62.5 / 63.4**, all lands alive. Beasts slain 53.6 of 62.3.
+
+## Stage 5b: a hand from above, and things that run out
+- `Life.drop(w, kind, x, y)`: food, tree, rock, animal, beast, storm put into a running land by touch.
+- A tree holds 8 pieces of wood, then it is a stump and grows back in 90 s. A rock holds 60 stones, then it is gone, and the frost lifts a new one elsewhere after 240 s.
+- The brains were taught in the endless world, so this costs them: 12 lands, lesson 120 45.8 / 55.0 / 58.3 with 92% of lands alive (endless: 50.7 / 62.5 / 63.7, 100%), and lesson 1 reaches the same 58.8 by year 300. With 14 stones in a rock spears fell from 42 to 2. They have to be taught again in stage 6.

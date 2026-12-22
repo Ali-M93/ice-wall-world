@@ -29,6 +29,8 @@ button{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:44px;pa
 #bar button{background:#ffffffe6;color:#0d2b33}
 button[aria-pressed=true],#bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#bar button[aria-pressed=true]{background:#0d2b33;color:#fff}
 @media(max-width:600px){#bar{gap:6px;inset-inline:8px}#bar button{padding:0 9px;font-size:14px}}
+#hand{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}#hand[hidden]{display:none}#bar #hand button{background:#e8542a;color:#fff}#bar #hand button[aria-pressed=true]{background:#fff;color:#b5360f;outline:3px solid #e8542a}
+#hint{position:absolute;top:92px;inset-inline:16px;width:fit-content;background:#0d2b33e6;color:#fff;border-radius:10px;padding:8px 12px;font-weight:600;pointer-events:none}#hint[hidden]{display:none}
 button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
 main{padding:20px 16px 40px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto}
 h2{font-size:25px;margin-bottom:8px}p{margin:0 0 10px;max-width:65ch}
@@ -49,9 +51,9 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 </style></head><body>
 <div id="scene"><div id="wait">الأرض دا تتجهز…</div><div id="tags"></div>
 <div id="head"><h1>أرض الثلج</h1><p id="now"></p></div>
-<div id="bar"><button id="speed" aria-label="سرعة الوقت">السرعة 1×</button><button id="pause" aria-pressed="false">وگّف</button><button id="fresh">أرض جديدة</button><button id="home">الأرض كلها</button></div></div>
+<div id="hint" role="status" hidden></div><div id="bar"><div id="hand" hidden></div><button id="hands" aria-pressed="false">إيدك</button><button id="speed" aria-label="سرعة الوقت">السرعة 1×</button><button id="pause" aria-pressed="false">وگّف</button><button id="fresh">أرض جديدة</button><button id="home">الأرض كلها</button></div></div>
 <main>
-<section><h2>العائلة هسه</h2><div class="stat" style="margin-top:4px"><div><b id="alive"></b>عايشين</div><div><b id="kids"></b>أطفال</div><div><b id="line"></b>أجيال</div><div><b id="crops"></b>زرعة بالأرض</div><div><b id="share"></b>من أكلهم زراعة</div><div><b id="homes"></b>بيوت</div><div><b id="herd"></b>حيوانات مربّاية</div><div><b id="hunted"></b>انصادت</div><div><b id="slain"></b>وحوش انكتلت</div><div><b id="eaten"></b>أكلهم الوحش</div></div>
+<section><h2>العائلة هسه</h2><div class="stat" style="margin-top:4px"><div><b id="alive"></b>عايشين</div><div><b id="kids"></b>أطفال</div><div><b id="line"></b>أجيال</div><div><b id="crops"></b>زرعة بالأرض</div><div><b id="share"></b>من أكلهم زراعة</div><div><b id="homes"></b>بيوت</div><div><b id="herd"></b>حيوانات مربّاية</div><div><b id="felled"></b>أشجار انگطعت</div><div><b id="hunted"></b>انصادت</div><div><b id="slain"></b>وحوش انكتلت</div><div><b id="eaten"></b>أكلهم الوحش</div></div>
 <h2 style="margin-top:22px">شگد متعلمين؟</h2>
 <p>اختار رقم وتنزل أرض جديدة بناس تعلموا هالگد. واحد يعني يعرفون يزرعون ويدافعون عن نفسهم، بس عمرهم ما شايفين حجر ولا حيوان ولا عاصفة.</p>
 <div class="row" id="gens"></div></section>

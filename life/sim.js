@@ -22,6 +22,7 @@ const C = {
   HITPOW: 0.09, HREACH: 2.2, STAY: 50, FEAST: 8, KILLS: 2, THINK: 2, // everyone thinks every second step, in turns
   TOOLS: true, ROCKS: 7, GATHER: 1, MAKE: 2.5, LOAD: 3, // seconds to pick up wood or stone and to make a tool; how many of each fit in the hands
   SPEARPOW: 4, SPEARREACH: 3.4, SPEARLIFE: 25, HOESOW: 0.5, HOECROP: 5, HOELIFE: 25, // spear: seconds of hitting; hoe: plantings
+  WOOD: 8, REGROWTREE: 90, STONE: 60, NEWROCK: 240, // pieces in a tree before it falls, seconds for a stump to be a tree again, pieces in a rock before it is gone, seconds before the frost lifts a new one somewhere else
   HOUSES: true, NEED: 6, BUILD: 0.8, ROOM: 2.6, REST_IN: 3, GAP: 6, MAXH: 9, STAND: 320, // pieces of wood or stone in a house (stone counts double), metres, seconds it lasts
   STORMS: true, STORM1: 90, STORM: 110, BLOW: 22, FREEZE: 0.022, // a snow storm hurts whoever is not in a house; beasts cannot get in either
   ANIMALS: true, WILD: 10, NEWWILD: 20, AHP: 0.15, MEAT: 6, SCARE: 2.6, ASPEED: 1.9, MILK: 14, BREED: 90, MAXA: 16 // hunted: meat once; tamed with a fruit: milk for good // pregnancy and rest after birth in seconds
@@ -45,6 +46,14 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const wrap = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 
 /* ---------- the land ---------- */
+function addRock(w, r) {
+  for (let k = 0; k < 600; k++) {
+    const d = Math.sqrt(r()) * (C.LAND - 4), a = r() * 6.283, x = d * Math.cos(a), y = d * Math.sin(a);
+    if (riverDist(w, x, y) < C.RIVER_W + 2 || w.trees.some(t => (t.x - x) ** 2 + (t.y - y) ** 2 < 9) || w.rocks.some(t => (t.x - x) ** 2 + (t.y - y) ** 2 < 120)) continue;
+    w.rocks.push({ x, y, stone: C.STONE, size: .8 + r() * .5 }); return true;
+  }
+  return false;
+}
 function makeWorld(seed) {
   const r = rng(seed), ang = r() * 6.283, off = (r() - .5) * 14, a1 = 2 + r() * 3.5, a2 = 1 + r() * 1.5, p1 = r() * 6.283, p2 = r() * 6.283;
   const ca = Math.cos(ang), sa = Math.sin(ang), river = [];
@@ -64,16 +73,13 @@ function makeWorld(seed) {
     const d = Math.sqrt(r()) * (C.LAND - 2.5), a = r() * 6.283, x = d * Math.cos(a), y = d * Math.sin(a);
     if (riverDist(w, x, y) < C.RIVER_W + 1.8) continue;
     if (w.trees.some(t => (t.x - x) ** 2 + (t.y - y) ** 2 < 14)) continue;
-    w.trees.push({ x, y, fruit: C.FRUIT, grow: r() * C.REGROW, size: .85 + r() * .4 });
+    w.trees.push({ x, y, wood: C.WOOD, up: 1, fruit: C.FRUIT, grow: r() * C.REGROW, size: .85 + r() * .4 });
   }
   w.rocks = [];
-  for (let k = 0; k < 2000 && w.rocks.length < C.ROCKS; k++) {
-    const d = Math.sqrt(r()) * (C.LAND - 4), a = r() * 6.283, x = d * Math.cos(a), y = d * Math.sin(a);
-    if (riverDist(w, x, y) < C.RIVER_W + 2 || w.trees.some(t => (t.x - x) ** 2 + (t.y - y) ** 2 < 9) || w.rocks.some(t => (t.x - x) ** 2 + (t.y - y) ** 2 < 120)) continue;
-    w.rocks.push({ x, y, size: .8 + r() * .5 });
-  }
+  while (w.rocks.length < C.ROCKS && addRock(w, r));
+  w.frost = 0;
   w.houses = []; w.animals = []; w.storm = 0; w.nextS = C.STORM1; w.nextA = 0; w.n = 0; w.r = r;
-  w.did = { spear: 0, hoe: 0, house: 0, hunted: 0, tamed: 0, milk: 0, meat: 0 };
+  w.felled = 0; w.did = { spear: 0, hoe: 0, house: 0, hunted: 0, tamed: 0, milk: 0, meat: 0 };
   if (C.ANIMALS) for (let i = 0; i < C.WILD; i++) { const a = r() * 6.283, d = 10 + r() * (C.LAND - 13); addAnimal(w, d * Math.cos(a), d * Math.sin(a)); }
   return w;
 }
@@ -140,7 +146,7 @@ function sense(w, p) {
   k = N4.i; const see = (list, o, reach, ok) => { let best = null, m = reach * reach; for (const q of list) { if (ok && !ok(q)) continue; const dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy; if (d2 < S3) look3(I, o, wrap(Math.atan2(dy, dx) - p.h), 1 - Math.sqrt(d2) / C.SIGHT); if (d2 < m) { m = d2; best = q; } } return best; };
   p.rock = see(w.rocks, k, 2.2); const hs = see(w.houses, k + 7, C.ROOM); p.site = hs && (hs.parts < C.NEED || hs.age > C.STAND * .5) ? hs : null; p.inside = hs && hs.parts >= C.NEED ? hs : null;
   const ar = p.spear > 0 ? C.SPEARREACH : C.HREACH; p.game = see(w.animals, k + 14, ar, q => !q.tame); p.pet = see(w.animals, k + 21, C.HREACH, q => q.tame); k += 28;
-  p.trunk = false; for (const q of w.trees) if ((q.x - p.x) ** 2 + (q.y - p.y) ** 2 < C.REACH ** 2) { p.trunk = true; break; }
+  p.trunk = null; for (const q of w.trees) if (q.up >= 1 && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < C.REACH ** 2) { p.trunk = q; break; }
   I[k++] = p.rock ? 1 : 0; I[k++] = p.trunk ? 1 : 0; I[k++] = p.wood / C.LOAD; I[k++] = p.stone / C.LOAD; I[k++] = p.spear > 0 ? 1 : 0; I[k++] = p.hoe > 0 ? 1 : 0;
   I[k++] = p.inside ? 1 : 0; I[k++] = p.site ? 1 : 0; I[k++] = w.storm > 0 ? 1 : 0; I[k++] = p.game ? 1 : 0; I[k++] = p.pet ? 1 : 0;
 }
@@ -160,8 +166,8 @@ function animals(w, dt) {
     a.h = wrap(a.h + clamp(wrap(want - a.h), -5 * dt, 5 * dt)); a.v = v; a.x += Math.cos(a.h) * v * dt; a.y += Math.sin(a.h) * v * dt; }
 }
 function works(w, p, a, still) { // what hands can do with wood, stone and animals; whether to do it is up to them
-  if (a.gather && C.TOOLS && p.rock && p.stone < C.LOAD) { p.stone++; p.workT = C.GATHER; p.doing = 'gather'; }
-  else if (a.gather && C.TOOLS && p.trunk && p.wood < C.LOAD) { p.wood++; p.workT = C.GATHER; p.doing = 'gather'; }
+  if (a.gather && C.TOOLS && p.rock && p.rock.stone > 0 && p.stone < C.LOAD) { p.stone++; if (--p.rock.stone <= 0) w.rocks = w.rocks.filter(q => q.stone > 0); p.workT = C.GATHER; p.doing = 'gather'; }
+  else if (a.gather && C.TOOLS && p.trunk && p.trunk.wood > 0 && p.wood < C.LOAD) { p.wood++; if (--p.trunk.wood <= 0) { p.trunk.up = 0; p.trunk.fruit = 0; w.felled++; } p.workT = C.GATHER; p.doing = 'gather'; }
   else if (C.TOOLS && p.wood && p.stone && ((a.spear && !p.spear) || (a.hoe && !p.hoe))) { const k = a.spear && !p.spear ? 'spear' : 'hoe'; p.wood--; p.stone--; p[k] = 1; p.workT = C.MAKE; p.doing = 'make'; w.did[k]++; w.events.push({ k: 'made', a: p, what: k }); }
   else if (C.HOUSES && a.build && (p.wood || p.stone)) {
     let h = p.site; if (h && !w.houses.includes(h)) h = null;
@@ -211,7 +217,8 @@ const mover = { step(w, p, wish, dt) {
 } };
 function step(w) {
   const dt = C.DT; w.t += dt; w.live = w.people.filter(p => p.alive);
-  for (const t of w.trees) if (t.fruit < C.FRUIT && (t.grow += dt) >= C.REGROW) { t.grow = 0; t.fruit++; }
+  if (w.rocks.length < C.ROCKS && (w.frost += dt) >= C.NEWROCK) { w.frost = 0; addRock(w, w.r); }
+  for (const t of w.trees) if (t.up < 1) { if ((t.up += dt / C.REGROWTREE) >= 1) { t.up = 1; t.wood = C.WOOD; } } else if (t.fruit < C.FRUIT && (t.grow += dt) >= C.REGROW) { t.grow = 0; t.fruit++; }
   beasts(w, dt); animals(w, dt); w.n++;
   if (C.STORMS) { if (w.storm > 0) w.storm -= dt; else if (w.t > w.nextS) { w.storm = C.BLOW; w.nextS = w.t + C.STORM * (.8 + w.r() * .4); w.events.push({ k: 'storm' }); } }
   for (let i = w.houses.length; i--;) if ((w.houses[i].age += dt) > (w.houses[i].parts >= C.NEED ? C.STAND : 60)) w.houses.splice(i, 1);
@@ -308,6 +315,17 @@ class Singles {
 /* Tribes. Fighting a beast helps everyone but hurts the one who fights, so people judged one by one never learned it.
    Here ten founders share one family mind (each a little different), every tribe gets the same lands,
    and the tribe whose people lived the most years in total has more children tribes. */
+/* What a hand from above can put into a running land. */
+function drop(w, kind, x, y) {
+  const d = Math.hypot(x, y); if (kind === 'storm') { w.storm = C.BLOW; w.events.push({ k: 'storm' }); return true; }
+  if (kind === 'beast') { if (d > C.WALL - 1) return false; w.beasts.push({ id: w.came++, x, y, h: 0, v: 0, hp: C.BHEAL, t: 0, feast: 0, kills: 0, home: Math.atan2(y, x), prey: null }); w.events.push({ k: 'beast', n: 1 }); return true; }
+  if (d > C.LAND - 1 || (kind !== 'animal' && riverDist(w, x, y) < C.RIVER_W + .5)) return false;
+  if (kind === 'food') w.crops.push({ crop: true, meat: true, gift: true, x, y, ripe: true, age: 0, grow: 1, rate: 0, fruit: C.MEAT, full: C.MEAT });
+  if (kind === 'animal') addAnimal(w, x, y);
+  if (kind === 'rock') w.rocks.push({ x, y, stone: C.STONE, size: 1 });
+  if (kind === 'tree') w.trees.push({ x, y, wood: C.WOOD, up: 1, fruit: C.FRUIT, grow: 0, size: 1 });
+  return true;
+}
 function founders(g, r) { if (!r.n) r = rng(r() * 4294967296); const o = []; for (let i = 0; i < 10; i++) o.push(child(r, g, g, i % 2, .2)); return o; }
 function play(g, seed) {
   const r = rng(seed), w = makeWorld(r() * 4294967296); for (const f of founders(g, r)) addPerson(w, f); run(w);
@@ -338,6 +356,6 @@ function run(w, T = C.ROUND) { while (w.t < T && w.people.some(p => p.alive)) st
 function pack(g) { let s = ''; const q = v => String.fromCharCode(clamp(Math.round(v * 21), -127, 127) + 128); for (const v of g.w) s += q(v); return { s: g.sex, l: ['skin', 'hair', 'cloth', 'tall'].map(k => +g.look[k].toFixed(2)), w: btoa(s) }; }
 function unpack(o) { const b = atob(o.w), w = new Float32Array(b.length); for (let i = 0; i < b.length; i++) w[i] = (b.charCodeAt(i) - 128) / 21; return { sex: o.s, w, look: { skin: o.l[0], hair: o.l[1], cloth: o.l[2], tall: o.l[3] } }; }
 
-const api = { C, NW, NIN, NH, NOUT, rng, makeWorld, riverDist, addPerson, step, run, mover, newGene, child, upgrade, adult, founders, play, Evolution, Singles, LOOKS, pack, unpack };
+const api = { C, NW, NIN, NH, NOUT, rng, makeWorld, riverDist, addPerson, step, run, mover, newGene, child, upgrade, adult, drop, founders, play, Evolution, Singles, LOOKS, pack, unpack };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Life = api;
 })(typeof self !== 'undefined' ? self : this);
