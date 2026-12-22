@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), T = THREE, C = Life.C, CROPS = Life.C.MAXC + 30, KEY = 'livingWorld.v5';
+const $ = i => document.getElementById(i), T = THREE, C = Life.C, CROPS = Life.C.MAXC + 30, KEY = 'livingWorld.v6';
 const NAMES = [['حيدر', 'كرار', 'مصطفى', 'يوسف', 'سجاد', 'عباس', 'منتظر', 'ياسر', 'كاظم', 'أمير', 'زيد', 'باسم', 'طه', 'ليث', 'فهد', 'سيف', 'آدم', 'غيث', 'رعد', 'نبيل', 'وسام', 'أنس', 'جواد', 'بلال', 'ضياء'],
   ['زينب', 'مريم', 'رقية', 'شهد', 'دعاء', 'فاطمة', 'بنين', 'غدير', 'تبارك', 'حوراء', 'ليلى', 'آية', 'هدى', 'سلمى', 'ورد', 'جنى', 'رند', 'ميس', 'لمى', 'دانية', 'أسيل', 'رغد', 'سما', 'ندى', 'ريم']];
 const fmt = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0'), pct = v => Math.round(v * 100) + '%';
@@ -23,13 +23,15 @@ const dummy = new T.Object3D(), put = (m, i, x, y, z, sx, sy = sx, sz = sx, ry =
   for (let i = 0; i < n * 2; i++) { const back = i >= n, a = (i + r() * .5) / n * 6.283, h = back ? 6 + r() * 6 : 3 + r() * 3.5, R = C.WALL + (back ? 3.4 : 1.2) + r(); put(ice, i, Math.cos(a) * R, h / 2 - .2, Math.sin(a) * R, 2 + r() * .8, h, 1.7 + r() * .8, r() * 6); }
   ice.castShadow = ice.receiveShadow = true; scene.add(ice);
 }
-let land = null, fruits = null, water = null, stalks = null, heads = null;
+const lift = (x, z) => W ? Life.height(W, x, z) : 0; // how high the ground is
+let W, floor = null, land = null, fruits = null, water = null, stalks = null, heads = null;
 function paint(w) { // the ground seen from above, one picture
   const S = 1024, c = document.createElement('canvas'), g = c.getContext('2d'), k = S / (2 * C.WALL + 8), r = Life.rng(w.seed ^ 77), P = v => S / 2 + v * k; c.width = c.height = S;
   g.fillStyle = '#eef6fa'; g.fillRect(0, 0, S, S);
   const blob = (R, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i <= 140; i++) { const a = i / 140 * 6.2832, q = R + Math.sin(a * 9 + 1) * .5 + Math.sin(a * 17) * .35; g.lineTo(P(Math.cos(a) * q), P(Math.sin(a) * q)); } g.fill(); };
   blob(C.LAND + 1.6, '#dbe6cf'); blob(C.LAND + .4, '#a9c47d'); blob(C.LAND - 1.6, '#86b35a');
   for (let i = 0; i < 900; i++) { const d = Math.sqrt(r()) * (C.LAND - 2), a = r() * 6.283; g.globalAlpha = .16; g.fillStyle = r() < .5 ? '#5f9440' : '#b2cf74'; g.beginPath(); g.ellipse(P(d * Math.cos(a)), P(d * Math.sin(a)), 4 + r() * 22, 3 + r() * 12, r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 5200; i++) { const x = (r() - .5) * 2 * C.LAND, y = (r() - .5) * 2 * C.LAND, h = Life.height(w, x, y); if (h < 1.2) continue; const e = Life.height(w, x + 1, y) - h, f = Life.height(w, x, y + 1) - h, st = Math.hypot(e, f); g.globalAlpha = Math.min(.5, (h - 1) * .07 + st * .5); g.fillStyle = h > 4.6 ? '#e8e6d6' : st > .42 ? '#94876a' : '#a3a466'; g.beginPath(); g.ellipse(P(x), P(y), 6 + r() * 12, 4 + r() * 8, r() * 3, 0, 7); g.fill(); }
   g.globalAlpha = 1;
   const line = (wd, col) => { g.strokeStyle = col; g.lineWidth = wd * k; g.lineCap = g.lineJoin = 'round'; g.beginPath(); for (const p of w.river) g.lineTo(P(p.x), P(p.y)); g.stroke(); };
   g.save(); g.beginPath(); g.arc(S / 2, S / 2, C.LAND * k, 0, 7); g.clip(); line(C.RIVER_W * 2 + 2.2, '#c9c385'); line(C.RIVER_W * 2 + 1, '#dccf9a'); g.restore();
@@ -43,17 +45,18 @@ function grove(w) { // trees get cut and grow back, rocks get smaller: this draw
   if (wood) { scene.remove(wood); wood.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   wood = new T.Group(); woodKey = treeKey(w); const n = w.trees.length, trunk = new T.InstancedMesh(new T.CylinderGeometry(.2, .34, 2.4, 7), TRUNK, n), stump = new T.InstancedMesh(new T.CylinderGeometry(.33, .33, .06, 9), CUT, n), leaf = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), LEAF, n * 4);
   fruits = new T.InstancedMesh(new T.SphereGeometry(.27, 10, 8), APPLE, n * C.FRUIT); for (const m of [fruits, leaf, trunk, stump]) m.frustumCulled = false;
-  w.trees.forEach((t, i) => { const r = Life.rng(Math.abs(t.x * 977 + t.y * 131) * 100 | 0), whole = t.up >= 1, s = t.size * (whole ? 1 : Math.max(.12, t.up)), low = !whole && t.up < .25; if (t.a === undefined) t.a = r() * 6;
-    if (low) { put(trunk, i, t.x, .22, t.y, 1.15, .18, 1.15); put(stump, i, t.x, .46, t.y, 1.15); } else { put(trunk, i, t.x, 1.2 * s, t.y, s, s, s); put(stump, i, 0, 0, 0, 0); }
-    [[0, 3.5, 0, 1.45], [.95, 2.8, .3, 1.1], [-.75, 2.9, .65, 1.1], [-.1, 2.75, -.95, 1.1]].forEach((q, j) => { const k = low ? 0 : q[3] * s; put(leaf, i * 4 + j, t.x + q[0] * s, q[1] * s, t.y + q[2] * s, k, k * .85, k, r() * 6); leaf.setColorAt(i * 4 + j, tint.setHSL(.27 + r() * .05, .5, .2 + r() * .08)); }); });
+  w.trees.forEach((t, i) => { const r = Life.rng(Math.abs(t.x * 977 + t.y * 131) * 100 | 0), b = lift(t.x, t.y), whole = t.up >= 1, s = t.size * (whole ? 1 : Math.max(.12, t.up)), low = !whole && t.up < .25; if (t.a === undefined) t.a = r() * 6;
+    if (low) { put(trunk, i, t.x, b + .22, t.y, 1.15, .18, 1.15); put(stump, i, t.x, b + .46, t.y, 1.15); } else { put(trunk, i, t.x, b + 1.2 * s, t.y, s, s, s); put(stump, i, 0, 0, 0, 0); }
+    [[0, 3.5, 0, 1.45], [.95, 2.8, .3, 1.1], [-.75, 2.9, .65, 1.1], [-.1, 2.75, -.95, 1.1]].forEach((q, j) => { const k = low ? 0 : q[3] * s; put(leaf, i * 4 + j, t.x + q[0] * s, b + q[1] * s, t.y + q[2] * s, k, k * .85, k, r() * 6); leaf.setColorAt(i * 4 + j, tint.setHSL(.27 + r() * .05, .5, .2 + r() * .08)); }); });
   trunk.castShadow = leaf.castShadow = true; wood.add(trunk, stump, leaf, fruits);
-  for (const q of w.rocks) for (let i = 0; i < 4; i++) { const z = q.size * (.45 + .75 * q.stone / C.STONE), k = z * (i ? .5 : 1), o = new T.Mesh(new T.DodecahedronGeometry(k, 0), STONES[i % 3]); o.position.set(q.x + (i ? Math.cos(i * 2.1) * z : 0), k * .45, q.y + (i ? Math.sin(i * 2.1) * z : 0)); o.rotation.set(i, i * 2, 0); o.castShadow = o.receiveShadow = true; wood.add(o); }
+  for (const q of w.rocks) for (let i = 0; i < 4; i++) { const z = q.size * (.45 + .75 * q.stone / C.STONE), k = z * (i ? .5 : 1), o = new T.Mesh(new T.DodecahedronGeometry(k, 0), STONES[i % 3]); o.position.set(q.x + (i ? Math.cos(i * 2.1) * z : 0), lift(q.x, q.y) + k * .45, q.y + (i ? Math.sin(i * 2.1) * z : 0)); o.rotation.set(i, i * 2, 0); o.castShadow = o.receiveShadow = true; wood.add(o); }
   scene.add(wood); drawFruit(w);
 }
 function drawLand(w) {
   if (land) { scene.remove(land); land.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
   land = new T.Group(); const r = Life.rng(w.seed ^ 9), S = 2 * C.WALL + 8;
-  const floor = new T.Mesh(new T.PlaneGeometry(S, S), new T.MeshLambertMaterial({ map: paint(w) })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; land.add(floor);
+  const fg = new T.PlaneGeometry(S, S, 104, 104); fg.rotateX(-Math.PI / 2); { const a = fg.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, Life.height(w, a.getX(i), a.getZ(i))); fg.computeVertexNormals(); }
+  floor = new T.Mesh(fg, new T.MeshLambertMaterial({ map: paint(w) })); floor.castShadow = true; floor.receiveShadow = true; land.add(floor);
   const v = [], ix = [], R = w.river, z = R.length - 1, past = (a, b) => ({ x: a.x + (a.x - b.x) * 6, y: a.y + (a.y - b.y) * 6 });
   [past(R[0], R[1]), ...R, past(R[z], R[z - 1])].forEach((p, i, a) => { const q = a[Math.min(i + 1, a.length - 1)], o = a[Math.max(i - 1, 0)], dx = q.x - o.x, dy = q.y - o.y, l = Math.hypot(dx, dy), nx = -dy / l * C.RIVER_W, ny = dx / l * C.RIVER_W; v.push(p.x + nx, .05, p.y + ny, p.x - nx, .05, p.y - ny); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
   const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(v, 3)); g.setIndex(ix); g.computeVertexNormals();
@@ -66,11 +69,11 @@ function drawLand(w) {
   for (let i = 0; i < CROPS; i++) { put(stalks, i, 0, 0, 0, 0); stalks.setColorAt(i, col.set('#fff')); } stalks.frustumCulled = heads.frustumCulled = false; stalks.castShadow = true; land.add(stalks, heads);
   scene.add(land);
 }
-function drawFruit(w) { w.trees.forEach((t, i) => { for (let f = 0; f < C.FRUIT; f++) { const a = t.a + f * 1.57; put(fruits, i * C.FRUIT + f, t.x + Math.cos(a) * 1.55 * t.size, 2.25 * t.size, t.y + Math.sin(a) * 1.55 * t.size, f < t.fruit ? 1 : 0); } }); fruits.instanceMatrix.needsUpdate = true; }
+function drawFruit(w) { w.trees.forEach((t, i) => { for (let f = 0; f < C.FRUIT; f++) { const a = t.a + f * 1.57; put(fruits, i * C.FRUIT + f, t.x + Math.cos(a) * 1.55 * t.size, lift(t.x, t.y) + 2.25 * t.size, t.y + Math.sin(a) * 1.55 * t.size, f < t.fruit ? 1 : 0); } }); fruits.instanceMatrix.needsUpdate = true; }
 const MEAT = new T.Color('#8c2f22').convertSRGBToLinear(), GREEN = new T.Color('#4f9a2e').convertSRGBToLinear(), GOLD = new T.Color('#e2b43a').convertSRGBToLinear();
 function drawCrops(w) {
-  for (let i = 0; i < CROPS; i++) { const c = w.crops[i], g = c ? c.meat ? .12 : c.ripe ? 1 : c.grow : 0, h = c ? .25 + g * 1.05 : 0; put(stalks, i, c ? c.x : 0, h * .7, c ? c.y : 0, c ? .8 + g * .6 : 0, h * 1.4, c ? .8 + g * .6 : 0); if (c) stalks.setColorAt(i, c.meat ? MEAT : c.ripe ? GOLD : GREEN);
-    for (let f = 0; f < C.CROP; f++) { const a = f * 2.1 + i, on = c && c.ripe && f < c.fruit; put(heads, i * C.CROP + f, on ? c.x + Math.cos(a) * .4 : 0, 1 + f * .24, on ? c.y + Math.sin(a) * .4 : 0, on ? 1.3 : 0); } }
+  for (let i = 0; i < CROPS; i++) { const c = w.crops[i], g = c ? c.meat ? .12 : c.ripe ? 1 : c.grow : 0, h = c ? .25 + g * 1.05 : 0, b = c ? lift(c.x, c.y) : 0; put(stalks, i, c ? c.x : 0, b + h * .7, c ? c.y : 0, c ? .8 + g * .6 : 0, h * 1.4, c ? .8 + g * .6 : 0); if (c) stalks.setColorAt(i, c.meat ? MEAT : c.ripe ? GOLD : GREEN);
+    for (let f = 0; f < C.CROP; f++) { const a = f * 2.1 + i, on = c && c.ripe && f < c.fruit; put(heads, i * C.CROP + f, on ? c.x + Math.cos(a) * .4 : 0, b + (c && c.meat ? .3 : 1) + f * .24, on ? c.y + Math.sin(a) * .4 : 0, on ? 1.3 : 0); } }
   stalks.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = stalks.instanceColor.needsUpdate = true;
 }
 function drawWater(w, time) { const n = w.river.length - 2; for (let i = 0; i < 60; i++) { const s = (i * 7.31 + time * 1.3) % n, k = s | 0, u = s - k, a = w.river[k], b = w.river[k + 1], h = Math.atan2(b.y - a.y, b.x - a.x), o = ((i * 37 % 11) / 11 - .5) * 2.1; dummy.position.set(a.x + (b.x - a.x) * u - Math.sin(h) * o, .08, a.y + (b.y - a.y) * u + Math.cos(h) * o); dummy.rotation.set(-Math.PI / 2, 0, -h, 'XYZ'); dummy.scale.setScalar(Math.sin(s / n * Math.PI) > .05 ? 1 : 0); dummy.updateMatrix(); water.setMatrixAt(i, dummy.matrix); } water.instanceMatrix.needsUpdate = true; dummy.rotation.order = 'XYZ'; }
@@ -111,6 +114,7 @@ function makeBody(p) {
   g.tools.spear = merge([[new T.CylinderGeometry(.03, .03, 1.9, 5), wood, 0, -.5, 0], [new T.ConeGeometry(.08, .3, 5), iron, 0, .55, 0]]);
   g.tools.hoe = merge([[new T.CylinderGeometry(.03, .03, 1.2, 5), wood, 0, -.6, 0], [new T.BoxGeometry(.34, .06, .16), iron, .14, -1.2, 0]]); g.arms[1].add(g.tools.spear); g.arms[0].add(g.tools.hoe);
   g.tools.load = merge([[new T.CylinderGeometry(.07, .07, .8, 6).rotateX(1.57), wood, -.3, 1.28, 0], [new T.CylinderGeometry(.07, .07, .8, 6).rotateX(1.57), wood, -.3, 1.14, .05]]); g.add(g.tools.load);
+  g.tools.skin = merge([[new T.SphereGeometry(.17, 8, 6).scale(.8, 1.2, .8), '#2f7fc0', .12, 1.02, .3], [new T.CylinderGeometry(.05, .07, .12, 6), '#7a4a26', .12, 1.26, .3]]); g.add(g.tools.skin);
   return g;
 }
 const dropBody = b => { scene.remove(b); b.traverse(o => { if (o.geometry) o.geometry.dispose(); }); };
@@ -133,12 +137,34 @@ function makeHouse() { // rises piece by piece
 function makeAnimal() { const g = new T.Group(), wool = '#f3ead8', skin = '#6b4a35', P = [[new T.SphereGeometry(.5, 9, 7), wool, 0, .85, 0], [new T.SphereGeometry(.42, 9, 7), wool, -.38, .85, 0], [new T.SphereGeometry(.25, 8, 6), skin, .62, 1.12, 0], [new T.ConeGeometry(.06, .36, 5), '#d9c7a0', .6, 1.45, -.12], [new T.ConeGeometry(.06, .36, 5), '#d9c7a0', .6, 1.45, .12]]; g.add(merge(P)); g.legs = []; for (const [x, z] of [[.25, -.22], [.25, .22], [-.55, -.22], [-.55, .22]]) { const h = new T.Group(); h.position.set(x, .55, z); h.add(merge([[new T.CylinderGeometry(.07, .06, .55, 5), skin, 0, -.27, 0]])); g.add(h); g.legs.push(h); }
   g.band = merge([[new T.TorusGeometry(.27, .06, 6, 12).rotateY(1.57), '#e0482a', .42, 1.02, 0]]); g.add(g.band); g.scale.setScalar(1.35); return g; }
 const flakes = (() => { const n = 1400, a = new Float32Array(n * 3); for (let i = 0; i < n * 3; i += 3) { a[i] = (Math.random() - .5) * 100; a[i + 1] = Math.random() * 40; a[i + 2] = (Math.random() - .5) * 100; } const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(16, 16, 14, 0, 7); x.fill(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3)); const o = new T.Points(g, new T.PointsMaterial({ color: '#ffffff', map: new T.CanvasTexture(c), depthWrite: false, size: .42, transparent: true, opacity: 0 })); o.frustumCulled = false; scene.add(o); return o; })();
+const WOODS = ['#9a6b40', '#80552f'], GREY = '#98a1a7', sites = new Map();
+const ringOf = (n, R, y, s) => Array.from({ length: n }, (_, i) => [new T.DodecahedronGeometry(s, 0), i % 2 ? GREY : '#868f96', Math.cos(i / n * 6.283) * R, y, Math.sin(i / n * 6.283) * R]);
+const box3 = (a, b, c, col, x, y, z) => [new T.BoxGeometry(a, b, c), col, x, y, z], pole = (R, h, col, x, y, z) => [new T.CylinderGeometry(R, R, h, 7), col, x, y, z];
+const MAKE = {
+  well: [() => ringOf(9, 1, .22, .33), () => ringOf(9, 1, .6, .33), () => [[new T.CylinderGeometry(.85, .85, .1, 16), '#2f93d6', 0, .5, 0]], () => [pole(.09, 2.2, WOODS[0], 0, 1.4, -1), pole(.09, 2.2, WOODS[0], 0, 1.4, 1)], () => [[new T.ConeGeometry(1.6, .8, 4).rotateY(.785), '#c9a24e', 0, 2.8, 0]]],
+  store: [() => [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(q => pole(.13, 1, WOODS[1], q[0], .5, q[1])), () => [box3(2.6, .16, 2.6, WOODS[0], 0, 1.05, 0)], () => [box3(2.4, 1.1, .12, WOODS[1], 0, 1.6, -1.15), box3(2.4, 1.1, .12, WOODS[1], 0, 1.6, 1.15), box3(.12, 1.1, 2.4, WOODS[1], -1.15, 1.6, 0)], () => [[new T.ConeGeometry(2.2, 1.1, 4).rotateY(.785), '#c9a24e', 0, 2.9, 0]]],
+  wall: [() => ringOf(5, .55, .35, .5), () => [[-.75, .95], [0, 1.25], [.75, .95]].map(q => box3(.75, q[1], .75, GREY, 0, .2 + q[1] / 2, q[0]))],
+  bridge: [() => [box3(5.4, .2, .22, WOODS[1], 0, .3, -.95), box3(5.4, .2, .22, WOODS[1], 0, .3, .95)], () => Array.from({ length: 6 }, (_, i) => box3(.62, .12, 2.2, WOODS[i % 2], -2.4 + i * .75, .45, 0)), () => Array.from({ length: 2 }, (_, i) => box3(.62, .12, 2.2, WOODS[i % 2], 2.1 + i * .5, .45, 0)), () => [-2.4, 0, 2.4].flatMap(x => [pole(.08, .9, WOODS[1], x, .9, -1), pole(.08, .9, WOODS[1], x, .9, 1)]).concat([box3(5.2, .1, .1, WOODS[0], 0, 1.3, -1), box3(5.2, .1, .1, WOODS[0], 0, 1.3, 1)])] };
+const pile = (col, n, s) => { const m = new T.InstancedMesh(new T.SphereGeometry(s, 7, 6), mat(col), n); m.frustumCulled = false; m.castShadow = true; return m; };
+const fill = (m, n, y0, R) => { for (let i = 0; i < m.count; i++) { const k = i % 7, l = i / 7 | 0, on = i < n; put(m, i, k ? Math.cos(k * 1.047 + l) * R : 0, y0 + l * .25, k ? Math.sin(k * 1.047 + l) * R : 0, on ? 1 : 0); } m.instanceMatrix.needsUpdate = true; };
+function makePlace(q) { const g = new T.Group(); g.parts = MAKE[q.kind].map(f => { const m = merge(f()); m.receiveShadow = true; g.add(m); return m; }); if (q.kind === 'store') { g.food = pile('#f0481c', C.STOREFULL, .2); g.add(g.food); } return g; }
+let shrine = null;
+function makeTemple() { // a round stone floor, six pillars, and an open roof ring
+  const g = new T.Group(), w = '#efe9da', gold = '#e0b040', P = [[new T.CylinderGeometry(3, 3.3, .3, 20), w, 0, .15, 0], [new T.CylinderGeometry(2.5, 2.7, .3, 20), '#e2dac6', 0, .42, 0], [new T.CylinderGeometry(.75, .95, .6, 10), w, 0, .85, 0]];
+  for (let i = 0; i < 6; i++) { const a = i * 1.047; P.push([new T.CylinderGeometry(.18, .23, 3, 9), w, Math.cos(a) * 2.2, 2, Math.sin(a) * 2.2], [new T.SphereGeometry(.2, 8, 6), gold, Math.cos(a) * 2.2, 3.95, Math.sin(a) * 2.2]); }
+  P.push([new T.TorusGeometry(2.2, .22, 8, 28).rotateX(1.5708), gold, 0, 3.6, 0]); const m = merge(P); m.receiveShadow = true; g.add(m); g.food = pile('#f0481c', 28, .22); g.wood = pile('#8a5f38', 14, .2); g.stone = pile('#98a1a7', 14, .22); g.wood.position.set(1.35, 0, .8); g.stone.position.set(-1.1, 0, 1.1);
+  g.tool = merge([[new T.CylinderGeometry(.04, .04, 2.2, 5), '#8a5f38', 0, 1.6, -1.4], [new T.ConeGeometry(.12, .4, 5), '#aab4bd', 0, 2.8, -1.4]]); g.add(g.food, g.wood, g.stone, g.tool); return g; }
 let gale = 0;
 function drawPlaces(u, time, dt) {
   for (const [h, g] of homes) if (!W.houses.includes(h)) { dropBody(g); homes.delete(h); }
-  for (const h of W.houses) { let g = homes.get(h); if (!g) { g = makeHouse(); g.position.set(h.x, 0, h.y); g.rotation.y = -h.h; scene.add(g); homes.set(h, g); } const n = Math.min(6, Math.ceil(h.parts)); g.parts.forEach((m, i) => m.visible = i < n); }
+  for (const h of W.houses) { let g = homes.get(h); if (!g) { g = makeHouse(); g.position.set(h.x, lift(h.x, h.y), h.y); g.rotation.y = -h.h; scene.add(g); homes.set(h, g); } const n = Math.min(6, Math.ceil(h.parts)); g.parts.forEach((m, i) => m.visible = i < n); }
+  for (const [q, g] of sites) if (!W.builds.includes(q)) { dropBody(g); sites.delete(q); }
+  for (const q of W.builds) { let g = sites.get(q); if (!g) { g = makePlace(q); g.position.set(q.x, q.kind === 'bridge' ? 0 : lift(q.x, q.y), q.y); g.rotation.y = -q.h; scene.add(g); sites.set(q, g); }
+    const n = Math.ceil(q.parts / C.PLACES[q.kind].need * g.parts.length); g.parts.forEach((m, i) => m.visible = i < n); if (g.food && g.n !== q.food) fill(g.food, g.n = q.food, 1.3, .7); }
+  if (W.temple) { const t = W.temple; if (shrine && shrine.of !== t) { dropBody(shrine); shrine = null; } if (!shrine) { shrine = makeTemple(); shrine.of = t; shrine.position.set(t.x, lift(t.x, t.y), t.y); scene.add(shrine); }
+    const k = [t.food, t.wood, t.stone, t.tool].join(); if (shrine.k !== k) { shrine.k = k; fill(shrine.food, t.food, 1.3, .45); fill(shrine.wood, t.wood, .7, .4); fill(shrine.stone, t.stone, .7, .4); shrine.tool.visible = t.tool > 0; } }
   for (const [a, g] of herd) if (!W.animals.includes(a)) { dropBody(g); herd.delete(a); }
-  for (const a of W.animals) { let g = herd.get(a); if (!g) { g = makeAnimal(); scene.add(g); herd.set(a, g); a.px = a.x; a.py = a.y; } g.position.set(a.px + (a.x - a.px) * u, 0, a.py + (a.y - a.py) * u); g.rotation.y = -a.h; g.band.visible = a.tame; const s = Math.sin(time * 10) * Math.min(1, a.v) * .6; g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s); }
+  for (const a of W.animals) { let g = herd.get(a); if (!g) { g = makeAnimal(); scene.add(g); herd.set(a, g); a.px = a.x; a.py = a.y; } g.position.set(a.px + (a.x - a.px) * u, lift(a.x, a.y), a.py + (a.y - a.py) * u); g.rotation.y = -a.h; g.band.visible = a.tame; const s = Math.sin(time * 10) * Math.min(1, a.v) * .6; g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s); }
   gale += ((W.storm > 0 ? 1 : 0) - gale) * Math.min(1, dt * 1.5); flakes.material.opacity = gale * .95; flakes.visible = gale > .02; sun.intensity = .72 - gale * .34;
   if (flakes.visible) { const a = flakes.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * 16, x = a.getX(i) + dt * 13; if (y < 0) y += 40; if (x > 50) x -= 100; a.setY(i, y); a.setX(i, x); } a.needsUpdate = true; }
 }
@@ -146,26 +172,26 @@ let pack = new Map(); for (const m of [homes, herd]) { for (const g of m.values(
 function drawBeasts(u, time) {
   for (const [b, o] of pack) if (!W.beasts.includes(b)) { o.dead = (o.dead || 0) + 1; if (b.hp <= 0 && o.dead < 240) { o.g.rotation.z = Math.min(1.5, o.dead * .05); o.tag.style.display = 'none'; } else { dropBody(o.g); o.tag.remove(); pack.delete(b); } }
   for (const b of W.beasts) { let o = pack.get(b); if (!o) { o = { g: makeBeast(), tag: document.createElement('div') }; o.tag.className = 'tag foe'; o.tag.innerHTML = '<b>وحش</b><i><u></u></i>'; $('tags').append(o.tag); scene.add(o.g); pack.set(b, o); b.px = b.x; b.py = b.y; }
-    o.g.position.set(b.px + (b.x - b.px) * u, b.bite ? Math.abs(Math.sin(time * 9)) * .25 : 0, b.py + (b.y - b.py) * u); o.g.rotation.y = -b.h; const s = Math.sin(time * 9) * Math.min(1, b.v) * .6; o.g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s);
+    o.g.position.set(b.px + (b.x - b.px) * u, lift(b.x, b.y) + (b.bite || b.claw ? Math.abs(Math.sin(time * 9)) * .25 : 0), b.py + (b.y - b.py) * u); o.g.rotation.y = -b.h; const s = Math.sin(time * 9) * Math.min(1, b.v) * .6; o.g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s);
     v3.copy(o.g.position); v3.y += 4.6; v3.project(cam); o.tag.style.display = v3.z < 1 ? '' : 'none'; o.tag.style.transform = `translate(${(v3.x + 1) / 2 * lastW}px,${(1 - v3.y) / 2 * lastH}px) translateY(-100%)`; o.tag.querySelector('u').style.transform = `scaleX(${Math.max(0, b.hp)})`; }
 }
 const ring = new T.Mesh(new T.RingGeometry(.8, 1, 32), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .9, depthWrite: false })); ring.rotation.x = -Math.PI / 2; scene.add(ring);
 function pose(p, u, time) {
   const b = p.body, grow = Math.min(1, p.years / C.ADULT); b.scale.setScalar((1.5 + p.gene.look.tall * .25) * (.38 + .62 * grow)); if (b.belly) b.belly.visible = p.preg > 0;
-  const x = p.px + (p.x - p.px) * u, z = p.py + (p.y - p.py) * u; b.position.set(x, 0, z);
+  const x = p.px + (p.x - p.px) * u, z = p.py + (p.y - p.py) * u; const gy = lift(x, z); b.position.set(x, gy, z);
   let dh = p.h - p.ph; if (dh > Math.PI) dh -= 6.2832; if (dh < -Math.PI) dh += 6.2832; b.rotation.set(0, -(p.ph + dh * u), 0);
-  if (!p.alive) { p.fall = Math.min(1, (p.fall || 0) + .04); b.rotation.order = 'YXZ'; b.rotation.z = p.fall * 1.5; b.position.y = .25 * p.fall; return; }
-  if (p.rd < C.RIVER_W) b.position.y = -.35;
-  p.phase += p.v * .06; const sw = Math.sin(p.phase * 2.2) * Math.min(1, p.v / 1.5) * .75, up = p.act === 'gather' || p.act === 'build' || p.act === 'make' ? 1.5 + Math.sin(time * 9) * .5 : p.act === 'hit' ? 1.6 + Math.sin(time * 16) * .9 : p.act === 'pick' ? 2.7 : p.wave > 0 ? 2.4 : p.act === 'eat' ? 2.1 : 0, bow = p.act === 'drink' ? .75 : p.act === 'sow' ? .95 : 0;
+  if (!p.alive) { p.fall = Math.min(1, (p.fall || 0) + .04); b.rotation.order = 'YXZ'; b.rotation.z = p.fall * 1.5; b.position.y = gy + .25 * p.fall; return; }
+  if (p.dryfoot) b.position.y = .5; else if (p.rd < C.RIVER_W) b.position.y = -.35;
+  p.phase += p.v * .06; const sw = Math.sin(p.phase * 2.2) * Math.min(1, p.v / 1.5) * .75, up = p.act === 'gather' || p.act === 'raise' || p.act === 'build' || p.act === 'make' ? 1.5 + Math.sin(time * 9) * .5 : p.act === 'hit' ? 1.6 + Math.sin(time * 16) * .9 : p.act === 'pick' ? 2.7 : p.wave > 0 ? 2.4 : p.act === 'eat' || p.act === 'sip' ? 2.1 : 0, bow = p.act === 'drink' ? .75 : p.act === 'put' || p.act === 'take' ? .6 : p.act === 'sow' ? .95 : 0;
   b.legs[0].rotation.z = sw; b.legs[1].rotation.z = -sw; b.tilt = (b.tilt || 0) + (bow - (b.tilt || 0)) * .15; b.rotation.order = 'YXZ'; b.rotation.z = -b.tilt;
   b.arms.forEach((a, i) => { const go = up || (bow ? 1.3 : (i ? sw : -sw) * .8); a.rotation.z += (go - a.rotation.z) * .25; });
   b.tools.spear.visible = p.spear > 0; b.tools.hoe.visible = p.hoe > 0; b.tools.load.visible = p.wood + p.stone > 0;
   const flap = p.act === 'hit' ? .9 : Math.min(1, p.v / 2.5) * .45; for (const h of b.wings) { const up = .35 + Math.sin(time * (p.act === 'hit' ? 13 : 7) + p.phase) * flap; h.rotation.set(-h.side * up, h.side * (p.v > .3 || p.act === 'hit' ? .15 : .75), 0); }
-  b.bag.forEach((o, i) => o.visible = i < p.carry);
+  b.bag.forEach((o, i) => o.visible = i < p.carry); b.tools.skin.visible = p.skin > .08;
 }
 
 /* ---------- the running village ---------- */
-let W, follow = false, speed = 1, paused = false, acc = 0, mode = 'ready', genNow, endT = 0, live = null;
+let follow = false, speed = 1, paused = false, acc = 0, mode = 'ready', genNow, endT = 0, live = null;
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }, set(v) { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch (e) {} } };
 const KEPT = Object.keys(PEOPLE.keep).map(Number), LAST = KEPT[KEPT.length - 1];
 const hist = () => mode === 'live' && live ? live.hist : PEOPLE.hist;
@@ -179,7 +205,7 @@ function enter(p) {
 function leave(p) { if (p.body) { dropBody(p.body); p.tag.remove(); p.body = null; } }
 function begin(gen, genes) {
   genNow = gen; if (W) W.people.forEach(leave); for (const o of pack.values()) { dropBody(o.g); o.tag.remove(); } pack = new Map();
-  W = Life.makeWorld(Math.random() * 4294967296); acc = 0; endT = 0; $('log').textContent = ''; drawLand(W); drawFruit(W);
+  W = Life.makeWorld(Math.random() * 4294967296); W.byHand = true; acc = 0; endT = 0; $('log').textContent = ''; drawLand(W); drawFruit(W);
   $('tags').textContent = ''; used = [0, 0]; (genes.length > 1 ? genes.map(Life.unpack) : Life.founders(Life.upgrade(Life.unpack(genes[0]), Life.rng(1)), Math.random)).forEach(g => { g.look = {}; for (const k of Life.LOOKS) g.look[k] = Math.random(); return enter(Life.addPerson(W, g)); }); who = W.people[0];
   say('نزلوا 10 على أرض ما شايفيها قبل.'); gens(); panel(); chart();
 }
@@ -199,6 +225,9 @@ function tick() {
     if (e.k === 'made' && !a['m' + e.what]) { a['m' + e.what] = 1; say(a.name + (a.sex ? ' صنعت ' : ' صنع ') + TOOL[e.what]); }
     if (e.k === 'heir') say(b.name + (b.sex ? ' ورثت ' : ' ورث ') + TOOL[e.what] + ' من ' + a.name);
     if (e.k === 'house') say('كمل بيت جديد، آخر قطعة حطّ' + (a.sex ? 'تها ' : 'ها ') + a.name);
+    if (e.k === 'raised' && (e.what !== 'wall' || W.did.wall % 5 === 1)) say(a.name + (a.sex ? ' كمّلت ' : ' كمّل ') + { well: 'بير', store: 'مخزن أكل', wall: 'قطعة حائط', bridge: 'جسر على النهر' }[e.what]);
+    if (e.k === 'offer' && a.offered === 1) say(a.name + (a.sex ? ' خلّت أكل بالمعبد' : ' خلّى أكل بالمعبد'));
+    if (e.k === 'bless' && a.blessed === 1) say(a.name + (a.sex ? ' أخذت ' : ' أخذ ') + { food: 'أكل', wood: 'خشب', stone: 'حجر', tool: 'رمح' }[e.what] + ' من المعبد');
     if (e.k === 'storm') say('عاصفة ثلج! اللي بالبيت ما يبرد');
     if (e.k === 'hunt') say(a.name + (a.sex ? ' صادت حيوان' : ' صاد حيوان'));
     if (e.k === 'tame') say(a.name + (a.sex ? ' طعّمت حيوان وصارت تربيه' : ' طعّم حيوان وصار يربيه'));
@@ -217,39 +246,40 @@ function gens() {
   $('gens').innerHTML = mode === 'live' ? `<button aria-pressed="true">ناسك، الدرس ${genNow}</button><button data-g="${LAST}">ارجع للي متعلمين</button>` : KEPT.map(g => `<button data-g="${g}" aria-pressed="${g === genNow}">${g}</button>`).join('');
 }
 $('gens').onclick = e => { const g = +e.target.dataset.g; if (g) { stopLive(); mode = 'ready'; begin(g, PEOPLE.keep[g]); } };
-const DO = { walk: ['يمشي', 'تمشي'], stand: ['واگف', 'واگفة'], drink: ['يشرب', 'تشرب'], pick: ['يگطف ثمر', 'تگطف ثمر'], eat: ['ياكل', 'تاكل'], sow: ['يزرع', 'تزرع'], hit: ['يضرب', 'تضرب'], gather: ['يجمع خشب وحجر', 'تجمع خشب وحجر'], make: ['يصنع', 'تصنع'], build: ['يبني بيت', 'تبني بيت'], tame: ['يأنّس حيوان', 'تأنّس حيوان'] };
+const DO = { walk: ['يمشي', 'تمشي'], stand: ['واگف', 'واگفة'], drink: ['يشرب', 'تشرب'], pick: ['يگطف ثمر', 'تگطف ثمر'], eat: ['ياكل', 'تاكل'], sow: ['يزرع', 'تزرع'], hit: ['يضرب', 'تضرب'], gather: ['يجمع خشب وحجر', 'تجمع خشب وحجر'], make: ['يصنع', 'تصنع'], build: ['يبني بيت', 'تبني بيت'], tame: ['يأنّس حيوان', 'تأنّس حيوان'], raise: ['يبني', 'تبني'], sip: ['يشرب من القربة', 'تشرب من القربة'], put: ['يخلّي أكل', 'تخلّي أكل'], take: ['ياخذ', 'تاخذ'] };
 const list = a => a.map(p => p.name + (p.alive ? '' : ' (الله يرحمه)'.replace('ه)', p.sex ? 'ها)' : 'ه)'))).join('، ');
 function panel() {
   const p = who, f = p.sex, on = W.people.filter(q => q.alive), n = on.length, kids = on.filter(q => q.years < C.ADULT).length;
-  $('alive').textContent = n; $('kids').textContent = kids; $('homes').textContent = W.houses.filter(h => h.parts >= C.NEED).length; $('herd').textContent = W.animals.filter(a => a.tame).length; $('felled').textContent = W.felled; $('hunted').textContent = W.did.hunted; $('slain').textContent = W.slain; $('eaten').textContent = W.eatenBy; $('crops').textContent = W.crops.length; $('share').textContent = pct(W.farmed / Math.max(1, W.farmed + (W.wild || 0))); $('line').textContent = on.reduce((m, q) => Math.max(m, q.line), 1);
+  $('alive').textContent = n; $('kids').textContent = kids; $('homes').textContent = W.houses.filter(h => h.parts >= C.NEED).length; $('herd').textContent = W.animals.filter(a => a.tame).length; const nb = k => W.builds.filter(q => q.kind === k && q.parts >= C.PLACES[k].need).length; for (const k of ['well', 'store', 'wall', 'bridge']) $('n_' + k).textContent = nb(k); $('stored').textContent = W.builds.reduce((m, q) => m + q.food, 0); $('blessed').textContent = W.did.blessed; $('offered').textContent = W.did.offered; $('felled').textContent = W.felled; $('hunted').textContent = W.did.hunted; $('slain').textContent = W.slain; $('eaten').textContent = W.eatenBy; $('crops').textContent = W.crops.length; $('share').textContent = pct(W.farmed / Math.max(1, W.farmed + (W.wild || 0))); $('line').textContent = on.reduce((m, q) => Math.max(m, q.line), 1);
   $('now').textContent = n + ' عايشين، السنة ' + (W.t / C.YEAR | 0);
-  $('who').textContent = p.name + '، ' + (p.years | 0) + ' سنة'; const st = p.alive ? (p.years < C.ADULT ? (f ? 'بنية' : 'ولد') + '، ' : p.preg > 0 ? 'حامل، ' : '') + DO[p.act || 'stand'][f] + ' هسه' : (f ? 'ماتت من ' : 'مات من ') + CAUSE[p.cause];
+  $('who').textContent = p.name + '، ' + (p.years | 0) + ' سنة'; const st = p.alive ? (p.years < C.ADULT ? (f ? 'بنية' : 'ولد') + '، ' : p.preg > 0 ? 'حامل، ' : '') + DO[p.act || 'stand'][f] + (p.act === 'raise' ? { well: ' بير', store: ' مخزن', wall: ' حائط', bridge: ' جسر' }[p.raising] : '') + ' هسه' : (f ? 'ماتت من ' : 'مات من ') + CAUSE[p.cause];
   $('doing').textContent = st + '.'; const bits = [];
   if (p.mom) bits.push((f ? 'أمها ' : 'أمه ') + p.mom.name + (f ? ' وأبوها ' : ' وأبوه ') + p.dad.name); else bits.push('من العشرة الأوائل');
   if (p.spouse) bits.push((f ? 'زوجها ' : 'زوجته ') + p.spouse.name); else if (p.widowOf) bits.push((f ? 'أرملة ' : 'أرمل ') + p.widowOf.name);
-  if (p.kids.length) bits.push((f ? 'أطفالها: ' : 'أطفاله: ') + list(p.kids)); if (p.gave) bits.push((f ? 'طعّمت' : 'طعّم') + ' أطفال ' + p.gave + ' مرة'); if (p.hits > .2) bits.push((f ? 'واجهت' : 'واجه') + ' الوحوش ' + Math.ceil(p.hits) + ' ثانية'); const own = [p.spear > 0 && 'رمح', p.hoe > 0 && 'مسحاة'].filter(Boolean).join(' و'); if (own) bits.push((f ? 'عدها ' : 'عده ') + own); if (p.built) bits.push((f ? 'حطّت ' : 'حطّ ') + p.built + ' قطع بالبيوت'); if (p.hunted) bits.push((f ? 'صادت ' : 'صاد ') + p.hunted); if (p.tamed) bits.push((f ? 'ربّت ' : 'ربّى ') + p.tamed); if (p.inside && p.alive) bits.push('بالبيت هسه'); if (p.sown) bits.push((f ? 'زرعت ' : 'زرع ') + p.sown + ' مرة' + (p.seeds ? '، وعد' + (f ? 'ها ' : 'ه ') + p.seeds + ' بذور' : '')); if (p.carry) bits.push((f ? 'شايلة ' : 'شايل ') + p.carry + ' ثمر');
+  if (p.kids.length) bits.push((f ? 'أطفالها: ' : 'أطفاله: ') + list(p.kids)); if (p.gave) bits.push((f ? 'طعّمت' : 'طعّم') + ' أطفال ' + p.gave + ' مرة'); if (p.hits > .2) bits.push((f ? 'واجهت' : 'واجه') + ' الوحوش ' + Math.ceil(p.hits) + ' ثانية'); const own = [p.spear > 0 && 'رمح', p.hoe > 0 && 'مسحاة'].filter(Boolean).join(' و'); if (own) bits.push((f ? 'عدها ' : 'عده ') + own); if (p.built) bits.push((f ? 'حطّت ' : 'حطّ ') + p.built + ' قطع بالأبنية'); if (p.skin > .08) bits.push((f ? 'شايلة' : 'شايل') + ' مي بالقربة ' + pct(p.skin / C.SKIN)); if (p.blessed) bits.push((f ? 'أخذت' : 'أخذ') + ' من المعبد ' + p.blessed + ' مرة'); if (p.offered) bits.push((f ? 'خلّت' : 'خلّى') + ' بالمعبد ' + p.offered + ' مرة'); if (p.hunted) bits.push((f ? 'صادت ' : 'صاد ') + p.hunted); if (p.tamed) bits.push((f ? 'ربّت ' : 'ربّى ') + p.tamed); if (p.inside && p.alive) bits.push('بالبيت هسه'); if (p.sown) bits.push((f ? 'زرعت ' : 'زرع ') + p.sown + ' مرة' + (p.seeds ? '، وعد' + (f ? 'ها ' : 'ه ') + p.seeds + ' بذور' : '')); if (p.carry) bits.push((f ? 'شايلة ' : 'شايل ') + p.carry + ' ثمر');
   $('family').innerHTML = bits.map(() => '<li></li>').join(''); bits.forEach((t, i) => $('family').children[i].textContent = t);
   $('needs').innerHTML = [['الماي', p.water, 'water'], ['الأكل', p.food, 'fruit'], ['الصحة', p.health, 'good']].map(q => `<div class="need"><span>${q[0]}</span><i><u style="width:${pct(q[1])};background:var(--${q[2]})"></u></i><span>${pct(q[1])}</span></div>`).join('');
   // the eye row reads right to left on this page, so index 0 (their left) is drawn last-first
-  $('eyes').innerHTML = [['ماي', 'water', 0], ['ثمر', 'fruit', 7], ['ثلج', 'soft', 14], [p.years < C.ADULT ? (f ? 'أهلها' : 'أهله') : f ? 'رجال' : 'نساء', 'love', 33], ['أطفال', 'kid', 40], ['وحوش', 'foe', 56], ['صخر', 'soft', 66], ['بيوت', 'fruit', 73], ['حيوانات', 'good', 80]].map(q => `<span>${q[0]}</span>` + [6, 5, 4, 3, 2, 1, 0].map(i => `<i><u style="background:var(--${q[1]});opacity:${p.alive ? p.inp[q[2] + i].toFixed(2) : 0}"></u></i>`).join('')).join('');
+  $('eyes').innerHTML = [['ماي', 'water', 0], ['ثمر', 'fruit', 7], ['ثلج', 'soft', 14], [p.years < C.ADULT ? (f ? 'أهلها' : 'أهله') : f ? 'رجال' : 'نساء', 'love', 33], ['أطفال', 'kid', 40], ['وحوش', 'foe', 56], ['صخر', 'soft', 66], ['بيوت', 'fruit', 73], ['حيوانات', 'good', 80], ['بير', 'water', 105], ['مخزن', 'fruit', 112], ['المعبد', 'love', 119], ['جسر', 'soft', 126]].map(q => `<span>${q[0]}</span>` + [6, 5, 4, 3, 2, 1, 0].map(i => `<i><u style="background:var(--${q[1]});opacity:${p.alive ? p.inp[q[2] + i].toFixed(2) : 0}"></u></i>`).join('')).join('');
   $('follow').textContent = f ? 'تابعها بالكامرة' : 'تابعه بالكامرة';
 }
 $('follow').onclick = () => { follow = !follow; $('follow').setAttribute('aria-pressed', follow); if (follow) closeTo(); };
-function closeTo() { const p = who, d = cam.position.clone().sub(ctl.target).setLength(26); d.y = Math.max(d.y, 14); ctl.target.set(p.x, 1, p.y); cam.position.copy(ctl.target).add(d); }
+function closeTo() { const p = who, d = cam.position.clone().sub(ctl.target).setLength(26); d.y = Math.max(d.y, 14); ctl.target.set(p.x, 1 + lift(p.x, p.y), p.y); cam.position.copy(ctl.target).add(d); }
 function wide() { follow = false; $('follow').setAttribute('aria-pressed', false); const a = cam.aspect; ctl.target.set(0, 0, a < 1 ? 0 : 2); const d = a < 1 ? 138 : Math.max(82, 112 / Math.min(a, 1.4)); cam.position.set(0, d * .66, d * .75); }
 $('home').onclick = wide; $('fresh').onclick = again;
 $('speed').onclick = () => { speed = { 1: 3, 3: 10, 10: 1 }[speed]; $('speed').textContent = `السرعة ${speed}×`; };
 $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'كمّل' : 'وگّف'; $('pause').setAttribute('aria-pressed', paused); };
 let hand = '';
-const HAND = { food: 'أكل', tree: 'شجرة', rock: 'حجر', animal: 'حيوان', beast: 'وحش', storm: 'عاصفة' };
+const HAND = { food: 'أكل', tree: 'شجرة', rock: 'حجر', tool: 'رمح', animal: 'حيوان', beast: 'وحش', storm: 'عاصفة' };
 $('hand').innerHTML = Object.keys(HAND).map(k => `<button data-k="${k}" aria-pressed="false">${HAND[k]}</button>`).join('');
 let hintT; const hint = (t, gone) => { clearTimeout(hintT); $('hint').textContent = t; $('hint').hidden = !t; if (gone) hintT = setTimeout(() => hint(''), 4000); };
-function hold(k) { hand = k; for (const b of $('hand').children) b.setAttribute('aria-pressed', b.dataset.k === k); hint(k ? 'دوس على الأرض وين تريد ال' + HAND[k] : ''); }
-$('hands').onclick = () => { const on = $('hand').hidden; $('hand').hidden = !on; $('hands').setAttribute('aria-pressed', on); if (!on) hold(''); else hint('اختار شي وبعدها دوس على الأرض'); };
+function hold(k) { hand = k; for (const b of $('hand').children) b.setAttribute('aria-pressed', b.dataset.k === k); hint(!k ? '' : k === 'tool' ? 'الرمح ينحط بالمعبد. دوس عليه' : 'دوس على الأرض وين تريد ال' + HAND[k]); }
+$('hands').onclick = () => { const on = $('hand').hidden; $('hand').hidden = !on; $('hands').setAttribute('aria-pressed', on); if (!on) hold(''); else hint('اختار شي وبعدها دوس على الأرض، لو على المعبد حتى تخليه بيه'); };
 $('hand').onclick = e => { const k = e.target.dataset.k; if (!k) return; if (k === 'storm') { Life.drop(W, 'storm', 0, 0); hold(''); hint('عاصفة من إيدك', true); } else hold(hand === k ? '' : k); };
-const ray = new T.Raycaster(), ground = new T.Plane(new T.Vector3(0, 1, 0), 0), spot = new T.Vector3();
-function place(cx, cy) { ray.setFromCamera({ x: cx / lastW * 2 - 1, y: 1 - cy / lastH * 2 }, cam); if (!ray.ray.intersectPlane(ground, spot)) return;
-  if (Life.drop(W, hand, spot.x, spot.z)) { say('من إيدك: نزل ' + HAND[hand]); if (hand === 'tree' || hand === 'rock') grove(W); } else hint(hand === 'beast' ? 'هذا ورا الحائط. دوس جوه الأرض' : 'هنا ما يصير. دوس على الأرض الخضرة، بعيد عن المي'); }
+const ray = new T.Raycaster();
+function place(cx, cy) { ray.setFromCamera({ x: cx / lastW * 2 - 1, y: 1 - cy / lastH * 2 }, cam); const hit = ray.intersectObjects(shrine ? [floor, ...shrine.children.filter(o => !o.isInstancedMesh)] : [floor])[0]; if (!hit) return; const at = hit.object === floor ? hit.point : { x: W.temple.x, z: W.temple.y }, got = Life.drop(W, hand, at.x, at.z);
+  if (got === 'temple') say('من إيدك: صار بالمعبد ' + { food: 'أكل', tree: 'خشب', rock: 'حجر', tool: 'رمح' }[hand]);
+  else if (got) { say('من إيدك: نزل ' + HAND[hand]); if (hand === 'tree' || hand === 'rock') grove(W); } else hint(hand === 'tool' ? 'الرمح ينحط بالمعبد بس. دوس على المعبد' : hand === 'beast' ? 'هذا ورا الحائط. دوس جوه الأرض' : 'هنا ما يصير. دوس على الأرض الخضرة، بعيد عن المي'); }
 { let dx, dy; gl.domElement.addEventListener('pointerdown', e => { dx = e.clientX; dy = e.clientY; });
   gl.domElement.addEventListener('pointerup', e => { if (Math.hypot(e.clientX - dx, e.clientY - dy) > 9) return; const b = gl.domElement.getBoundingClientRect(); if (hand) return place(e.clientX - b.left, e.clientY - b.top); let m = 46, k = null; W.people.forEach(p => { const s = p.body && p.scr; if (s) { const d = Math.hypot(s.x - e.clientX + b.left, s.y - e.clientY + b.top); if (d < m) { m = d; k = p; } } }); if (k) { who = k; panel(); } }); }
 
@@ -296,7 +326,7 @@ function frame(ms) {
     if (!W.people.some(p => p.alive) || (mode === 'live' && W.t > C.ROUND * 2)) { endT += dt; if (endT > 5) again(); } }
   const u = Math.min(1, acc / C.DT), time = ms / 1000; for (const p of W.people) if (p.body && (!paused || !p.scr)) pose(p, u, time); drawWater(W, time); drawBeasts(u, time); drawPlaces(u, time, paused ? 0 : dt); if (ms - tc > 120) { tc = ms; if (treeKey(W) !== woodKey) grove(W); drawCrops(W); }
   if (!who.body) who = W.people.find(p => p.alive && p.body) || W.people.find(p => p.body) || who;
-  const s = who; if (s.body) ring.visible = s.alive; ring.position.set(s.body.position.x, .12, s.body.position.z);
+  const s = who; if (s.body) ring.visible = s.alive; ring.position.set(s.body.position.x, s.body.position.y + .14, s.body.position.z);
   if (follow && s.body) { const dx = s.body.position.x - ctl.target.x, dz = s.body.position.z - ctl.target.z, k = Math.min(1, dt * 4); ctl.target.x += dx * k; ctl.target.z += dz * k; cam.position.x += dx * k; cam.position.z += dz * k; }
   ctl.update(); gl.render(scene, cam); $('tags').classList.toggle('near', cam.position.distanceTo(ctl.target) < 45); $('tags').classList.toggle('many', W.people.length > 16);
   for (const p of W.people) { if (!p.body) continue; v3.copy(p.body.position); v3.y += .6 + 3.3 * p.body.scale.y / 1.6; v3.project(cam); const x = (v3.x + 1) / 2 * lastW, y = (1 - v3.y) / 2 * lastH, e = p.tag; p.scr = { x, y: y + 14 }; e.style.display = p.alive && v3.z < 1 ? '' : 'none'; e.style.transform = `translate(${x}px,${y}px) translateY(-100%)`; e.classList.toggle('on', p === who); p.tu[0].style.transform = `scaleX(${p.water})`; p.tu[1].style.transform = `scaleX(${p.food})`; }
