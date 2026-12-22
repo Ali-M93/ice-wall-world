@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), T = THREE, C = Life.C, CROPS = Life.C.MAXC + 30, KEY = 'livingWorld.v8';
+const $ = i => document.getElementById(i), T = THREE, C = Life.C, CROPS = Life.C.MAXC + 30, KEY = 'livingWorld.v10';
 const NAMES = [['حيدر', 'كرار', 'مصطفى', 'يوسف', 'سجاد', 'عباس', 'منتظر', 'ياسر', 'كاظم', 'أمير', 'زيد', 'باسم', 'طه', 'ليث', 'فهد', 'سيف', 'آدم', 'غيث', 'رعد', 'نبيل', 'وسام', 'أنس', 'جواد', 'بلال', 'ضياء'],
   ['زينب', 'مريم', 'رقية', 'شهد', 'دعاء', 'فاطمة', 'بنين', 'غدير', 'تبارك', 'حوراء', 'ليلى', 'آية', 'هدى', 'سلمى', 'ورد', 'جنى', 'رند', 'ميس', 'لمى', 'دانية', 'أسيل', 'رغد', 'سما', 'ندى', 'ريم']];
 const fmt = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0'), pct = v => Math.round(v * 100) + '%';
@@ -8,34 +8,35 @@ const CAUSE = { thirst: 'العطش', hunger: 'الجوع', cold: 'البرد', 
 /* ---------- scene ---------- */
 const box = $('scene'), gl = new T.WebGLRenderer({ antialias: true }); gl.setPixelRatio(Math.min(devicePixelRatio, 2));
 gl.outputEncoding = T.sRGBEncoding; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; box.prepend(gl.domElement);
-const scene = new T.Scene(); scene.background = new T.Color('#bfe0ee'); scene.fog = new T.Fog('#cfe8f2', 120, 240);
-const cam = new T.PerspectiveCamera(42, 1, .5, 400), ctl = new T.OrbitControls(cam, gl.domElement);
-ctl.enableDamping = true; ctl.maxPolarAngle = 1.42; ctl.minDistance = 7; ctl.maxDistance = 165;
+const scene = new T.Scene(); scene.background = new T.Color('#bfe0ee'); scene.fog = new T.Fog('#cfe8f2', 190, 380);
+const cam = new T.PerspectiveCamera(42, 1, .5, 620), ctl = new T.OrbitControls(cam, gl.domElement);
+ctl.enableDamping = true; ctl.maxPolarAngle = 1.42; ctl.minDistance = 7; ctl.maxDistance = 250;
 scene.add(new T.HemisphereLight('#e8f6ff', '#6f8a55', .55));
-const sun = new T.DirectionalLight('#fff0d2', .72); sun.position.set(42, 66, 24); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -C.WALL - 3, right: C.WALL + 3, top: C.WALL + 3, bottom: -C.WALL - 3, near: 5, far: 170 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; scene.add(sun);
+const sun = new T.DirectionalLight('#fff0d2', .72); sun.position.set(62, 98, 36); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -C.WALL - 3, right: C.WALL + 3, top: C.WALL + 3, bottom: -C.WALL - 3, near: 5, far: 250 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; scene.add(sun);
 const mat = (c, o) => new T.MeshLambertMaterial(Object.assign({ color: new T.Color(c).convertSRGBToLinear() }, o));
 const dummy = new T.Object3D(), put = (m, i, x, y, z, sx, sy = sx, sz = sx, ry = 0, rx = 0) => { dummy.position.set(x, y, z); dummy.rotation.set(rx, ry, 0); dummy.scale.set(sx, sy, sz); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); };
 
 { // snow plain and ice wall: the same for every land
-  const plain = new T.Mesh(new T.CircleGeometry(300, 48), mat('#eef6fa')); plain.rotation.x = -Math.PI / 2; plain.position.y = -.12; scene.add(plain);
-  const n = 106, r = Life.rng(5), ice = new T.InstancedMesh(new T.CylinderGeometry(.62, 1, 1, 5), new T.MeshPhongMaterial({ color: new T.Color('#a9d8ec').convertSRGBToLinear(), flatShading: true, shininess: 70, specular: '#456' }), n * 2);
+  const plain = new T.Mesh(new T.CircleGeometry(460, 48), mat('#eef6fa')); plain.rotation.x = -Math.PI / 2; plain.position.y = -.12; scene.add(plain);
+  const n = Math.round(C.WALL * 2.21), r = Life.rng(5), ice = new T.InstancedMesh(new T.CylinderGeometry(.62, 1, 1, 5), new T.MeshPhongMaterial({ color: new T.Color('#a9d8ec').convertSRGBToLinear(), flatShading: true, shininess: 70, specular: '#456' }), n * 2);
   for (let i = 0; i < n * 2; i++) { const back = i >= n, a = (i + r() * .5) / n * 6.283, h = back ? 6 + r() * 6 : 3 + r() * 3.5, R = C.WALL + (back ? 3.4 : 1.2) + r(); put(ice, i, Math.cos(a) * R, h / 2 - .2, Math.sin(a) * R, 2 + r() * .8, h, 1.7 + r() * .8, r() * 6); }
   ice.castShadow = ice.receiveShadow = true; scene.add(ice);
 }
-const lift = (x, z) => W ? Life.height(W, x, z) : 0; // how high the ground is
-let W, floor = null, land = null, fruits = null, water = null, stalks = null, heads = null;
+const lift = (x, z) => W ? Life.height(W, x, z) + (W.shape ? W.lay[Life.cell(W, x, z)] * PIECE : 0) : 0; // how high the ground is
+const PIECE = .8; let W, floor = null, land = null, fruits = null, water = null, stalks = null, heads = null;
 function paint(w) { // the ground seen from above, one picture
-  const S = 1024, c = document.createElement('canvas'), g = c.getContext('2d'), k = S / (2 * C.WALL + 8), r = Life.rng(w.seed ^ 77), P = v => S / 2 + v * k; c.width = c.height = S;
+  const S = 1536, c = document.createElement('canvas'), g = c.getContext('2d'), k = S / (2 * C.WALL + 8), r = Life.rng(w.seed ^ 77), P = v => S / 2 + v * k; c.width = c.height = S;
   g.fillStyle = '#eef6fa'; g.fillRect(0, 0, S, S);
   const blob = (R, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i <= 140; i++) { const a = i / 140 * 6.2832, q = R + Math.sin(a * 9 + 1) * .5 + Math.sin(a * 17) * .35; g.lineTo(P(Math.cos(a) * q), P(Math.sin(a) * q)); } g.fill(); };
   blob(C.LAND + 1.6, '#dbe6cf'); blob(C.LAND + .4, '#a9c47d'); blob(C.LAND - 1.6, '#86b35a');
-  for (let i = 0; i < 900; i++) { const d = Math.sqrt(r()) * (C.LAND - 2), a = r() * 6.283; g.globalAlpha = .16; g.fillStyle = r() < .5 ? '#5f9440' : '#b2cf74'; g.beginPath(); g.ellipse(P(d * Math.cos(a)), P(d * Math.sin(a)), 4 + r() * 22, 3 + r() * 12, r() * 3, 0, 7); g.fill(); }
-  for (let i = 0; i < 5200; i++) { const x = (r() - .5) * 2 * C.LAND, y = (r() - .5) * 2 * C.LAND, h = Life.height(w, x, y); if (h < 1.2) continue; const e = Life.height(w, x + 1, y) - h, f = Life.height(w, x, y + 1) - h, st = Math.hypot(e, f); g.globalAlpha = Math.min(.5, (h - 1) * .07 + st * .5); g.fillStyle = h > 4.6 ? '#e8e6d6' : st > .42 ? '#94876a' : '#a3a466'; g.beginPath(); g.ellipse(P(x), P(y), 6 + r() * 12, 4 + r() * 8, r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 1900; i++) { const d = Math.sqrt(r()) * (C.LAND - 2), a = r() * 6.283; g.globalAlpha = .16; g.fillStyle = r() < .5 ? '#5f9440' : '#b2cf74'; g.beginPath(); g.ellipse(P(d * Math.cos(a)), P(d * Math.sin(a)), 4 + r() * 22, 3 + r() * 12, r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 11000; i++) { const x = (r() - .5) * 2 * C.LAND, y = (r() - .5) * 2 * C.LAND, h = Life.height(w, x, y); if (h < 1.2) continue; const e = Life.height(w, x + 1, y) - h, f = Life.height(w, x, y + 1) - h, st = Math.hypot(e, f); g.globalAlpha = Math.min(.5, (h - 1) * .07 + st * .5); g.fillStyle = h > 4.6 ? '#e8e6d6' : st > .42 ? '#94876a' : '#a3a466'; g.beginPath(); g.ellipse(P(x), P(y), 6 + r() * 12, 4 + r() * 8, r() * 3, 0, 7); g.fill(); }
   g.globalAlpha = 1;
+  { const d = w.den; for (let i = 0; i < 1500; i++) { const a = r() * 6.283, q = Math.sqrt(r()) * d.r * 1.12, x = d.x + Math.cos(a) * q, y = d.y + Math.sin(a) * q; g.globalAlpha = q > d.r * .85 ? .16 : .3; g.fillStyle = ['#4a4038', '#5d5046', '#39332f'][i % 3]; g.beginPath(); g.ellipse(P(x), P(y), 9 + r() * 14, 6 + r() * 9, r() * 3, 0, 7); g.fill(); } g.globalAlpha = 1; }
   const line = (wd, col) => { g.strokeStyle = col; g.lineWidth = wd * k; g.lineCap = g.lineJoin = 'round'; g.beginPath(); for (const p of w.river) g.lineTo(P(p.x), P(p.y)); g.stroke(); };
   g.save(); g.beginPath(); g.arc(S / 2, S / 2, C.LAND * k, 0, 7); g.clip(); line(C.RIVER_W * 2 + 2.2, '#c9c385'); line(C.RIVER_W * 2 + 1, '#dccf9a'); g.restore();
-  for (let i = 0; i < 260; i++) { const d = Math.sqrt(r()) * (C.LAND - 1.5), a = r() * 6.283, x = d * Math.cos(a), y = d * Math.sin(a); if (Life.riverDist(w, x, y) < 3) continue; g.fillStyle = ['#fff', '#ffe27a', '#f7b4c4'][i % 3]; g.beginPath(); g.arc(P(x), P(y), 1.5 + r(), 0, 7); g.fill(); }
+  for (let i = 0; i < 560; i++) { const d = Math.sqrt(r()) * (C.LAND - 1.5), a = r() * 6.283, x = d * Math.cos(a), y = d * Math.sin(a); if (Life.riverDist(w, x, y) < 3) continue; g.fillStyle = ['#fff', '#ffe27a', '#f7b4c4'][i % 3]; g.beginPath(); g.arc(P(x), P(y), 1.5 + r(), 0, 7); g.fill(); }
   const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8; return t;
 }
 let wood = null, woodKey = '';
@@ -53,9 +54,9 @@ function grove(w) { // trees get cut and grow back, rocks get smaller: this draw
   scene.add(wood); drawFruit(w);
 }
 function drawLand(w) {
-  if (land) { scene.remove(land); land.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); }
+  if (land) { scene.remove(land); land.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); if (o.material !== white) o.material.dispose(); } }); }
   land = new T.Group(); const r = Life.rng(w.seed ^ 9), S = 2 * C.WALL + 8;
-  const fg = new T.PlaneGeometry(S, S, 104, 104); fg.rotateX(-Math.PI / 2); { const a = fg.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, Life.height(w, a.getX(i), a.getZ(i))); fg.computeVertexNormals(); }
+  const fg = new T.PlaneGeometry(S, S, S, S); fg.rotateX(-Math.PI / 2); { const a = fg.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, Life.height(w, a.getX(i), a.getZ(i))); fg.computeVertexNormals(); }
   floor = new T.Mesh(fg, new T.MeshLambertMaterial({ map: paint(w) })); floor.castShadow = true; floor.receiveShadow = true; land.add(floor);
   const v = [], ix = [], R = w.river, z = R.length - 1, past = (a, b) => ({ x: a.x + (a.x - b.x) * 6, y: a.y + (a.y - b.y) * 6 });
   [past(R[0], R[1]), ...R, past(R[z], R[z - 1])].forEach((p, i, a) => { const q = a[Math.min(i + 1, a.length - 1)], o = a[Math.max(i - 1, 0)], dx = q.x - o.x, dy = q.y - o.y, l = Math.hypot(dx, dy), nx = -dy / l * C.RIVER_W, ny = dx / l * C.RIVER_W; v.push(p.x + nx, .05, p.y + ny, p.x - nx, .05, p.y - ny); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k - 1, k + 1, k); } });
@@ -67,6 +68,8 @@ function drawLand(w) {
   stalks = new T.InstancedMesh(new T.ConeGeometry(.42, 1, 6), mat('#ffffff'), CROPS); heads = new T.InstancedMesh(new T.SphereGeometry(.19, 8, 6), mat('#f0481c'), CROPS * C.CROP);
   const col = new T.Color();
   for (let i = 0; i < CROPS; i++) { put(stalks, i, 0, 0, 0, 0); stalks.setColorAt(i, col.set('#fff')); } stalks.frustumCulled = heads.frustumCulled = false; stalks.castShadow = true; land.add(stalks, heads);
+  { const d = w.den, rr = Life.rng(w.seed ^ 31), P = []; for (let i = 0; i < 22; i++) { const a = i / 22 * 6.283 + rr() * .2, x = d.x + Math.cos(a) * d.r, z = d.y + Math.sin(a) * d.r, h = 1.6 + rr() * 3; if (Life.riverDist(w, x, z) < 3 || Math.hypot(x, z) > C.LAND + 4) continue; P.push([new T.ConeGeometry(.5 + rr() * .4, h, 5).rotateZ((rr() - .5) * .5), i % 3 ? '#4b4650' : '#8fd0ef', x, h / 2 + lift(x, z), z]); }
+    for (let i = 0; i < 9; i++) { const a = rr() * 6.283, q = rr() * d.r * .8, x = d.x + Math.cos(a) * q, z = d.y + Math.sin(a) * q; P.push([new T.CylinderGeometry(.09, .09, 1.5, 5).rotateZ(1.5708).rotateY(rr() * 3), '#efe8d6', x, .12 + lift(x, z), z]); } if (P.length) land.add(merge(P)); }
   scene.add(land);
 }
 function drawFruit(w) { w.trees.forEach((t, i) => { for (let f = 0; f < C.FRUIT; f++) { const a = t.a + f * 1.57; put(fruits, i * C.FRUIT + f, t.x + Math.cos(a) * 1.55 * t.size, lift(t.x, t.y) + 2.25 * t.size, t.y + Math.sin(a) * 1.55 * t.size, f < t.fruit ? 1 : 0); } }); fruits.instanceMatrix.needsUpdate = true; }
@@ -126,7 +129,7 @@ function makeBeast() { // the ice beast: white shaggy back, dark face, blue eyes
   g.add(merge(P)); g.legs = []; for (const [x, z] of [[.4, -.42], [.4, .42], [-.95, -.42], [-.95, .42]]) { const h = new T.Group(); h.position.set(x, .95, z); h.add(merge([[new T.CylinderGeometry(.2, .16, .95, 6), shade, 0, -.47, 0]])); g.add(h); g.legs.push(h); }
   g.scale.setScalar(1.8); return g;
 }
-const homes = new Map(), herd = new Map();
+const stable = new Map(), homes = new Map(), herd = new Map();
 function makeHouse() { // rises piece by piece
   const g = new T.Group(), log = '#9a6b40', log2 = '#80552f', stone = '#98a1a7'; g.parts = [];
   const add = P => { const m = merge(P); m.receiveShadow = true; g.add(m); g.parts.push(m); };
@@ -137,7 +140,11 @@ function makeHouse() { // rises piece by piece
 }
 function makeAnimal() { const g = new T.Group(), wool = '#f3ead8', skin = '#6b4a35', P = [[new T.SphereGeometry(.5, 9, 7), wool, 0, .85, 0], [new T.SphereGeometry(.42, 9, 7), wool, -.38, .85, 0], [new T.SphereGeometry(.25, 8, 6), skin, .62, 1.12, 0], [new T.ConeGeometry(.06, .36, 5), '#d9c7a0', .6, 1.45, -.12], [new T.ConeGeometry(.06, .36, 5), '#d9c7a0', .6, 1.45, .12]]; g.add(merge(P)); g.legs = []; for (const [x, z] of [[.25, -.22], [.25, .22], [-.55, -.22], [-.55, .22]]) { const h = new T.Group(); h.position.set(x, .55, z); h.add(merge([[new T.CylinderGeometry(.07, .06, .55, 5), skin, 0, -.27, 0]])); g.add(h); g.legs.push(h); }
   g.band = merge([[new T.TorusGeometry(.27, .06, 6, 12).rotateY(1.57), '#e0482a', .42, 1.02, 0]]); g.add(g.band); g.scale.setScalar(1.35); return g; }
-const flakes = (() => { const n = 1400, a = new Float32Array(n * 3); for (let i = 0; i < n * 3; i += 3) { a[i] = (Math.random() - .5) * 100; a[i + 1] = Math.random() * 40; a[i + 2] = (Math.random() - .5) * 100; } const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(16, 16, 14, 0, 7); x.fill(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3)); const o = new T.Points(g, new T.PointsMaterial({ color: '#ffffff', map: new T.CanvasTexture(c), depthWrite: false, size: .42, transparent: true, opacity: 0 })); o.frustumCulled = false; scene.add(o); return o; })();
+function makeHorse(k) { const g = new T.Group(), coat = ['#7a4524', '#3b2a22', '#c79a62', '#e9e2d4'][k % 4], mane = k % 4 === 3 ? '#8a8078' : '#201612';
+  g.add(merge([[new T.SphereGeometry(.5, 10, 8).scale(1.5, .95, .85), coat, 0, 1.35, 0], [new T.CylinderGeometry(.2, .32, 1, 8).rotateZ(-.6), coat, .82, 1.85, 0], [new T.SphereGeometry(.24, 8, 6).scale(1.6, .9, .8), coat, 1.25, 2.25, 0], [new T.BoxGeometry(.14, .9, .12).rotateZ(-.6), mane, .66, 2.02, 0], [new T.ConeGeometry(.12, .95, 6).rotateZ(-.5), mane, -.88, 1.15, 0], [new T.ConeGeometry(.06, .2, 4), coat, 1.12, 2.52, -.1], [new T.ConeGeometry(.06, .2, 4), coat, 1.12, 2.52, .1]]));
+  g.legs = []; for (const [x, z] of [[.5, -.24], [.5, .24], [-.5, -.24], [-.5, .24]]) { const h = new T.Group(); h.position.set(x, 1.05, z); h.add(merge([[new T.CylinderGeometry(.1, .07, 1.05, 6), coat, 0, -.52, 0]])); g.add(h); g.legs.push(h); }
+  g.band = merge([[new T.BoxGeometry(.6, .1, .8), '#e0482a', 0, 1.8, 0]]); g.add(g.band); return g; }
+const flakes = (() => { const n = 2200, a = new Float32Array(n * 3); for (let i = 0; i < n * 3; i += 3) { a[i] = (Math.random() - .5) * 140; a[i + 1] = Math.random() * 40; a[i + 2] = (Math.random() - .5) * 140; } const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.beginPath(); x.arc(16, 16, 14, 0, 7); x.fill(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(a, 3)); const o = new T.Points(g, new T.PointsMaterial({ color: '#ffffff', map: new T.CanvasTexture(c), depthWrite: false, size: .42, transparent: true, opacity: 0 })); o.frustumCulled = false; scene.add(o); return o; })();
 const WOODS = ['#9a6b40', '#80552f'], GREY = '#98a1a7', sites = new Map();
 const ringOf = (n, R, y, s) => Array.from({ length: n }, (_, i) => [new T.DodecahedronGeometry(s, 0), i % 2 ? GREY : '#868f96', Math.cos(i / n * 6.283) * R, y, Math.sin(i / n * 6.283) * R]);
 const box3 = (a, b, c, col, x, y, z) => [new T.BoxGeometry(a, b, c), col, x, y, z], pole = (R, h, col, x, y, z) => [new T.CylinderGeometry(R, R, h, 7), col, x, y, z];
@@ -156,8 +163,20 @@ function makeTemple() { // a round stone floor, six pillars, and an open roof ri
   P.push([new T.TorusGeometry(2.2, .22, 8, 28).rotateX(1.5708), gold, 0, 3.6, 0]); const m = merge(P); m.receiveShadow = true; g.add(m); g.food = pile('#f0481c', 28, .22); g.wood = pile('#8a5f38', 14, .2); g.stone = pile('#98a1a7', 14, .22); g.wood.position.set(1.35, 0, .8); g.stone.position.set(-1.1, 0, 1.1);
   g.tool = merge([[new T.CylinderGeometry(.04, .04, 2.2, 5), '#8a5f38', 0, 1.6, -1.4], [new T.ConeGeometry(.12, .4, 5), '#aab4bd', 0, 2.8, -1.4]]); g.add(g.food, g.wood, g.stone, g.tool); return g; }
 function banner(c) { const m = merge([[new T.CylinderGeometry(.06, .06, 5.6, 6), '#80552f', 1.9, 2.8, 1.9], [new T.BoxGeometry(1.3, .8, .06), ['#e0342a', '#2456d6'][c], 2.55, 5.1, 1.9]]); return m; }
+/* Free pieces: piles as cubes, pits as dark or watery squares let into the ground. */
+const HEAP = 1600, HOLE = 700; let heap = null, holes = null, laidKey = -1; const EARTH = ['', '#8a6238', '#9aa3a9', '#a06d3c'].map(c => c && new T.Color(c).convertSRGBToLinear()), tone = new T.Color();
+function drawPieces() {
+  if (!heap) { heap = new T.InstancedMesh(new T.BoxGeometry(1, PIECE, 1), mat('#ffffff'), HEAP); holes = new T.InstancedMesh(new T.BoxGeometry(1, .06, 1), mat('#ffffff'), HOLE); heap.castShadow = heap.receiveShadow = true; heap.frustumCulled = holes.frustumCulled = false; heap.setColorAt(0, tone); holes.setColorAt(0, tone); scene.add(heap, holes); }
+  const key = W.laid + W.seed; if (key === laidKey) return; laidKey = key; const N = W.gn, L = W.lay; let n = 0, m = 0;
+  if (W.shape) for (let k = 0; k < N * N; k++) { const h = L[k]; if (!h) continue; const x = k % N - C.WALL - 1, z = (k / N | 0) - C.WALL - 1, g = Life.height(W, x, z);
+    if (h > 0) for (let i = 0; i < h && n < HEAP; i++) { put(heap, n, x, g + PIECE * (i + .5) - .02, z, .97, 1, .97); heap.setColorAt(n++, tone.copy(EARTH[W.kind[k] || 1]).multiplyScalar(.85 + (k * 7 + i * 3) % 5 * .06)); }
+    else if (m < HOLE) { put(holes, m, x, g + .04, z, 1); holes.setColorAt(m++, W.wet[k] ? WET : h < -1 ? DEEP : DUG); } }
+  heap.count = n; holes.count = m; heap.instanceMatrix.needsUpdate = holes.instanceMatrix.needsUpdate = heap.instanceColor.needsUpdate = holes.instanceColor.needsUpdate = true;
+}
+const WET = new T.Color('#2f93d6').convertSRGBToLinear(), DUG = new T.Color('#6b4a2c').convertSRGBToLinear(), DEEP = new T.Color('#2e1d10').convertSRGBToLinear();
 let gale = 0;
 function drawPlaces(u, time, dt) {
+  drawPieces();
   for (const [h, g] of homes) if (!W.houses.includes(h)) { dropBody(g); homes.delete(h); }
   for (const h of W.houses) { let g = homes.get(h); if (!g) { g = makeHouse(); if (h.by) g.add(banner(h.by.clan)); g.position.set(h.x, lift(h.x, h.y), h.y); g.rotation.y = -h.h; scene.add(g); homes.set(h, g); } const n = Math.min(6, Math.ceil(h.parts)); g.parts.forEach((m, i) => m.visible = i < n); }
   for (const [q, g] of sites) if (!W.builds.includes(q)) { dropBody(g); sites.delete(q); }
@@ -165,17 +184,19 @@ function drawPlaces(u, time, dt) {
     const n = Math.ceil(q.parts / C.PLACES[q.kind].need * g.parts.length); g.parts.forEach((m, i) => m.visible = i < n); if (g.food && g.n !== q.food) fill(g.food, g.n = q.food, 1.3, .7); }
   if (W.temple) { const t = W.temple; if (shrine && shrine.of !== t) { dropBody(shrine); shrine = null; } if (!shrine) { shrine = makeTemple(); shrine.of = t; shrine.position.set(t.x, lift(t.x, t.y), t.y); scene.add(shrine); }
     const k = [t.food, t.wood, t.stone, t.tool].join(); if (shrine.k !== k) { shrine.k = k; fill(shrine.food, t.food, 1.3, .45); fill(shrine.wood, t.wood, .7, .4); fill(shrine.stone, t.stone, .7, .4); shrine.tool.visible = t.tool > 0; } }
+  for (const [h, g] of stable) if (!W.horses.includes(h)) { dropBody(g); stable.delete(h); }
+  for (const h of W.horses) { let g = stable.get(h); if (!g) { g = makeHorse(h.id); scene.add(g); stable.set(h, g); } if (h.px === undefined) { h.px = h.x; h.py = h.y; } const x = h.px + (h.x - h.px) * u, z = h.py + (h.y - h.py) * u; g.position.set(x, lift(x, z), z); g.rotation.y = -h.h; g.scale.setScalar(1.25 * (.5 + .5 * Math.min(1, h.age / 40))); g.band.visible = h.tame; const s = Math.sin(time * 11) * Math.min(1, h.v / 2) * .7; g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s); }
   for (const [a, g] of herd) if (!W.animals.includes(a)) { dropBody(g); herd.delete(a); }
   for (const a of W.animals) { let g = herd.get(a); if (!g) { g = makeAnimal(); scene.add(g); herd.set(a, g); a.px = a.x; a.py = a.y; } g.position.set(a.px + (a.x - a.px) * u, lift(a.x, a.y), a.py + (a.y - a.py) * u); g.rotation.y = -a.h; g.band.visible = a.tame; const s = Math.sin(time * 10) * Math.min(1, a.v) * .6; g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s); }
   gale += ((W.storm > 0 ? 1 : 0) - gale) * Math.min(1, dt * 1.5); flakes.material.opacity = gale * .95; flakes.visible = gale > .02; sun.intensity = .72 - gale * .34;
-  if (flakes.visible) { const a = flakes.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * 16, x = a.getX(i) + dt * 13; if (y < 0) y += 40; if (x > 50) x -= 100; a.setY(i, y); a.setX(i, x); } a.needsUpdate = true; }
+  if (flakes.visible) { const a = flakes.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * 16, x = a.getX(i) + dt * 13; if (y < 0) y += 40; if (x > 70) x -= 140; a.setY(i, y); a.setX(i, x); } a.needsUpdate = true; }
 }
 let pack = new Map(); for (const m of [homes, herd]) { for (const g of m.values()) dropBody(g); m.clear(); }
 function drawBeasts(u, time) {
   for (const [b, o] of pack) if (!W.beasts.includes(b)) { o.dead = (o.dead || 0) + 1; if (b.hp <= 0 && o.dead < 240) { o.g.rotation.z = Math.min(1.5, o.dead * .05); o.tag.style.display = 'none'; } else { dropBody(o.g); o.tag.remove(); pack.delete(b); } }
   for (const b of W.beasts) { let o = pack.get(b); if (!o) { o = { g: makeBeast(), tag: document.createElement('div') }; o.tag.className = 'tag foe'; o.tag.innerHTML = '<b>وحش</b><i><u></u></i>'; $('tags').append(o.tag); scene.add(o.g); pack.set(b, o); b.px = b.x; b.py = b.y; }
-    o.g.position.set(b.px + (b.x - b.px) * u, lift(b.x, b.y) + (b.bite || b.claw ? Math.abs(Math.sin(time * 9)) * .25 : 0), b.py + (b.y - b.py) * u); o.g.rotation.y = -b.h; const s = Math.sin(time * 9) * Math.min(1, b.v) * .6; o.g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s);
-    v3.copy(o.g.position); v3.y += 4.6; v3.project(cam); o.tag.style.display = v3.z < 1 ? '' : 'none'; o.tag.style.transform = `translate(${(v3.x + 1) / 2 * lastW}px,${(1 - v3.y) / 2 * lastH}px) translateY(-100%)`; o.tag.querySelector('u').style.transform = `scaleX(${Math.max(0, b.hp)})`; }
+    o.g.position.set(b.px + (b.x - b.px) * u, lift(b.x, b.y) + (b.bite || b.claw ? Math.abs(Math.sin(time * 9)) * .25 : 0), b.py + (b.y - b.py) * u); o.g.scale.setScalar(1.8 * (.35 + .65 * b.size)); o.g.rotation.y = -b.h; const s = Math.sin(time * 9) * Math.min(1, b.v) * .6; o.g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s);
+    v3.copy(o.g.position); v3.y += 4.6; v3.project(cam); o.tag.style.display = v3.z < 1 && (b.raid || b.prey) ? '' : 'none'; o.tag.style.transform = `translate(${(v3.x + 1) / 2 * lastW}px,${(1 - v3.y) / 2 * lastH}px) translateY(-100%)`; o.tag.querySelector('u').style.transform = `scaleX(${Math.max(0, b.hp)})`; }
 }
 const crowns = [0, 1].map(c => { const col = '#f2b51d', m = merge([[new T.CylinderGeometry(.62, .55, .3, 10, 1), col, 0, 0, 0], ...Array.from({ length: 6 }, (_, i) => [new T.ConeGeometry(.13, .4, 5), col, Math.cos(i * 1.047) * .58, .3, Math.sin(i * 1.047) * .58]), [new T.SphereGeometry(.16, 8, 6), ['#e0342a', '#2456d6'][c], .6, .05, 0]]); m.visible = false; scene.add(m); return m; });
 const ring = new T.Mesh(new T.RingGeometry(.8, 1, 32), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .9, depthWrite: false })); ring.rotation.x = -Math.PI / 2; scene.add(ring);
@@ -184,9 +205,9 @@ function pose(p, u, time) {
   const x = p.px + (p.x - p.px) * u, z = p.py + (p.y - p.py) * u; const gy = lift(x, z); b.position.set(x, gy, z);
   let dh = p.h - p.ph; if (dh > Math.PI) dh -= 6.2832; if (dh < -Math.PI) dh += 6.2832; b.rotation.set(0, -(p.ph + dh * u), 0);
   if (!p.alive) { p.fall = Math.min(1, (p.fall || 0) + .04); b.rotation.order = 'YXZ'; b.rotation.z = p.fall * 1.5; b.position.y = gy + .25 * p.fall; return; }
-  if (p.dryfoot) b.position.y = .5; else if (p.rd < C.RIVER_W) b.position.y = -.35;
-  p.phase += p.v * .06; const sw = Math.sin(p.phase * 2.2) * Math.min(1, p.v / 1.5) * .75, up = p.act === 'gather' || p.act === 'raise' || p.act === 'build' || p.act === 'make' ? 1.5 + Math.sin(time * 9) * .5 : p.act === 'hit' ? 1.6 + Math.sin(time * 16) * .9 : p.act === 'pick' ? 2.7 : p.wave > 0 ? 2.4 : p.act === 'eat' || p.act === 'sip' ? 2.1 : 0, bow = p.act === 'drink' ? .75 : p.act === 'put' || p.act === 'take' ? .6 : p.act === 'deal' ? .2 : p.act === 'sow' ? .95 : 0;
-  b.legs[0].rotation.z = sw; b.legs[1].rotation.z = -sw; b.tilt = (b.tilt || 0) + (bow - (b.tilt || 0)) * .15; b.rotation.order = 'YXZ'; b.rotation.z = -b.tilt;
+  if (p.mount) b.position.y = gy + 1.05; else if (p.dryfoot && !(W.shape && W.lay[Life.cell(W, p.x, p.y)])) b.position.y = .5; else if (p.rd < C.RIVER_W) b.position.y = -.35;
+  p.phase += p.v * .06; const sw = Math.sin(p.phase * 2.2) * Math.min(1, p.v / 1.5) * .75, up = p.act === 'gather' || p.act === 'raise' || p.act === 'dig' || p.act === 'lay' || p.act === 'lift' || p.act === 'build' || p.act === 'make' ? 1.5 + Math.sin(time * 9) * .5 : p.act === 'hit' ? 1.6 + Math.sin(time * 16) * .9 : p.act === 'pick' ? 2.7 : p.wave > 0 ? 2.4 : p.act === 'eat' || p.act === 'sip' ? 2.1 : 0, bow = p.act === 'drink' ? .75 : p.act === 'put' || p.act === 'take' ? .6 : p.act === 'deal' ? .2 : p.act === 'sow' ? .95 : 0;
+  b.legs[0].rotation.z = p.mount ? .9 : sw; b.legs[1].rotation.z = p.mount ? .9 : -sw; b.tilt = (b.tilt || 0) + (bow - (b.tilt || 0)) * .15; b.rotation.order = 'YXZ'; b.rotation.z = -b.tilt;
   b.arms.forEach((a, i) => { const go = up || (bow ? 1.3 : (i ? sw : -sw) * .8); a.rotation.z += (go - a.rotation.z) * .25; });
   b.tools.spear.visible = p.spear > 0; b.tools.hoe.visible = p.hoe > 0; b.tools.load.visible = p.wood + p.stone > 0;
   const flap = p.act === 'hit' ? .9 : Math.min(1, p.v / 2.5) * .45; for (const h of b.wings) { const up = .35 + Math.sin(time * (p.act === 'hit' ? 13 : 7) + p.phase) * flap; h.rotation.set(-h.side * up, h.side * (p.v > .3 || p.act === 'hit' ? .15 : .75), 0); }
@@ -208,15 +229,28 @@ function enter(p) {
 function leave(p) { if (p.body) { dropBody(p.body); p.tag.remove(); p.body = null; } }
 function begin(gen, genes) {
   genNow = gen; if (W) W.people.forEach(leave); for (const o of pack.values()) { dropBody(o.g); o.tag.remove(); } pack = new Map();
-  W = Life.makeWorld(Math.random() * 4294967296); W.byHand = true; acc = 0; endT = 0; $('log').textContent = ''; drawLand(W); drawFruit(W);
+  W = Life.makeWorld(Math.random() * 4294967296); W.byHand = true; acc = 0; endT = 0; $('log').textContent = $('odd').textContent = ''; oddSeen = new Set(); $('noodd').hidden = false; drawLand(W); drawFruit(W);
   $('tags').textContent = ''; used = [0, 0]; (genes.length > 1 ? genes.map(Life.unpack) : Life.founders(Life.upgrade(Life.unpack(genes[0]), Life.rng(1)), Math.random)).forEach(g => { g.look = {}; for (const k of Life.LOOKS) g.look[k] = Math.random(); return enter(Life.addPerson(W, g)); }); who = W.people[0];
-  say('نزلوا 10 على أرض ما شايفيها قبل: 5 على كل ضفة.'); gens(); panel(); chart();
+  say('نزلوا 20 على أرض ما شايفيها قبل، 10 بكل قرية.'); gens(); panel(); chart();
 }
 const CLAN = ['القرية الحمرة', 'القرية الزرگة'], FLAG = ['#e0342a', '#2456d6'], GOOD = { carry: 'أكل', wood: 'خشب', stone: 'حجر' };
 const ROSE = { free: 'وگفوا وياه برضاهم', fight: 'غلبهم بالعراك', heir: 'لأن أهله كانوا يقودون' }, SKILL = { farm: ['مزارع', 'مزارعة'], fight: ['حارس', 'حارسة'], build: ['بنّاء', 'بنّاية'], gather: ['جمّاع خشب وحجر', 'جمّاعة خشب وحجر'], herd: ['صياد', 'صيادة'] };
 const job = p => { let k = null, m = .35; for (const j in p.skill) if (p.skill[j] > m) { m = p.skill[j]; k = j; } return k; };
+/* The unusual: anything whose shape or effect nobody asked for. Each is written once for a place, with what was measured. */
+let oddSeen = new Set(), oddN = 0;
+function odd(key, text, x, z) { if (oddSeen.has(key)) return; oddSeen.add(key); oddN++; const li = document.createElement('li'), b = document.createElement('button'); b.textContent = 'سنة ' + (W.t / C.YEAR | 0) + ': ' + text; if (x !== undefined) b.onclick = () => { follow = false; ctl.target.set(x, lift(x, z), z); cam.position.set(x + 9, lift(x, z) + 17, z + 19); box.scrollIntoView({ behavior: 'smooth' }); }; li.append(b); $('odd').prepend(li); $('noodd').hidden = true; while ($('odd').children.length > 12) $('odd').lastChild.remove(); }
+function watch() {
+  for (const q of Life.shapes(W)) { const at = Math.round(q.x / 7) + ',' + Math.round(q.y / 7), say2 = (k, t) => odd(k + at, t, q.x, q.y);
+    if (q.up && q.inside >= 4 && q.top >= 2) say2('ring', 'سوّوا سور مسدود بيه ' + q.inside + ' متر مربع فارغ');
+    else if (q.up && q.top >= 3 && q.n >= 6) say2('tall', 'كوّموا كومة عالية، ' + q.n + ' متر مربع وارتفاعها ' + q.top + ' قطع');
+    else if (q.up && q.long >= 8 && q.thin < .5) say2('line', 'سوّوا خط طويل ' + q.long + ' متر من القطع');
+    if (q.up && q.inRiver >= 3 && q.long >= 4) say2('ford', 'ردموا جزء من النهر، ' + q.inRiver + ' متر مربع، ويعبرون عليه');
+    if (!q.up && q.wet >= 5) say2('canal', 'حفروا والمي دخل بالحفر، ' + q.wet + ' متر مربع' + (q.long >= 6 ? ' وطولها ' + q.long + ' متر' : ''));
+    else if (!q.up && q.n >= 8) say2('pit', 'حفروا حفرة چبيرة ناشفة، ' + q.n + ' متر مربع'); }
+}
 function tick() {
   for (const p of W.people) { p.px = p.x; p.py = p.y; p.ph = p.h; p.was = p.alive; if (p.wave > 0) p.wave -= C.DT; }
+  for (const h of W.horses) { h.px = h.x; h.py = h.y; }
   for (const b of W.animals) { b.px = b.x; b.py = b.y; }
   for (const b of W.beasts) { b.px = b.x; b.py = b.y; }
   const tot = W.trees.reduce((a, t) => a + t.fruit, 0); Life.step(W);
@@ -225,7 +259,7 @@ function tick() {
   for (const e of W.events) { const { a, b } = e;
     if (e.k === 'wed') { a.wave = b.wave = 2; say(b.name + ' و' + a.name + ' تزوجوا'); }
     if (e.k === 'born') say(b.name + ' جابت ' + (a.sex ? 'بنية' : 'ولد') + ': ' + a.name + ' ابو' + (a.sex ? 'ها ' : 'ه ') + a.dad.name + (a.line > 2 ? '، من الجيل ' + a.line : ''));
-    if (e.k === 'beast') say(e.n === 1 ? 'وحش طلع من الثلج!' : e.n + ' وحوش طلعوا من الثلج!');
+    if (e.k === 'beast') say(e.n === 1 ? 'وحش جاي يهجم!' : e.n + ' وحوش جايين يهجمون!');
     if (e.k === 'slain') say('كتلوا الوحش' + (e.by.length ? ': ' + e.by.slice(0, 5).map(q => q.name).join('، ') + (e.by.length > 5 ? ' و' + (e.by.length - 5) + ' وياهم' : '') : ''));
     const TOOL = { spear: 'رمح', hoe: 'مسحاة' };
     if (e.k === 'made' && !a['m' + e.what]) { a['m' + e.what] = 1; say(a.name + (a.sex ? ' صنعت ' : ' صنع ') + TOOL[e.what]); }
@@ -239,12 +273,14 @@ function tick() {
     if (e.k === 'deal' && a.clan !== b.clan) say('تجارة بين القريتين: ' + a.name + (a.sex ? ' نطت' : ' نطى') + ' ' + GOOD[e.x] + ' وأخذ' + (a.sex ? 'ت ' : ' ') + GOOD[e.y] + ' من ' + b.name);
     if (e.k === 'steal') say(a.name + (a.sex ? ' أخذت' : ' أخذ') + ' أكل من مخزن ' + CLAN[e.clan]);
     if (e.k === 'beat') say(a.name + (a.sex ? ' غلبت ' : ' غلب ') + b.name + ' بالعركة');
+    if (e.k === 'horse') say(a.name + (a.sex ? ' ربّت حصان بري' : ' ربّى حصان بري')); if (e.k === 'ride') say(a.name + (a.sex ? ' ركبت حصان لأول مرة' : ' ركب حصان لأول مرة')); if (e.k === 'cub') say('انولد وحش صغير بأرض الوحوش');
+    if (e.k === 'trap') odd('trap' + e.b.id, 'وحش وگع بحفرة وعلگ بيها', e.b.x, e.b.y);
     if (e.k === 'storm') say('عاصفة ثلج! اللي بالبيت ما يبرد');
     if (e.k === 'hunt') say(a.name + (a.sex ? ' صادت حيوان' : ' صاد حيوان'));
     if (e.k === 'tame') say(a.name + (a.sex ? ' طعّمت حيوان وصارت تربيه' : ' طعّم حيوان وصار يربيه'));
     if (e.k === 'sow') { const k = W.sowers = (W.sowers || 0) + 1; if (k < 4) say(a.name + (a.sex ? ' زرعت أول بذرة إلها' : ' زرع أول بذرة إله')); }
     if (e.k === 'fed' && (a.gave === 1)) say(a.name + (a.sex ? ' طعّمت ' : ' طعّم ') + b.name); }
-  W.events.length = 0;
+  W.events.length = 0; if (W.n % 60 === 0 && W.shape) watch();
   for (const p of W.people) if (p.was && !p.alive) { p.gone = 0; say(p.name + (p.sex ? ' ماتت من ' : ' مات من ') + CAUSE[p.cause] + '، ' + (p.sex ? 'عمرها ' : 'عمره ') + (p.years | 0)); }
   // the dead lie a while and then the land takes them
   for (const p of W.people) if (!p.alive && (p.gone += C.DT) > 14 && p !== who) leave(p);
@@ -257,7 +293,7 @@ function gens() {
   $('gens').innerHTML = mode === 'live' ? `<button aria-pressed="true">ناسك، الدرس ${genNow}</button><button data-g="${LAST}">ارجع للي متعلمين</button>` : KEPT.map(g => `<button data-g="${g}" aria-pressed="${g === genNow}">${g}</button>`).join('');
 }
 $('gens').onclick = e => { const g = +e.target.dataset.g; if (g) { stopLive(); mode = 'ready'; begin(g, PEOPLE.keep[g]); } };
-const DO = { walk: ['يمشي', 'تمشي'], stand: ['واگف', 'واگفة'], drink: ['يشرب', 'تشرب'], pick: ['يگطف ثمر', 'تگطف ثمر'], eat: ['ياكل', 'تاكل'], sow: ['يزرع', 'تزرع'], hit: ['يضرب', 'تضرب'], gather: ['يجمع خشب وحجر', 'تجمع خشب وحجر'], make: ['يصنع', 'تصنع'], build: ['يبني بيت', 'تبني بيت'], tame: ['يأنّس حيوان', 'تأنّس حيوان'], raise: ['يبني', 'تبني'], sip: ['يشرب من القربة', 'تشرب من القربة'], put: ['يخلّي أكل', 'تخلّي أكل'], take: ['ياخذ', 'تاخذ'], deal: ['يتبادل', 'تتبادل'] };
+const DO = { walk: ['يمشي', 'تمشي'], stand: ['واگف', 'واگفة'], drink: ['يشرب', 'تشرب'], pick: ['يگطف ثمر', 'تگطف ثمر'], eat: ['ياكل', 'تاكل'], sow: ['يزرع', 'تزرع'], hit: ['يضرب', 'تضرب'], gather: ['يجمع خشب وحجر', 'تجمع خشب وحجر'], make: ['يصنع', 'تصنع'], build: ['يبني بيت', 'تبني بيت'], tame: ['يأنّس حيوان', 'تأنّس حيوان'], raise: ['يبني', 'تبني'], sip: ['يشرب من القربة', 'تشرب من القربة'], put: ['يخلّي أكل', 'تخلّي أكل'], take: ['ياخذ', 'تاخذ'], deal: ['يتبادل', 'تتبادل'], dig: ['يحفر', 'تحفر'], lay: ['يكوّم قطعة', 'تكوّم قطعة'], lift: ['يشيل قطعة', 'تشيل قطعة'] };
 const list = a => a.map(p => p.name + (p.alive ? '' : ' (الله يرحمه)'.replace('ه)', p.sex ? 'ها)' : 'ه)'))).join('، ');
 function panel() {
   const p = who, f = p.sex, on = W.people.filter(q => q.alive), n = on.length, kids = on.filter(q => q.years < C.ADULT).length;
@@ -266,34 +302,37 @@ function panel() {
   { for (const c of [0, 1]) { const L = W.leads[c], q = L && L.sex, mine = on.filter(z => z.clan === c); $('v' + c).textContent = mine.length + ' نفر';
       $('leader' + c).textContent = L ? (q ? 'القائدة ' : 'القائد ') + L.name + '، ' + (L.years | 0) + ' سنة' : 'ماكو قائد هسه';
       $('rose' + c).textContent = L ? (q ? 'وياها ' : 'وياه ') + L.back + ' من ' + W.grown[c] + ' كبار: ' + ['free', 'fight', 'heir'].filter(k => L.roseBy[k]).map(k => L.roseBy[k] + ' ' + { free: 'برضاهم', fight: (q ? 'غلبتهم' : 'غلبهم') + ' بالعراك', heir: 'لأن أهل' + (q ? 'ها' : 'ه') + ' كانوا يقودون' }[k]).join('، ') : ''; }
-    $('abroad').textContent = W.did.abroad; $('traded').textContent = W.did.traded; $('stolen').textContent = W.did.stolen; $('clash').textContent = W.did.clash; $('mixed').textContent = W.did.mixed;
+    $('abroad').textContent = W.did.abroad; $('traded').textContent = W.did.traded; { const d = W.did, rat = (a, b) => b >= 3 ? pct(a / b) : '–'; $('beasts').textContent = W.beasts.length; $('raids').textContent = W.raids; $('horses').textContent = W.horses.length; $('tameH').textContent = W.horses.filter(h => h.tame).length; $('riders').textContent = W.horses.filter(h => h.rider).length; $('homing').textContent = rat(d.home, d.grownT); $('defend').textContent = rat(d.stoodOwn, d.stood); $('feedOwn').textContent = rat(d.gaveOwn, d.gaveAll); $('nearOwn').textContent = rat(d.hadOwn, d.hadAll); }
+    { const d = W.did; $('laid').textContent = d.laid; $('dug').textContent = d.dug; $('canal').textContent = d.canal; $('ford').textContent = d.ford; $('trapped').textContent = d.trapped; }
+    $('stolen').textContent = W.did.stolen; $('clash').textContent = W.did.clash; $('mixed').textContent = W.did.mixed;
     const c = {}; for (const z of on) { const j = job(z); if (j) c[j] = (c[j] || 0) + 1; } for (const j in SKILL) $('j_' + j).textContent = c[j] || 0; }
   $('who').textContent = p.name + '، ' + (p.years | 0) + ' سنة'; const st = p.alive ? (p.years < C.ADULT ? (f ? 'بنية' : 'ولد') + '، ' : p.preg > 0 ? 'حامل، ' : '') + DO[p.act || 'stand'][f] + (p.act === 'raise' ? { well: ' بير', store: ' مخزن', wall: ' حائط', bridge: ' جسر' }[p.raising] : '') + ' هسه' : (f ? 'ماتت من ' : 'مات من ') + CAUSE[p.cause];
   $('doing').textContent = st + '.'; const bits = ['من ' + CLAN[p.clan]];
-  if (p.mom) bits.push((f ? 'أمها ' : 'أمه ') + p.mom.name + (f ? ' وأبوها ' : ' وأبوه ') + p.dad.name); else bits.push('من العشرة الأوائل');
+  if (p.mom) bits.push((f ? 'أمها ' : 'أمه ') + p.mom.name + (f ? ' وأبوها ' : ' وأبوه ') + p.dad.name); else bits.push('من الأوائل');
   if (p.spouse) bits.push((f ? 'زوجها ' : 'زوجته ') + p.spouse.name); else if (p.widowOf) bits.push((f ? 'أرملة ' : 'أرمل ') + p.widowOf.name);
-  if (p.kids.length) bits.push((f ? 'أطفالها: ' : 'أطفاله: ') + list(p.kids)); if (p.gave) bits.push((f ? 'طعّمت' : 'طعّم') + ' أطفال ' + p.gave + ' مرة'); if (p.hits > .2) bits.push((f ? 'واجهت' : 'واجه') + ' الوحوش ' + Math.ceil(p.hits) + ' ثانية'); const own = [p.spear > 0 && 'رمح', p.hoe > 0 && 'مسحاة'].filter(Boolean).join(' و'); if (own) bits.push((f ? 'عدها ' : 'عده ') + own); if (p.built) bits.push((f ? 'حطّت ' : 'حطّ ') + p.built + ' قطع بالأبنية'); const jb = job(p); if (jb) bits.push('شغل' + (f ? 'ها: ' : 'ه: ') + SKILL[jb][f] + '، مهارت' + (f ? 'ها ' : 'ه ') + pct(p.skill[jb])); if (p === W.leads[p.clan]) bits.push((f ? 'القائدة هسه، وياها ' : 'القائد هسه، وياه ') + p.back); else if (p.boss) bits.push((f ? 'توگف ويا ' : 'يوگف ويا ') + p.boss.name); if (p.traded) bits.push((f ? 'تبادلت ' : 'تبادل ') + p.traded + ' مرة'); if (p.skin > .08) bits.push((f ? 'شايلة' : 'شايل') + ' مي بالقربة ' + pct(p.skin / C.SKIN)); if (p.blessed) bits.push((f ? 'أخذت' : 'أخذ') + ' من المعبد ' + p.blessed + ' مرة'); if (p.offered) bits.push((f ? 'خلّت' : 'خلّى') + ' بالمعبد ' + p.offered + ' مرة'); if (p.hunted) bits.push((f ? 'صادت ' : 'صاد ') + p.hunted); if (p.tamed) bits.push((f ? 'ربّت ' : 'ربّى ') + p.tamed); if (p.inside && p.alive) bits.push('بالبيت هسه'); if (p.sown) bits.push((f ? 'زرعت ' : 'زرع ') + p.sown + ' مرة' + (p.seeds ? '، وعد' + (f ? 'ها ' : 'ه ') + p.seeds + ' بذور' : '')); if (p.carry) bits.push((f ? 'شايلة ' : 'شايل ') + p.carry + ' ثمر');
+  if (p.kids.length) bits.push((f ? 'أطفالها: ' : 'أطفاله: ') + list(p.kids)); if (p.gave) bits.push((f ? 'طعّمت' : 'طعّم') + ' أطفال ' + p.gave + ' مرة'); if (p.hits > .2) bits.push((f ? 'واجهت' : 'واجه') + ' الوحوش ' + Math.ceil(p.hits) + ' ثانية'); const own = [p.spear > 0 && 'رمح', p.hoe > 0 && 'مسحاة'].filter(Boolean).join(' و'); if (own) bits.push((f ? 'عدها ' : 'عده ') + own); if (p.built) bits.push((f ? 'حطّت ' : 'حطّ ') + p.built + ' قطع بالأبنية'); const jb = job(p); if (jb) bits.push('شغل' + (f ? 'ها: ' : 'ه: ') + SKILL[jb][f] + '، مهارت' + (f ? 'ها ' : 'ه ') + pct(p.skill[jb])); if (p === W.leads[p.clan]) bits.push((f ? 'القائدة هسه، وياها ' : 'القائد هسه، وياه ') + p.back); else if (p.boss) bits.push((f ? 'توگف ويا ' : 'يوگف ويا ') + p.boss.name); { const near = p.bonds.filter(b => b.v > .25 && b.q.alive).sort((x, y) => y.v - x.v).slice(0, 3); if (near.length) bits.push((f ? 'الأقرب إلها: ' : 'الأقرب إله: ') + near.map(b => b.q.name).join('، ')); if (p.mount) bits.push((f ? 'راكبة' : 'راكب') + ' حصان هسه'); } if (p.pieces) bits.push((f ? 'حرّكت ' : 'حرّك ') + p.pieces + ' قطعة'); if (p.traded) bits.push((f ? 'تبادلت ' : 'تبادل ') + p.traded + ' مرة'); if (p.skin > .08) bits.push((f ? 'شايلة' : 'شايل') + ' مي بالقربة ' + pct(p.skin / C.SKIN)); if (p.blessed) bits.push((f ? 'أخذت' : 'أخذ') + ' من المعبد ' + p.blessed + ' مرة'); if (p.offered) bits.push((f ? 'خلّت' : 'خلّى') + ' بالمعبد ' + p.offered + ' مرة'); if (p.hunted) bits.push((f ? 'صادت ' : 'صاد ') + p.hunted); if (p.tamed) bits.push((f ? 'ربّت ' : 'ربّى ') + p.tamed); if (p.inside && p.alive) bits.push('بالبيت هسه'); if (p.sown) bits.push((f ? 'زرعت ' : 'زرع ') + p.sown + ' مرة' + (p.seeds ? '، وعد' + (f ? 'ها ' : 'ه ') + p.seeds + ' بذور' : '')); if (p.carry) bits.push((f ? 'شايلة ' : 'شايل ') + p.carry + ' ثمر');
   $('family').innerHTML = bits.map(() => '<li></li>').join(''); bits.forEach((t, i) => $('family').children[i].textContent = t);
   $('needs').innerHTML = [['الماي', p.water, 'water'], ['الأكل', p.food, 'fruit'], ['الصحة', p.health, 'good']].map(q => `<div class="need"><span>${q[0]}</span><i><u style="width:${pct(q[1])};background:var(--${q[2]})"></u></i><span>${pct(q[1])}</span></div>`).join('');
   // the eye row reads right to left on this page, so index 0 (their left) is drawn last-first
-  $('eyes').innerHTML = [['ماي', 'water', 0], ['ثمر', 'fruit', 7], ['ثلج', 'soft', 14], [p.years < C.ADULT ? (f ? 'أهلها' : 'أهله') : f ? 'رجال' : 'نساء', 'love', 33], ['أطفال', 'kid', 40], ['وحوش', 'foe', 56], ['صخر', 'soft', 66], ['بيوت', 'fruit', 73], ['حيوانات', 'good', 80], ['قائده', 'foe', 145], ['القرية الثانية', 'love', 173], ['بير', 'water', 105], ['مخزن', 'fruit', 112], ['المعبد', 'love', 119], ['جسر', 'soft', 126]].map(q => `<span>${q[0]}</span>` + [6, 5, 4, 3, 2, 1, 0].map(i => `<i><u style="background:var(--${q[1]});opacity:${p.alive ? p.inp[q[2] + i].toFixed(2) : 0}"></u></i>`).join('')).join('');
+  $('eyes').innerHTML = [['ماي', 'water', 0], ['ثمر', 'fruit', 7], ['ثلج', 'soft', 14], [p.years < C.ADULT ? (f ? 'أهلها' : 'أهله') : f ? 'رجال' : 'نساء', 'love', 33], ['أطفال', 'kid', 40], ['وحوش', 'foe', 56], ['صخر', 'soft', 66], ['بيوت', 'fruit', 73], ['حيوانات', 'good', 80], ['قائده', 'foe', 145], ['القرية الثانية', 'love', 173], ['أحصنة', 'good', 188], ['ناسه', 'kid', 197], ['بير', 'water', 105], ['مخزن', 'fruit', 112], ['المعبد', 'love', 119], ['جسر', 'soft', 126]].map(q => `<span>${q[0]}</span>` + [6, 5, 4, 3, 2, 1, 0].map(i => `<i><u style="background:var(--${q[1]});opacity:${p.alive ? p.inp[q[2] + i].toFixed(2) : 0}"></u></i>`).join('')).join('');
   $('follow').textContent = f ? 'تابعها بالكامرة' : 'تابعه بالكامرة';
 }
 $('follow').onclick = () => { follow = !follow; $('follow').setAttribute('aria-pressed', follow); if (follow) closeTo(); };
 function closeTo() { const p = who, d = cam.position.clone().sub(ctl.target).setLength(26); d.y = Math.max(d.y, 14); ctl.target.set(p.x, 1 + lift(p.x, p.y), p.y); cam.position.copy(ctl.target).add(d); }
-function wide() { follow = false; $('follow').setAttribute('aria-pressed', false); const a = cam.aspect; ctl.target.set(0, 0, a < 1 ? 0 : 2); const d = a < 1 ? 138 : Math.max(82, 112 / Math.min(a, 1.4)); cam.position.set(0, d * .66, d * .75); }
+function wide() { follow = false; $('follow').setAttribute('aria-pressed', false); const a = cam.aspect; ctl.target.set(0, 0, a < 1 ? 0 : 2); const d = (a < 1 ? 138 : Math.max(82, 112 / Math.min(a, 1.4))) * 1.44; cam.position.set(0, d * .66, d * .75); }
 $('home').onclick = wide; $('fresh').onclick = again;
 $('speed').onclick = () => { speed = { 1: 3, 3: 10, 10: 1 }[speed]; $('speed').textContent = `السرعة ${speed}×`; };
 $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'كمّل' : 'وگّف'; $('pause').setAttribute('aria-pressed', paused); };
 let hand = '';
-const HAND = { food: 'أكل', tree: 'شجرة', rock: 'حجر', well: 'بير', tool: 'رمح', animal: 'حيوان', beast: 'وحش', storm: 'عاصفة' };
+const HAND = { food: 'أكل', tree: 'شجرة', rock: 'حجر', well: 'بير', tool: 'رمح', animal: 'حيوان', horse: 'حصان', earth: 'تراب', beast: 'وحش', storm: 'عاصفة' };
 $('hand').innerHTML = Object.keys(HAND).map(k => `<button data-k="${k}" aria-pressed="false">${HAND[k]}</button>`).join('');
 let hintT; const hint = (t, gone) => { clearTimeout(hintT); $('hint').textContent = t; $('hint').hidden = !t; if (gone) hintT = setTimeout(() => hint(''), 4000); };
 function hold(k) { hand = k; for (const b of $('hand').children) b.setAttribute('aria-pressed', b.dataset.k === k); hint(!k ? '' : k === 'tool' ? 'الرمح ينحط بالمعبد. دوس عليه' : 'دوس على الأرض وين تريد ال' + HAND[k]); }
 $('hands').onclick = () => { const on = $('hand').hidden; $('hand').hidden = !on; $('hands').setAttribute('aria-pressed', on); if (!on) hold(''); else hint('اختار شي وبعدها دوس على الأرض، لو على المعبد حتى تخليه بيه'); };
 $('hand').onclick = e => { const k = e.target.dataset.k; if (!k) return; if (k === 'storm') { Life.drop(W, 'storm', 0, 0); hold(''); hint('عاصفة من إيدك', true); } else hold(hand === k ? '' : k); };
 const ray = new T.Raycaster();
-function place(cx, cy) { ray.setFromCamera({ x: cx / lastW * 2 - 1, y: 1 - cy / lastH * 2 }, cam); const hit = ray.intersectObjects(shrine ? [floor, ...shrine.children.filter(o => !o.isInstancedMesh)] : [floor])[0]; if (!hit) return; const at = hit.object === floor ? hit.point : { x: W.temple.x, z: W.temple.y }, got = Life.drop(W, hand, at.x, at.z);
+function heapUp(x, z) { const k = Life.cell(W, x, z); if (Math.hypot(x, z) > C.LAND || W.lay[k] >= C.TOP) return false; if (++W.lay[k] >= 0) W.wet[k] = 0; W.kind[k] = 1; (W.given = W.given || new Set()).add(k); W.shape = 1; W.laid++; return true; }
+function place(cx, cy) { ray.setFromCamera({ x: cx / lastW * 2 - 1, y: 1 - cy / lastH * 2 }, cam); const hit = ray.intersectObjects(shrine ? [floor, ...shrine.children.filter(o => !o.isInstancedMesh)] : [floor])[0]; if (!hit) return; const at = hit.object === floor ? hit.point : { x: W.temple.x, z: W.temple.y }, got = hand === 'earth' ? heapUp(at.x, at.z) : Life.drop(W, hand, at.x, at.z);
   if (got === 'temple') say('من إيدك: صار بالمعبد ' + { food: 'أكل', tree: 'خشب', rock: 'حجر', tool: 'رمح' }[hand]);
   else if (got) { say('من إيدك: نزل ' + HAND[hand]); if (hand === 'tree' || hand === 'rock') grove(W); } else hint(hand === 'tool' ? 'الرمح ينحط بالمعبد بس. دوس على المعبد' : hand === 'beast' ? 'هذا ورا الحائط. دوس جوه الأرض' : 'هنا ما يصير. دوس على الأرض الخضرة، بعيد عن المي'); }
 { let dx, dy; gl.domElement.addEventListener('pointerdown', e => { dx = e.clientX; dy = e.clientY; });
@@ -306,7 +345,7 @@ function chart() {
   cx = { X, n, l, r, w }; let s = '';
   for (let v = 0; v <= top; v += top > 30 ? 20 : 10) s += `<line x1="${l}" x2="${w - r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
   s += `<text x="${l}" y="${h - 6}">1</text><text x="${w - r}" y="${h - 6}" text-anchor="end">${n}</text><text x="${(l + w - r) / 2}" y="${h - 6}" text-anchor="middle">الدرس</text>`;
-  s += `<line x1="${l}" x2="${w - r}" y1="${Y(10)}" y2="${Y(10)}" stroke="var(--soft)" stroke-dasharray="4 4"/><text x="${w - r}" y="${Y(10) - 7}" text-anchor="end">بدوا 10</text>`;
+  s += `<line x1="${l}" x2="${w - r}" y1="${Y(10)}" y2="${Y(10)}" stroke="var(--soft)" stroke-dasharray="4 4"/><text x="${w - r}" y="${Y(10) - 7}" text-anchor="end">بالتعليم بدوا 10</text>`;
   if (H.length) { s += `<polyline fill="none" stroke="var(--water)" stroke-width="2" stroke-linejoin="round" points="${H.map(q => X(q.gen) + ',' + Y(q.end)).join(' ')}"/>`; const q = H[genNow - 1]; if (q) s += `<circle cx="${X(q.gen)}" cy="${Y(q.end)}" r="6" fill="var(--fruit)" stroke="var(--bg)" stroke-width="2"/>`; }
   svg.innerHTML = s + `<line id="cross" y1="${t}" y2="${h - b}" stroke="var(--ink)" visibility="hidden"/>`;
   const show = mode === 'live' ? H.filter(q => q.gen === 1 || q.gen % 10 === 0 || q.gen === H.length).slice(-14) : KEPT.map(g => H[g - 1]);

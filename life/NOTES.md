@@ -124,3 +124,12 @@
 - The crown vanished as soon as support fell one short: a reign lasted about 4 years. Now a leader stays until dead, beaten, left by most, or clearly passed, and people keep their choice for about 40 years unless beaten. 3-4 unseen lands, 180 years: reign 17 years; ended by leaving 13, death 10, passed 8, beaten 2.
 - Houses all vanished whole at 80 years; now each wears at its own pace, one piece at a time, and can be mended (lowest/highest number standing after year 100: 12 / 21).
 - Births stopped at 60 people: with the cap at 140 they grew to 139. Cap is now 100, because of the device that draws them; crops cap 90 -> 220.
+
+## Stages 9 and 10: a larger land, the beasts' own country, horses, attachment, free pieces (`stock/stage10_s11.json`, 70 lessons)
+- Land radius 38 -> 56. Beasts live, breed (births slow as their land fills, never fewer than two) and raid from a den; the temple stands as far as possible from both villages; wild horses come to whoever stands still with fruit, and can be ridden (twice as fast).
+- Attachment is only remembered (who was beside me, fed me, hurt me; where I was born) and sensed; what they do with it is learned. Measured, not claimed.
+- Free pieces: dig, lay, lift, one square metre at a time. Piles over one step stop bodies, two high keep the wind off, pieces in the river carry you, holes that touch water fill.
+- Buildings cannot stand inside each other; a builder takes the nearest free spot (without that, nobody could build beside the tree the wood came from).
+- Five people in each far village ran out of partners who are not kin (3 lands of 3 lost a village), so ten start in each.
+- 4 unseen lands, year 100: 71.5 alive, both villages alive in all, leader present 92% of the time, 4.75 horses tamed. 7 lands, year 120: in 5 of 7 lands 91-100% live nearer their own first home; grown people spend 50-86% of their time within 15 m of their birthplace; 47% of the food given goes to kin, who are about 36% of the hungry people near (7 lands).
+- Free pieces have not led to anything useful yet: a few dry pits and one heap in 7 lands. Defending people they are close to: 1-26% of the time spent defending others, so no sign of it.
