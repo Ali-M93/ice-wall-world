@@ -139,9 +139,10 @@ function wingGeo(c,L,mirror){const k=c.toFixed(3)+L.toFixed(3)+mirror;if(WG[k])r
   sh.moveTo(pts[0][0],pts[0][1]); for(const p of pts.slice(1)) sh.lineTo(p[0],p[1]);
   const g=new THREE.ExtrudeGeometry(sh,{depth:0.02,bevelEnabled:false}); g.translate(0,0,-0.01); g.rotateX(Math.PI/2);
   if(mirror) g.scale(1,1,-1); return WG[k]=g}
-for(let g=1;g<NG-(C.WALLG||0);g++){
-  const ai=Math.floor((g-1)/GPA), G=AG[ai], t=gtype[g], s0=gsize[3*g], s1=gsize[3*g+1], s2=gsize[3*g+2];
-  const name=meta[ai].geoms[(g-1)%GPA]||'', right=/R$/.test(name), mat=/^wbone/.test(name)?wingM[meta[ai].sex]:right?G.matD:G.mat;
+const G0=1+(C.WALLG||0); // أشكال الحائط تجي أول (جزء من العالم)، بعدها الأجسام
+for(let g=G0;g<NG;g++){
+  const ai=Math.floor((g-G0)/GPA), G=AG[ai], t=gtype[g], s0=gsize[3*g], s1=gsize[3*g+1], s2=gsize[3*g+2];
+  const name=meta[ai].geoms[(g-G0)%GPA]||'', right=/R$/.test(name), mat=/^wbone/.test(name)?wingM[meta[ai].sex]:right?G.matD:G.mat;
   let obj;
   if(t===2){obj=new THREE.Mesh(new THREE.SphereGeometry(s0,14,10),mat);
     if(name==='head'){const e=new THREE.Mesh(new THREE.SphereGeometry(0.018,6,4),eyeM);e.position.set(s0*0.88,s0*0.25,0.035);obj.add(e);const e2=e.clone();e2.position.z=-0.035;obj.add(e2);
@@ -284,7 +285,7 @@ function pupFrame(dt){if(PUP.phys){const n=Math.round(dt/C.DT);for(let i=0;i<Mat
   const d=sim.data,P=pA(),sc=d.subtree_com,b=P.pelvis,cx=sc[3*b],cy=sc[3*b+1];comDot.position.set(cx,0.01,-cy);comDot.visible=true;
   // مكان الرجلين اللازگ بالأرض: نقاط القدم والأصابع والمخالب القريبة من الأرض
   const GPA2=(sim.model.ngeom-1-(C.WALLG||0))/C.POP,gx=d.geom_xpos,pts=[];
-  for(let g=1+PUP.ai*GPA2;g<1+(PUP.ai+1)*GPA2;g++){const nm=meta[PUP.ai].geoms[(g-1)%GPA2]||'';if(!/^(foot|toe|claw)/.test(nm))continue;const m=9*g,s=sim.model.geom_size;
+  const H0=1+(C.WALLG||0);for(let g=H0+PUP.ai*GPA2;g<H0+(PUP.ai+1)*GPA2;g++){const nm=meta[PUP.ai].geoms[(g-H0)%GPA2]||'';if(!/^(foot|toe|claw)/.test(nm))continue;const m=9*g,s=sim.model.geom_size;
     for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1]){const x=gx[3*g]+d.geom_xmat[m]*sx*s[3*g]+d.geom_xmat[m+1]*sy*s[3*g+1]+d.geom_xmat[m+2]*sz*s[3*g+2],y=gx[3*g+1]+d.geom_xmat[m+3]*sx*s[3*g]+d.geom_xmat[m+4]*sy*s[3*g+1]+d.geom_xmat[m+5]*sz*s[3*g+2],z=gx[3*g+2]+d.geom_xmat[m+6]*sx*s[3*g]+d.geom_xmat[m+7]*sy*s[3*g+1]+d.geom_xmat[m+8]*sz*s[3*g+2];if(z<0.02)pts.push([x,y])}}
   if(supMesh){scene.remove(supMesh);supMesh.geometry.dispose();supMesh=null}
   let inside=false;

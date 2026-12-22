@@ -115,7 +115,7 @@ function newAgent(brain,id){
 // الوكفة الأولى (فكرة علي): علي يرتب جسم المجسم بإيده (زاوية كل مفصل + ميلان الجسم)، وكلهم يتولدون بهالوكفة،
 // ورجولهم على الأرض بالضبط. هذا شكل الجسم بأول لحظة بس، بعدها العقل هو اللي يحرك.
 function lowZ(ai){const GPA=(model.ngeom-1-(C.WALLG||0))/C.POP, gx=data.geom_xpos, gm=data.geom_xmat, gs=model.geom_size, gt=model.geom_type;let mn=1e9;
-  for(let g=1+ai*GPA;g<1+(ai+1)*GPA;g++){const z=gx[3*g+2],m=9*g,s=3*g;let d;
+  const G0=1+(C.WALLG||0);for(let g=G0+ai*GPA;g<G0+(ai+1)*GPA;g++){const z=gx[3*g+2],m=9*g,s=3*g;let d;
     if(gt[g]===6) d=Math.abs(gm[m+6])*gs[s]+Math.abs(gm[m+7])*gs[s+1]+Math.abs(gm[m+8])*gs[s+2];
     else if(gt[g]===3) d=Math.abs(gm[m+8])*gs[s+1]+gs[s];
     else if(gt[g]===4) d=Math.sqrt((gm[m+6]*gs[s])**2+(gm[m+7]*gs[s+1])**2+(gm[m+8]*gs[s+2])**2);
