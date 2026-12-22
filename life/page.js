@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), T = THREE, C = Life.C, KEY = 'livingWorld.v2';
+const $ = i => document.getElementById(i), T = THREE, C = Life.C, KEY = 'livingWorld.v3';
 const NAMES = [['حيدر', 'كرار', 'مصطفى', 'يوسف', 'سجاد', 'عباس', 'منتظر', 'ياسر', 'كاظم', 'أمير', 'زيد', 'باسم', 'طه', 'ليث', 'فهد', 'سيف', 'آدم', 'غيث', 'رعد', 'نبيل', 'وسام', 'أنس', 'جواد', 'بلال', 'ضياء'],
   ['زينب', 'مريم', 'رقية', 'شهد', 'دعاء', 'فاطمة', 'بنين', 'غدير', 'تبارك', 'حوراء', 'ليلى', 'آية', 'هدى', 'سلمى', 'ورد', 'جنى', 'رند', 'ميس', 'لمى', 'دانية', 'أسيل', 'رغد', 'سما', 'ندى', 'ريم']];
 const fmt = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0'), pct = v => Math.round(v * 100) + '%';
@@ -8,22 +8,22 @@ const CAUSE = { thirst: 'العطش', hunger: 'الجوع', cold: 'البرد', 
 /* ---------- scene ---------- */
 const box = $('scene'), gl = new T.WebGLRenderer({ antialias: true }); gl.setPixelRatio(Math.min(devicePixelRatio, 2));
 gl.outputEncoding = T.sRGBEncoding; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; box.prepend(gl.domElement);
-const scene = new T.Scene(); scene.background = new T.Color('#bfe0ee'); scene.fog = new T.Fog('#cfe8f2', 90, 190);
+const scene = new T.Scene(); scene.background = new T.Color('#bfe0ee'); scene.fog = new T.Fog('#cfe8f2', 120, 240);
 const cam = new T.PerspectiveCamera(42, 1, .5, 400), ctl = new T.OrbitControls(cam, gl.domElement);
-ctl.enableDamping = true; ctl.maxPolarAngle = 1.42; ctl.minDistance = 7; ctl.maxDistance = 130;
+ctl.enableDamping = true; ctl.maxPolarAngle = 1.42; ctl.minDistance = 7; ctl.maxDistance = 165;
 scene.add(new T.HemisphereLight('#e8f6ff', '#6f8a55', .55));
-const sun = new T.DirectionalLight('#fff0d2', .72); sun.position.set(35, 55, 20); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 5, far: 140 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; scene.add(sun);
+const sun = new T.DirectionalLight('#fff0d2', .72); sun.position.set(42, 66, 24); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -C.WALL - 3, right: C.WALL + 3, top: C.WALL + 3, bottom: -C.WALL - 3, near: 5, far: 170 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; scene.add(sun);
 const mat = (c, o) => new T.MeshLambertMaterial(Object.assign({ color: new T.Color(c).convertSRGBToLinear() }, o));
 const dummy = new T.Object3D(), put = (m, i, x, y, z, sx, sy = sx, sz = sx, ry = 0, rx = 0) => { dummy.position.set(x, y, z); dummy.rotation.set(rx, ry, 0); dummy.scale.set(sx, sy, sz); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); };
 
 { // snow plain and ice wall: the same for every land
   const plain = new T.Mesh(new T.CircleGeometry(300, 48), mat('#eef6fa')); plain.rotation.x = -Math.PI / 2; plain.position.y = -.12; scene.add(plain);
-  const n = 84, r = Life.rng(5), ice = new T.InstancedMesh(new T.CylinderGeometry(.62, 1, 1, 5), new T.MeshPhongMaterial({ color: new T.Color('#a9d8ec').convertSRGBToLinear(), flatShading: true, shininess: 70, specular: '#456' }), n * 2);
+  const n = 106, r = Life.rng(5), ice = new T.InstancedMesh(new T.CylinderGeometry(.62, 1, 1, 5), new T.MeshPhongMaterial({ color: new T.Color('#a9d8ec').convertSRGBToLinear(), flatShading: true, shininess: 70, specular: '#456' }), n * 2);
   for (let i = 0; i < n * 2; i++) { const back = i >= n, a = (i + r() * .5) / n * 6.283, h = back ? 6 + r() * 6 : 3 + r() * 3.5, R = C.WALL + (back ? 3.4 : 1.2) + r(); put(ice, i, Math.cos(a) * R, h / 2 - .2, Math.sin(a) * R, 2 + r() * .8, h, 1.7 + r() * .8, r() * 6); }
   ice.castShadow = ice.receiveShadow = true; scene.add(ice);
 }
-let land = null, fruits = null, water = null;
+let land = null, fruits = null, water = null, stalks = null, heads = null;
 function paint(w) { // the ground seen from above, one picture
   const S = 1024, c = document.createElement('canvas'), g = c.getContext('2d'), k = S / (2 * C.WALL + 8), r = Life.rng(w.seed ^ 77), P = v => S / 2 + v * k; c.width = c.height = S;
   g.fillStyle = '#eef6fa'; g.fillRect(0, 0, S, S);
@@ -49,9 +49,18 @@ function drawLand(w) {
   const col = new T.Color(); fruits = new T.InstancedMesh(new T.SphereGeometry(.27, 10, 8), mat('#f0481c'), n * C.FRUIT); fruits.frustumCulled = leaf.frustumCulled = trunk.frustumCulled = false;
   w.trees.forEach((t, i) => { const s = t.size; put(trunk, i, t.x, 1.2 * s, t.y, s, s, s); t.a = r() * 6;
     [[0, 3.5, 0, 1.45], [.95, 2.8, .3, 1.1], [-.75, 2.9, .65, 1.1], [-.1, 2.75, -.95, 1.1]].forEach((q, j) => { put(leaf, i * 4 + j, t.x + q[0] * s, q[1] * s, t.y + q[2] * s, q[3] * s, q[3] * s * .85, q[3] * s, r() * 6); leaf.setColorAt(i * 4 + j, col.setHSL(.27 + r() * .05, .5, .2 + r() * .08)); }); });
+  // crops: green while they grow, golden with red fruit when ripe
+  stalks = new T.InstancedMesh(new T.ConeGeometry(.42, 1, 6), mat('#ffffff'), C.MAXC); heads = new T.InstancedMesh(new T.SphereGeometry(.19, 8, 6), mat('#f0481c'), C.MAXC * C.CROP);
+  for (let i = 0; i < C.MAXC; i++) { put(stalks, i, 0, 0, 0, 0); stalks.setColorAt(i, col.set('#fff')); } stalks.frustumCulled = heads.frustumCulled = false; stalks.castShadow = true; land.add(stalks, heads);
   trunk.castShadow = leaf.castShadow = true; land.add(trunk, leaf, fruits); scene.add(land);
 }
 function drawFruit(w) { w.trees.forEach((t, i) => { for (let f = 0; f < C.FRUIT; f++) { const a = t.a + f * 1.57; put(fruits, i * C.FRUIT + f, t.x + Math.cos(a) * 1.55 * t.size, 2.25 * t.size, t.y + Math.sin(a) * 1.55 * t.size, f < t.fruit ? 1 : 0); } }); fruits.instanceMatrix.needsUpdate = true; }
+const GREEN = new T.Color('#4f9a2e').convertSRGBToLinear(), GOLD = new T.Color('#e2b43a').convertSRGBToLinear();
+function drawCrops(w) {
+  for (let i = 0; i < C.MAXC; i++) { const c = w.crops[i], g = c ? c.ripe ? 1 : c.grow : 0, h = c ? .25 + g * 1.05 : 0; put(stalks, i, c ? c.x : 0, h * .7, c ? c.y : 0, c ? .8 + g * .6 : 0, h * 1.4, c ? .8 + g * .6 : 0); if (c) stalks.setColorAt(i, c.ripe ? GOLD : GREEN);
+    for (let f = 0; f < C.CROP; f++) { const a = f * 2.1 + i, on = c && c.ripe && f < c.fruit; put(heads, i * C.CROP + f, on ? c.x + Math.cos(a) * .4 : 0, 1 + f * .24, on ? c.y + Math.sin(a) * .4 : 0, on ? 1.3 : 0); } }
+  stalks.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = stalks.instanceColor.needsUpdate = true;
+}
 function drawWater(w, time) { const n = w.river.length - 2; for (let i = 0; i < 60; i++) { const s = (i * 7.31 + time * 1.3) % n, k = s | 0, u = s - k, a = w.river[k], b = w.river[k + 1], h = Math.atan2(b.y - a.y, b.x - a.x), o = ((i * 37 % 11) / 11 - .5) * 2.1; dummy.position.set(a.x + (b.x - a.x) * u - Math.sin(h) * o, .08, a.y + (b.y - a.y) * u + Math.cos(h) * o); dummy.rotation.set(-Math.PI / 2, 0, -h, 'XYZ'); dummy.scale.setScalar(Math.sin(s / n * Math.PI) > .05 ? 1 : 0); dummy.updateMatrix(); water.setMatrixAt(i, dummy.matrix); } water.instanceMatrix.needsUpdate = true; dummy.rotation.order = 'XYZ'; }
 
 /* ---------- bodies (simple ones for now; the real walking body comes later) ---------- */
@@ -83,7 +92,7 @@ function pose(p, u, time) {
   let dh = p.h - p.ph; if (dh > Math.PI) dh -= 6.2832; if (dh < -Math.PI) dh += 6.2832; b.rotation.set(0, -(p.ph + dh * u), 0);
   if (!p.alive) { p.fall = Math.min(1, (p.fall || 0) + .04); b.rotation.order = 'YXZ'; b.rotation.z = p.fall * 1.5; b.position.y = .25 * p.fall; return; }
   if (p.rd < C.RIVER_W) b.position.y = -.35;
-  p.phase += p.v * .06; const sw = Math.sin(p.phase * 2.2) * Math.min(1, p.v / 1.5) * .75, up = p.act === 'pick' ? 2.7 : p.wave > 0 ? 2.4 : p.act === 'eat' ? 2.1 : 0, bow = p.act === 'drink' ? .75 : 0;
+  p.phase += p.v * .06; const sw = Math.sin(p.phase * 2.2) * Math.min(1, p.v / 1.5) * .75, up = p.act === 'pick' ? 2.7 : p.wave > 0 ? 2.4 : p.act === 'eat' ? 2.1 : 0, bow = p.act === 'drink' ? .75 : p.act === 'sow' ? .95 : 0;
   b.legs[0].rotation.z = sw; b.legs[1].rotation.z = -sw; b.tilt = (b.tilt || 0) + (bow - (b.tilt || 0)) * .15; b.rotation.order = 'YXZ'; b.rotation.z = -b.tilt;
   b.arms.forEach((a, i) => { const go = up || (bow ? 1.3 : (i ? sw : -sw) * .8); a.rotation.z += (go - a.rotation.z) * .25; });
   b.bag.forEach((o, i) => o.visible = i < p.carry);
@@ -105,7 +114,7 @@ function leave(p) { if (p.body) { dropBody(p.body); p.tag.remove(); p.body = nul
 function begin(gen, genes) {
   genNow = gen; if (W) W.people.forEach(leave);
   W = Life.makeWorld(Math.random() * 4294967296); acc = 0; endT = 0; $('log').textContent = ''; drawLand(W); drawFruit(W);
-  $('tags').textContent = ''; used = [0, 0]; genes.map(Life.unpack).forEach(g => enter(Life.addPerson(W, g))); who = W.people[0];
+  $('tags').textContent = ''; used = [0, 0]; genes.map(Life.unpack).forEach(g => { g.look = { skin: Math.random(), hair: Math.random(), cloth: Math.random(), tall: Math.random() }; return enter(Life.addPerson(W, g)); }); who = W.people[0];
   say('نزلوا 10 على أرض ما شايفيها قبل.'); gens(); panel(); chart();
 }
 function tick() {
@@ -116,6 +125,7 @@ function tick() {
   for (const e of W.events) { const { a, b } = e;
     if (e.k === 'wed') { a.wave = b.wave = 2; say(b.name + ' و' + a.name + ' تزوجوا'); }
     if (e.k === 'born') say(b.name + ' جابت ' + (a.sex ? 'بنية' : 'ولد') + ': ' + a.name + ' ابو' + (a.sex ? 'ها ' : 'ه ') + a.dad.name + (a.line > 2 ? '، من الجيل ' + a.line : ''));
+    if (e.k === 'sow') { const k = W.sowers = (W.sowers || 0) + 1; if (k < 4) say(a.name + (a.sex ? ' زرعت أول بذرة إلها' : ' زرع أول بذرة إله')); }
     if (e.k === 'fed' && (a.gave === 1)) say(a.name + (a.sex ? ' طعّمت ' : ' طعّم ') + b.name); }
   W.events.length = 0;
   for (const p of W.people) if (p.was && !p.alive) { p.gone = 0; say(p.name + (p.sex ? ' ماتت من ' : ' مات من ') + CAUSE[p.cause] + '، ' + (p.sex ? 'عمرها ' : 'عمره ') + (p.years | 0)); }
@@ -130,17 +140,17 @@ function gens() {
   $('gens').innerHTML = mode === 'live' ? `<button aria-pressed="true">ناسك، الدرس ${genNow}</button><button data-g="${LAST}">ارجع للي متعلمين</button>` : KEPT.map(g => `<button data-g="${g}" aria-pressed="${g === genNow}">${g}</button>`).join('');
 }
 $('gens').onclick = e => { const g = +e.target.dataset.g; if (g) { stopLive(); mode = 'ready'; begin(g, PEOPLE.keep[g]); } };
-const DO = { walk: ['يمشي', 'تمشي'], stand: ['واگف', 'واگفة'], drink: ['يشرب', 'تشرب'], pick: ['يگطف ثمر', 'تگطف ثمر'], eat: ['ياكل', 'تاكل'] };
+const DO = { walk: ['يمشي', 'تمشي'], stand: ['واگف', 'واگفة'], drink: ['يشرب', 'تشرب'], pick: ['يگطف ثمر', 'تگطف ثمر'], eat: ['ياكل', 'تاكل'], sow: ['يزرع', 'تزرع'] };
 const list = a => a.map(p => p.name + (p.alive ? '' : ' (الله يرحمه)'.replace('ه)', p.sex ? 'ها)' : 'ه)'))).join('، ');
 function panel() {
   const p = who, f = p.sex, on = W.people.filter(q => q.alive), n = on.length, kids = on.filter(q => q.years < C.ADULT).length;
-  $('alive').textContent = n; $('kids').textContent = kids; $('born').textContent = W.births; $('line').textContent = on.reduce((m, q) => Math.max(m, q.line), 1);
+  $('alive').textContent = n; $('kids').textContent = kids; $('crops').textContent = W.crops.length; $('share').textContent = pct(W.farmed / Math.max(1, W.farmed + (W.wild || 0))); $('line').textContent = on.reduce((m, q) => Math.max(m, q.line), 1);
   $('now').textContent = n + ' عايشين، السنة ' + (W.t / C.YEAR | 0);
   $('who').textContent = p.name + '، ' + (p.years | 0) + ' سنة'; const st = p.alive ? (p.years < C.ADULT ? (f ? 'بنية' : 'ولد') + '، ' : p.preg > 0 ? 'حامل، ' : '') + DO[p.act || 'stand'][f] + ' هسه' : (f ? 'ماتت من ' : 'مات من ') + CAUSE[p.cause];
   $('doing').textContent = st + '.'; const bits = [];
   if (p.mom) bits.push((f ? 'أمها ' : 'أمه ') + p.mom.name + (f ? ' وأبوها ' : ' وأبوه ') + p.dad.name); else bits.push('من العشرة الأوائل');
   if (p.spouse) bits.push((f ? 'زوجها ' : 'زوجته ') + p.spouse.name); else if (p.widowOf) bits.push((f ? 'أرملة ' : 'أرمل ') + p.widowOf.name);
-  if (p.kids.length) bits.push((f ? 'أطفالها: ' : 'أطفاله: ') + list(p.kids)); if (p.gave) bits.push((f ? 'طعّمت' : 'طعّم') + ' أطفال ' + p.gave + ' مرة'); if (p.carry) bits.push((f ? 'شايلة ' : 'شايل ') + p.carry + ' ثمر');
+  if (p.kids.length) bits.push((f ? 'أطفالها: ' : 'أطفاله: ') + list(p.kids)); if (p.gave) bits.push((f ? 'طعّمت' : 'طعّم') + ' أطفال ' + p.gave + ' مرة'); if (p.sown) bits.push((f ? 'زرعت ' : 'زرع ') + p.sown + ' مرة' + (p.seeds ? '، وعد' + (f ? 'ها ' : 'ه ') + p.seeds + ' بذور' : '')); if (p.carry) bits.push((f ? 'شايلة ' : 'شايل ') + p.carry + ' ثمر');
   $('family').innerHTML = bits.map(() => '<li></li>').join(''); bits.forEach((t, i) => $('family').children[i].textContent = t);
   $('needs').innerHTML = [['الماي', p.water, 'water'], ['الأكل', p.food, 'fruit'], ['الصحة', p.health, 'good']].map(q => `<div class="need"><span>${q[0]}</span><i><u style="width:${pct(q[1])};background:var(--${q[2]})"></u></i><span>${pct(q[1])}</span></div>`).join('');
   // the eye row reads right to left on this page, so index 0 (their left) is drawn last-first
@@ -149,7 +159,7 @@ function panel() {
 }
 $('follow').onclick = () => { follow = !follow; $('follow').setAttribute('aria-pressed', follow); if (follow) closeTo(); };
 function closeTo() { const p = who, d = cam.position.clone().sub(ctl.target).setLength(26); d.y = Math.max(d.y, 14); ctl.target.set(p.x, 1, p.y); cam.position.copy(ctl.target).add(d); }
-function wide() { follow = false; $('follow').setAttribute('aria-pressed', false); const a = cam.aspect; ctl.target.set(0, 0, a < 1 ? 0 : 2); const d = a < 1 ? 104 : Math.max(62, 84 / Math.min(a, 1.4)); cam.position.set(0, d * .66, d * .75); }
+function wide() { follow = false; $('follow').setAttribute('aria-pressed', false); const a = cam.aspect; ctl.target.set(0, 0, a < 1 ? 0 : 2); const d = a < 1 ? 138 : Math.max(82, 112 / Math.min(a, 1.4)); cam.position.set(0, d * .66, d * .75); }
 $('home').onclick = wide; $('fresh').onclick = again;
 $('speed').onclick = () => { speed = { 1: 3, 3: 10, 10: 1 }[speed]; $('speed').textContent = `السرعة ${speed}×`; };
 $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'كمّل' : 'وگّف'; $('pause').setAttribute('aria-pressed', paused); };
@@ -167,7 +177,7 @@ function chart() {
   if (H.length) { s += `<polyline fill="none" stroke="var(--water)" stroke-width="2" stroke-linejoin="round" points="${H.map(q => X(q.gen) + ',' + Y(q.end)).join(' ')}"/>`; const q = H[genNow - 1]; if (q) s += `<circle cx="${X(q.gen)}" cy="${Y(q.end)}" r="6" fill="var(--fruit)" stroke="var(--bg)" stroke-width="2"/>`; }
   svg.innerHTML = s + `<line id="cross" y1="${t}" y2="${h - b}" stroke="var(--ink)" visibility="hidden"/>`;
   const show = mode === 'live' ? H.filter(q => q.gen === 1 || q.gen % 10 === 0 || q.gen === H.length).slice(-14) : KEPT.map(g => H[g - 1]);
-  $('rows').innerHTML = show.map(q => `<tr><td>${q.gen}</td><td>${q.end.toFixed(1)}</td><td>${q.wed.toFixed(1)}</td><td>${q.kids.toFixed(1)}</td><td>${q.grown.toFixed(1)}</td></tr>`).join('');
+  $('rows').innerHTML = show.map(q => `<tr><td>${q.gen}</td><td>${q.end.toFixed(1)}</td><td>${q.wed.toFixed(1)}</td><td>${q.kids.toFixed(1)}</td><td>${q.grown.toFixed(1)}</td><td>${pct(q.farm)}</td></tr>`).join('');
 }
 $('chart').onpointermove = $('chart').onpointerdown = e => { const H = hist(); if (!cx || !H.length) return; const x = e.clientX - $('chart').getBoundingClientRect().left, g = Math.round(1 + (x - cx.l) / (cx.w - cx.l - cx.r) * (cx.n - 1)), q = H[Math.max(1, Math.min(H.length, g)) - 1], px = cx.X(q.gen), c = $('cross'), tip = $('tip'); c.setAttribute('x1', px); c.setAttribute('x2', px); c.setAttribute('visibility', 'visible'); tip.style.display = 'block'; tip.textContent = `الدرس ${q.gen}: ${q.end.toFixed(1)} عايشين`; tip.style.left = Math.max(0, Math.min(cx.w - tip.offsetWidth, px - tip.offsetWidth / 2)) + 'px'; };
 $('chart').onpointerleave = () => { $('tip').style.display = 'none'; if ($('cross')) $('cross').setAttribute('visibility', 'hidden'); };
@@ -191,17 +201,17 @@ $('live').onclick = () => wk ? stopLive() : startLive();
 $('wipe').onclick = () => { store.set(null); live = null; $('liveNote').textContent = ''; mode = 'ready'; begin(LAST, PEOPLE.keep[LAST]); startLive(); };
 
 /* ---------- loop ---------- */
-let lastW = 0, lastH = 0, tp = 0, last = 0; const v3 = new T.Vector3();
+let lastW = 0, lastH = 0, tp = 0, tc = 0, last = 0; const v3 = new T.Vector3();
 function fit() { const w = box.clientWidth, h = box.clientHeight; if (w === lastW && h === lastH) return; const first = !lastW; lastW = w; lastH = h; gl.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); if (first) wide(); chart(); }
 function frame(ms) {
   const dt = Math.min(.1, (ms - last) / 1000 || 0); last = ms; fit();
   if (!paused) { acc += dt * speed; let n = 0; while (acc >= C.DT && n++ < 20) { acc -= C.DT; tick(); } if (n >= 20) acc = 0;
     if (!W.people.some(p => p.alive) || (mode === 'live' && W.t > C.ROUND * 2)) { endT += dt; if (endT > 5) again(); } }
-  const u = Math.min(1, acc / C.DT), time = ms / 1000; for (const p of W.people) if (p.body && (!paused || !p.scr)) pose(p, u, time); drawWater(W, time);
+  const u = Math.min(1, acc / C.DT), time = ms / 1000; for (const p of W.people) if (p.body && (!paused || !p.scr)) pose(p, u, time); drawWater(W, time); if (ms - tc > 120) { tc = ms; drawCrops(W); }
   if (!who.body) who = W.people.find(p => p.alive && p.body) || W.people.find(p => p.body) || who;
   const s = who; if (s.body) ring.visible = s.alive; ring.position.set(s.body.position.x, .12, s.body.position.z);
   if (follow && s.body) { const dx = s.body.position.x - ctl.target.x, dz = s.body.position.z - ctl.target.z, k = Math.min(1, dt * 4); ctl.target.x += dx * k; ctl.target.z += dz * k; cam.position.x += dx * k; cam.position.z += dz * k; }
-  ctl.update(); gl.render(scene, cam); $('tags').classList.toggle('near', cam.position.distanceTo(ctl.target) < 45);
+  ctl.update(); gl.render(scene, cam); $('tags').classList.toggle('near', cam.position.distanceTo(ctl.target) < 45); $('tags').classList.toggle('many', W.people.length > 16);
   for (const p of W.people) { if (!p.body) continue; v3.copy(p.body.position); v3.y += .6 + 3.3 * p.body.scale.y / 1.6; v3.project(cam); const x = (v3.x + 1) / 2 * lastW, y = (1 - v3.y) / 2 * lastH, e = p.tag; p.scr = { x, y: y + 14 }; e.style.display = p.alive && v3.z < 1 ? '' : 'none'; e.style.transform = `translate(${x}px,${y}px) translateY(-100%)`; e.classList.toggle('on', p === who); p.tu[0].style.transform = `scaleX(${p.water})`; p.tu[1].style.transform = `scaleX(${p.food})`; }
   if (ms - tp > 200) { tp = ms; panel(); }
 }

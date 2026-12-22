@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>أرض الثلج: عالم العيشة</title>
-<meta name="claude:search" content="A 3D life simulation in Iraqi Arabic: a round green land with a river and fruit trees inside an ice wall, where ten small people, five men and five women, learn by evolution to drink, gather fruit, marry, raise children and keep the family going. The viewer orbits the camera by touch, taps a person to see their thirst, hunger and what they see, compares early and late training, and can train a new line from zero on their own device.">
+<meta name="claude:search" content="A 3D life simulation in Iraqi Arabic: a round green land with a river and fruit trees inside an ice wall, where ten small people, five men and five women, learn by evolution to drink, gather fruit, marry, raise children, plant seeds by the river and keep the family going. The viewer orbits the camera by touch, taps a person to see their thirst, hunger and what they see, compares early and late training, and can train a new line from zero on their own device.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Lalezar&display=swap">
 <style>
@@ -21,6 +21,8 @@ h1,h2{font-family:Lalezar,"IBM Plex Sans Arabic",sans-serif;font-weight:400;line
 .tag.on b,.near .tag b{display:block}
 .tag i{display:block;height:4px;border-radius:2px;background:#0d2b3355;margin-top:2px;overflow:hidden}.tag u{display:block;height:100%;transform-origin:0 0}
 .tag i:nth-of-type(1) u{background:#1e90f0}.tag i:nth-of-type(2) u{background:#ff6a35}
+/* a crowd seen from far: bars only on the chosen one */
+.many:not(.near) .tag:not(.on) i{display:none}
 #bar{position:absolute;inset-inline:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
 button{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);cursor:pointer;touch-action:manipulation}
 #bar button{background:#ffffffe6;color:#0d2b33}
@@ -47,17 +49,17 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 <div id="head"><h1>أرض الثلج</h1><p id="now"></p></div>
 <div id="bar"><button id="speed" aria-label="سرعة الوقت">السرعة 1×</button><button id="pause" aria-pressed="false">وگّف</button><button id="fresh">أرض جديدة</button><button id="home">الأرض كلها</button></div></div>
 <main>
-<section><h2>العائلة هسه</h2><div class="stat" style="margin-top:4px"><div><b id="alive"></b>عايشين</div><div><b id="kids"></b>أطفال</div><div><b id="born"></b>انولدوا</div><div><b id="line"></b>أجيال</div></div>
+<section><h2>العائلة هسه</h2><div class="stat" style="margin-top:4px"><div><b id="alive"></b>عايشين</div><div><b id="kids"></b>أطفال</div><div><b id="line"></b>أجيال</div><div><b id="crops"></b>زرعة بالأرض</div><div><b id="share"></b>من أكلهم زراعة</div></div>
 <h2 style="margin-top:22px">شگد متعلمين؟</h2>
-<p>اختار رقم وتنزل أرض جديدة بناس تعلموا هالگد. واحد يعني يعرفون يشربون وياكلون بس، وما يعرفون شي عن العائلة.</p>
+<p>اختار رقم وتنزل أرض جديدة بناس تعلموا هالگد. واحد يعني يعرفون يعيشون ويخلفون بأرض أصغر، وإذا زرعوا فبالصدفة.</p>
 <div class="row" id="gens"></div></section>
 <section><h2 id="who"></h2><p id="doing"></p><ul id="family"></ul><div id="needs"></div>
 <div id="eyes"></div><p class="soft" style="margin-top:6px">شنو يشوف: سبع عيون من يساره ليمينه، وكل ما قرب الشي صار اللون أقوى.</p>
 <button id="follow" aria-pressed="false">تابعه بالكامرة</button></section>
 <section><h2>شگد يبقى بالأرض بعد 90 سنة</h2><div id="chart"><svg role="img" aria-label="معدل عدد العايشين بعد 90 سنة، لكل درس"></svg><div id="tip"></div></div>
-<details><summary>الأرقام بجدول</summary><table><thead><tr><th>الدرس</th><th>بقوا</th><th>زواج</th><th>انولدوا</th><th>كبروا</th></tr></thead><tbody id="rows"></tbody></table></details></section>
+<details><summary>الأرقام بجدول</summary><table><thead><tr><th>الدرس</th><th>بقوا</th><th>زواج</th><th>انولدوا</th><th>كبروا</th><th>زراعة</th></tr></thead><tbody id="rows"></tbody></table></details></section>
 <section><h2>علّمهم من الصفر</h2>
-<p>ناس جديدين ما يعرفون شي، يتعلمون هسه على جهازك. خلّي الصفحة مفتوحة وراقب الخط يصعد.</p>
+<p>ناس جديدين ما يعرفون شي، يتعلمون هسه على جهازك. خلّي الصفحة مفتوحة. الشرب والأكل يتعلموهن أول، والعائلة والزراعة ياخذن وقت أطول.</p>
 <div class="row"><button id="live" aria-pressed="false">ابدي من الصفر</button><button id="wipe" hidden>امسح وابدي غيرهم</button></div><p class="soft" id="liveNote" style="margin-top:8px"></p>
 <h2 style="margin-top:20px">شصار</h2><ul id="log"></ul></section>
 </main>
