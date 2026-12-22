@@ -119,3 +119,8 @@
 - Two minds share a land, one on each bank, and each is judged by its own line's years.
 - `exam.js`, 9 unseen lands, year 150, lesson 1 -> 60: alive 40.8 -> 59.8, lands alive 89% -> 100%, both villages alive 67% -> 89%, houses standing 7.2 -> 13.4, walls 7.7 -> 19.1, trades between villages 15 -> 48, clashes 30 -> 12, leader present 40% -> 41% of the time, leaders by fight 79 of 309 -> 8 of 307.
 - Not learned: using the store (0.4 pieces put in per land), leaving anything in the temple (0.1), raising animals (1.3), theft (0.2). Whether a leader's words are of any use has not been tested.
+
+## Stage 8b: hidden limits found by Ali on his iPad
+- The crown vanished as soon as support fell one short: a reign lasted about 4 years. Now a leader stays until dead, beaten, left by most, or clearly passed, and people keep their choice for about 40 years unless beaten. 3-4 unseen lands, 180 years: reign 17 years; ended by leaving 13, death 10, passed 8, beaten 2.
+- Houses all vanished whole at 80 years; now each wears at its own pace, one piece at a time, and can be mended (lowest/highest number standing after year 100: 12 / 21).
+- Births stopped at 60 people: with the cap at 140 they grew to 139. Cap is now 100, because of the device that draws them; crops cap 90 -> 220.

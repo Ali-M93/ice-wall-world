@@ -235,7 +235,7 @@ function tick() {
     if (e.k === 'offer' && a.offered === 1) say(a.name + (a.sex ? ' خلّت أكل بالمعبد' : ' خلّى أكل بالمعبد'));
     if (e.k === 'bless' && a.blessed === 1) say(a.name + (a.sex ? ' أخذت ' : ' أخذ ') + { food: 'أكل', wood: 'خشب', stone: 'حجر', tool: 'رمح' }[e.what] + ' من المعبد');
     if (e.k === 'lead') say(CLAN[a.clan] + ': ' + a.name + (a.sex ? ' صارت القائدة، ' : ' صار القائد، ') + ROSE[e.how] + ' (وياه' + (a.sex ? 'ا ' : ' ') + e.n + ')');
-    if (e.k === 'nolead') say(CLAN[e.clan] + ' بعد ما عدها قائد');
+    if (e.k === 'fell') say(CLAN[e.clan] + ': ' + a.name + (a.sex ? ' ما عادت القائدة' : ' ما عاد القائد') + ' بعد ' + Math.max(1, Math.round(e.years)) + ' سنة، ' + { dead: a.sex ? 'ماتت' : 'مات', beaten: 'انغلب' + (a.sex ? 'ت' : '') + ' بالعراك', passed: e.by ? 'صاروا أغلبهم ويا ' + e.by.name : '', left: 'أغلبهم تركو' + (a.sex ? 'ها' : 'ه') }[e.why]);
     if (e.k === 'deal' && a.clan !== b.clan) say('تجارة بين القريتين: ' + a.name + (a.sex ? ' نطت' : ' نطى') + ' ' + GOOD[e.x] + ' وأخذ' + (a.sex ? 'ت ' : ' ') + GOOD[e.y] + ' من ' + b.name);
     if (e.k === 'steal') say(a.name + (a.sex ? ' أخذت' : ' أخذ') + ' أكل من مخزن ' + CLAN[e.clan]);
     if (e.k === 'beat') say(a.name + (a.sex ? ' غلبت ' : ' غلب ') + b.name + ' بالعركة');
