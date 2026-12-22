@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>أرض الثلج: عالم العيشة</title>
+<meta name="claude:search" content="A 3D life simulation in Iraqi Arabic: a round green land with a river and fruit trees inside an ice wall, where ten small people, five men and five women, learn by evolution to drink, gather fruit and stay alive. The viewer orbits the camera by touch, taps a person to see their thirst, hunger and what they see, compares early and late generations, and can train a new line from zero on their own device.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Lalezar&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7fbfc,#0c211d);--ink:light-dark(#12302a,#e8f4f0);--soft:light-dark(#4c665f,#a3bdb5);--line:light-dark(#d3e2e0,#25433c);--fill:light-dark(#e4eff0,#17362f);--water:light-dark(#1673c4,#4fa8ee);--fruit:light-dark(#c9431a,#ff7d4f);--good:light-dark(#2b7a3d,#6cc47e);--on:light-dark(#fff,#0c211d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lalezar,"IBM Plex Sans Arabic",sans-serif;font-weight:400;line-height:1.1;margin:0}
+#scene{position:relative;height:62vh;height:62svh;min-height:340px;background:#bfe0ee;overflow:hidden}
+#scene canvas{display:block;touch-action:none}
+#head{position:absolute;inset-inline-start:16px;top:12px;color:#0d2b33;pointer-events:none}
+#head h1{font-size:32px}#head p{margin:2px 0 0;font-weight:600}
+#wait{position:absolute;inset:0;display:grid;place-content:center;color:#0d2b33;font-weight:600;text-align:center;padding:24px}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden;direction:ltr}
+.tag{position:absolute;left:0;top:0;width:44px;margin-left:-22px;text-align:center;font-size:13px;line-height:1.2;font-weight:600;color:#0d2b33;will-change:transform}
+.tag b{display:none;white-space:nowrap;background:#ffffffd9;border-radius:6px;padding:1px 6px;margin:0 -30px 2px;width:max-content;position:relative;left:50%;transform:translateX(-50%)}
+.tag.on b,.near .tag b{display:block}
+.tag i{display:block;height:4px;border-radius:2px;background:#0d2b3355;margin-top:2px;overflow:hidden}.tag u{display:block;height:100%;transform-origin:0 0}
+.tag i:nth-of-type(1) u{background:#1e90f0}.tag i:nth-of-type(2) u{background:#ff6a35}
+#bar{position:absolute;inset-inline:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);cursor:pointer;touch-action:manipulation}
+#bar button{background:#ffffffe6;color:#0d2b33}
+button[aria-pressed=true],#bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#bar button[aria-pressed=true]{background:#0d2b33;color:#fff}
+@media(max-width:600px){#bar{gap:6px;inset-inline:8px}#bar button{padding:0 9px;font-size:14px}}
+button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+main{padding:20px 16px 40px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto}
+h2{font-size:25px;margin-bottom:8px}p{margin:0 0 10px;max-width:65ch}
+.row{display:flex;gap:8px;flex-wrap:wrap}.soft{color:var(--soft)}
+.stat{display:flex;gap:24px;margin:12px 0 4px;flex-wrap:wrap}.stat b{display:block;font:400 34px/1 Lalezar,sans-serif}
+.need{display:grid;grid-template-columns:56px 1fr 44px;gap:10px;align-items:center;margin:7px 0}
+.need i{height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.need u{display:block;height:100%;border-radius:5px}
+#eyes{display:grid;grid-template-columns:56px repeat(7,1fr);gap:3px;margin-top:6px;align-items:center}#eyes i{height:18px;border-radius:4px;background:var(--fill);overflow:hidden}#eyes u{display:block;height:100%}
+#chart{position:relative;direction:ltr;height:210px;touch-action:pan-y}#chart svg{display:block;width:100%;height:100%}
+#chart text{fill:var(--soft);font:13px "IBM Plex Sans Arabic",Tahoma,sans-serif}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.4;direction:rtl;white-space:nowrap;display:none}
+#log{list-style:none;margin:0;padding:0}#log li{padding:6px 0;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:6px 4px;text-align:start;border-bottom:1px solid var(--line)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+@media(min-width:900px){#scene{height:68vh}main{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;padding-top:28px}#head h1{font-size:44px}}
+</style></head><body>
+<div id="scene"><div id="wait">الأرض دا تتجهز…</div><div id="tags"></div>
+<div id="head"><h1>أرض الثلج</h1><p id="now"></p></div>
+<div id="bar"><button id="speed" aria-label="سرعة الوقت">السرعة 1×</button><button id="pause" aria-pressed="false">وگّف</button><button id="fresh">أرض جديدة</button><button id="home">الأرض كلها</button></div></div>
+<main>
+<section><h2>شوف أي جيل</h2>
+<p>كل جيل أولاده من أحسن الأمهات والآباء باللي قبله. محد گال إلهم شنو الماي وشنو الثمر، بس اللي يعيش أكثر يخلّف.</p>
+<div class="row" id="gens"></div>
+<div class="stat"><div><b id="alive"></b>عايشين هسه</div><div><b id="clock"></b>الوقت</div><div><b id="life"></b>معدل عمر الجيل كله</div></div></section>
+<section><h2 id="who"></h2><p class="soft" id="doing"></p><div id="needs"></div>
+<div id="eyes"></div><p class="soft" style="margin-top:6px">شنو يشوف: سبع عيون من يساره ليمينه، وكل ما قرب الشي صار اللون أقوى.</p>
+<button id="follow" aria-pressed="false">تابعه بالكامرة</button></section>
+<section><h2>شگد يعيشون، جيل بعد جيل</h2><div id="chart"><svg role="img" aria-label="معدل العمر لكل جيل"></svg><div id="tip"></div></div>
+<details><summary>الأرقام بجدول</summary><table><thead><tr><th>الجيل</th><th>العمر</th><th>شربوا</th><th>أكلوا</th><th>كملوا 5 دقايق</th></tr></thead><tbody id="rows"></tbody></table></details></section>
+<section><h2>علّمهم من الصفر</h2>
+<p>ناس جديدين ما يعرفون شي، يتعلمون هسه على جهازك. خلّي الصفحة مفتوحة وراقب الخط يصعد.</p>
+<div class="row"><button id="live" aria-pressed="false">ابدي من الصفر</button><button id="wipe" hidden>امسح وابدي غيرهم</button></div><p class="soft" id="liveNote" style="margin-top:8px"></p>
+<h2 style="margin-top:20px">شصار</h2><ul id="log"></ul></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="sim.js"></script><script src="people.js"></script><script src="page.js"></script>
+</body></html>
