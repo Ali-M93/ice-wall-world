@@ -15,8 +15,8 @@ let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل ج
 const PL={on:false,walk:0,fast:0,flap:0};
 const sexes=Array.from({length:C.POP},(_,i)=>i%2?'f':'m');
 function build(){
-  const w=B.worldXML(sexes,{dt:C.DT,wings:C.WINGS,wingScale:C.WINGSC,wall:C.RING&&C.WALL?C.RW+C.WARM0+0.6:0}); meta=w.meta;
-  model=mj.MjModel.from_xml_string(w.xml); C.WALLG=C.RING&&C.WALL?96:0; C.WALLR=C.RW+C.WARM0+0.6; data=new mj.MjData(model);
+  const w=B.worldXML(sexes,{dt:C.DT,wings:C.WINGS,wingScale:C.WINGSC,wall:C.RING&&C.WALL?C.RW+C.WARM0+1.1:0}); meta=w.meta;
+  model=mj.MjModel.from_xml_string(w.xml); C.WALLG=C.RING&&C.WALL?96:0; C.WALLR=C.RW+C.WARM0+1.1; data=new mj.MjData(model);
   const id=(t,n)=>mj.mj_name2id(model,t,n), OBJ=mj.mjtObj;
   const jq=model.jnt_qposadr, jd=model.jnt_dofadr, sa=model.sensor_adr;
   A=meta.map((m,i)=>{const p=`a${i}_`;
