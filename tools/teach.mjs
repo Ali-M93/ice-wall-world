@@ -18,7 +18,8 @@ for(let g=1;g<=G&&Date.now()-t0<MAXMS;g++){
   while(sim.S.t<T){sim.step();P.forEach((a,i)=>{if(!a.alive)return;const Q=A[a.id],x=d.xpos[3*Q.pelvis],y=d.xpos[3*Q.pelvis+1],r=Math.hypot(x,y),hz=d.xpos[3*Q.head+2];
     if(last[i]!=null&&hz>1.1)upProg[i]+=Math.max(-0.05,last[i]-r);last[i]=r})}
   const params=P.map(a=>Array.from({length:NO},(_,j)=>a.w[OB+j*(C.NH+1)]));
-  const fit=P.map((a,i)=>2*upProg[i]+1.5*a.upT/T+(a.alive?0.5:0)+(a.reached&&a.upT>0.5*T?3:0));
+  const STANDM=process.env.TMODE==='stand'; // مرحلة أولى: الوكفة بس (كم ثانية يبقى الراس عالي)
+  const fit=P.map((a,i)=>STANDM?a.upT+(a.alive?0.5:0):2*upProg[i]+1.5*a.upT/T+(a.alive?0.5:0)+(a.reached&&a.upT>0.5*T?3:0));
   // تحديث ES (رتب)
   const idx=[...fit.keys()].sort((x,y)=>fit[x]-fit[y]),rank=new Array(n);idx.forEach((k,r)=>rank[k]=r/(n-1)-0.5);
   const grad=new Float64Array(NO);for(let k=0;k<half;k++){const d=rank[k]-rank[k+half];for(let j=0;j<NO;j++)grad[j]+=d*eps[k][j]/(half*SIG)}
