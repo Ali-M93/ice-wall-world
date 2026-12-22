@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>أرض الثلج: عالم العيشة</title>
-<meta name="claude:search" content="A 3D life simulation in Iraqi Arabic: a round green land with a river and fruit trees inside an ice wall, where ten small people, five men and five women, learn by evolution to drink, gather fruit, marry, raise children, plant seeds by the river and keep the family going. The viewer orbits the camera by touch, taps a person to see their thirst, hunger and what they see, compares early and late training, and can train a new line from zero on their own device.">
+<meta name="claude:search" content="A 3D life simulation in Iraqi Arabic: a round green land with a river and fruit trees inside an ice wall, where ten small people, five men and five women, learn by evolution to drink, gather fruit, marry, raise children, plant seeds by the river make spears and hoes, build houses against snow storms, hunt or raise animals, and defend their families from beasts. Everyone has bird wings. The viewer orbits the camera by touch, taps a person to see their thirst, hunger and what they see, compares early and late training, and can train a new line from zero on their own device.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Lalezar&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f7fbfc,#0c211d);--ink:light-dark(#12302a,#e8f4f0);--soft:light-dark(#4c665f,#a3bdb5);--line:light-dark(#d3e2e0,#25433c);--fill:light-dark(#e4eff0,#17362f);--water:light-dark(#1673c4,#4fa8ee);--fruit:light-dark(#c9431a,#ff7d4f);--good:light-dark(#2b7a3d,#6cc47e);--love:light-dark(#b0307a,#f07ab8);--kid:light-dark(#7a5a00,#e6bd45);--on:light-dark(#fff,#0c211d)}
+:root{color-scheme:light dark;--bg:light-dark(#f7fbfc,#0c211d);--ink:light-dark(#12302a,#e8f4f0);--soft:light-dark(#4c665f,#a3bdb5);--line:light-dark(#d3e2e0,#25433c);--fill:light-dark(#e4eff0,#17362f);--water:light-dark(#1673c4,#4fa8ee);--fruit:light-dark(#c9431a,#ff7d4f);--good:light-dark(#2b7a3d,#6cc47e);--love:light-dark(#b0307a,#f07ab8);--foe:light-dark(#4a3fb0,#a59bff);--kid:light-dark(#7a5a00,#e6bd45);--on:light-dark(#fff,#0c211d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
@@ -22,7 +22,8 @@ h1,h2{font-family:Lalezar,"IBM Plex Sans Arabic",sans-serif;font-weight:400;line
 .tag i{display:block;height:4px;border-radius:2px;background:#0d2b3355;margin-top:2px;overflow:hidden}.tag u{display:block;height:100%;transform-origin:0 0}
 .tag i:nth-of-type(1) u{background:#1e90f0}.tag i:nth-of-type(2) u{background:#ff6a35}
 /* a crowd seen from far: bars only on the chosen one */
-.many:not(.near) .tag:not(.on) i{display:none}
+.foe i u{background:#8b3dff!important}.foe b{display:block;background:#2b1d6be6;color:#fff}
+.many:not(.near) .tag:not(.on):not(.foe) i{display:none}
 #bar{position:absolute;inset-inline:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
 button{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);cursor:pointer;touch-action:manipulation}
 #bar button{background:#ffffffe6;color:#0d2b33}
@@ -40,6 +41,7 @@ h2{font-size:25px;margin-bottom:8px}p{margin:0 0 10px;max-width:65ch}
 #chart text{fill:var(--soft);font:13px "IBM Plex Sans Arabic",Tahoma,sans-serif}
 #tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.4;direction:rtl;white-space:nowrap;display:none}
 #family{margin:0 0 12px;padding:0;list-style:none;color:var(--soft)}
+.scroll{overflow-x:auto}
 #log{list-style:none;margin:0;padding:0}#log li{padding:6px 0;border-bottom:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:6px 4px;text-align:start;border-bottom:1px solid var(--line)}
 summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
@@ -49,17 +51,17 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 <div id="head"><h1>أرض الثلج</h1><p id="now"></p></div>
 <div id="bar"><button id="speed" aria-label="سرعة الوقت">السرعة 1×</button><button id="pause" aria-pressed="false">وگّف</button><button id="fresh">أرض جديدة</button><button id="home">الأرض كلها</button></div></div>
 <main>
-<section><h2>العائلة هسه</h2><div class="stat" style="margin-top:4px"><div><b id="alive"></b>عايشين</div><div><b id="kids"></b>أطفال</div><div><b id="line"></b>أجيال</div><div><b id="crops"></b>زرعة بالأرض</div><div><b id="share"></b>من أكلهم زراعة</div></div>
+<section><h2>العائلة هسه</h2><div class="stat" style="margin-top:4px"><div><b id="alive"></b>عايشين</div><div><b id="kids"></b>أطفال</div><div><b id="line"></b>أجيال</div><div><b id="crops"></b>زرعة بالأرض</div><div><b id="share"></b>من أكلهم زراعة</div><div><b id="homes"></b>بيوت</div><div><b id="herd"></b>حيوانات مربّاية</div><div><b id="hunted"></b>انصادت</div><div><b id="slain"></b>وحوش انكتلت</div><div><b id="eaten"></b>أكلهم الوحش</div></div>
 <h2 style="margin-top:22px">شگد متعلمين؟</h2>
-<p>اختار رقم وتنزل أرض جديدة بناس تعلموا هالگد. واحد يعني يعرفون يعيشون ويخلفون بأرض أصغر، وإذا زرعوا فبالصدفة.</p>
+<p>اختار رقم وتنزل أرض جديدة بناس تعلموا هالگد. واحد يعني يعرفون يزرعون ويدافعون عن نفسهم، بس عمرهم ما شايفين حجر ولا حيوان ولا عاصفة.</p>
 <div class="row" id="gens"></div></section>
 <section><h2 id="who"></h2><p id="doing"></p><ul id="family"></ul><div id="needs"></div>
 <div id="eyes"></div><p class="soft" style="margin-top:6px">شنو يشوف: سبع عيون من يساره ليمينه، وكل ما قرب الشي صار اللون أقوى.</p>
 <button id="follow" aria-pressed="false">تابعه بالكامرة</button></section>
-<section><h2>شگد يبقى بالأرض بعد 90 سنة</h2><div id="chart"><svg role="img" aria-label="معدل عدد العايشين بعد 90 سنة، لكل درس"></svg><div id="tip"></div></div>
-<details><summary>الأرقام بجدول</summary><table><thead><tr><th>الدرس</th><th>بقوا</th><th>زواج</th><th>انولدوا</th><th>كبروا</th><th>زراعة</th></tr></thead><tbody id="rows"></tbody></table></details></section>
+<section><h2>شگد يبقى من القبيلة بعد 60 سنة</h2><div id="chart"><svg role="img" aria-label="معدل عدد العايشين بعد 60 سنة، لكل درس"></svg><div id="tip"></div></div>
+<details><summary>الأرقام بجدول</summary><div class="scroll"><table><thead><tr><th>الدرس</th><th>بقوا</th><th>زواج</th><th>انولدوا</th><th>كبروا</th><th>زراعة</th><th>وحوش</th><th>بيوت</th><th>صيد</th><th>تربية</th></tr></thead><tbody id="rows"></tbody></table></div></details></section>
 <section><h2>علّمهم من الصفر</h2>
-<p>ناس جديدين ما يعرفون شي، يتعلمون هسه على جهازك. خلّي الصفحة مفتوحة. الشرب والأكل يتعلموهن أول، والعائلة والزراعة ياخذن وقت أطول.</p>
+<p>ناس جديدين ما يعرفون شي، يتعلمون هسه على جهازك. خلّي الصفحة مفتوحة. الشرب والأكل يتعلموهن أول، والعائلة والزراعة ياخذن وقت أطول. والوحوش والعواصف ما تجيهم إلا بعد ما يعرفون يعيشون.</p>
 <div class="row"><button id="live" aria-pressed="false">ابدي من الصفر</button><button id="wipe" hidden>امسح وابدي غيرهم</button></div><p class="soft" id="liveNote" style="margin-top:8px"></p>
 <h2 style="margin-top:20px">شصار</h2><ul id="log"></ul></section>
 </main>
