@@ -1,9 +1,9 @@
 {
-const $ = i => document.getElementById(i), T = THREE, C = Life.C, CROPS = Life.C.MAXC + 30, KEY = 'livingWorld.v6';
+const $ = i => document.getElementById(i), T = THREE, C = Life.C, CROPS = Life.C.MAXC + 30, KEY = 'livingWorld.v8';
 const NAMES = [['حيدر', 'كرار', 'مصطفى', 'يوسف', 'سجاد', 'عباس', 'منتظر', 'ياسر', 'كاظم', 'أمير', 'زيد', 'باسم', 'طه', 'ليث', 'فهد', 'سيف', 'آدم', 'غيث', 'رعد', 'نبيل', 'وسام', 'أنس', 'جواد', 'بلال', 'ضياء'],
   ['زينب', 'مريم', 'رقية', 'شهد', 'دعاء', 'فاطمة', 'بنين', 'غدير', 'تبارك', 'حوراء', 'ليلى', 'آية', 'هدى', 'سلمى', 'ورد', 'جنى', 'رند', 'ميس', 'لمى', 'دانية', 'أسيل', 'رغد', 'سما', 'ندى', 'ريم']];
 const fmt = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0'), pct = v => Math.round(v * 100) + '%';
-const CAUSE = { thirst: 'العطش', hunger: 'الجوع', cold: 'البرد', age: 'الكبر', beast: 'الوحش' };
+const CAUSE = { thirst: 'العطش', hunger: 'الجوع', cold: 'البرد', age: 'الكبر', beast: 'الوحش', fight: 'العركة' };
 
 /* ---------- scene ---------- */
 const box = $('scene'), gl = new T.WebGLRenderer({ antialias: true }); gl.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -114,6 +114,7 @@ function makeBody(p) {
   g.tools.spear = merge([[new T.CylinderGeometry(.03, .03, 1.9, 5), wood, 0, -.5, 0], [new T.ConeGeometry(.08, .3, 5), iron, 0, .55, 0]]);
   g.tools.hoe = merge([[new T.CylinderGeometry(.03, .03, 1.2, 5), wood, 0, -.6, 0], [new T.BoxGeometry(.34, .06, .16), iron, .14, -1.2, 0]]); g.arms[1].add(g.tools.spear); g.arms[0].add(g.tools.hoe);
   g.tools.load = merge([[new T.CylinderGeometry(.07, .07, .8, 6).rotateX(1.57), wood, -.3, 1.28, 0], [new T.CylinderGeometry(.07, .07, .8, 6).rotateX(1.57), wood, -.3, 1.14, .05]]); g.add(g.tools.load);
+  g.add(merge([[new T.TorusGeometry(.2, .075, 6, 14).rotateX(1.5708), ['#e0342a', '#2456d6'][p.clan], 0, 1.5, 0]]));
   g.tools.skin = merge([[new T.SphereGeometry(.17, 8, 6).scale(.8, 1.2, .8), '#2f7fc0', .12, 1.02, .3], [new T.CylinderGeometry(.05, .07, .12, 6), '#7a4a26', .12, 1.26, .3]]); g.add(g.tools.skin);
   return g;
 }
@@ -147,17 +148,18 @@ const MAKE = {
   bridge: [() => [box3(5.4, .2, .22, WOODS[1], 0, .3, -.95), box3(5.4, .2, .22, WOODS[1], 0, .3, .95)], () => Array.from({ length: 6 }, (_, i) => box3(.62, .12, 2.2, WOODS[i % 2], -2.4 + i * .75, .45, 0)), () => Array.from({ length: 2 }, (_, i) => box3(.62, .12, 2.2, WOODS[i % 2], 2.1 + i * .5, .45, 0)), () => [-2.4, 0, 2.4].flatMap(x => [pole(.08, .9, WOODS[1], x, .9, -1), pole(.08, .9, WOODS[1], x, .9, 1)]).concat([box3(5.2, .1, .1, WOODS[0], 0, 1.3, -1), box3(5.2, .1, .1, WOODS[0], 0, 1.3, 1)])] };
 const pile = (col, n, s) => { const m = new T.InstancedMesh(new T.SphereGeometry(s, 7, 6), mat(col), n); m.frustumCulled = false; m.castShadow = true; return m; };
 const fill = (m, n, y0, R) => { for (let i = 0; i < m.count; i++) { const k = i % 7, l = i / 7 | 0, on = i < n; put(m, i, k ? Math.cos(k * 1.047 + l) * R : 0, y0 + l * .25, k ? Math.sin(k * 1.047 + l) * R : 0, on ? 1 : 0); } m.instanceMatrix.needsUpdate = true; };
-function makePlace(q) { const g = new T.Group(); g.parts = MAKE[q.kind].map(f => { const m = merge(f()); m.receiveShadow = true; g.add(m); return m; }); if (q.kind === 'store') { g.food = pile('#f0481c', C.STOREFULL, .2); g.add(g.food); } return g; }
+function makePlace(q) { const g = new T.Group(); g.parts = MAKE[q.kind].map(f => { const m = merge(f()); m.receiveShadow = true; g.add(m); return m; }); if (q.kind === 'store') { g.food = pile('#f0481c', C.STOREFULL, .2); g.add(g.food); } if (q.clan !== undefined && (q.kind === 'store' || q.kind === 'well')) { const b = banner(q.clan); b.position.set(1.2, 0, 1.2); b.scale.setScalar(.75); g.add(b); } return g; }
 let shrine = null;
 function makeTemple() { // a round stone floor, six pillars, and an open roof ring
   const g = new T.Group(), w = '#efe9da', gold = '#e0b040', P = [[new T.CylinderGeometry(3, 3.3, .3, 20), w, 0, .15, 0], [new T.CylinderGeometry(2.5, 2.7, .3, 20), '#e2dac6', 0, .42, 0], [new T.CylinderGeometry(.75, .95, .6, 10), w, 0, .85, 0]];
   for (let i = 0; i < 6; i++) { const a = i * 1.047; P.push([new T.CylinderGeometry(.18, .23, 3, 9), w, Math.cos(a) * 2.2, 2, Math.sin(a) * 2.2], [new T.SphereGeometry(.2, 8, 6), gold, Math.cos(a) * 2.2, 3.95, Math.sin(a) * 2.2]); }
   P.push([new T.TorusGeometry(2.2, .22, 8, 28).rotateX(1.5708), gold, 0, 3.6, 0]); const m = merge(P); m.receiveShadow = true; g.add(m); g.food = pile('#f0481c', 28, .22); g.wood = pile('#8a5f38', 14, .2); g.stone = pile('#98a1a7', 14, .22); g.wood.position.set(1.35, 0, .8); g.stone.position.set(-1.1, 0, 1.1);
   g.tool = merge([[new T.CylinderGeometry(.04, .04, 2.2, 5), '#8a5f38', 0, 1.6, -1.4], [new T.ConeGeometry(.12, .4, 5), '#aab4bd', 0, 2.8, -1.4]]); g.add(g.food, g.wood, g.stone, g.tool); return g; }
+function banner(c) { const m = merge([[new T.CylinderGeometry(.06, .06, 5.6, 6), '#80552f', 1.9, 2.8, 1.9], [new T.BoxGeometry(1.3, .8, .06), ['#e0342a', '#2456d6'][c], 2.55, 5.1, 1.9]]); return m; }
 let gale = 0;
 function drawPlaces(u, time, dt) {
   for (const [h, g] of homes) if (!W.houses.includes(h)) { dropBody(g); homes.delete(h); }
-  for (const h of W.houses) { let g = homes.get(h); if (!g) { g = makeHouse(); g.position.set(h.x, lift(h.x, h.y), h.y); g.rotation.y = -h.h; scene.add(g); homes.set(h, g); } const n = Math.min(6, Math.ceil(h.parts)); g.parts.forEach((m, i) => m.visible = i < n); }
+  for (const h of W.houses) { let g = homes.get(h); if (!g) { g = makeHouse(); if (h.by) g.add(banner(h.by.clan)); g.position.set(h.x, lift(h.x, h.y), h.y); g.rotation.y = -h.h; scene.add(g); homes.set(h, g); } const n = Math.min(6, Math.ceil(h.parts)); g.parts.forEach((m, i) => m.visible = i < n); }
   for (const [q, g] of sites) if (!W.builds.includes(q)) { dropBody(g); sites.delete(q); }
   for (const q of W.builds) { let g = sites.get(q); if (!g) { g = makePlace(q); g.position.set(q.x, q.kind === 'bridge' ? 0 : lift(q.x, q.y), q.y); g.rotation.y = -q.h; scene.add(g); sites.set(q, g); }
     const n = Math.ceil(q.parts / C.PLACES[q.kind].need * g.parts.length); g.parts.forEach((m, i) => m.visible = i < n); if (g.food && g.n !== q.food) fill(g.food, g.n = q.food, 1.3, .7); }
@@ -175,6 +177,7 @@ function drawBeasts(u, time) {
     o.g.position.set(b.px + (b.x - b.px) * u, lift(b.x, b.y) + (b.bite || b.claw ? Math.abs(Math.sin(time * 9)) * .25 : 0), b.py + (b.y - b.py) * u); o.g.rotation.y = -b.h; const s = Math.sin(time * 9) * Math.min(1, b.v) * .6; o.g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s);
     v3.copy(o.g.position); v3.y += 4.6; v3.project(cam); o.tag.style.display = v3.z < 1 ? '' : 'none'; o.tag.style.transform = `translate(${(v3.x + 1) / 2 * lastW}px,${(1 - v3.y) / 2 * lastH}px) translateY(-100%)`; o.tag.querySelector('u').style.transform = `scaleX(${Math.max(0, b.hp)})`; }
 }
+const crowns = [0, 1].map(c => { const col = '#f2b51d', m = merge([[new T.CylinderGeometry(.62, .55, .3, 10, 1), col, 0, 0, 0], ...Array.from({ length: 6 }, (_, i) => [new T.ConeGeometry(.13, .4, 5), col, Math.cos(i * 1.047) * .58, .3, Math.sin(i * 1.047) * .58]), [new T.SphereGeometry(.16, 8, 6), ['#e0342a', '#2456d6'][c], .6, .05, 0]]); m.visible = false; scene.add(m); return m; });
 const ring = new T.Mesh(new T.RingGeometry(.8, 1, 32), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .9, depthWrite: false })); ring.rotation.x = -Math.PI / 2; scene.add(ring);
 function pose(p, u, time) {
   const b = p.body, grow = Math.min(1, p.years / C.ADULT); b.scale.setScalar((1.5 + p.gene.look.tall * .25) * (.38 + .62 * grow)); if (b.belly) b.belly.visible = p.preg > 0;
@@ -182,7 +185,7 @@ function pose(p, u, time) {
   let dh = p.h - p.ph; if (dh > Math.PI) dh -= 6.2832; if (dh < -Math.PI) dh += 6.2832; b.rotation.set(0, -(p.ph + dh * u), 0);
   if (!p.alive) { p.fall = Math.min(1, (p.fall || 0) + .04); b.rotation.order = 'YXZ'; b.rotation.z = p.fall * 1.5; b.position.y = gy + .25 * p.fall; return; }
   if (p.dryfoot) b.position.y = .5; else if (p.rd < C.RIVER_W) b.position.y = -.35;
-  p.phase += p.v * .06; const sw = Math.sin(p.phase * 2.2) * Math.min(1, p.v / 1.5) * .75, up = p.act === 'gather' || p.act === 'raise' || p.act === 'build' || p.act === 'make' ? 1.5 + Math.sin(time * 9) * .5 : p.act === 'hit' ? 1.6 + Math.sin(time * 16) * .9 : p.act === 'pick' ? 2.7 : p.wave > 0 ? 2.4 : p.act === 'eat' || p.act === 'sip' ? 2.1 : 0, bow = p.act === 'drink' ? .75 : p.act === 'put' || p.act === 'take' ? .6 : p.act === 'sow' ? .95 : 0;
+  p.phase += p.v * .06; const sw = Math.sin(p.phase * 2.2) * Math.min(1, p.v / 1.5) * .75, up = p.act === 'gather' || p.act === 'raise' || p.act === 'build' || p.act === 'make' ? 1.5 + Math.sin(time * 9) * .5 : p.act === 'hit' ? 1.6 + Math.sin(time * 16) * .9 : p.act === 'pick' ? 2.7 : p.wave > 0 ? 2.4 : p.act === 'eat' || p.act === 'sip' ? 2.1 : 0, bow = p.act === 'drink' ? .75 : p.act === 'put' || p.act === 'take' ? .6 : p.act === 'deal' ? .2 : p.act === 'sow' ? .95 : 0;
   b.legs[0].rotation.z = sw; b.legs[1].rotation.z = -sw; b.tilt = (b.tilt || 0) + (bow - (b.tilt || 0)) * .15; b.rotation.order = 'YXZ'; b.rotation.z = -b.tilt;
   b.arms.forEach((a, i) => { const go = up || (bow ? 1.3 : (i ? sw : -sw) * .8); a.rotation.z += (go - a.rotation.z) * .25; });
   b.tools.spear.visible = p.spear > 0; b.tools.hoe.visible = p.hoe > 0; b.tools.load.visible = p.wood + p.stone > 0;
@@ -200,15 +203,18 @@ let used = [0, 0], who = null;
 function enter(p) {
   const f = p.sex, n = NAMES[f]; let name = n[used[f] % n.length]; used[f]++; p.name = name + (used[f] > n.length ? ' ' + Math.ceil(used[f] / n.length) : '');
   p.px = p.x; p.py = p.y; p.ph = p.h; p.phase = 0; p.body = makeBody(p); scene.add(p.body);
-  const t = document.createElement('div'); t.className = 'tag'; t.innerHTML = '<b></b><i><u></u></i><i><u></u></i>'; t.firstChild.textContent = p.name; $('tags').append(t); p.tag = t; p.tu = t.querySelectorAll('u');
+  const t = document.createElement('div'); t.className = 'tag'; t.innerHTML = '<b></b><i><u></u></i><i><u></u></i>'; t.firstChild.textContent = p.name; t.classList.add('c' + p.clan); $('tags').append(t); p.tag = t; p.tu = t.querySelectorAll('u');
 }
 function leave(p) { if (p.body) { dropBody(p.body); p.tag.remove(); p.body = null; } }
 function begin(gen, genes) {
   genNow = gen; if (W) W.people.forEach(leave); for (const o of pack.values()) { dropBody(o.g); o.tag.remove(); } pack = new Map();
   W = Life.makeWorld(Math.random() * 4294967296); W.byHand = true; acc = 0; endT = 0; $('log').textContent = ''; drawLand(W); drawFruit(W);
   $('tags').textContent = ''; used = [0, 0]; (genes.length > 1 ? genes.map(Life.unpack) : Life.founders(Life.upgrade(Life.unpack(genes[0]), Life.rng(1)), Math.random)).forEach(g => { g.look = {}; for (const k of Life.LOOKS) g.look[k] = Math.random(); return enter(Life.addPerson(W, g)); }); who = W.people[0];
-  say('نزلوا 10 على أرض ما شايفيها قبل.'); gens(); panel(); chart();
+  say('نزلوا 10 على أرض ما شايفيها قبل: 5 على كل ضفة.'); gens(); panel(); chart();
 }
+const CLAN = ['القرية الحمرة', 'القرية الزرگة'], FLAG = ['#e0342a', '#2456d6'], GOOD = { carry: 'أكل', wood: 'خشب', stone: 'حجر' };
+const ROSE = { free: 'وگفوا وياه برضاهم', fight: 'غلبهم بالعراك', heir: 'لأن أهله كانوا يقودون' }, SKILL = { farm: ['مزارع', 'مزارعة'], fight: ['حارس', 'حارسة'], build: ['بنّاء', 'بنّاية'], gather: ['جمّاع خشب وحجر', 'جمّاعة خشب وحجر'], herd: ['صياد', 'صيادة'] };
+const job = p => { let k = null, m = .35; for (const j in p.skill) if (p.skill[j] > m) { m = p.skill[j]; k = j; } return k; };
 function tick() {
   for (const p of W.people) { p.px = p.x; p.py = p.y; p.ph = p.h; p.was = p.alive; if (p.wave > 0) p.wave -= C.DT; }
   for (const b of W.animals) { b.px = b.x; b.py = b.y; }
@@ -228,6 +234,11 @@ function tick() {
     if (e.k === 'raised' && (e.what !== 'wall' || W.did.wall % 5 === 1)) say(a.name + (a.sex ? ' كمّلت ' : ' كمّل ') + { well: 'بير', store: 'مخزن أكل', wall: 'قطعة حائط', bridge: 'جسر على النهر' }[e.what]);
     if (e.k === 'offer' && a.offered === 1) say(a.name + (a.sex ? ' خلّت أكل بالمعبد' : ' خلّى أكل بالمعبد'));
     if (e.k === 'bless' && a.blessed === 1) say(a.name + (a.sex ? ' أخذت ' : ' أخذ ') + { food: 'أكل', wood: 'خشب', stone: 'حجر', tool: 'رمح' }[e.what] + ' من المعبد');
+    if (e.k === 'lead') say(CLAN[a.clan] + ': ' + a.name + (a.sex ? ' صارت القائدة، ' : ' صار القائد، ') + ROSE[e.how] + ' (وياه' + (a.sex ? 'ا ' : ' ') + e.n + ')');
+    if (e.k === 'nolead') say(CLAN[e.clan] + ' بعد ما عدها قائد');
+    if (e.k === 'deal' && a.clan !== b.clan) say('تجارة بين القريتين: ' + a.name + (a.sex ? ' نطت' : ' نطى') + ' ' + GOOD[e.x] + ' وأخذ' + (a.sex ? 'ت ' : ' ') + GOOD[e.y] + ' من ' + b.name);
+    if (e.k === 'steal') say(a.name + (a.sex ? ' أخذت' : ' أخذ') + ' أكل من مخزن ' + CLAN[e.clan]);
+    if (e.k === 'beat') say(a.name + (a.sex ? ' غلبت ' : ' غلب ') + b.name + ' بالعركة');
     if (e.k === 'storm') say('عاصفة ثلج! اللي بالبيت ما يبرد');
     if (e.k === 'hunt') say(a.name + (a.sex ? ' صادت حيوان' : ' صاد حيوان'));
     if (e.k === 'tame') say(a.name + (a.sex ? ' طعّمت حيوان وصارت تربيه' : ' طعّم حيوان وصار يربيه'));
@@ -246,21 +257,26 @@ function gens() {
   $('gens').innerHTML = mode === 'live' ? `<button aria-pressed="true">ناسك، الدرس ${genNow}</button><button data-g="${LAST}">ارجع للي متعلمين</button>` : KEPT.map(g => `<button data-g="${g}" aria-pressed="${g === genNow}">${g}</button>`).join('');
 }
 $('gens').onclick = e => { const g = +e.target.dataset.g; if (g) { stopLive(); mode = 'ready'; begin(g, PEOPLE.keep[g]); } };
-const DO = { walk: ['يمشي', 'تمشي'], stand: ['واگف', 'واگفة'], drink: ['يشرب', 'تشرب'], pick: ['يگطف ثمر', 'تگطف ثمر'], eat: ['ياكل', 'تاكل'], sow: ['يزرع', 'تزرع'], hit: ['يضرب', 'تضرب'], gather: ['يجمع خشب وحجر', 'تجمع خشب وحجر'], make: ['يصنع', 'تصنع'], build: ['يبني بيت', 'تبني بيت'], tame: ['يأنّس حيوان', 'تأنّس حيوان'], raise: ['يبني', 'تبني'], sip: ['يشرب من القربة', 'تشرب من القربة'], put: ['يخلّي أكل', 'تخلّي أكل'], take: ['ياخذ', 'تاخذ'] };
+const DO = { walk: ['يمشي', 'تمشي'], stand: ['واگف', 'واگفة'], drink: ['يشرب', 'تشرب'], pick: ['يگطف ثمر', 'تگطف ثمر'], eat: ['ياكل', 'تاكل'], sow: ['يزرع', 'تزرع'], hit: ['يضرب', 'تضرب'], gather: ['يجمع خشب وحجر', 'تجمع خشب وحجر'], make: ['يصنع', 'تصنع'], build: ['يبني بيت', 'تبني بيت'], tame: ['يأنّس حيوان', 'تأنّس حيوان'], raise: ['يبني', 'تبني'], sip: ['يشرب من القربة', 'تشرب من القربة'], put: ['يخلّي أكل', 'تخلّي أكل'], take: ['ياخذ', 'تاخذ'], deal: ['يتبادل', 'تتبادل'] };
 const list = a => a.map(p => p.name + (p.alive ? '' : ' (الله يرحمه)'.replace('ه)', p.sex ? 'ها)' : 'ه)'))).join('، ');
 function panel() {
   const p = who, f = p.sex, on = W.people.filter(q => q.alive), n = on.length, kids = on.filter(q => q.years < C.ADULT).length;
   $('alive').textContent = n; $('kids').textContent = kids; $('homes').textContent = W.houses.filter(h => h.parts >= C.NEED).length; $('herd').textContent = W.animals.filter(a => a.tame).length; const nb = k => W.builds.filter(q => q.kind === k && q.parts >= C.PLACES[k].need).length; for (const k of ['well', 'store', 'wall', 'bridge']) $('n_' + k).textContent = nb(k); $('stored').textContent = W.builds.reduce((m, q) => m + q.food, 0); $('blessed').textContent = W.did.blessed; $('offered').textContent = W.did.offered; $('felled').textContent = W.felled; $('hunted').textContent = W.did.hunted; $('slain').textContent = W.slain; $('eaten').textContent = W.eatenBy; $('crops').textContent = W.crops.length; $('share').textContent = pct(W.farmed / Math.max(1, W.farmed + (W.wild || 0))); $('line').textContent = on.reduce((m, q) => Math.max(m, q.line), 1);
   $('now').textContent = n + ' عايشين، السنة ' + (W.t / C.YEAR | 0);
+  { for (const c of [0, 1]) { const L = W.leads[c], q = L && L.sex, mine = on.filter(z => z.clan === c); $('v' + c).textContent = mine.length + ' نفر';
+      $('leader' + c).textContent = L ? (q ? 'القائدة ' : 'القائد ') + L.name + '، ' + (L.years | 0) + ' سنة' : 'ماكو قائد هسه';
+      $('rose' + c).textContent = L ? (q ? 'وياها ' : 'وياه ') + L.back + ' من ' + W.grown[c] + ' كبار: ' + ['free', 'fight', 'heir'].filter(k => L.roseBy[k]).map(k => L.roseBy[k] + ' ' + { free: 'برضاهم', fight: (q ? 'غلبتهم' : 'غلبهم') + ' بالعراك', heir: 'لأن أهل' + (q ? 'ها' : 'ه') + ' كانوا يقودون' }[k]).join('، ') : ''; }
+    $('abroad').textContent = W.did.abroad; $('traded').textContent = W.did.traded; $('stolen').textContent = W.did.stolen; $('clash').textContent = W.did.clash; $('mixed').textContent = W.did.mixed;
+    const c = {}; for (const z of on) { const j = job(z); if (j) c[j] = (c[j] || 0) + 1; } for (const j in SKILL) $('j_' + j).textContent = c[j] || 0; }
   $('who').textContent = p.name + '، ' + (p.years | 0) + ' سنة'; const st = p.alive ? (p.years < C.ADULT ? (f ? 'بنية' : 'ولد') + '، ' : p.preg > 0 ? 'حامل، ' : '') + DO[p.act || 'stand'][f] + (p.act === 'raise' ? { well: ' بير', store: ' مخزن', wall: ' حائط', bridge: ' جسر' }[p.raising] : '') + ' هسه' : (f ? 'ماتت من ' : 'مات من ') + CAUSE[p.cause];
-  $('doing').textContent = st + '.'; const bits = [];
+  $('doing').textContent = st + '.'; const bits = ['من ' + CLAN[p.clan]];
   if (p.mom) bits.push((f ? 'أمها ' : 'أمه ') + p.mom.name + (f ? ' وأبوها ' : ' وأبوه ') + p.dad.name); else bits.push('من العشرة الأوائل');
   if (p.spouse) bits.push((f ? 'زوجها ' : 'زوجته ') + p.spouse.name); else if (p.widowOf) bits.push((f ? 'أرملة ' : 'أرمل ') + p.widowOf.name);
-  if (p.kids.length) bits.push((f ? 'أطفالها: ' : 'أطفاله: ') + list(p.kids)); if (p.gave) bits.push((f ? 'طعّمت' : 'طعّم') + ' أطفال ' + p.gave + ' مرة'); if (p.hits > .2) bits.push((f ? 'واجهت' : 'واجه') + ' الوحوش ' + Math.ceil(p.hits) + ' ثانية'); const own = [p.spear > 0 && 'رمح', p.hoe > 0 && 'مسحاة'].filter(Boolean).join(' و'); if (own) bits.push((f ? 'عدها ' : 'عده ') + own); if (p.built) bits.push((f ? 'حطّت ' : 'حطّ ') + p.built + ' قطع بالأبنية'); if (p.skin > .08) bits.push((f ? 'شايلة' : 'شايل') + ' مي بالقربة ' + pct(p.skin / C.SKIN)); if (p.blessed) bits.push((f ? 'أخذت' : 'أخذ') + ' من المعبد ' + p.blessed + ' مرة'); if (p.offered) bits.push((f ? 'خلّت' : 'خلّى') + ' بالمعبد ' + p.offered + ' مرة'); if (p.hunted) bits.push((f ? 'صادت ' : 'صاد ') + p.hunted); if (p.tamed) bits.push((f ? 'ربّت ' : 'ربّى ') + p.tamed); if (p.inside && p.alive) bits.push('بالبيت هسه'); if (p.sown) bits.push((f ? 'زرعت ' : 'زرع ') + p.sown + ' مرة' + (p.seeds ? '، وعد' + (f ? 'ها ' : 'ه ') + p.seeds + ' بذور' : '')); if (p.carry) bits.push((f ? 'شايلة ' : 'شايل ') + p.carry + ' ثمر');
+  if (p.kids.length) bits.push((f ? 'أطفالها: ' : 'أطفاله: ') + list(p.kids)); if (p.gave) bits.push((f ? 'طعّمت' : 'طعّم') + ' أطفال ' + p.gave + ' مرة'); if (p.hits > .2) bits.push((f ? 'واجهت' : 'واجه') + ' الوحوش ' + Math.ceil(p.hits) + ' ثانية'); const own = [p.spear > 0 && 'رمح', p.hoe > 0 && 'مسحاة'].filter(Boolean).join(' و'); if (own) bits.push((f ? 'عدها ' : 'عده ') + own); if (p.built) bits.push((f ? 'حطّت ' : 'حطّ ') + p.built + ' قطع بالأبنية'); const jb = job(p); if (jb) bits.push('شغل' + (f ? 'ها: ' : 'ه: ') + SKILL[jb][f] + '، مهارت' + (f ? 'ها ' : 'ه ') + pct(p.skill[jb])); if (p === W.leads[p.clan]) bits.push((f ? 'القائدة هسه، وياها ' : 'القائد هسه، وياه ') + p.back); else if (p.boss) bits.push((f ? 'توگف ويا ' : 'يوگف ويا ') + p.boss.name); if (p.traded) bits.push((f ? 'تبادلت ' : 'تبادل ') + p.traded + ' مرة'); if (p.skin > .08) bits.push((f ? 'شايلة' : 'شايل') + ' مي بالقربة ' + pct(p.skin / C.SKIN)); if (p.blessed) bits.push((f ? 'أخذت' : 'أخذ') + ' من المعبد ' + p.blessed + ' مرة'); if (p.offered) bits.push((f ? 'خلّت' : 'خلّى') + ' بالمعبد ' + p.offered + ' مرة'); if (p.hunted) bits.push((f ? 'صادت ' : 'صاد ') + p.hunted); if (p.tamed) bits.push((f ? 'ربّت ' : 'ربّى ') + p.tamed); if (p.inside && p.alive) bits.push('بالبيت هسه'); if (p.sown) bits.push((f ? 'زرعت ' : 'زرع ') + p.sown + ' مرة' + (p.seeds ? '، وعد' + (f ? 'ها ' : 'ه ') + p.seeds + ' بذور' : '')); if (p.carry) bits.push((f ? 'شايلة ' : 'شايل ') + p.carry + ' ثمر');
   $('family').innerHTML = bits.map(() => '<li></li>').join(''); bits.forEach((t, i) => $('family').children[i].textContent = t);
   $('needs').innerHTML = [['الماي', p.water, 'water'], ['الأكل', p.food, 'fruit'], ['الصحة', p.health, 'good']].map(q => `<div class="need"><span>${q[0]}</span><i><u style="width:${pct(q[1])};background:var(--${q[2]})"></u></i><span>${pct(q[1])}</span></div>`).join('');
   // the eye row reads right to left on this page, so index 0 (their left) is drawn last-first
-  $('eyes').innerHTML = [['ماي', 'water', 0], ['ثمر', 'fruit', 7], ['ثلج', 'soft', 14], [p.years < C.ADULT ? (f ? 'أهلها' : 'أهله') : f ? 'رجال' : 'نساء', 'love', 33], ['أطفال', 'kid', 40], ['وحوش', 'foe', 56], ['صخر', 'soft', 66], ['بيوت', 'fruit', 73], ['حيوانات', 'good', 80], ['بير', 'water', 105], ['مخزن', 'fruit', 112], ['المعبد', 'love', 119], ['جسر', 'soft', 126]].map(q => `<span>${q[0]}</span>` + [6, 5, 4, 3, 2, 1, 0].map(i => `<i><u style="background:var(--${q[1]});opacity:${p.alive ? p.inp[q[2] + i].toFixed(2) : 0}"></u></i>`).join('')).join('');
+  $('eyes').innerHTML = [['ماي', 'water', 0], ['ثمر', 'fruit', 7], ['ثلج', 'soft', 14], [p.years < C.ADULT ? (f ? 'أهلها' : 'أهله') : f ? 'رجال' : 'نساء', 'love', 33], ['أطفال', 'kid', 40], ['وحوش', 'foe', 56], ['صخر', 'soft', 66], ['بيوت', 'fruit', 73], ['حيوانات', 'good', 80], ['قائده', 'foe', 145], ['القرية الثانية', 'love', 173], ['بير', 'water', 105], ['مخزن', 'fruit', 112], ['المعبد', 'love', 119], ['جسر', 'soft', 126]].map(q => `<span>${q[0]}</span>` + [6, 5, 4, 3, 2, 1, 0].map(i => `<i><u style="background:var(--${q[1]});opacity:${p.alive ? p.inp[q[2] + i].toFixed(2) : 0}"></u></i>`).join('')).join('');
   $('follow').textContent = f ? 'تابعها بالكامرة' : 'تابعه بالكامرة';
 }
 $('follow').onclick = () => { follow = !follow; $('follow').setAttribute('aria-pressed', follow); if (follow) closeTo(); };
@@ -270,7 +286,7 @@ $('home').onclick = wide; $('fresh').onclick = again;
 $('speed').onclick = () => { speed = { 1: 3, 3: 10, 10: 1 }[speed]; $('speed').textContent = `السرعة ${speed}×`; };
 $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'كمّل' : 'وگّف'; $('pause').setAttribute('aria-pressed', paused); };
 let hand = '';
-const HAND = { food: 'أكل', tree: 'شجرة', rock: 'حجر', tool: 'رمح', animal: 'حيوان', beast: 'وحش', storm: 'عاصفة' };
+const HAND = { food: 'أكل', tree: 'شجرة', rock: 'حجر', well: 'بير', tool: 'رمح', animal: 'حيوان', beast: 'وحش', storm: 'عاصفة' };
 $('hand').innerHTML = Object.keys(HAND).map(k => `<button data-k="${k}" aria-pressed="false">${HAND[k]}</button>`).join('');
 let hintT; const hint = (t, gone) => { clearTimeout(hintT); $('hint').textContent = t; $('hint').hidden = !t; if (gone) hintT = setTimeout(() => hint(''), 4000); };
 function hold(k) { hand = k; for (const b of $('hand').children) b.setAttribute('aria-pressed', b.dataset.k === k); hint(!k ? '' : k === 'tool' ? 'الرمح ينحط بالمعبد. دوس عليه' : 'دوس على الأرض وين تريد ال' + HAND[k]); }
@@ -326,10 +342,11 @@ function frame(ms) {
     if (!W.people.some(p => p.alive) || (mode === 'live' && W.t > C.ROUND * 2)) { endT += dt; if (endT > 5) again(); } }
   const u = Math.min(1, acc / C.DT), time = ms / 1000; for (const p of W.people) if (p.body && (!paused || !p.scr)) pose(p, u, time); drawWater(W, time); drawBeasts(u, time); drawPlaces(u, time, paused ? 0 : dt); if (ms - tc > 120) { tc = ms; if (treeKey(W) !== woodKey) grove(W); drawCrops(W); }
   if (!who.body) who = W.people.find(p => p.alive && p.body) || W.people.find(p => p.body) || who;
+  crowns.forEach((m, c) => { const l = W.leads[c]; if (m.visible = !!(l && l.body && l.alive)) { m.position.copy(l.body.position); m.position.y += 2.15 * l.body.scale.y; m.rotation.y = time; } });
   const s = who; if (s.body) ring.visible = s.alive; ring.position.set(s.body.position.x, s.body.position.y + .14, s.body.position.z);
   if (follow && s.body) { const dx = s.body.position.x - ctl.target.x, dz = s.body.position.z - ctl.target.z, k = Math.min(1, dt * 4); ctl.target.x += dx * k; ctl.target.z += dz * k; cam.position.x += dx * k; cam.position.z += dz * k; }
   ctl.update(); gl.render(scene, cam); $('tags').classList.toggle('near', cam.position.distanceTo(ctl.target) < 45); $('tags').classList.toggle('many', W.people.length > 16);
-  for (const p of W.people) { if (!p.body) continue; v3.copy(p.body.position); v3.y += .6 + 3.3 * p.body.scale.y / 1.6; v3.project(cam); const x = (v3.x + 1) / 2 * lastW, y = (1 - v3.y) / 2 * lastH, e = p.tag; p.scr = { x, y: y + 14 }; e.style.display = p.alive && v3.z < 1 ? '' : 'none'; e.style.transform = `translate(${x}px,${y}px) translateY(-100%)`; e.classList.toggle('on', p === who); p.tu[0].style.transform = `scaleX(${p.water})`; p.tu[1].style.transform = `scaleX(${p.food})`; }
+  for (const p of W.people) { if (!p.body) continue; v3.copy(p.body.position); v3.y += .6 + 3.3 * p.body.scale.y / 1.6; v3.project(cam); const x = (v3.x + 1) / 2 * lastW, y = (1 - v3.y) / 2 * lastH, e = p.tag; p.scr = { x, y: y + 14 }; e.style.display = p.alive && v3.z < 1 ? '' : 'none'; e.style.transform = `translate(${x}px,${y}px) translateY(-100%)`; e.classList.toggle('on', p === who || p === W.leads[p.clan]); p.tu[0].style.transform = `scaleX(${p.water})`; p.tu[1].style.transform = `scaleX(${p.food})`; }
   if (ms - tp > 200) { tp = ms; panel(); }
 }
 window.__life = { cam, ctl, setSpeed: v => speed = v, get W() { return W; }, frame, tick };

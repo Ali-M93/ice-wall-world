@@ -111,3 +111,11 @@
 - `Life.drop(w, kind, x, y)`: food, tree, rock, animal, beast, storm put into a running land by touch.
 - A tree holds 8 pieces of wood, then it is a stump and grows back in 90 s. A rock holds 60 stones, then it is gone, and the frost lifts a new one elsewhere after 240 s.
 - The brains were taught in the endless world, so this costs them: 12 lands, lesson 120 45.8 / 55.0 / 58.3 with 92% of lands alive (endless: 50.7 / 62.5 / 63.7, 100%), and lesson 1 reaches the same 58.8 by year 300. With 14 stones in a rock spears fell from 42 to 2. They have to be taught again in stage 6.
+
+## Stages 6, 7 and 8 together: the land, roles and leaders, two villages (`stock/stage8_s8.json`, 60 lessons)
+- Hills slow you and let you see further; trees grow mostly on one bank and stone on the other; the river's middle hurts (first try hurt at the edge too and every family died within 90 years).
+- New: water skin, well, store, wall, bridge, temple. A house shelters 4 (before: no limit, and a hidden cap of 9 houses). Skills grow with use and a head holds only so much.
+- Leader: everyone may back one person of either village; backers bring those who back them; a third of a village's grown people (3 or more) makes a leader. Routes seen: freely, after losing a fight, child of the one before.
+- Two minds share a land, one on each bank, and each is judged by its own line's years.
+- `exam.js`, 9 unseen lands, year 150, lesson 1 -> 60: alive 40.8 -> 59.8, lands alive 89% -> 100%, both villages alive 67% -> 89%, houses standing 7.2 -> 13.4, walls 7.7 -> 19.1, trades between villages 15 -> 48, clashes 30 -> 12, leader present 40% -> 41% of the time, leaders by fight 79 of 309 -> 8 of 307.
+- Not learned: using the store (0.4 pieces put in per land), leaving anything in the temple (0.1), raising animals (1.3), theft (0.2). Whether a leader's words are of any use has not been tested.
