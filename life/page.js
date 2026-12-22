@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), T = THREE, C = Life.C, CROPS = Life.C.MAXC + 30, KEY = 'livingWorld.v10';
+const $ = i => document.getElementById(i), T = THREE, C = Life.C, CROPS = Life.C.MAXC + 30, KEY = 'livingWorld.v11';
 const NAMES = [['حيدر', 'كرار', 'مصطفى', 'يوسف', 'سجاد', 'عباس', 'منتظر', 'ياسر', 'كاظم', 'أمير', 'زيد', 'باسم', 'طه', 'ليث', 'فهد', 'سيف', 'آدم', 'غيث', 'رعد', 'نبيل', 'وسام', 'أنس', 'جواد', 'بلال', 'ضياء'],
   ['زينب', 'مريم', 'رقية', 'شهد', 'دعاء', 'فاطمة', 'بنين', 'غدير', 'تبارك', 'حوراء', 'ليلى', 'آية', 'هدى', 'سلمى', 'ورد', 'جنى', 'رند', 'ميس', 'لمى', 'دانية', 'أسيل', 'رغد', 'سما', 'ندى', 'ريم']];
 const fmt = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0'), pct = v => Math.round(v * 100) + '%';
@@ -11,7 +11,7 @@ gl.outputEncoding = T.sRGBEncoding; gl.shadowMap.enabled = true; gl.shadowMap.ty
 const scene = new T.Scene(); scene.background = new T.Color('#bfe0ee'); scene.fog = new T.Fog('#cfe8f2', 190, 380);
 const cam = new T.PerspectiveCamera(42, 1, .5, 620), ctl = new T.OrbitControls(cam, gl.domElement);
 ctl.enableDamping = true; ctl.maxPolarAngle = 1.42; ctl.minDistance = 7; ctl.maxDistance = 250;
-scene.add(new T.HemisphereLight('#e8f6ff', '#6f8a55', .55));
+const sky = new T.HemisphereLight('#e8f6ff', '#6f8a55', .55); scene.add(sky);
 const sun = new T.DirectionalLight('#fff0d2', .72); sun.position.set(62, 98, 36); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -C.WALL - 3, right: C.WALL + 3, top: C.WALL + 3, bottom: -C.WALL - 3, near: 5, far: 250 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; scene.add(sun);
 const mat = (c, o) => new T.MeshLambertMaterial(Object.assign({ color: new T.Color(c).convertSRGBToLinear() }, o));
@@ -50,7 +50,7 @@ function grove(w) { // trees get cut and grow back, rocks get smaller: this draw
     if (low) { put(trunk, i, t.x, b + .22, t.y, 1.15, .18, 1.15); put(stump, i, t.x, b + .46, t.y, 1.15); } else { put(trunk, i, t.x, b + 1.2 * s, t.y, s, s, s); put(stump, i, 0, 0, 0, 0); }
     [[0, 3.5, 0, 1.45], [.95, 2.8, .3, 1.1], [-.75, 2.9, .65, 1.1], [-.1, 2.75, -.95, 1.1]].forEach((q, j) => { const k = low ? 0 : q[3] * s; put(leaf, i * 4 + j, t.x + q[0] * s, b + q[1] * s, t.y + q[2] * s, k, k * .85, k, r() * 6); leaf.setColorAt(i * 4 + j, tint.setHSL(.27 + r() * .05, .5, .2 + r() * .08)); }); });
   trunk.castShadow = leaf.castShadow = true; wood.add(trunk, stump, leaf, fruits);
-  for (const q of w.rocks) for (let i = 0; i < 4; i++) { const z = q.size * (.45 + .75 * q.stone / C.STONE), k = z * (i ? .5 : 1), o = new T.Mesh(new T.DodecahedronGeometry(k, 0), STONES[i % 3]); o.position.set(q.x + (i ? Math.cos(i * 2.1) * z : 0), lift(q.x, q.y) + k * .45, q.y + (i ? Math.sin(i * 2.1) * z : 0)); o.rotation.set(i, i * 2, 0); o.castShadow = o.receiveShadow = true; wood.add(o); }
+  for (const q of w.rocks) for (let i = 0; i < 4; i++) { const z = q.size * (.45 + .75 * Math.min(1, q.stone / C.STONE)), k = z * (i ? .5 : 1), o = new T.Mesh(new T.DodecahedronGeometry(k, 0), STONES[i % 3]); o.position.set(q.x + (i ? Math.cos(i * 2.1) * z : 0), lift(q.x, q.y) + k * .45, q.y + (i ? Math.sin(i * 2.1) * z : 0)); o.rotation.set(i, i * 2, 0); o.castShadow = o.receiveShadow = true; wood.add(o); }
   scene.add(wood); drawFruit(w);
 }
 function drawLand(w) {
@@ -175,7 +175,17 @@ function drawPieces() {
 }
 const WET = new T.Color('#2f93d6').convertSRGBToLinear(), DUG = new T.Color('#6b4a2c').convertSRGBToLinear(), DEEP = new T.Color('#2e1d10').convertSRGBToLinear();
 let gale = 0;
+const DAYSKY = new T.Color('#bfe0ee'), DUSK = new T.Color('#e9b48c'), NIGHTSKY = new T.Color('#16263d'), HAZE = new T.Color(), SUNC = new T.Color('#fff0d2'), LOWC = new T.Color('#ffb57a'), MOON = new T.Color('#9fbbe8');
+const GROUND = ['#ffffff', '#fff6d8', '#f1d9a8', '#dfeaf2'].map(c => new T.Color(c).convertSRGBToLinear()), LEAVES = ['#ffffff', '#f2ffe0', '#ffb648', '#d9e2e6'].map(c => new T.Color(c).convertSRGBToLinear()), SEASON = ['الربيع', 'الصيف', 'الخريف', 'الشتا'];
+let white2 = 0;
+function drawSky(dt) { // slow on purpose: at high speed the light is eased so nothing flashes
+  const k = Math.min(1, dt * (speed > 3 ? .5 : 2.2)); drawSky.d = (drawSky.d ?? W.dark) + (W.dark - (drawSky.d ?? W.dark)) * k; const d = drawSky.d, low = Math.max(0, 1 - Math.abs(d - .35) * 3.2) * .6;
+  HAZE.copy(DAYSKY).lerp(DUSK, low).lerp(NIGHTSKY, d * .82); scene.background.copy(HAZE); scene.fog.color.copy(HAZE); sky.intensity = .55 - d * .2; sun.color.copy(SUNC).lerp(LOWC, low).lerp(MOON, d); drawSky.sun = .72 - d * .42;
+  const g = Math.min(1, dt * .8); if (floor) floor.material.color.lerp(GROUND[W.season], g); LEAF.color.lerp(LEAVES[W.season], g); { drawSky.snow = (drawSky.snow || 0) + ((W.season === 3 ? 1 : 0) - (drawSky.snow || 0)) * g; const q = drawSky.snow * (1 - d * .7); if (floor) floor.material.emissive.setRGB(.34 * q, .38 * q, .43 * q); LEAF.emissive.setRGB(.2 * q, .22 * q, .25 * q); } // snow on the ground in winter
+  document.body.classList.toggle('night', d > .55);
+}
 function drawPlaces(u, time, dt) {
+  drawSky(dt);
   drawPieces();
   for (const [h, g] of homes) if (!W.houses.includes(h)) { dropBody(g); homes.delete(h); }
   for (const h of W.houses) { let g = homes.get(h); if (!g) { g = makeHouse(); if (h.by) g.add(banner(h.by.clan)); g.position.set(h.x, lift(h.x, h.y), h.y); g.rotation.y = -h.h; scene.add(g); homes.set(h, g); } const n = Math.min(6, Math.ceil(h.parts)); g.parts.forEach((m, i) => m.visible = i < n); }
@@ -188,7 +198,7 @@ function drawPlaces(u, time, dt) {
   for (const h of W.horses) { let g = stable.get(h); if (!g) { g = makeHorse(h.id); scene.add(g); stable.set(h, g); } if (h.px === undefined) { h.px = h.x; h.py = h.y; } const x = h.px + (h.x - h.px) * u, z = h.py + (h.y - h.py) * u; g.position.set(x, lift(x, z), z); g.rotation.y = -h.h; g.scale.setScalar(1.25 * (.5 + .5 * Math.min(1, h.age / 40))); g.band.visible = h.tame; const s = Math.sin(time * 11) * Math.min(1, h.v / 2) * .7; g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s); }
   for (const [a, g] of herd) if (!W.animals.includes(a)) { dropBody(g); herd.delete(a); }
   for (const a of W.animals) { let g = herd.get(a); if (!g) { g = makeAnimal(); scene.add(g); herd.set(a, g); a.px = a.x; a.py = a.y; } g.position.set(a.px + (a.x - a.px) * u, lift(a.x, a.y), a.py + (a.y - a.py) * u); g.rotation.y = -a.h; g.band.visible = a.tame; const s = Math.sin(time * 10) * Math.min(1, a.v) * .6; g.legs.forEach((l, i) => l.rotation.z = i % 3 ? -s : s); }
-  gale += ((W.storm > 0 ? 1 : 0) - gale) * Math.min(1, dt * 1.5); flakes.material.opacity = gale * .95; flakes.visible = gale > .02; sun.intensity = .72 - gale * .34;
+  gale += ((W.storm > 0 ? 1 : 0) - gale) * Math.min(1, dt * 1.5); flakes.material.opacity = gale * .95; flakes.visible = gale > .02; sun.intensity = drawSky.sun * (1 - gale * .45);
   if (flakes.visible) { const a = flakes.geometry.attributes.position; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * 16, x = a.getX(i) + dt * 13; if (y < 0) y += 40; if (x > 70) x -= 140; a.setY(i, y); a.setX(i, x); } a.needsUpdate = true; }
 }
 let pack = new Map(); for (const m of [homes, herd]) { for (const g of m.values()) dropBody(g); m.clear(); }
@@ -205,6 +215,7 @@ function pose(p, u, time) {
   const x = p.px + (p.x - p.px) * u, z = p.py + (p.y - p.py) * u; const gy = lift(x, z); b.position.set(x, gy, z);
   let dh = p.h - p.ph; if (dh > Math.PI) dh -= 6.2832; if (dh < -Math.PI) dh += 6.2832; b.rotation.set(0, -(p.ph + dh * u), 0);
   if (!p.alive) { p.fall = Math.min(1, (p.fall || 0) + .04); b.rotation.order = 'YXZ'; b.rotation.z = p.fall * 1.5; b.position.y = gy + .25 * p.fall; return; }
+  if (p.act === 'carried' && p.carer && p.carer.body) { const c = p.carer.body, a = -c.rotation.y; b.position.set(c.position.x - Math.cos(a) * .42, c.position.y + 1.15 * c.scale.y, c.position.z - Math.sin(a) * .42); b.rotation.y = c.rotation.y; b.scale.setScalar(.62); for (const l of b.legs) l.rotation.z = .7; return; }
   if (p.mount) b.position.y = gy + 1.05; else if (p.dryfoot && !(W.shape && W.lay[Life.cell(W, p.x, p.y)])) b.position.y = .5; else if (p.rd < C.RIVER_W) b.position.y = -.35;
   p.phase += p.v * .06; const sw = Math.sin(p.phase * 2.2) * Math.min(1, p.v / 1.5) * .75, up = p.act === 'gather' || p.act === 'raise' || p.act === 'dig' || p.act === 'lay' || p.act === 'lift' || p.act === 'build' || p.act === 'make' ? 1.5 + Math.sin(time * 9) * .5 : p.act === 'hit' ? 1.6 + Math.sin(time * 16) * .9 : p.act === 'pick' ? 2.7 : p.wave > 0 ? 2.4 : p.act === 'eat' || p.act === 'sip' ? 2.1 : 0, bow = p.act === 'drink' ? .75 : p.act === 'put' || p.act === 'take' ? .6 : p.act === 'deal' ? .2 : p.act === 'sow' ? .95 : 0;
   b.legs[0].rotation.z = p.mount ? .9 : sw; b.legs[1].rotation.z = p.mount ? .9 : -sw; b.tilt = (b.tilt || 0) + (bow - (b.tilt || 0)) * .15; b.rotation.order = 'YXZ'; b.rotation.z = -b.tilt;
@@ -234,6 +245,8 @@ function begin(gen, genes) {
   say('نزلوا 20 على أرض ما شايفيها قبل، 10 بكل قرية.'); gens(); panel(); chart();
 }
 const CLAN = ['القرية الحمرة', 'القرية الزرگة'], FLAG = ['#e0342a', '#2456d6'], GOOD = { carry: 'أكل', wood: 'خشب', stone: 'حجر' };
+const LEFT = { carry: 'أكل', wood: 'خشب', stone: 'حجر', seeds: 'بذور', house: 'البيت', horse: 'الحصان', herd: 'الحلال' };
+const ended = e => 'آخر واحد بيها ' + (e.last.name || '') + '، وآخر عشر سنين ماتوا من ' + Object.entries(e.why).sort((a, b) => b[1] - a[1]).map(([k, n]) => CAUSE[k] + ' (' + n + ')').join('، ') + (e.alone ? e.blood ? '. باقي من دمها ' + e.blood + ' بالقرية الثانية' : '. ما بقى من دمها أحد' : '');
 const ROSE = { free: 'وگفوا وياه برضاهم', fight: 'غلبهم بالعراك', heir: 'لأن أهله كانوا يقودون' }, SKILL = { farm: ['مزارع', 'مزارعة'], fight: ['حارس', 'حارسة'], build: ['بنّاء', 'بنّاية'], gather: ['جمّاع خشب وحجر', 'جمّاعة خشب وحجر'], herd: ['صياد', 'صيادة'] };
 const job = p => { let k = null, m = .35; for (const j in p.skill) if (p.skill[j] > m) { m = p.skill[j]; k = j; } return k; };
 /* The unusual: anything whose shape or effect nobody asked for. Each is written once for a place, with what was measured. */
@@ -257,7 +270,7 @@ function tick() {
   if (W.trees.reduce((a, t) => a + t.fruit, 0) !== tot) drawFruit(W);
   for (const p of W.people) if (!p.name) enter(p);
   for (const e of W.events) { const { a, b } = e;
-    if (e.k === 'wed') { a.wave = b.wave = 2; say(b.name + ' و' + a.name + ' تزوجوا'); }
+    if (e.k === 'wed') { a.wave = b.wave = 2; say(b.name + ' و' + a.name + ' تزوجوا' + (e.from !== a.clan ? '، و' + a.name + ' صارت من ' + CLAN[a.clan] : '')); if (e.from !== a.clan && a.body) { dropBody(a.body); a.body = makeBody(a); scene.add(a.body); a.tag.classList.remove('c' + e.from); a.tag.classList.add('c' + a.clan); } }
     if (e.k === 'born') say(b.name + ' جابت ' + (a.sex ? 'بنية' : 'ولد') + ': ' + a.name + ' ابو' + (a.sex ? 'ها ' : 'ه ') + a.dad.name + (a.line > 2 ? '، من الجيل ' + a.line : ''));
     if (e.k === 'beast') say(e.n === 1 ? 'وحش جاي يهجم!' : e.n + ' وحوش جايين يهجمون!');
     if (e.k === 'slain') say('كتلوا الوحش' + (e.by.length ? ': ' + e.by.slice(0, 5).map(q => q.name).join('، ') + (e.by.length > 5 ? ' و' + (e.by.length - 5) + ' وياهم' : '') : ''));
@@ -269,12 +282,14 @@ function tick() {
     if (e.k === 'offer' && a.offered === 1) say(a.name + (a.sex ? ' خلّت أكل بالمعبد' : ' خلّى أكل بالمعبد'));
     if (e.k === 'bless' && a.blessed === 1) say(a.name + (a.sex ? ' أخذت ' : ' أخذ ') + { food: 'أكل', wood: 'خشب', stone: 'حجر', tool: 'رمح' }[e.what] + ' من المعبد');
     if (e.k === 'lead') say(CLAN[a.clan] + ': ' + a.name + (a.sex ? ' صارت القائدة، ' : ' صار القائد، ') + ROSE[e.how] + ' (وياه' + (a.sex ? 'ا ' : ' ') + e.n + ')');
-    if (e.k === 'fell') say(CLAN[e.clan] + ': ' + a.name + (a.sex ? ' ما عادت القائدة' : ' ما عاد القائد') + ' بعد ' + Math.max(1, Math.round(e.years)) + ' سنة، ' + { dead: a.sex ? 'ماتت' : 'مات', beaten: 'انغلب' + (a.sex ? 'ت' : '') + ' بالعراك', passed: e.by ? 'صاروا أغلبهم ويا ' + e.by.name : '', left: 'أغلبهم تركو' + (a.sex ? 'ها' : 'ه') }[e.why]);
+    if (e.k === 'fell') say(CLAN[e.clan] + ': ' + a.name + (a.sex ? ' ما عادت القائدة' : ' ما عاد القائد') + ' بعد ' + Math.max(1, Math.round(e.years)) + ' سنة، ' + { dead: a.sex ? 'ماتت' : 'مات', beaten: 'انغلب' + (a.sex ? 'ت' : '') + ' بالعراك', passed: e.by ? 'صاروا أغلبهم ويا ' + e.by.name : '', left: 'أغلبهم تركو' + (a.sex ? 'ها' : 'ه') , wed: 'تزوجت من القرية الثانية وراحت وياه' }[e.why]);
     if (e.k === 'deal' && a.clan !== b.clan) say('تجارة بين القريتين: ' + a.name + (a.sex ? ' نطت' : ' نطى') + ' ' + GOOD[e.x] + ' وأخذ' + (a.sex ? 'ت ' : ' ') + GOOD[e.y] + ' من ' + b.name);
     if (e.k === 'steal') say(a.name + (a.sex ? ' أخذت' : ' أخذ') + ' أكل من مخزن ' + CLAN[e.clan]);
     if (e.k === 'beat') say(a.name + (a.sex ? ' غلبت ' : ' غلب ') + b.name + ' بالعركة');
     if (e.k === 'horse') say(a.name + (a.sex ? ' ربّت حصان بري' : ' ربّى حصان بري')); if (e.k === 'ride') say(a.name + (a.sex ? ' ركبت حصان لأول مرة' : ' ركب حصان لأول مرة')); if (e.k === 'cub') say('انولد وحش صغير بأرض الوحوش');
     if (e.k === 'trap') odd('trap' + e.b.id, 'وحش وگع بحفرة وعلگ بيها', e.b.x, e.b.y);
+    if (e.k === 'left' && (e.what.includes('house') || e.what.includes('horse') || e.what.includes('herd') || W.did.left < 4)) say(b.name + (b.sex ? ' ورثت من ' : ' ورث من ') + a.name + ': ' + e.what.map(k => LEFT[k]).join(' و'));
+    if (e.k === 'gone') say(CLAN[e.clan] + ' انتهت بعد ' + (e.t / C.YEAR | 0) + ' سنة. ' + ended(e));
     if (e.k === 'storm') say('عاصفة ثلج! اللي بالبيت ما يبرد');
     if (e.k === 'hunt') say(a.name + (a.sex ? ' صادت حيوان' : ' صاد حيوان'));
     if (e.k === 'tame') say(a.name + (a.sex ? ' طعّمت حيوان وصارت تربيه' : ' طعّم حيوان وصار يربيه'));
@@ -283,7 +298,7 @@ function tick() {
   W.events.length = 0; if (W.n % 60 === 0 && W.shape) watch();
   for (const p of W.people) if (p.was && !p.alive) { p.gone = 0; say(p.name + (p.sex ? ' ماتت من ' : ' مات من ') + CAUSE[p.cause] + '، ' + (p.sex ? 'عمرها ' : 'عمره ') + (p.years | 0)); }
   // the dead lie a while and then the land takes them
-  for (const p of W.people) if (!p.alive && (p.gone += C.DT) > 14 && p !== who) leave(p);
+  for (const p of W.people) if (!p.alive && (p.gone += C.DT) > 20 && p !== who) leave(p);
   if (W.people.length > 80) W.people = W.people.filter(p => p.alive || p.body);
 }
 const again = () => mode === 'live' && live && live.best ? begin(live.gen, live.best) : begin(genNow, PEOPLE.keep[genNow] || PEOPLE.keep[LAST]);
@@ -293,15 +308,15 @@ function gens() {
   $('gens').innerHTML = mode === 'live' ? `<button aria-pressed="true">ناسك، الدرس ${genNow}</button><button data-g="${LAST}">ارجع للي متعلمين</button>` : KEPT.map(g => `<button data-g="${g}" aria-pressed="${g === genNow}">${g}</button>`).join('');
 }
 $('gens').onclick = e => { const g = +e.target.dataset.g; if (g) { stopLive(); mode = 'ready'; begin(g, PEOPLE.keep[g]); } };
-const DO = { walk: ['يمشي', 'تمشي'], stand: ['واگف', 'واگفة'], drink: ['يشرب', 'تشرب'], pick: ['يگطف ثمر', 'تگطف ثمر'], eat: ['ياكل', 'تاكل'], sow: ['يزرع', 'تزرع'], hit: ['يضرب', 'تضرب'], gather: ['يجمع خشب وحجر', 'تجمع خشب وحجر'], make: ['يصنع', 'تصنع'], build: ['يبني بيت', 'تبني بيت'], tame: ['يأنّس حيوان', 'تأنّس حيوان'], raise: ['يبني', 'تبني'], sip: ['يشرب من القربة', 'تشرب من القربة'], put: ['يخلّي أكل', 'تخلّي أكل'], take: ['ياخذ', 'تاخذ'], deal: ['يتبادل', 'تتبادل'], dig: ['يحفر', 'تحفر'], lay: ['يكوّم قطعة', 'تكوّم قطعة'], lift: ['يشيل قطعة', 'تشيل قطعة'] };
+const DO = { walk: ['يمشي', 'تمشي'], stand: ['واگف', 'واگفة'], drink: ['يشرب', 'تشرب'], pick: ['يگطف ثمر', 'تگطف ثمر'], eat: ['ياكل', 'تاكل'], sow: ['يزرع', 'تزرع'], hit: ['يضرب', 'تضرب'], gather: ['يجمع خشب وحجر', 'تجمع خشب وحجر'], make: ['يصنع', 'تصنع'], build: ['يبني بيت', 'تبني بيت'], tame: ['يأنّس حيوان', 'تأنّس حيوان'], raise: ['يبني', 'تبني'], sip: ['يشرب من القربة', 'تشرب من القربة'], put: ['يخلّي أكل', 'تخلّي أكل'], take: ['ياخذ', 'تاخذ'], deal: ['يتبادل', 'تتبادل'], dig: ['يحفر', 'تحفر'], lay: ['يكوّم قطعة', 'تكوّم قطعة'], lift: ['يشيل قطعة', 'تشيل قطعة'], carried: ['محمول على ظهر أهله', 'محمولة على ظهر أهلها'] };
 const list = a => a.map(p => p.name + (p.alive ? '' : ' (الله يرحمه)'.replace('ه)', p.sex ? 'ها)' : 'ه)'))).join('، ');
 function panel() {
   const p = who, f = p.sex, on = W.people.filter(q => q.alive), n = on.length, kids = on.filter(q => q.years < C.ADULT).length;
   $('alive').textContent = n; $('kids').textContent = kids; $('homes').textContent = W.houses.filter(h => h.parts >= C.NEED).length; $('herd').textContent = W.animals.filter(a => a.tame).length; const nb = k => W.builds.filter(q => q.kind === k && q.parts >= C.PLACES[k].need).length; for (const k of ['well', 'store', 'wall', 'bridge']) $('n_' + k).textContent = nb(k); $('stored').textContent = W.builds.reduce((m, q) => m + q.food, 0); $('blessed').textContent = W.did.blessed; $('offered').textContent = W.did.offered; $('felled').textContent = W.felled; $('hunted').textContent = W.did.hunted; $('slain').textContent = W.slain; $('eaten').textContent = W.eatenBy; $('crops').textContent = W.crops.length; $('share').textContent = pct(W.farmed / Math.max(1, W.farmed + (W.wild || 0))); $('line').textContent = on.reduce((m, q) => Math.max(m, q.line), 1);
-  $('now').textContent = n + ' عايشين، السنة ' + (W.t / C.YEAR | 0);
+  $('now').textContent = n + ' عايشين، السنة ' + ((W.t / C.YEAR | 0) + 1) + '، ' + SEASON[W.season] + '، ' + (W.dark > .55 ? 'ليل' : W.hour < .12 ? 'الصبح' : W.hour > .42 ? 'المغرب' : 'نهار') + (W.warmth < -.35 ? '، برد' : W.warmth > .8 ? '، حر' : '');
   { for (const c of [0, 1]) { const L = W.leads[c], q = L && L.sex, mine = on.filter(z => z.clan === c); $('v' + c).textContent = mine.length + ' نفر';
-      $('leader' + c).textContent = L ? (q ? 'القائدة ' : 'القائد ') + L.name + '، ' + (L.years | 0) + ' سنة' : 'ماكو قائد هسه';
-      $('rose' + c).textContent = L ? (q ? 'وياها ' : 'وياه ') + L.back + ' من ' + W.grown[c] + ' كبار: ' + ['free', 'fight', 'heir'].filter(k => L.roseBy[k]).map(k => L.roseBy[k] + ' ' + { free: 'برضاهم', fight: (q ? 'غلبتهم' : 'غلبهم') + ' بالعراك', heir: 'لأن أهل' + (q ? 'ها' : 'ه') + ' كانوا يقودون' }[k]).join('، ') : ''; }
+      $('leader' + c).textContent = L ? (q ? 'القائدة ' : 'القائد ') + L.name + '، ' + (L.years | 0) + ' سنة' : W.ends && W.ends[c] ? 'انتهت سنة ' + ((W.ends[c].t / C.YEAR | 0) + 1) : 'ماكو قائد هسه';
+      $('rose' + c).textContent = !L && W.ends && W.ends[c] ? ended(W.ends[c]) : L ? (q ? 'وياها ' : 'وياه ') + L.back + ' من ' + W.grown[c] + ' كبار: ' + ['free', 'fight', 'heir'].filter(k => L.roseBy[k]).map(k => L.roseBy[k] + ' ' + { free: 'برضاهم', fight: (q ? 'غلبتهم' : 'غلبهم') + ' بالعراك', heir: 'لأن أهل' + (q ? 'ها' : 'ه') + ' كانوا يقودون' }[k]).join('، ') : ''; }
     $('abroad').textContent = W.did.abroad; $('traded').textContent = W.did.traded; { const d = W.did, rat = (a, b) => b >= 3 ? pct(a / b) : '–'; $('beasts').textContent = W.beasts.length; $('raids').textContent = W.raids; $('horses').textContent = W.horses.length; $('tameH').textContent = W.horses.filter(h => h.tame).length; $('riders').textContent = W.horses.filter(h => h.rider).length; $('homing').textContent = rat(d.home, d.grownT); $('defend').textContent = rat(d.stoodOwn, d.stood); $('feedOwn').textContent = rat(d.gaveOwn, d.gaveAll); $('nearOwn').textContent = rat(d.hadOwn, d.hadAll); }
     { const d = W.did; $('laid').textContent = d.laid; $('dug').textContent = d.dug; $('canal').textContent = d.canal; $('ford').textContent = d.ford; $('trapped').textContent = d.trapped; }
     $('stolen').textContent = W.did.stolen; $('clash').textContent = W.did.clash; $('mixed').textContent = W.did.mixed;
@@ -310,7 +325,7 @@ function panel() {
   $('doing').textContent = st + '.'; const bits = ['من ' + CLAN[p.clan]];
   if (p.mom) bits.push((f ? 'أمها ' : 'أمه ') + p.mom.name + (f ? ' وأبوها ' : ' وأبوه ') + p.dad.name); else bits.push('من الأوائل');
   if (p.spouse) bits.push((f ? 'زوجها ' : 'زوجته ') + p.spouse.name); else if (p.widowOf) bits.push((f ? 'أرملة ' : 'أرمل ') + p.widowOf.name);
-  if (p.kids.length) bits.push((f ? 'أطفالها: ' : 'أطفاله: ') + list(p.kids)); if (p.gave) bits.push((f ? 'طعّمت' : 'طعّم') + ' أطفال ' + p.gave + ' مرة'); if (p.hits > .2) bits.push((f ? 'واجهت' : 'واجه') + ' الوحوش ' + Math.ceil(p.hits) + ' ثانية'); const own = [p.spear > 0 && 'رمح', p.hoe > 0 && 'مسحاة'].filter(Boolean).join(' و'); if (own) bits.push((f ? 'عدها ' : 'عده ') + own); if (p.built) bits.push((f ? 'حطّت ' : 'حطّ ') + p.built + ' قطع بالأبنية'); const jb = job(p); if (jb) bits.push('شغل' + (f ? 'ها: ' : 'ه: ') + SKILL[jb][f] + '، مهارت' + (f ? 'ها ' : 'ه ') + pct(p.skill[jb])); if (p === W.leads[p.clan]) bits.push((f ? 'القائدة هسه، وياها ' : 'القائد هسه، وياه ') + p.back); else if (p.boss) bits.push((f ? 'توگف ويا ' : 'يوگف ويا ') + p.boss.name); { const near = p.bonds.filter(b => b.v > .25 && b.q.alive).sort((x, y) => y.v - x.v).slice(0, 3); if (near.length) bits.push((f ? 'الأقرب إلها: ' : 'الأقرب إله: ') + near.map(b => b.q.name).join('، ')); if (p.mount) bits.push((f ? 'راكبة' : 'راكب') + ' حصان هسه'); } if (p.pieces) bits.push((f ? 'حرّكت ' : 'حرّك ') + p.pieces + ' قطعة'); if (p.traded) bits.push((f ? 'تبادلت ' : 'تبادل ') + p.traded + ' مرة'); if (p.skin > .08) bits.push((f ? 'شايلة' : 'شايل') + ' مي بالقربة ' + pct(p.skin / C.SKIN)); if (p.blessed) bits.push((f ? 'أخذت' : 'أخذ') + ' من المعبد ' + p.blessed + ' مرة'); if (p.offered) bits.push((f ? 'خلّت' : 'خلّى') + ' بالمعبد ' + p.offered + ' مرة'); if (p.hunted) bits.push((f ? 'صادت ' : 'صاد ') + p.hunted); if (p.tamed) bits.push((f ? 'ربّت ' : 'ربّى ') + p.tamed); if (p.inside && p.alive) bits.push('بالبيت هسه'); if (p.sown) bits.push((f ? 'زرعت ' : 'زرع ') + p.sown + ' مرة' + (p.seeds ? '، وعد' + (f ? 'ها ' : 'ه ') + p.seeds + ' بذور' : '')); if (p.carry) bits.push((f ? 'شايلة ' : 'شايل ') + p.carry + ' ثمر');
+  if (p.kids.length) bits.push((f ? 'أطفالها: ' : 'أطفاله: ') + list(p.kids)); if (p.gave) bits.push((f ? 'طعّمت' : 'طعّم') + ' أطفال ' + p.gave + ' مرة'); if (p.hits > .2) bits.push((f ? 'واجهت' : 'واجه') + ' الوحوش ' + Math.ceil(p.hits) + ' ثانية'); const own = [p.spear > 0 && 'رمح', p.hoe > 0 && 'مسحاة'].filter(Boolean).join(' و'); if (own) bits.push((f ? 'عدها ' : 'عده ') + own); if (p.built) bits.push((f ? 'حطّت ' : 'حطّ ') + p.built + ' قطع بالأبنية'); const jb = job(p); if (jb) bits.push('شغل' + (f ? 'ها: ' : 'ه: ') + SKILL[jb][f] + '، مهارت' + (f ? 'ها ' : 'ه ') + pct(p.skill[jb])); if (p === W.leads[p.clan]) bits.push((f ? 'القائدة هسه، وياها ' : 'القائد هسه، وياه ') + p.back); else if (p.boss) bits.push((f ? 'توگف ويا ' : 'يوگف ويا ') + p.boss.name); { const near = p.bonds.filter(b => b.v > .25 && b.q.alive).sort((x, y) => y.v - x.v).slice(0, 3); if (near.length) bits.push((f ? 'الأقرب إلها: ' : 'الأقرب إله: ') + near.map(b => b.q.name).join('، ')); if (p.mount) bits.push((f ? 'راكبة' : 'راكب') + ' حصان هسه'); } if (p.from) bits.push((f ? 'ورثت ' : 'ورث ') + p.from.slice(-2).map(z => z.what.map(k => LEFT[k]).join(' و') + ' من ' + z.who.name).join('، ')); if (p.baby) bits.push((f ? 'شايلة ' : 'شايل ') + (p.baby.name || '') + ' على ظهر' + (f ? 'ها' : 'ه')); if (p.pieces) bits.push((f ? 'حرّكت ' : 'حرّك ') + p.pieces + ' قطعة'); if (p.traded) bits.push((f ? 'تبادلت ' : 'تبادل ') + p.traded + ' مرة'); if (p.skin > .08) bits.push((f ? 'شايلة' : 'شايل') + ' مي بالقربة ' + pct(p.skin / C.SKIN)); if (p.blessed) bits.push((f ? 'أخذت' : 'أخذ') + ' من المعبد ' + p.blessed + ' مرة'); if (p.offered) bits.push((f ? 'خلّت' : 'خلّى') + ' بالمعبد ' + p.offered + ' مرة'); if (p.hunted) bits.push((f ? 'صادت ' : 'صاد ') + p.hunted); if (p.tamed) bits.push((f ? 'ربّت ' : 'ربّى ') + p.tamed); if (p.inside && p.alive) bits.push('بالبيت هسه'); if (p.sown) bits.push((f ? 'زرعت ' : 'زرع ') + p.sown + ' مرة' + (p.seeds ? '، وعد' + (f ? 'ها ' : 'ه ') + p.seeds + ' بذور' : '')); if (p.carry) bits.push((f ? 'شايلة ' : 'شايل ') + p.carry + ' ثمر');
   $('family').innerHTML = bits.map(() => '<li></li>').join(''); bits.forEach((t, i) => $('family').children[i].textContent = t);
   $('needs').innerHTML = [['الماي', p.water, 'water'], ['الأكل', p.food, 'fruit'], ['الصحة', p.health, 'good']].map(q => `<div class="need"><span>${q[0]}</span><i><u style="width:${pct(q[1])};background:var(--${q[2]})"></u></i><span>${pct(q[1])}</span></div>`).join('');
   // the eye row reads right to left on this page, so index 0 (their left) is drawn last-first
@@ -321,7 +336,7 @@ $('follow').onclick = () => { follow = !follow; $('follow').setAttribute('aria-p
 function closeTo() { const p = who, d = cam.position.clone().sub(ctl.target).setLength(26); d.y = Math.max(d.y, 14); ctl.target.set(p.x, 1 + lift(p.x, p.y), p.y); cam.position.copy(ctl.target).add(d); }
 function wide() { follow = false; $('follow').setAttribute('aria-pressed', false); const a = cam.aspect; ctl.target.set(0, 0, a < 1 ? 0 : 2); const d = (a < 1 ? 138 : Math.max(82, 112 / Math.min(a, 1.4))) * 1.44; cam.position.set(0, d * .66, d * .75); }
 $('home').onclick = wide; $('fresh').onclick = again;
-$('speed').onclick = () => { speed = { 1: 3, 3: 10, 10: 1 }[speed]; $('speed').textContent = `السرعة ${speed}×`; };
+$('speed').onclick = () => { speed = { 1: 3, 3: 10, 10: 30, 30: 1 }[speed]; $('speed').textContent = `السرعة ${speed}×`; };
 $('pause').onclick = () => { paused = !paused; $('pause').textContent = paused ? 'كمّل' : 'وگّف'; $('pause').setAttribute('aria-pressed', paused); };
 let hand = '';
 const HAND = { food: 'أكل', tree: 'شجرة', rock: 'حجر', well: 'بير', tool: 'رمح', animal: 'حيوان', horse: 'حصان', earth: 'تراب', beast: 'وحش', storm: 'عاصفة' };
@@ -364,7 +379,7 @@ function startLive() {
   try { wk = new Worker('worker.js'); } catch (e) { $('liveNote').textContent = 'جهازك ما قبل يشغّل التعليم.'; return; }
   wk.onerror = () => { stopLive(); $('liveNote').textContent = 'صار خطأ بالتعليم وتوقف.'; };
   wk.onmessage = m => { const d = m.data; live.hist.push(d.st); live.gen = d.st.gen; live.best = d.best; if (d.save) store.set(Object.assign(d.save, { hist: live.hist }));
-    $('liveNote').textContent = `خلص الدرس ${d.st.gen}: بقى ${d.st.end.toFixed(1)} نفر بكل أرض بعد 60 سنة، وانولد ${d.st.kids.toFixed(1)} طفل. دوس «أرض جديدة» وتشوف آخر جيل.`;
+    $('liveNote').textContent = `خلص الدرس ${d.st.gen}: بقى ${d.st.end.toFixed(1)} نفر بكل أرض بعد 5 سنين، وانولد ${d.st.kids.toFixed(1)} طفل. دوس «أرض جديدة» وتشوف آخر جيل.`;
     if (live.first) { live.first = false; mode = 'live'; begin(live.gen, live.best); } else if (mode === 'live') chart();
     const go = () => { if (!wk) return; if (document.hidden) setTimeout(go, 1000); else wk.postMessage({}); }; go(); };
   wk.postMessage({ start: true, seed: Math.random() * 4294967296, saved: s }); note();
@@ -377,7 +392,7 @@ let lastW = 0, lastH = 0, tp = 0, tc = 0, last = 0; const v3 = new T.Vector3();
 function fit() { const w = box.clientWidth, h = box.clientHeight; if (w === lastW && h === lastH) return; const first = !lastW; lastW = w; lastH = h; gl.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); if (first) wide(); chart(); }
 function frame(ms) {
   const dt = Math.min(.1, (ms - last) / 1000 || 0); last = ms; fit();
-  if (!paused) { acc += dt * speed; let n = 0; while (acc >= C.DT && n++ < 20) { acc -= C.DT; tick(); } if (n >= 20) acc = 0;
+  if (!paused) { acc += dt * speed; let n = 0; const t0 = performance.now(); while (acc >= C.DT && n++ < 60) { acc -= C.DT; tick(); if (performance.now() - t0 > 40) { acc = 0; break; } }
     if (!W.people.some(p => p.alive) || (mode === 'live' && W.t > C.ROUND * 2)) { endT += dt; if (endT > 5) again(); } }
   const u = Math.min(1, acc / C.DT), time = ms / 1000; for (const p of W.people) if (p.body && (!paused || !p.scr)) pose(p, u, time); drawWater(W, time); drawBeasts(u, time); drawPlaces(u, time, paused ? 0 : dt); if (ms - tc > 120) { tc = ms; if (treeKey(W) !== woodKey) grove(W); drawCrops(W); }
   if (!who.body) who = W.people.find(p => p.alive && p.body) || W.people.find(p => p.body) || who;

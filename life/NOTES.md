@@ -133,3 +133,12 @@
 - Five people in each far village ran out of partners who are not kin (3 lands of 3 lost a village), so ten start in each.
 - 4 unseen lands, year 100: 71.5 alive, both villages alive in all, leader present 92% of the time, 4.75 horses tamed. 7 lands, year 120: in 5 of 7 lands 91-100% live nearer their own first home; grown people spend 50-86% of their time within 15 m of their birthplace; 47% of the food given goes to kin, who are about 36% of the hungry people near (7 lands).
 - Free pieces have not led to anything useful yet: a few dry pits and one heap in 7 lands. Defending people they are close to: 1-26% of the time spent defending others, so no sign of it.
+
+## Stage 11: day and night, seasons, longer lives, inheritance (`stock/stage11_early.json`, 15 lessons in all, still being taught)
+- A day is 24 s, a year 4 days (96 s), one per season. Thirst kills in about 3 days, hunger in about 8. No fruit on trees in winter and spring, crops stop in winter, raids only at night. Small children are carried. House, horse, herd, goods and part of a trade pass to children.
+- Bug that killed whole villages: a body could step up one piece but not two, so people who dug beside a heap were shut in and died of thirst together. Beasts could already climb out, people could not. Now a person who keeps pushing climbs out after 5 s (`CLIMBOUT`). Same minds, 4 unseen lands: before, all dead by year 6, 15 and 16 on three of them; after, with quarries as well, all four alive at year 30 (10 to 33 people; both villages alive in 2 of 4).
+- Three quarries that refill (90 stones, one every 5 s) besides the loose rocks.
+- A rule from Ali: a wife belongs to her husband's village, and so do the children.
+- The page says when a village ended, what its last ten years died of, and whether its blood lives on in the other.
+- Old world, 3 lands to year 430: one village vanished in each (years 125-200); marriages between villages 1 of 302, 1 of 267, 24 of 62. More than half of the grown people want to build at any moment but only 3-11% carry wood or stone: they rarely stand beside a tree or rock (1.7%).
+- `surv.js <dir> <train.json> <lesson> <land> <years>`: both villages every two years, and what they died of.
