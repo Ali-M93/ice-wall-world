@@ -558,3 +558,13 @@ gen 556 stage stand g 1.00 lvl 0 life 9.6 upTop 1.0 upAvg 0.7 best 14.5 reach 0%
 gen 557 stage stand g 1.00 lvl 0 life 9.6 upTop 1.0 upAvg 0.7 best 11.5 reach 0% surv 0% bestX 1.7 up 0.31 {"run":3,"two":0,"four":0,"crawl":0,"still":27} 19118s
 gen 558 stage stand g 1.00 lvl 0 life 9.5 upTop 1.0 upAvg 0.7 best 12.8 reach 0% surv 0% bestX 2.1 up 0.31 {"run":3,"two":0,"four":0,"crawl":0,"still":27} 19141s
 gen 559 stage stand g 1.00 lvl 0 life 9.7 upTop 0.9 upAvg 0.7 best 12.8 reach 0% surv 0% bestX 2.2 up 0.30 {"run":5,"two":0,"four":0,"crawl":0,"still":25} 19164s
+gen 560 stage stand g 1.00 lvl 0 life 9.5 upTop 0.8 upAvg 0.7 best 12.1 reach 0% surv 0% bestX 2.2 up 0.30 {"run":3,"two":0,"four":0,"crawl":0,"still":27} 19186s
+gen 561 stage stand g 1.00 lvl 0 life 10.0 upTop 0.8 upAvg 0.7 best 15.1 reach 0% surv 0% bestX 3.0 up 0.29 {"run":7,"two":0,"four":0,"crawl":0,"still":23} 19213s
+gen 562 stage stand g 1.00 lvl 0 life 9.8 upTop 0.8 upAvg 0.7 best 13.7 reach 0% surv 0% bestX 2.5 up 0.30 {"run":7,"two":0,"four":0,"crawl":0,"still":23} 19238s
+gen 563 stage stand g 1.00 lvl 0 life 10.9 upTop 0.8 upAvg 0.7 best 45.0 reach 3% surv 3% bestX 3.9 up 0.30 {"run":6,"two":0,"four":0,"crawl":0,"still":24} 19314s
+gen 564 stage stand g 1.00 lvl 0 life 9.8 upTop 1.1 upAvg 0.7 best 12.5 reach 0% surv 0% bestX 2.3 up 0.31 {"run":4,"two":0,"four":0,"crawl":0,"still":26} 19336s
+gen 565 stage stand g 1.00 lvl 0 life 9.8 upTop 0.9 upAvg 0.7 best 18.4 reach 3% surv 0% bestX 3.0 up 0.29 {"run":2,"two":0,"four":0,"crawl":0,"still":28} 19370s
+gen 566 stage stand g 1.00 lvl 0 life 9.2 upTop 0.8 upAvg 0.6 best 10.7 reach 0% surv 0% bestX 2.0 up 0.29 {"run":3,"two":0,"four":0,"crawl":0,"still":27} 19389s
+gen 567 stage stand g 1.00 lvl 0 life 9.9 upTop 0.8 upAvg 0.7 best 15.6 reach 0% surv 0% bestX 2.8 up 0.29 {"run":7,"two":0,"four":0,"crawl":0,"still":23} 19417s
+gen 568 stage stand g 1.00 lvl 0 life 9.7 upTop 0.8 upAvg 0.7 best 13.1 reach 0% surv 0% bestX 2.5 up 0.30 {"run":6,"two":0,"four":0,"crawl":0,"still":24} 19441s
+done 568
