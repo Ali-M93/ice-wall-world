@@ -13,15 +13,19 @@ for(let g=1;g<=G&&Date.now()-t0<MAXMS;g++){
   sim.newWorld(); const P=sim.S.pop, n=P.length, half=n/2, eps=[];
   for(let k=0;k<half;k++){const e=Array.from({length:NO},gauss);eps.push(e)}
   P.forEach((a,i)=>{a.w.fill(0);const e=eps[i%half],sg=i<half?1:-1;for(let j=0;j<NO;j++)a.w[OB+j*(C.NH+1)]=mean[j]+sg*SIG*e[j]});
-  while(sim.S.t<T){sim.step()}
+  // التقدم يتحسب بس وهو واكف (الراس أعلى من 1.1 م): الطيحة لگدام والزحف ما ينحسبن
+  const d=sim.data,A=sim.A,last=P.map(a=>null),upProg=P.map(()=>0);
+  while(sim.S.t<T){sim.step();P.forEach((a,i)=>{if(!a.alive)return;const Q=A[a.id],x=d.xpos[3*Q.pelvis],y=d.xpos[3*Q.pelvis+1],r=Math.hypot(x,y),hz=d.xpos[3*Q.head+2];
+    if(last[i]!=null&&hz>1.1)upProg[i]+=Math.max(-0.05,last[i]-r);last[i]=r})}
   const params=P.map(a=>Array.from({length:NO},(_,j)=>a.w[OB+j*(C.NH+1)]));
-  const fit=P.map(a=>a.best+1.5*a.upT/T+(a.alive?0.5:0)+(a.reached?3:0));
+  const fit=P.map((a,i)=>2*upProg[i]+1.5*a.upT/T+(a.alive?0.5:0)+(a.reached&&a.upT>0.5*T?3:0));
   // تحديث ES (رتب)
   const idx=[...fit.keys()].sort((x,y)=>fit[x]-fit[y]),rank=new Array(n);idx.forEach((k,r)=>rank[k]=r/(n-1)-0.5);
   const grad=new Float64Array(NO);for(let k=0;k<half;k++){const d=rank[k]-rank[k+half];for(let j=0;j<NO;j++)grad[j]+=d*eps[k][j]/(half*SIG)}
   it++;for(let j=0;j<NO;j++){m[j]=0.9*m[j]+0.1*grad[j];v[j]=0.999*v[j]+0.001*grad[j]**2;mean[j]+=0.08*(m[j]/(1-0.9**it))/(Math.sqrt(v[j]/(1-0.999**it))+1e-8)}
   const bi=idx[n-1],ba=P[bi];if(fit[bi]>best.f){best={f:fit[bi],bias:params[bi],g,prog:ba.best,up:ba.upT}}
   const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
-  say(`g${g} fitAvg ${avg(fit).toFixed(2)} best ${fit[bi].toFixed(2)} prog ${avg(P.map(a=>a.best)).toFixed(2)}/${ba.best.toFixed(2)} up ${avg(P.map(a=>a.upT)).toFixed(1)}/${ba.upT.toFixed(1)} reach ${P.filter(a=>a.reached).length}`);
+  const avgU=upProg.reduce((x,y)=>x+y,0)/n;
+  say(`g${g} upProg ${avgU.toFixed(2)}/${upProg[bi].toFixed(2)} fitAvg ${avg(fit).toFixed(2)} best ${fit[bi].toFixed(2)} prog ${avg(P.map(a=>a.best)).toFixed(2)}/${ba.best.toFixed(2)} up ${avg(P.map(a=>a.upT)).toFixed(1)}/${ba.upT.toFixed(1)} reach ${P.filter(a=>a.reached).length}`);
   fs.writeFileSync(OUT,JSON.stringify({mean:Array.from(mean),best,layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},NO,OB}));
 }

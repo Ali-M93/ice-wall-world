@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: T1, sig: '0.2', start: evo/seed/teach_start.json}
+          - {name: T1, sig: '0.2', start: evo/seed/teach_dive.json}
           - {name: T2, sig: '0.3', start: ''}
           - {name: T3, sig: '0.5', start: ''}
     steps:
