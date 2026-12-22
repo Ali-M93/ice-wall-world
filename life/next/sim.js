@@ -32,7 +32,8 @@ const C = {
   STOREFULL: 30, WALLHP: 25, STAKES: .05, TEMPLE: true, GIFTS: 90, GIFT: 6, // seconds between gifts while they are being taught; on the page only a hand gives
   LEARN: { farm: .05, fight: .06, build: .04, gather: .025, herd: .1, smith: .12, fish: .08 }, KNOW: 1.5, // how much one go teaches (fight: a second), and how much skill one head holds in all: nobody is good at everything
   CLANS: true, GRUDGE: 100, // two families, one on each bank; seconds a clan remembers being robbed or beaten
-  MIGHT: [30, 25, 2.2], // people, and years, that each make the beasts half as strong again, and the most
+  WORTH: { house: 2, hall: 5, wall: .5, store: 1, well: .5, food: .08 }, // years of life a building left standing counts for when a mind is taught
+  MIGHT: [30, 25, 2.2], // how many people above 25, and how many years, make the beasts stronger, and the most; a small people is not hunted harder for being old
   HALLNEED: 24, HALLBEDS: 12, HALLREACH: 7, HALLNEAR: 14, // the leader's house: pieces, how many it shelters, from how far people add to it, how near the village it stands
   DEN: 12, DENOFF: 56, PACK0: 4, PACKMAX: 10, LITTER: 130, CUB: 110, RAID: 105, GUARDED: 7, // the beasts' own land: radius and distance from the middle; how many at first and at most; seconds between births, to grow up, between raids; how near they let anyone come
   HORSES: 9, HORSEMAX: 18, HSPEED: 3.6, RIDE: 2, FOAL: 300, TREATS: 1, APART: 34, // wild ones, most of both kinds, their speed, how much faster a rider is, seconds between foals, fruits before one trusts you; metres between the two first homes
@@ -43,7 +44,7 @@ const C = {
   ORE: { iron: 11, silver: 5, gold: 2 }, VEIN: { iron: 30, silver: 5, gold: 2 }, MINE: 3, ORESHY: 13, IRONLIFE: 3, IRONPOW: 1.5, // deposits, pieces in each (silver and gold never come back), seconds a piece, metres from the river, what iron does for a tool
   FISH: 60, SPAWN: 3, HANDFISH: .1, NETFISH: .45, FREACH: 1.8, // fish the river holds, seconds for one more, chance a second to catch one by hand and by net
   MIXED: true, ENDWORTH: 2, // teaching looks at five years of a village with all ages in it, and counts those still alive at the end as worth two more
-  DAY: 24, SEASONS: true, NURSE: 3, ROTS: 30, CHILL: .006, TEACH: .002, // seconds in a day (four days, one to a season, make the year of 96 s); a child is carried and fed by the body of whoever carries it until this age; seconds for a carried fruit to go bad (a store keeps it); harm a second on the coldest night outside; how fast a child picks up the trade of a parent it is beside
+  DAY: 24, SEASONS: true, NURSE: 3, ROTS: 30, CHILL: .012, TEACH: .002, // seconds in a day (four days, one to a season, make the year of 96 s); a child is carried and fed by the body of whoever carries it until this age; seconds for a carried fruit to go bad (a store keeps it); harm a second on the coldest night outside; how fast a child picks up the trade of a parent it is beside
   PEOPLE: true, FACE: 3.5, BLOW_P: .07, YIELD: .4, TRUCE: 60, LEAD: 3, LEADSHARE: .3, SWORN: 800, // who is close enough to back or to strike; harm a second; who falls below this gives in; seconds of peace after; how many backers, and which share of the adults, make a leader; seconds before anyone may back somebody else, unless beaten
   ANIMALS: true, WILD: 26, NEWWILD: 18, AHP: 0.15, MEAT: 6, SCARE: 2.6, ASPEED: 1.9, MILK: 22, BREED: 160, MAXA: 38 // hunted: meat once; tamed with a fruit: milk for good // pregnancy and rest after birth in seconds
 };
@@ -447,7 +448,7 @@ function works(w, p, a, still) { // what hands can do with wood, stone and anima
    The land feeds only so many, so births slow down as it fills; if fewer than two are left, another comes out of the ice. */
 function beasts(w, dt) {
   if (C.BEASTS) { const n = w.beasts.length, big = w.beasts.filter(b => b.size >= 1 && !b.raid);
-    w.might = Math.min(C.MIGHT[2], 1 + .5 * Math.min(1.4, Math.max(0, w.live.length - 15) / C.MIGHT[0]) + .5 * Math.min(1.4, w.t / C.YEAR / C.MIGHT[1])); if (n < 2 && w.nextCub > w.t + 15) w.nextCub = w.t + 15; if (w.t > w.nextCub) { w.nextCub = w.t + C.LITTER * (.7 + w.r() * .6); if (n < 2) addBeast(w, 1); else if (big.length > 1 && w.r() < 1 - n / C.PACKMAX) { addBeast(w, .4, big[0]); w.did.cubs++; w.events.push({ k: 'cub' }); } }
+    { const many = clamp((w.live.length - 25) / C.MIGHT[0], 0, 1.4), old = clamp(w.t / C.YEAR / C.MIGHT[1], 0, 1); w.might = Math.min(C.MIGHT[2], Math.max(w.taught || 0, 1 + .5 * many + .4 * old * Math.min(1, many * 2))); } if (n < 2 && w.nextCub > w.t + 15) w.nextCub = w.t + 15; if (w.t > w.nextCub) { w.nextCub = w.t + C.LITTER * (.7 + w.r() * .6); if (n < 2) addBeast(w, 1); else if (big.length > 1 && w.r() < 1 - n / C.PACKMAX) { addBeast(w, .4, big[0]); w.did.cubs++; w.events.push({ k: 'cub' }); } }
     if (w.t > w.nextRaid && w.dark > .5) { w.nextRaid = w.t + C.RAID * (.7 + w.r() * .6); const go = big.slice(0, Math.min(Math.ceil(big.length * .7), 1 + Math.floor(w.live.length / C.PACK * w.might))); for (const b of go) { b.raid = true; b.t = b.kills = 0; } if (go.length) { w.raids++; w.events.push({ k: 'beast', n: go.length }); } } }
   for (let i = w.beasts.length; i--;) { const b = w.beasts[i]; b.t += dt; b.bite = false; b.hurt = (b.hurt || 0) - dt; if (b.size < 1) { b.size = Math.min(1, b.size + dt * .6 / C.CUB); b.hp = Math.min(b.hp + dt * .6 / C.CUB, 1); }
     if (b.hp <= 0) { const n = w.r() < C.SILVER ? 10 : C.DROP[0] + (w.r() * C.DROP[1] | 0); w.coins.push({ x: b.x, y: b.y, n }); w.minted += n; w.beasts.splice(i, 1); w.slain++; w.events.push({ k: 'slain', b, by: w.people.filter(p => p.alive && p.hitB === b.id) }); continue; }
@@ -470,11 +471,12 @@ function canSow(w, p) {
   const s = C.SPACE * C.SPACE; for (const c of w.crops) if ((c.x - p.x) ** 2 + (c.y - p.y) ** 2 < s) return false;
   for (const t of w.trees) if ((t.x - p.x) ** 2 + (t.y - p.y) ** 2 < s) return false; return true;
 }
-const on = new Int32Array(NIN);
+const on = new Int32Array(NIN), hook = { act: null }; // while they are taught, the teacher may add a little chance to what they do and note what came of it
 function think(p) {
   const W = p.gene.w, I = p.inp, H = p.hid, O = p.out; let k = 0, z = 0; for (let i = 0; i < NIN; i++) if (I[i] !== 0) on[z++] = i;
   for (let h = 0; h < NH; h++) { let s = 0; for (let j = 0; j < z; j++) { const i = on[j]; s += W[k + i] * I[i]; } k += NIN; H[h] = Math.tanh(s); }
-  for (let o = 0; o < NOUT; o++) { let s = W[k++]; for (let h = 0; h < NH; h++) s += W[k++] * H[h]; O[o] = Math.tanh(s); }
+  for (let o = 0; o < NOUT; o++) { let s = W[k++]; for (let h = 0; h < NH; h++) s += W[k++] * H[h]; O[o] = s; }
+  if (hook.act) hook.act(p, on, z); for (let o = 0; o < NOUT; o++) O[o] = Math.tanh(O[o]);
   for (let m = 0; m < NMEM; m++) p.mem[m] = O[5 + m];
   return { turn: O[0], speed: O[1], drink: O[2] > 0, pick: O[3] > 0, eat: O[4] > 0, court: O[8] > 0, give: O[9] > 0, plant: O[10] > 0, hit: O[11] > 0,
     gather: O[12] > 0, spear: O[13] > 0, hoe: O[14] > 0, build: O[15] > 0, hunt: O[16] > 0, tame: O[17] > 0, fill: O[18] > 0, put: O[23] > 0, take: O[24] > 0, back: O[25] > 0, strike: O[26] > 0, deal: O[29] > 0, ride: O[30] > 0, dig: O[31] > 0, lay: O[32] > 0, lift: O[33] > 0, sell: O[41] > 0, net: O[42] > 0, fish: O[43] > 0, book: O[44] > 0 };
@@ -585,6 +587,7 @@ function newGene(r, sex) {
   return { sex, w, look: { skin: r(), hair: r(), cloth: r(), tall: r() } };
 }
 function child(r, dad, mom, sex, mut = 1) {
+  if (hook.act) { const o = { sex, w: dad.w, look: { ...mom.look } }; return o; } // everyone learns with one mind while they are taught
   const w = new Float32Array(NW), big = r() < .15 ? .7 : .2, rate = r() < .5 ? .04 : .12;
   for (let h = 0; h < NH; h++) { const s = r() < .5 ? dad.w : mom.w; for (let i = 0; i < NIN; i++) w[h * NIN + i] = s[h * NIN + i]; }
   for (let o = 0; o < NOUT; o++) { const s = r() < .5 ? dad.w : mom.w, k = NIN * NH + o * (NH + 1); for (let i = 0; i <= NH; i++) w[k + i] = s[k + i]; }
@@ -647,12 +650,19 @@ function drop(w, kind, x, y) {
   return true;
 }
 function founders(g, r) { if (!r.n) r = rng(r() * 4294967296); const o = []; for (let i = 0; i < 20; i++) o.push(child(r, g, g, i % 2, .2)); return o; }
-function play(g, seed, g2 = g) {
+function start(g, seed, g2 = g) {
   const r = rng(seed), w = makeWorld(r() * 4294967296); const A = founders(g, r), B = founders(g2, r); for (let i = 0; i < 20; i++) addPerson(w, (clanOf(i) ? B : A)[i]); if (C.MIXED) { let n = 0; for (const c of [0, 1]) { const P = w.people.filter(p => p.clan === c && !p.mom), M = P.filter(p => !p.sex), F = P.filter(p => p.sex); P.forEach(p => p.years = 20 + r() * 35); for (let i = 0; i < 6; i++) { const m = F[i % F.length], d = M[i % M.length]; if (!m || !d) continue; if (!m.spouse) { m.spouse = d; d.spouse = m; } const k = addPerson(w, child(r, d.gene, m.gene, i % 2, C.MUT), m, d); k.years = Math.min(i < 2 ? r() * 3 : 3 + r() * 11, Math.min(m.years, d.years) - C.ADULT); if (k.years < C.NURSE) k.carer = m; m.kids.push(k); d.kids.push(k); } } }
+  w.taught = 1 + r() * .9; // some lands start with strong beasts, so that a wall is worth learning
+  return w;
+}
+function play(g, seed, g2 = g) {
+  const w = start(g, seed, g2);
   run(w);
   const st = { years: 0, y0: 0, y1: 0, end: 0, wed: w.weddings, kids: 0, grown: 0, fed: 0, sown: w.sown, farmed: w.farmed, wild: w.wild || 0, came: w.came, slain: w.slain, eaten: w.eatenBy };
   for (const k in w.did) st[k] = w.did[k];
   for (const p of w.people) { st.years += p.age / C.YEAR; { const v = p.age / C.YEAR + (p.alive ? C.ENDWORTH : 0); st.y1 += p.part * v; st.y0 += (1 - p.part) * v; } if (p.alive) st.end++; if (p.mom) { st.kids++; if (p.years >= C.ADULT) st.grown++; if (p.fed) st.fed++; } }
+  // Five years are too short to see what a building is worth to those who come after, so the teacher counts it: this is the only thing rewarded besides years lived.
+  const give = (by, v) => { const q = by ? by.part : .5; st.y1 += q * v; st.y0 += (1 - q) * v; }; st.good = 0; for (const h of w.houses) if (whole(h)) { const v = h.hall !== undefined ? C.WORTH.hall : C.WORTH.house; give(h.by, v); st.good += v; } let n = 0; for (const q of w.builds) if (q.parts >= C.PLACES[q.kind].need && (q.kind !== 'wall' || ++n <= 60)) { const v = (C.WORTH[q.kind] || 0) + q.food * C.WORTH.food; give(q.by, v); st.good += v; }
   return st;
 }
 class Evolution {
@@ -675,9 +685,9 @@ class Evolution {
 function run(w, T = C.ROUND) { while (w.t < T && w.people.some(p => p.alive)) step(w); return w; }
 
 /* genes <-> text: one signed byte per weight */
-function pack(g) { let s = ''; const q = v => String.fromCharCode(clamp(Math.round(v * 21), -127, 127) + 128); for (const v of g.w) s += q(v); return { s: g.sex, l: ['skin', 'hair', 'cloth', 'tall'].map(k => +g.look[k].toFixed(2)), w: btoa(s) }; }
-function unpack(o) { const b = atob(o.w), w = new Float32Array(b.length); for (let i = 0; i < b.length; i++) w[i] = (b.charCodeAt(i) - 128) / 21; return { sex: o.s, w, look: { skin: o.l[0], hair: o.l[1], cloth: o.l[2], tall: o.l[3] } }; }
+function pack(g) { let s = ''; for (const v of g.w) { const q = clamp(Math.round(v * 4000), -32767, 32767) + 32768; s += String.fromCharCode(q >> 8, q & 255); } return { s: g.sex, l: ['skin', 'hair', 'cloth', 'tall'].map(k => +g.look[k].toFixed(2)), w2: btoa(s) }; } // two bytes a weight
+function unpack(o) { const b = atob(o.w2 || o.w), two = !!o.w2, w = new Float32Array(two ? b.length / 2 : b.length); for (let i = 0; i < w.length; i++) w[i] = two ? (b.charCodeAt(2 * i) * 256 + b.charCodeAt(2 * i + 1) - 32768) / 4000 : (b.charCodeAt(i) - 128) / 21; return { sex: o.s, w, look: { skin: o.l[0], hair: o.l[1], cloth: o.l[2], tall: o.l[3] } }; }
 
-const api = { C, whole, need, beds, NW, NIN, NH, NOUT, rng, makeWorld, riverDist, height, bond, shapes, cell, addPerson, step, run, mover, newGene, child, upgrade, adult, WANTS, TRADES, drop, founders, clanOf, play, Evolution, Singles, LOOKS, pack, unpack };
+const api = { C, whole, need, beds, NW, NIN, NH, NOUT, rng, makeWorld, riverDist, height, bond, shapes, cell, addPerson, step, run, mover, newGene, child, upgrade, adult, WANTS, TRADES, drop, founders, clanOf, play, start, hook, Evolution, Singles, LOOKS, pack, unpack };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Life = api;
 })(typeof self !== 'undefined' ? self : this);

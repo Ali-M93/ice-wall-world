@@ -1,0 +1,46 @@
+// node life/rl.js <seed> <lessons> <out.json> <stock.json> : each one learns from what happens to it.
+// Everybody in a land shares one mind while they are taught. What they do has a little chance in it; what then goes better than expected is made likelier (PPO, written out by hand).
+const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), L = require('./sim.js'), fs = require('fs');
+const { C, NIN, NH, NOUT } = L, NA = NIN * NH + NOUT * (NH + 1), VH = 64, NV = NIN * VH + VH + 1 + VH, SIG = .5, GAMMA = .997, LAM = .95, CLIP = .2, BATCH = 2048, EPOCHS = 3;
+// what a moment is worth: how well one is, a birth, a child, a beast brought down, something built. Nothing here says how to get it.
+const WELL = p => p.health + .4 * Math.min(1, p.food) + .4 * Math.min(1, p.water), GOOD = { born: 2, lostkid: -2, death: -3, fed: .15, piece: .1, house: .6, hall: 1, wall: .3, slain: 1, store: .04 };
+if (!isMainThread) {
+  const A = new Float32Array(workerData.A), V = new Float32Array(workerData.V), GA = new Float32Array(NA), GV = new Float32Array(NV), rng = L.rng(workerData.seed), vh = new Float32Array(VH), ah = new Float32Array(NH), mu = new Float32Array(NOUT);
+  let D = null;
+  const value = (I, from, n, ix, vals) => { let k = NIN * VH, s = V[k + VH + VH]; for (let h = 0; h < VH; h++) { let t = V[k + h], b = h * NIN; for (let j = 0; j < n; j++) t += V[b + ix[from + j]] * vals[from + j]; vh[h] = Math.tanh(t); s += V[k + VH + h] * vh[h]; } return s; };
+  function gather(seed) {
+    const cap = 90000, S = { n: 0, at: new Int32Array(cap + 1), ix: new Uint16Array(cap * 110), v: new Float32Array(cap * 110), act: new Float32Array(cap * NOUT), mu: new Float32Array(cap * NOUT), val: new Float32Array(cap), rew: new Float32Array(cap), next: new Int32Array(cap).fill(-1), done: new Uint8Array(cap) }; let top = 0;
+    const last = new Map(), g = { sex: 0, w: A, look: {} }, note = (p, r) => { const e = last.get(p); if (e) e.r += r; };
+    L.hook.act = (p, on, z) => { const I = p.inp, O = p.out, u = WELL(p), e = last.get(p); if (S.n >= cap || top + z > S.ix.length) return; const i = S.n++; S.at[i] = top; for (let j = 0; j < z; j++) { S.ix[top] = on[j]; S.v[top++] = I[on[j]]; } S.at[i + 1] = top; S.val[i] = value(I, S.at[i], z, S.ix, S.v);
+      if (e) { S.rew[e.i] = e.r + u - e.u + (p.built - e.b) * GOOD.piece; S.next[e.i] = i; e.i = i; e.r = 0; e.u = u; e.b = p.built; } else last.set(p, { i, r: 0, u, b: p.built });
+      for (let o = 0; o < NOUT; o++) { S.mu[i * NOUT + o] = O[o]; O[o] += SIG * rng.n(); S.act[i * NOUT + o] = O[o]; } };
+    const w = L.start(g, seed); let dead = 0, eaten = 0; const st = {};
+    while (w.t < C.ROUND && w.people.some(p => p.alive)) { L.step(w);
+      for (const e of w.events) { if (e.k === 'born') { note(e.b, GOOD.born); note(e.a.dad, GOOD.born); } else if (e.k === 'fed') note(e.a, GOOD.fed); else if (e.k === 'house') note(e.a, GOOD.house); else if (e.k === 'raised') note(e.a, GOOD[e.what] || .3); else if (e.k === 'slain') for (const p of e.by) note(p, GOOD.slain); else if (e.k === 'hall') for (const p of w.live) if (p.alive && p.clan === e.clan) note(p, GOOD.hall); } w.events.length = 0;
+      for (; dead < w.deaths.length; dead++) { const p = w.deaths[dead], e = last.get(p); if (e) { S.rew[e.i] = e.r + GOOD.death * (p.cause === 'age' ? 0 : 1) - e.u; S.done[e.i] = 1; last.delete(p); } for (const q of [p.mom, p.dad]) if (q && q.alive && p.years < C.ADULT) note(q, GOOD.lostkid); } }
+    for (const e of last.values()) S.done[e.i] = 2; // cut short, not ended
+    S.adv = new Float32Array(S.n); S.ret = new Float32Array(S.n); for (let i = S.n; i--;) { const nx = S.next[i], v1 = nx >= 0 ? S.val[nx] : S.done[i] === 2 ? S.val[i] : 0, d = S.rew[i] + GAMMA * v1 - S.val[i]; S.adv[i] = d + (nx >= 0 ? GAMMA * LAM * S.adv[nx] : 0); S.ret[i] = S.adv[i] + S.val[i]; }
+    L.hook.act = null; let m = 0, q = 0, rs = 0; for (let i = 0; i < S.n; i++) { m += S.adv[i]; q += S.adv[i] ** 2; rs += S.rew[i]; } m /= S.n; q = Math.sqrt(q / S.n - m * m) + 1e-6; for (let i = 0; i < S.n; i++) S.adv[i] = Math.max(-6, Math.min(6, (S.adv[i] - m) / q)); D = S;
+    const live = w.people.filter(p => p.alive), y = w.people.reduce((a, p) => a + p.age, 0) / C.YEAR; return { n: S.n, end: live.length, years: y, rew: rs, eaten: w.eatenBy, slain: w.slain, kids: w.births, house: w.houses.filter(L.whole).length, wall: w.did.wall, store: w.did.store, stored: w.did.stored, sold: w.did.sold, fished: w.did.fished, river: w.deaths.filter(p => p.cause === 'river').length, hunger: w.deaths.filter(p => p.cause === 'hunger').length, thirst: w.deaths.filter(p => p.cause === 'thirst').length, cold: w.deaths.filter(p => p.cause === 'cold').length };
+  }
+  function grad(actor) { GA.fill(0); GV.fill(0); const S = D, s2 = SIG * SIG, ko = NIN * NH, kv = NIN * VH; let kl = 0, vl = 0;
+    for (let b = 0; b < BATCH; b++) { const i = rng() * S.n | 0, f = S.at[i], z = S.at[i + 1] - f, ix = S.ix, v = S.v;
+      { const err = value(null, f, z, ix, v) - S.ret[i], e = Math.max(-5, Math.min(5, err)); vl += err * err; GV[kv + 2 * VH] += e; for (let h = 0; h < VH; h++) { const d = e * V[kv + VH + h] * (1 - vh[h] * vh[h]); GV[kv + VH + h] += e * vh[h]; GV[kv + h] += d; const k = h * NIN; for (let j = 0; j < z; j++) GV[k + ix[f + j]] += d * v[f + j]; } }
+      if (!actor) continue;
+      for (let h = 0; h < NH; h++) { let t = 0; const k = h * NIN; for (let j = 0; j < z; j++) t += A[k + ix[f + j]] * v[f + j]; ah[h] = Math.tanh(t); }
+      let lr = 0; for (let o = 0; o < NOUT; o++) { const k = ko + o * (NH + 1); let t = A[k]; for (let h = 0; h < NH; h++) t += A[k + 1 + h] * ah[h]; mu[o] = t; const a = S.act[i * NOUT + o], m0 = S.mu[i * NOUT + o]; lr += ((a - m0) ** 2 - (a - t) ** 2) / (2 * s2); kl += (t - m0) ** 2 / (2 * s2); }
+      const R = Math.exp(Math.max(-8, Math.min(8, lr))), ad = S.adv[i]; if ((ad > 0 && R > 1 + CLIP) || (ad < 0 && R < 1 - CLIP)) continue; const c = -ad * R;
+      const back = new Float32Array(NH); for (let o = 0; o < NOUT; o++) { const g = c * (S.act[i * NOUT + o] - mu[o]) / s2 + (Math.abs(mu[o]) > 4 ? .002 * mu[o] : 0), k = ko + o * (NH + 1); GA[k] += g; for (let h = 0; h < NH; h++) { GA[k + 1 + h] += g * ah[h]; back[h] += g * A[k + 1 + h]; } }
+      for (let h = 0; h < NH; h++) { const d = back[h] * (1 - ah[h] * ah[h]), k = h * NIN; if (d !== 0) for (let j = 0; j < z; j++) GA[k + ix[f + j]] += d * v[f + j]; } }
+    for (let i = 0; i < NA; i++) GA[i] /= BATCH; for (let i = 0; i < NV; i++) GV[i] /= BATCH; return { GA, GV, kl: kl / BATCH, vl: vl / BATCH }; }
+  parentPort.on('message', m => parentPort.postMessage(m.play !== undefined ? gather(m.play) : grad(m.actor)));
+} else (async () => {
+  const [, , seed, N, out, from] = process.argv, sA = new SharedArrayBuffer(NA * 4), sV = new SharedArrayBuffer(NV * 4), A = new Float32Array(sA), V = new Float32Array(sV), r = L.rng(+seed), K = JSON.parse(fs.readFileSync(from)), lastK = Object.values(K.keep).pop(); A.set(L.upgrade(L.unpack(lastK[0]), r).w);
+  if (K.V) V.set(Float32Array.from(K.V)); else for (let i = 0; i < NIN * VH; i++) V[i] = r.n() * .1; const W = 4, ws = Array.from({ length: W }, (_, i) => new Worker(__filename, { workerData: { A: sA, V: sV, seed: +seed * 100 + i } })), ask = f => Promise.all(ws.map((w, i) => new Promise(ok => { w.once('message', ok); w.postMessage(f(i)); })));
+  const adam = (P, lr) => { const m = new Float32Array(P.length), v = new Float32Array(P.length); let t = 0; return (gs) => { t++; const a = 1 - .9 ** t, b = 1 - .999 ** t; let nn = 0; const g = new Float32Array(P.length); for (const q of gs) for (let i = 0; i < g.length; i++) g[i] += q[i] / gs.length; for (let i = 0; i < g.length; i++) nn += g[i] * g[i]; const c = Math.min(1, .5 / Math.sqrt(nn + 1e-12)); for (let i = 0; i < g.length; i++) { const x = g[i] * c; m[i] = .9 * m[i] + .1 * x; v[i] = .999 * v[i] + .001 * x * x; P[i] -= lr * (m[i] / a) / (Math.sqrt(v[i] / b) + 1e-7); } }; };
+  const sa = adam(A, +process.env.LR || 2e-4), sv = adam(V, 1e-3), hist = [], keep = {}, WARM = K.V ? 0 : 4; let run = null;
+  for (let g = 1; g <= +N; g++) { const t0 = Date.now(), st = await ask(i => ({ play: +seed * 1e6 + g * W + i })), t1 = Date.now(), n = Math.round(EPOCHS * st.reduce((a, s) => a + s.n, 0) / W / BATCH); let kl = 0, vl = 0, u = 0; for (; u < n; u++) { const R = await ask(() => ({ actor: g > WARM })); kl = R.reduce((a, q) => a + q.kl, 0) / W; vl = R.reduce((a, q) => a + q.vl, 0) / W; if (kl > .06 && g > WARM) break; sv(R.map(q => q.GV)); if (g > WARM) sa(R.map(q => q.GA)); }
+    const o = {}; for (const k in st[0]) o[k] = st.reduce((a, s) => a + s[k], 0) / W; hist.push({ gen: g, ...o }); run = run ? Object.fromEntries(Object.keys(o).map(k => [k, run[k] * .9 + o[k] * .1])) : o; if (g % 5 === 0 || g < 3) console.log(g, Object.entries(run).map(([k, v]) => k + ' ' + v.toFixed(1)).join('  '), 'kl', kl.toFixed(3), 'vl', vl.toFixed(2), 'steps', u, (t1 - t0) + '+' + (Date.now() - t1) + 'ms');
+    if (g % 20 === 0 || g == N) { keep[g] = [L.pack({ w: A, look: { skin: .5, hair: .5, cloth: .5, tall: .5 }, sex: 0 })]; fs.writeFileSync(out, JSON.stringify({ seed: +seed, hist, keep, V: Array.from(V, x => +x.toFixed(5)) })); } }
+  process.exit();
+})();

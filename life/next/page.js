@@ -1,5 +1,5 @@
 {
-const $ = i => document.getElementById(i), T = THREE, C = Life.C, CROPS = Life.C.MAXC + 30, KEY = 'livingWorld.v14';
+const $ = i => document.getElementById(i), T = THREE, C = Life.C, CROPS = Life.C.MAXC + 30, KEY = 'livingWorld.v15';
 const NAMES = [['حيدر', 'كرار', 'مصطفى', 'يوسف', 'سجاد', 'عباس', 'منتظر', 'ياسر', 'كاظم', 'أمير', 'زيد', 'باسم', 'طه', 'ليث', 'فهد', 'سيف', 'آدم', 'غيث', 'رعد', 'نبيل', 'وسام', 'أنس', 'جواد', 'بلال', 'ضياء'],
   ['زينب', 'مريم', 'رقية', 'شهد', 'دعاء', 'فاطمة', 'بنين', 'غدير', 'تبارك', 'حوراء', 'ليلى', 'آية', 'هدى', 'سلمى', 'ورد', 'جنى', 'رند', 'ميس', 'لمى', 'دانية', 'أسيل', 'رغد', 'سما', 'ندى', 'ريم']];
 const fmt = s => (s / 60 | 0) + ':' + String(s % 60 | 0).padStart(2, '0'), pct = v => Math.round(v * 100) + '%';
@@ -404,7 +404,7 @@ function chart() {
   if (H.length) { s += `<polyline fill="none" stroke="var(--water)" stroke-width="2" stroke-linejoin="round" points="${H.map(q => X(q.gen) + ',' + Y(q.end)).join(' ')}"/>`; const q = H[genNow - 1]; if (q) s += `<circle cx="${X(q.gen)}" cy="${Y(q.end)}" r="6" fill="var(--fruit)" stroke="var(--bg)" stroke-width="2"/>`; }
   svg.innerHTML = s + `<line id="cross" y1="${t}" y2="${h - b}" stroke="var(--ink)" visibility="hidden"/>`;
   const show = mode === 'live' ? H.filter(q => q.gen === 1 || q.gen % 10 === 0 || q.gen === H.length).slice(-14) : KEPT.map(g => H[g - 1]);
-  $('rows').innerHTML = show.map(q => `<tr><td>${q.gen}</td><td>${q.end.toFixed(1)}</td><td>${q.wed.toFixed(1)}</td><td>${q.kids.toFixed(1)}</td><td>${q.grown.toFixed(1)}</td><td>${pct(q.farm)}</td><td>${(q.slain || 0).toFixed(1)}</td><td>${(q.house || 0).toFixed(1)}</td><td>${(q.hunted || 0).toFixed(1)}</td><td>${(q.tamed || 0).toFixed(1)}</td></tr>`).join('');
+  const cell = (q, k) => q[k] === undefined ? '–' : q[k].toFixed(1); $('rows').innerHTML = show.map(q => '<tr><td>' + q.gen + '</td>' + ['end', 'kids', 'house', 'eaten', 'slain', 'sold', 'fished'].map(k => '<td>' + cell(q, k) + '</td>').join('') + '</tr>').join('');
 }
 $('chart').onpointermove = $('chart').onpointerdown = e => { const H = hist(); if (!cx || !H.length) return; const x = e.clientX - $('chart').getBoundingClientRect().left, g = Math.round(1 + (x - cx.l) / (cx.w - cx.l - cx.r) * (cx.n - 1)), q = H[Math.max(1, Math.min(H.length, g)) - 1], px = cx.X(q.gen), c = $('cross'), tip = $('tip'); c.setAttribute('x1', px); c.setAttribute('x2', px); c.setAttribute('visibility', 'visible'); tip.style.display = 'block'; tip.textContent = `الدرس ${q.gen}: ${q.end.toFixed(1)} عايشين`; tip.style.left = Math.max(0, Math.min(cx.w - tip.offsetWidth, px - tip.offsetWidth / 2)) + 'px'; };
 $('chart').onpointerleave = () => { $('tip').style.display = 'none'; if ($('cross')) $('cross').setAttribute('visibility', 'hidden'); };
