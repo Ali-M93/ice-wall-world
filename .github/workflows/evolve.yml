@@ -17,9 +17,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: R1, seed: evo/seed/anc_r2g20.json, essig: '0.04', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '', assist: '0', cb: '1'}
-          - {name: R2, seed: evo/seed/anc_r2g20.json, essig: '0.07', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '', assist: '0', cb: '1'}
-          - {name: R3, seed: evo/seed/anc_r2g20.json, essig: '0.1', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '', assist: '0', cb: '1'}
+          - {name: R1, seed: evo/seed/anc_ring.json, essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '0.5', assist: '0', cb: '1'}
+          - {name: R2, seed: evo/seed/anc_ring.json, essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '2', assist: '0', cb: '1'}
+          - {name: R3, seed: evo/seed/anc_ring.json, essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '4', assist: '0', cb: '1'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

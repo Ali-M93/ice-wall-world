@@ -8,15 +8,15 @@ const C={
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||(env('CAMP')==='1'?8:0.5)), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), NI:0, NO:0
+  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), WARM0:+(env('WARM0')||8), WALL:env('WALL')!=='0', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
 const PL={on:false,walk:0,fast:0,flap:0};
 const sexes=Array.from({length:C.POP},(_,i)=>i%2?'f':'m');
 function build(){
-  const w=B.worldXML(sexes,{dt:C.DT,wings:C.WINGS,wingScale:C.WINGSC}); meta=w.meta;
-  model=mj.MjModel.from_xml_string(w.xml); data=new mj.MjData(model);
+  const w=B.worldXML(sexes,{dt:C.DT,wings:C.WINGS,wingScale:C.WINGSC,wall:C.RING&&C.WALL?C.RW+C.WARM0+0.6:0}); meta=w.meta;
+  model=mj.MjModel.from_xml_string(w.xml); C.WALLG=C.RING&&C.WALL?96:0; C.WALLR=C.RW+C.WARM0+0.6; data=new mj.MjData(model);
   const id=(t,n)=>mj.mj_name2id(model,t,n), OBJ=mj.mjtObj;
   const jq=model.jnt_qposadr, jd=model.jnt_dofadr, sa=model.sensor_adr;
   A=meta.map((m,i)=>{const p=`a${i}_`;
@@ -95,7 +95,7 @@ function setGravity(){model.opt.gravity[2]=-gravity()}
 function stormV(){return 0.1+(C.VMAX-0.1)*Math.pow(lvl(),1.5)}
 // الأرض الدافية (فكرة علي، مثل قبل): بالمرحلة الأولى أرض خضرة گدامهم. بيها ما أكو برد ويتعالجون.
 // البرد يخف كل ما يقربون منها. تبدي على بعد مترين، وكل ما نصهم يوصلون تبعد نص متر والجاذبية تزيد.
-function warmX(){return 3+0.5*(S.warmLv||0)}  // (طلب علي) أبعد من طول الوكعة، فلازم يمشي. تبدي 3 م وتبعد نص متر كل ما نصهم يوصلون
+function warmX(){return C.RING?C.WARM0:3+0.5*(S.warmLv||0)}  // (طلب علي) أبعد من طول الوكعة، فلازم يمشي. تبدي 3 م وتبعد نص متر كل ما نصهم يوصلون
 const inWarm=X=>STAND()&&!S.up&&X>=warmX();
 // العالم الدائري (طلب علي 22/12): الأرض الدافية دائرة بالنص (نصف قطرها RW)، والكل يتولدون على دائرة حواليها على بعد warmX()،
 // ووجههم لاتجاه عشوائي (نفس الزاوية للكل بكل جيل) فلازم يلكون الطريق الصح. البرد يخف كل ما يقربون. الجاذبية طبيعية.
@@ -106,7 +106,7 @@ function posXat(x,y){return warmX()-(Math.hypot(x,y)-C.RW)}
 // والجلد اللي يلزگ بالثلج يبرد، فاللي يوكع يبرد ويموت، واللي يبقى واكف يعيش. من أغلبهم يعيشون للآخر تطلع الأرض الدافية.
 const UP=()=>STAND()&&!!S.up;
 // الأرض الدافية تدفي الهوا اللي يمها: كل ما تقرب منها الهوا أدفى (فرق واضح بكل خطوة)
-function cold(X){if(UP())return C.UPCOLD;if(STAND()){const d=warmX()-X;return d<=0?0:0.05+0.55*Math.min(1,d/8)}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
+function cold(X){if(UP())return C.UPCOLD;if(STAND()){const d=warmX()-X;return d<=0?0:0.05+0.55*Math.min(1,d/(C.RING?warmX():8))}const d=X-S.storm;return d<=0?1:Math.min(1,0.2+0.8*Math.max(0,1-d/8))}
 function newAgent(brain,id){
   return {id,sex:sexes[id],brain,w:Float64Array.from(brain.slice(0,C.NW)),hp:1,alive:true,age:0,best:0,
     inp:new Float64Array(C.NI),hid:new Float64Array(C.NH),out:new Float64Array(C.NO),hpThink:1,pain:0,ph:Math.random()*6.283,temp:37,food:1,pwSum:0,fat:new Float64Array(C.NM),
@@ -114,7 +114,7 @@ function newAgent(brain,id){
 }
 // الوكفة الأولى (فكرة علي): علي يرتب جسم المجسم بإيده (زاوية كل مفصل + ميلان الجسم)، وكلهم يتولدون بهالوكفة،
 // ورجولهم على الأرض بالضبط. هذا شكل الجسم بأول لحظة بس، بعدها العقل هو اللي يحرك.
-function lowZ(ai){const GPA=(model.ngeom-1)/C.POP, gx=data.geom_xpos, gm=data.geom_xmat, gs=model.geom_size, gt=model.geom_type;let mn=1e9;
+function lowZ(ai){const GPA=(model.ngeom-1-(C.WALLG||0))/C.POP, gx=data.geom_xpos, gm=data.geom_xmat, gs=model.geom_size, gt=model.geom_type;let mn=1e9;
   for(let g=1+ai*GPA;g<1+(ai+1)*GPA;g++){const z=gx[3*g+2],m=9*g,s=3*g;let d;
     if(gt[g]===6) d=Math.abs(gm[m+6])*gs[s]+Math.abs(gm[m+7])*gs[s+1]+Math.abs(gm[m+8])*gs[s+2];
     else if(gt[g]===3) d=Math.abs(gm[m+8])*gs[s+1]+gs[s];
@@ -138,7 +138,7 @@ function resetLife(){
   mj.mj_forward(model,data); markAnchors();
 }
 function spawnGen(brains){
-  if(C.RING){S.up=false;S.grav=1;S.ringA=(Math.random()*2-1)*Math.PI} // كل جيل وجههم لاتجاه جديد
+  if(C.RING){S.up=false;S.grav=1;S.ringA=C.WALL?0:(Math.random()*2-1)*Math.PI} // كل جيل وجههم لاتجاه جديد
   S.life=0; S.pop=brains.map((b,i)=>newAgent(b,i)); resetLife();
   if(S.gen>1) S.pop[0].champ=true;
 }
@@ -328,7 +328,7 @@ function endGen(){
   else if(UP()){if(survUp>=n/2&&!(C.ASSIST&&(S.assist||0)>0)){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
   else if(STAND()){
     // وكفوا: نصهم عاشوا عمرهم كامل ← الجاذبية تزيد. وصلوا: نصهم وصلوا للدافي ← الدافي يبعد نص متر.
-    if(reached>=n/2){S.warmLv=(S.warmLv||0)+1;say(`🌿 نصهم وصلوا للدافي! هسه صار أبعد: ${warmX().toFixed(1)} م`,true)}
+    if(reached>=n/2&&!C.RING){S.warmLv=(S.warmLv||0)+1;say(`🌿 نصهم وصلوا للدافي! هسه صار أبعد: ${warmX().toFixed(1)} م`,true)}
     if(survUp>=n/2||reached>=n/2){S.grav=Math.min(1,+((S.grav||0)+0.05).toFixed(2));
       if(S.grav>=1&&!C.RING){S.stage='storm';S.level=0;say('🌍 الجاذبية صارت مثل الأرض! هسه ترجع العاصفة 🌬️',true)}
       else say(`🪐 الجاذبية زادت: ${Math.round(gravity()/9.81*100)}% من الأرض`,true)} }

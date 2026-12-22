@@ -91,7 +91,7 @@ if(!window.THREE){$('load').textContent='ما گدرت أحمّل three.js. تأ
 let mj;
 try{ const m=await import('./src3d/mujoco.js'); mj=await m.default(); }
 catch(e){ $('load').textContent='ما گدرت أشغّل MuJoCo: '+(e&&e.message||e); throw e }
-const sim=IceSim3D(mj,IceBody), C=sim.C, SAVE='iceWallWorld3d.v6';
+const sim=IceSim3D(mj,IceBody), C=sim.C, SAVE='iceWallWorld3d.v7';
 try{const p=JSON.parse(localStorage.getItem('iceWallPose1')||'null');if(p)C.POSE0=p}catch(e){}
 function save(){try{const st=sim.exportState();st.pop=st.pop.map(b=>b.map(v=>+v.toFixed(4)));localStorage.setItem(SAVE,JSON.stringify(st))}catch(e){}}
 function load(){try{return sim.importState(JSON.parse(localStorage.getItem(SAVE)||'null'))}catch(e){return false}}
@@ -114,6 +114,7 @@ const warmG=new THREE.Mesh(new THREE.PlaneGeometry(400,2*W),lam(0x4f9a4a));warmG
 const snowC=new THREE.Mesh(new THREE.CircleGeometry(40,64),lam(0xe8f2fb));snowC.rotation.x=-Math.PI/2;snowC.position.y=0.0005;scene.add(snowC);
 const warmC=new THREE.Mesh(new THREE.CircleGeometry(1,64),lam(0x4f9a4a));warmC.rotation.x=-Math.PI/2;scene.add(warmC);
 const warmRing=new THREE.Mesh(new THREE.RingGeometry(0.98,1,96),new THREE.MeshBasicMaterial({color:0x9cb7cf}));warmRing.rotation.x=-Math.PI/2;scene.add(warmRing);
+if(C.WALLG){const wl=new THREE.Mesh(new THREE.CylinderGeometry(C.WALLR+0.1,C.WALLR+0.1,1.2,96,1,true),new THREE.MeshLambertMaterial({color:0xbcd6ee,side:THREE.DoubleSide,transparent:true,opacity:0.55}));wl.position.y=0.6;scene.add(wl)} // الحائط الدائري
 const stormBox=new THREE.Mesh(new THREE.BoxGeometry(80,9,2*W+2),lam(0xf4f9ff,0.82));scene.add(stormBox);
 const stormEdge=new THREE.Mesh(new THREE.BoxGeometry(2.5,7,2*W+2),lam(0xdbeaf8,0.45));scene.add(stormEdge);
 const gust=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffffff,size:0.12}));
@@ -123,7 +124,7 @@ const flakes=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMateria
 // ================= الأجسام: كل شكل بـ MuJoCo نرسمه بـ three =================
 // MuJoCo: z لفوگ. three: y لفوگ. (x,y,z) ← (x,z,-y)
 const M=sim.model, NG=M.ngeom, gtype=M.geom_type, gsize=M.geom_size, gbody=M.geom_bodyid;
-const meta=sim.meta(), GPA=(NG-1)/C.POP;
+const meta=sim.meta(), GPA=(NG-1-(C.WALLG||0))/C.POP;
 const wingM={m:new THREE.MeshLambertMaterial({color:0x1d1d22,emissive:0x121216,side:THREE.DoubleSide}),f:new THREE.MeshLambertMaterial({color:0xf6f6f2,emissive:0x8a8a86,side:THREE.DoubleSide})}, hairM=lam(0x3a2616), eyeM=new THREE.MeshBasicMaterial({color:0x111111});
 const AG=Array.from({length:C.POP},(_,i)=>({mat:lam(0xffb347),matD:lam(0xd9894a),meshes:[]}));
 const GM=[];
@@ -138,7 +139,7 @@ function wingGeo(c,L,mirror){const k=c.toFixed(3)+L.toFixed(3)+mirror;if(WG[k])r
   sh.moveTo(pts[0][0],pts[0][1]); for(const p of pts.slice(1)) sh.lineTo(p[0],p[1]);
   const g=new THREE.ExtrudeGeometry(sh,{depth:0.02,bevelEnabled:false}); g.translate(0,0,-0.01); g.rotateX(Math.PI/2);
   if(mirror) g.scale(1,1,-1); return WG[k]=g}
-for(let g=1;g<NG;g++){
+for(let g=1;g<NG-(C.WALLG||0);g++){
   const ai=Math.floor((g-1)/GPA), G=AG[ai], t=gtype[g], s0=gsize[3*g], s1=gsize[3*g+1], s2=gsize[3*g+2];
   const name=meta[ai].geoms[(g-1)%GPA]||'', right=/R$/.test(name), mat=/^wbone/.test(name)?wingM[meta[ai].sex]:right?G.matD:G.mat;
   let obj;
@@ -282,7 +283,7 @@ function pupStep(){const P=pA(),d=sim.data,names=pJ();
 function pupFrame(dt){if(PUP.phys){const n=Math.round(dt/C.DT);for(let i=0;i<Math.min(n,12);i++)pupStep()}
   const d=sim.data,P=pA(),sc=d.subtree_com,b=P.pelvis,cx=sc[3*b],cy=sc[3*b+1];comDot.position.set(cx,0.01,-cy);comDot.visible=true;
   // مكان الرجلين اللازگ بالأرض: نقاط القدم والأصابع والمخالب القريبة من الأرض
-  const GPA2=(sim.model.ngeom-1)/C.POP,gx=d.geom_xpos,pts=[];
+  const GPA2=(sim.model.ngeom-1-(C.WALLG||0))/C.POP,gx=d.geom_xpos,pts=[];
   for(let g=1+PUP.ai*GPA2;g<1+(PUP.ai+1)*GPA2;g++){const nm=meta[PUP.ai].geoms[(g-1)%GPA2]||'';if(!/^(foot|toe|claw)/.test(nm))continue;const m=9*g,s=sim.model.geom_size;
     for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1]){const x=gx[3*g]+d.geom_xmat[m]*sx*s[3*g]+d.geom_xmat[m+1]*sy*s[3*g+1]+d.geom_xmat[m+2]*sz*s[3*g+2],y=gx[3*g+1]+d.geom_xmat[m+3]*sx*s[3*g]+d.geom_xmat[m+4]*sy*s[3*g+1]+d.geom_xmat[m+5]*sz*s[3*g+2],z=gx[3*g+2]+d.geom_xmat[m+6]*sx*s[3*g]+d.geom_xmat[m+7]*sy*s[3*g+1]+d.geom_xmat[m+8]*sz*s[3*g+2];if(z<0.02)pts.push([x,y])}}
   if(supMesh){scene.remove(supMesh);supMesh.geometry.dispose();supMesh=null}

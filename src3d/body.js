@@ -112,6 +112,11 @@ function bodyXML(id,sex,x0,y0,o){
   return {xml,joints:jc,sites:sc,geoms};
 }
 const MOMENT=0.05; // ذراع العضلة (متر): القوة = العزم / الذراع
+// الحائط الدائري (طلب علي 22/12): يتولدون وظهرهم عليه، فما عدهم إلا يروحون لگدام صوب الدافي
+// (يجي بعد الأجسام حتى أرقام الأجسام والحساسات ما تتغير)
+function ringWall(R){let g='';const N=96,h=1.2,w=Math.PI*R/N+0.02;for(let i=0;i<N;i++){const a=2*Math.PI*i/N;
+  g+=`<geom name="wall${i}" type="box" size="0.1 ${w.toFixed(3)} ${h/2}" pos="${((R+0.1)*Math.cos(a)).toFixed(3)} ${((R+0.1)*Math.sin(a)).toFixed(3)} ${h/2}" euler="0 0 ${(a*180/Math.PI).toFixed(2)}" contype="0" conaffinity="1" rgba="0.75 0.85 0.95 1"/>`}
+  return g}
 function worldXML(sexes,opt){
   opt=opt||{}; const gap=opt.gap||(opt.wings&&(opt.wingScale||1)>0.5?5:2), n=sexes.length;
   let bodies='', acts='', sens='', meta=[];
@@ -134,6 +139,7 @@ function worldXML(sexes,opt){
   <worldbody>
     <geom name="floor" type="plane" size="500 90 0.1" pos="200 0 0" contype="0" conaffinity="1"/>
     ${bodies}
+    ${opt.wall?ringWall(opt.wall):''}
   </worldbody>
   <actuator>${acts}</actuator>
   <sensor>${sens}</sensor>
