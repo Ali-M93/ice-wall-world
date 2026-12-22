@@ -110,6 +110,10 @@ const W=(C.POP-1)/2*(C.WINGS&&C.WINGSC>0.5?5:2)+4;
 {const m=new THREE.Mesh(new THREE.PlaneGeometry(600,2*W),lam(0xe8f2fb));m.rotation.x=-Math.PI/2;m.position.set(280,-0.001,0);scene.add(m)}
 for(let x=0;x<=500;x+=5){const m=new THREE.Mesh(new THREE.PlaneGeometry(x%10?0.04:0.12,2*W-1),new THREE.MeshBasicMaterial({color:x%50?0x9cb7cf:0x4f7fa8}));m.rotation.x=-Math.PI/2;m.position.set(x,0.002,0);scene.add(m)}
 const warmG=new THREE.Mesh(new THREE.PlaneGeometry(400,2*W),lam(0x4f9a4a));warmG.rotation.x=-Math.PI/2;scene.add(warmG);
+// العالم الدائري: ثلج دائري حوالين الدافي، والدافي دائرة خضرة بالنص
+const snowC=new THREE.Mesh(new THREE.CircleGeometry(40,64),lam(0xe8f2fb));snowC.rotation.x=-Math.PI/2;snowC.position.y=0.0005;scene.add(snowC);
+const warmC=new THREE.Mesh(new THREE.CircleGeometry(1,64),lam(0x4f9a4a));warmC.rotation.x=-Math.PI/2;scene.add(warmC);
+const warmRing=new THREE.Mesh(new THREE.RingGeometry(0.98,1,96),new THREE.MeshBasicMaterial({color:0x9cb7cf}));warmRing.rotation.x=-Math.PI/2;scene.add(warmRing);
 const stormBox=new THREE.Mesh(new THREE.BoxGeometry(80,9,2*W+2),lam(0xf4f9ff,0.82));scene.add(stormBox);
 const stormEdge=new THREE.Mesh(new THREE.BoxGeometry(2.5,7,2*W+2),lam(0xdbeaf8,0.45));scene.add(stormEdge);
 const gust=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xffffff,size:0.12}));
@@ -185,7 +189,9 @@ function syncBodies(){
     G.mat.color.copy(tmp); G.matD.color.copy(tmp).multiplyScalar(0.8)});
   const c=champ(), p=pelvisXYZ(c); ring.position.set(p[0],0.02,-p[1]); ring.visible=!!c.champ;
   if(sim.PL.on){const q=pelvisXYZ(sim.S.pop[C.PLAYER]);plRing.position.set(q[0],0.03,-q[1]);plRing.visible=true}else plRing.visible=false;
-  warmG.visible=sim.STAND()&&!sim.S.up; if(warmG.visible) warmG.position.set(sim.warmX()+200,0.004,0);
+  const rg=!!sim.C.RING&&sim.STAND()&&!sim.S.up; snowC.visible=rg; warmC.visible=rg; warmRing.visible=rg;
+  if(rg){warmC.scale.setScalar(sim.C.RW);warmC.position.set(0,0.004,0);const D=sim.C.RW+sim.warmX();warmRing.scale.setScalar(D);warmRing.position.set(0,0.003,0)}
+  warmG.visible=!sim.C.RING&&sim.STAND()&&!sim.S.up; if(warmG.visible) warmG.position.set(sim.warmX()+200,0.004,0);
   const x=sim.S.storm; stormBox.position.set(x-40,4.5,0); stormEdge.position.set(x+0.5,3.5,0); gust.position.x=x;
 }
 // ================= الكامرة =================

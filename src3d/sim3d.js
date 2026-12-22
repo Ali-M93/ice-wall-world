@@ -8,7 +8,7 @@ const C={
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||(env('CAMP')==='1'?8:0.5)), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), NI:0, NO:0
+  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
@@ -90,13 +90,18 @@ const lvl=()=>S?S.level||0:0;
 // المرحلة الأولى (طلب علي: نسهّل الوكفة بدون ضغط): بلا عاصفة، والجاذبية تبدي مثل القمر (30%).
 // كل ما نصهم يعيشون عمرهم كامل، الجاذبية تزيد 5% لحد ما توصل الأرض. بعدها ترجع العاصفة.
 const STAND=()=>S&&S.stage==='stand';
-function gravity(){return 9.81*(STAND()?0.3+0.7*(S.grav||0):1)}
+function gravity(){return 9.81*(STAND()&&!C.RING?0.3+0.7*(S.grav||0):1)}
 function setGravity(){model.opt.gravity[2]=-gravity()}
 function stormV(){return 0.1+(C.VMAX-0.1)*Math.pow(lvl(),1.5)}
 // الأرض الدافية (فكرة علي، مثل قبل): بالمرحلة الأولى أرض خضرة گدامهم. بيها ما أكو برد ويتعالجون.
 // البرد يخف كل ما يقربون منها. تبدي على بعد مترين، وكل ما نصهم يوصلون تبعد نص متر والجاذبية تزيد.
 function warmX(){return 3+0.5*(S.warmLv||0)}  // (طلب علي) أبعد من طول الوكعة، فلازم يمشي. تبدي 3 م وتبعد نص متر كل ما نصهم يوصلون
 const inWarm=X=>STAND()&&!S.up&&X>=warmX();
+// العالم الدائري (طلب علي 22/12): الأرض الدافية دائرة بالنص (نصف قطرها RW)، والكل يتولدون على دائرة حواليها على بعد warmX()،
+// ووجههم لاتجاه عشوائي (نفس الزاوية للكل بكل جيل) فلازم يلكون الطريق الصح. البرد يخف كل ما يقربون. الجاذبية طبيعية.
+// «X» صار: شگد قرب من الدافي (warmX() − بعده عن حافة الدائرة)، فكل القواعد القديمة تبقى مثل ما هي.
+function posX(P,v){const x=v.xpos[P.pelvis*3],y=v.xpos[P.pelvis*3+1];return C.RING?warmX()-(Math.hypot(x,y)-C.RW):x}
+function posXat(x,y){return warmX()-(Math.hypot(x,y)-C.RW)}
 // مرحلة الوكفة (فكرة علي): بالأول ماكو أرض دافية ولا اتجاه، بس برد خفيف بكل مكان. الهوا البارد نازل لتحت،
 // والجلد اللي يلزگ بالثلج يبرد، فاللي يوكع يبرد ويموت، واللي يبقى واكف يعيش. من أغلبهم يعيشون للآخر تطلع الأرض الدافية.
 const UP=()=>STAND()&&!!S.up;
@@ -125,10 +130,15 @@ function markAnchors(){if(!S.pop)return;for(const a of S.pop){const b=A[a.id].ch
 function resetLife(){
   mj.mj_resetData(model,data); S.t=0; S.storm=STAND()?-1e6:-C.STORMGAP; S.tick=0; setGravity();
   if(S.assist==null&&S.up&&C.ASSIST) S.assist=1;
-  const P0=S.pose0||C.POSE0; C.P0T=P0?meta[0].joints.map(n=>(P0.j[n]||0)*Math.PI/180):null; if(P0){for(let i=0;i<C.POP;i++)setPose(i,P0);groundAll([...Array(C.POP).keys()])}
+  const P0=S.pose0||C.POSE0; C.P0T=P0?meta[0].joints.map(n=>(P0.j[n]||0)*Math.PI/180):null; if(P0){for(let i=0;i<C.POP;i++)setPose(i,P0)}
+  if(C.RING&&STAND()&&!S.up){const D=C.RW+warmX(),al=S.ringA||0;for(let i=0;i<C.POP;i++){const P=A[i],q=data.qpos,ph=2*Math.PI*i/C.POP,ps=ph+Math.PI+al;
+    q[P.rq]=D*Math.cos(ph);q[P.rq+1]=D*Math.sin(ph);const w2=q[P.rq+3],x2=q[P.rq+4],y2=q[P.rq+5],z2=q[P.rq+6],w1=Math.cos(ps/2),z1=Math.sin(ps/2);
+    q[P.rq+3]=w1*w2-z1*z2;q[P.rq+4]=w1*x2-z1*y2;q[P.rq+5]=w1*y2+z1*x2;q[P.rq+6]=w1*z2+z1*w2}}
+  if(P0) groundAll([...Array(C.POP).keys()])
   mj.mj_forward(model,data); markAnchors();
 }
 function spawnGen(brains){
+  if(C.RING){S.up=false;S.grav=1;S.ringA=(Math.random()*2-1)*Math.PI} // كل جيل وجههم لاتجاه جديد
   S.life=0; S.pop=brains.map((b,i)=>newAgent(b,i)); resetLife();
   if(S.gen>1) S.pop[0].champ=true;
 }
@@ -164,12 +174,12 @@ function senses(a,v){
   for(let i=3;i<6;i++) inp[k++]=v.qvel[P.rd+i]/5;           // دورانه
   inp[k++]=v.xpos[P.pelvis*3+2]-1; inp[k++]=v.xpos[P.head*3+2]-1.6;
   for(let i=0;i<C.NT;i++) inp[k++]=Math.min(1,v.sens[P.T[i]]/(P.mass*10));  // اللمس بكل الجلد (نسبة لوزنه)
-  const X=v.xpos[P.pelvis*3];
+  const X=posX(P,v);
   inp[k++]=cold(X); inp[k++]=a.hp; inp[k++]=Math.min(1,a.pain/0.2);
   inp[k++]=Math.sin(a.ph); inp[k++]=Math.cos(a.ph);   // يحس بإيقاع حبله الشوكي
-  inp[k++]=(cold(X+1)-cold(X))*5;                              // البرد يزيد لورا لو لگدام
+  {let g=cold(X+1)-cold(X);if(C.RING){const px=v.xpos[P.pelvis*3],py=v.xpos[P.pelvis*3+1];let hx=v.xmat[P.pelvis*9],hy=v.xmat[P.pelvis*9+3];const hl=Math.hypot(hx,hy)||1;g=cold(posXat(px+hx/hl,py+hy/hl))-cold(X)} inp[k++]=g*5;} // البرد يزيد لگدام لو يخف                              // البرد يزيد لورا لو لگدام
   // العين: تشوف العاصفة إذا الوجه متجه لوراه (لازم يلف راسه أو جسمه)، وإذا الراس متجه للأرض أو السما ما يشوف زين
-  const hm=P.head*9, fx=v.xmat[hm+0], fz=v.xmat[hm+6], see=Math.max(0,-fx)*Math.max(0,1-Math.abs(fz)*1.5);
+  const hm=P.head*9, fz=v.xmat[hm+6], fx=C.RING?(()=>{const px=v.xpos[P.pelvis*3],py=v.xpos[P.pelvis*3+1],dl=Math.hypot(px,py)||1;return -(v.xmat[hm+0]*px+v.xmat[hm+3]*py)/dl})():v.xmat[hm+0], see=Math.max(0,-fx)*Math.max(0,1-Math.abs(fz)*1.5);
   inp[k++]=see*Math.max(0,1-(X-S.storm)/30);
   inp[k++]=inWarm(X)?1:0;
   // العين تشوف الأرض الخضرة إذا الوجه متجه لگدام (وكل ما تقرب تبين أكبر)
@@ -236,7 +246,7 @@ function step(){
   const w=views();
   S.t+=dt; if(S.t>2&&!STAND()) S.storm+=stormV()*dt;
   for(const a of S.pop){ if(!a.alive) continue;
-    const P=A[a.id], X=w.xpos[P.pelvis*3], hz=w.xpos[P.head*3+2], W=P.mass*gravity();
+    const P=A[a.id], X=posX(P,w), hz=w.xpos[P.head*3+2], W=P.mass*gravity();
     let bare=0,feet=0,hands=0,sit=0;
     for(const i of C.SKIN) if(w.sens[P.T[i]]>1) bare++;
     for(const i of C.FEET) feet+=w.sens[P.T[i]];
@@ -267,7 +277,7 @@ function step(){
     // تعب كل عضلة لوحدها: اللي تشتغل بقوة تتعب وتضعف (لحد 70%)، وترتاح لما ترخي
     for(let u=0;u<C.NM;u++){const c=w.ctrl[P.u0+u],f=a.fat[u];a.fat[u]=Math.max(0,Math.min(1,f+(C.FUP*c*c-C.FDN*(1-c)*f)*dt))}
     a.age+=dt; a.best=Math.max(a.best,X); if(hz>1.2) a.upT+=dt; // وقت الوكفة (الراس أعلى من 120 سم)
-    const vx=w.qvel[P.rd];
+    const vx=Math.hypot(w.qvel[P.rd],w.qvel[P.rd+1]);
     if(Math.abs(vx)>0.15){a.moveT+=dt;a.headSum+=hz*dt;if(hands)a.handT+=dt;if(sit)a.sitT+=dt;if(feet<1&&!bare)a.airT+=dt}
     if(a.hp<=0){a.hp=0;a.alive=false}
   }
@@ -320,7 +330,7 @@ function endGen(){
     // وكفوا: نصهم عاشوا عمرهم كامل ← الجاذبية تزيد. وصلوا: نصهم وصلوا للدافي ← الدافي يبعد نص متر.
     if(reached>=n/2){S.warmLv=(S.warmLv||0)+1;say(`🌿 نصهم وصلوا للدافي! هسه صار أبعد: ${warmX().toFixed(1)} م`,true)}
     if(survUp>=n/2||reached>=n/2){S.grav=Math.min(1,+((S.grav||0)+0.05).toFixed(2));
-      if(S.grav>=1){S.stage='storm';S.level=0;say('🌍 الجاذبية صارت مثل الأرض! هسه ترجع العاصفة 🌬️',true)}
+      if(S.grav>=1&&!C.RING){S.stage='storm';S.level=0;say('🌍 الجاذبية صارت مثل الأرض! هسه ترجع العاصفة 🌬️',true)}
       else say(`🪐 الجاذبية زادت: ${Math.round(gravity()/9.81*100)}% من الأرض`,true)} }
   else if(surv>=n/2&&S.level<1){S.level=Math.min(1,+(S.level+0.05).toFixed(2));say(`🌬️ العاصفة صارت أسرع: ${stormV().toFixed(2)} م/ث`,true)}
   if(S.gen%10===0) say(`معدل العمر ${avgLife.toFixed(1)} ثانية، ونجا ${surv} من ${n}. أبعد واحد ${bestD.toFixed(1)} م`);

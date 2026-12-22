@@ -7,7 +7,7 @@ const B=require(path.join(ROOT,'src3d/body.js')); const IceSim3D=require(path.jo
 const mj=await loadMujoco(); const sim=IceSim3D(mj,B);
 const G=+process.argv[2], W=process.argv[3]; let st=process.argv[4]?JSON.parse(fs.readFileSync(process.argv[4])):null;
 const OUT=process.env.OUT||'/tmp/mj', MAXMS=(+process.env.MAXMIN||1e9)*60000; fs.mkdirSync(OUT,{recursive:true});
-if(!(st&&sim.importState(st))) sim.newWorld();
+if(st&&st.top&&!st.pop) sim.fromAncestors(st); else if(!(st&&sim.importState(st))) sim.newWorld(); // ملف أجداد لو حالة كاملة
 const LOG=process.env.LOG; const say=m=>{console.log(m); if(LOG) fs.appendFileSync(LOG,m+'\n')}; // نكتب السجل بالمسار كل مرة (git ما يقطعه)
 const t0=Date.now(), R=(k,v)=>typeof v==='number'&&!Number.isInteger(v)?+v.toPrecision(5):v;
 say(['NI',sim.C.NI,'NO',sim.C.NO,'NW',sim.C.NW].join(' '));
