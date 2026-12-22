@@ -8,7 +8,7 @@ const C={
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||(env('CAMP')==='1'?8:0.5)), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:4, RKV:0.25, HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), WARM0:+(env('WARM0')||8), WALL:env('WALL')!=='0', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), CBW:env('CBW')==='1', CBWL:+(env('CBWL')||0.12), CBWF:+(env('CBWF')||2), WALKD:env('WALKD'), NI:0, NO:0
+  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), WARM0:+(env('WARM0')||8), WARMS:+(env('WARMS')||3), WALL:env('WALL')!=='0', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), CBW:env('CBW')==='1', CBWL:+(env('CBWL')||0.12), CBWF:+(env('CBWF')||2), WALKD:env('WALKD'), NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
@@ -95,13 +95,15 @@ function setGravity(){model.opt.gravity[2]=-gravity()}
 function stormV(){return 0.1+(C.VMAX-0.1)*Math.pow(lvl(),1.5)}
 // الأرض الدافية (فكرة علي، مثل قبل): بالمرحلة الأولى أرض خضرة گدامهم. بيها ما أكو برد ويتعالجون.
 // البرد يخف كل ما يقربون منها. تبدي على بعد مترين، وكل ما نصهم يوصلون تبعد نص متر والجاذبية تزيد.
-function warmX(){return C.RING?C.WARM0:3+0.5*(S.warmLv||0)}  // (طلب علي) أبعد من طول الوكعة، فلازم يمشي. تبدي 3 م وتبعد نص متر كل ما نصهم يوصلون
+function warmX(){return C.RING?Math.min(C.WARM0,C.WARMS+0.5*(S.warmLv||0)):3+0.5*(S.warmLv||0)}
+// بالعالم الدائري الحائط ثابت وراهم، فالدافي يبدي دائرة كبيرة (حافتها على بعد WARMS) ويصغر نص متر كل ما نصهم يوصلون، لحد ما حافته تصير على بعد WARM0
+function rw(){return C.RW+C.WARM0-warmX()}  // (طلب علي) أبعد من طول الوكعة، فلازم يمشي. تبدي 3 م وتبعد نص متر كل ما نصهم يوصلون
 const inWarm=X=>STAND()&&!S.up&&X>=warmX();
 // العالم الدائري (طلب علي 22/12): الأرض الدافية دائرة بالنص (نصف قطرها RW)، والكل يتولدون على دائرة حواليها على بعد warmX()،
 // ووجههم لاتجاه عشوائي (نفس الزاوية للكل بكل جيل) فلازم يلكون الطريق الصح. البرد يخف كل ما يقربون. الجاذبية طبيعية.
 // «X» صار: شگد قرب من الدافي (warmX() − بعده عن حافة الدائرة)، فكل القواعد القديمة تبقى مثل ما هي.
-function posX(P,v){const x=v.xpos[P.pelvis*3],y=v.xpos[P.pelvis*3+1];return C.RING?warmX()-(Math.hypot(x,y)-C.RW):x}
-function posXat(x,y){return warmX()-(Math.hypot(x,y)-C.RW)}
+function posX(P,v){const x=v.xpos[P.pelvis*3],y=v.xpos[P.pelvis*3+1];return C.RING?warmX()-(Math.hypot(x,y)-rw()):x}
+function posXat(x,y){return warmX()-(Math.hypot(x,y)-rw())}
 // مرحلة الوكفة (فكرة علي): بالأول ماكو أرض دافية ولا اتجاه، بس برد خفيف بكل مكان. الهوا البارد نازل لتحت،
 // والجلد اللي يلزگ بالثلج يبرد، فاللي يوكع يبرد ويموت، واللي يبقى واكف يعيش. من أغلبهم يعيشون للآخر تطلع الأرض الدافية.
 const UP=()=>STAND()&&!!S.up;
@@ -131,7 +133,7 @@ function resetLife(){
   mj.mj_resetData(model,data); S.t=0; S.storm=STAND()?-1e6:-C.STORMGAP; S.tick=0; setGravity();
   if(S.assist==null&&S.up&&C.ASSIST) S.assist=1;
   const P0=S.pose0||C.POSE0; C.P0T=P0?meta[0].joints.map(n=>(P0.j[n]||0)*Math.PI/180):null; if(P0){for(let i=0;i<C.POP;i++)setPose(i,P0)}
-  if(C.RING&&STAND()&&!S.up){const D=C.RW+warmX(),al=S.ringA||0;for(let i=0;i<C.POP;i++){const P=A[i],q=data.qpos,ph=2*Math.PI*i/C.POP,ps=ph+Math.PI+al;
+  if(C.RING&&STAND()&&!S.up){const D=C.RW+C.WARM0,al=S.ringA||0;for(let i=0;i<C.POP;i++){const P=A[i],q=data.qpos,ph=2*Math.PI*i/C.POP,ps=ph+Math.PI+al;
     q[P.rq]=D*Math.cos(ph);q[P.rq+1]=D*Math.sin(ph);const w2=q[P.rq+3],x2=q[P.rq+4],y2=q[P.rq+5],z2=q[P.rq+6],w1=Math.cos(ps/2),z1=Math.sin(ps/2);
     q[P.rq+3]=w1*w2-z1*z2;q[P.rq+4]=w1*x2-z1*y2;q[P.rq+5]=w1*y2+z1*x2;q[P.rq+6]=w1*z2+z1*w2}}
   if(P0) groundAll([...Array(C.POP).keys()])
@@ -337,7 +339,7 @@ function endGen(){
   else if(UP()){if(survUp>=n/2&&!(C.ASSIST&&(S.assist||0)>0)){S.up=false;say('🧍 أغلبهم صاروا يوكفون ويعيشون للآخر! هسه تطلع الأرض الدافية گدامهم 🌿',true)}}
   else if(STAND()){
     // وكفوا: نصهم عاشوا عمرهم كامل ← الجاذبية تزيد. وصلوا: نصهم وصلوا للدافي ← الدافي يبعد نص متر.
-    if(reached>=n/2&&!C.RING){S.warmLv=(S.warmLv||0)+1;say(`🌿 نصهم وصلوا للدافي! هسه صار أبعد: ${warmX().toFixed(1)} م`,true)}
+    if(reached>=n/2&&!(C.RING&&warmX()>=C.WARM0)){S.warmLv=(S.warmLv||0)+1;say(`🌿 نصهم وصلوا للدافي! هسه صار أبعد: ${warmX().toFixed(1)} م`,true)}
     if(survUp>=n/2||reached>=n/2){S.grav=Math.min(1,+((S.grav||0)+0.05).toFixed(2));
       if(S.grav>=1&&!C.RING){S.stage='storm';S.level=0;say('🌍 الجاذبية صارت مثل الأرض! هسه ترجع العاصفة 🌬️',true)}
       else say(`🪐 الجاذبية زادت: ${Math.round(gravity()/9.81*100)}% من الأرض`,true)} }
@@ -404,7 +406,7 @@ function exportState(){return {...S,pop:S.pop.map(a=>a.brain)}}
 function importState(o){if(!o||o.v!==1||o.mode!=='run3d'||!o.pop)return false;if(!model)build();const L=o.layout||{NJ:23,NT:17,NE:0};const p=o.pop.map(b=>upgrade(b,L));S=o;S.layout={NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};S.pop=null;if(S.es){if(S.es.mean.length!==C.NW+1){S.es.mean=upgrade(S.es.mean,L);S.es.m=new Array(C.NW+1).fill(0);S.es.v=new Array(C.NW+1).fill(0);S.es.t=0}S.es.sig=C.ESSIG}if((env('ALGO')||'es')==='es'&&S.algo!=='es'){spawnGen(esStart(p));return true}if(S.algo==='es'&&S.es){spawnGen(esSample());return true}spawnGen(p);return true}
 function bodyPose(){return {xpos:data.xpos,xquat:data.xquat,geom_xpos:data.geom_xpos,geom_xmat:data.geom_xmat}}
 return {C,get S(){return S},get model(){return model},get data(){return data},get A(){return A},meta:()=>meta,
-  PL,UP,newWorld,fromAncestors,setPose,groundAll,lowZ,setGravity,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
+  rw,PL,UP,newWorld,fromAncestors,setPose,groundAll,lowZ,setGravity,step,fitness,gravity,STAND,warmX,style,SN,headH,stormV,cold,exportState,importState,bodyPose};
 }
 if(typeof module!=='undefined') module.exports=IceSim3D; else root.IceSim3D=IceSim3D;
 })(typeof window!=='undefined'?window:globalThis);

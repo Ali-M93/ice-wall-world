@@ -17,16 +17,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: R1, seed: evo/seed/anc_ring.json, essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '0.5', assist: '0', cb: '1'}
-          - {name: R2, seed: evo/seed/anc_ring.json, essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '2', assist: '0', cb: '1'}
-          - {name: R3, seed: evo/seed/anc_ring.json, essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '4', assist: '0', cb: '1'}
+          - {name: R1, seed: '', essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '2', assist: '0', cb: '1', cbw: '1'}
+          - {name: R2, seed: '', essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '1', assist: '0', cb: '1', cbw: '1'}
+          - {name: R3, seed: evo/seed/anc_ring.json, essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '2', assist: '0', cb: '1', cbw: '1'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save @mujoco/mujoco@4.1.0
       - name: evolve (saves every 15 min)
-        env: {OUT: evo/out, MAXMIN: '325', ESSIG: '${{ matrix.essig }}', N: '${{ matrix.name }}', LOWAIR: '${{ matrix.lowair }}', UPCOLD: '${{ matrix.upcold }}', LIFE: '${{ matrix.life }}', REST: '${{ matrix.rest }}', EFFORT: '${{ matrix.effort }}', BARET: '${{ matrix.baret }}', ASSIST: '${{ matrix.assist }}', CB: '${{ matrix.cb }}', RANDW: '0'}
+        env: {OUT: evo/out, MAXMIN: '325', ESSIG: '${{ matrix.essig }}', N: '${{ matrix.name }}', LOWAIR: '${{ matrix.lowair }}', UPCOLD: '${{ matrix.upcold }}', LIFE: '${{ matrix.life }}', REST: '${{ matrix.rest }}', EFFORT: '${{ matrix.effort }}', BARET: '${{ matrix.baret }}', ASSIST: '${{ matrix.assist }}', CB: '${{ matrix.cb }}', CBW: '${{ matrix.cbw }}', CBWL: '0.05', CBWF: '2', WARMS: '3', RANDW: '0'}
         run: |
           mkdir -p evo/out
           git config user.name "evolve-bot"; git config user.email "actions@github.com"

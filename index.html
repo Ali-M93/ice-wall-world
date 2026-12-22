@@ -192,7 +192,7 @@ function syncBodies(){
   const c=champ(), p=pelvisXYZ(c); ring.position.set(p[0],0.02,-p[1]); ring.visible=!!c.champ;
   if(sim.PL.on){const q=pelvisXYZ(sim.S.pop[C.PLAYER]);plRing.position.set(q[0],0.03,-q[1]);plRing.visible=true}else plRing.visible=false;
   const rg=!!sim.C.RING&&sim.STAND()&&!sim.S.up; snowC.visible=rg; warmC.visible=rg; warmRing.visible=rg;
-  if(rg){warmC.scale.setScalar(sim.C.RW);warmC.position.set(0,0.004,0);const D=sim.C.RW+sim.warmX();warmRing.scale.setScalar(D);warmRing.position.set(0,0.003,0)}
+  if(rg){warmC.scale.setScalar(sim.rw());warmC.position.set(0,0.004,0);const D=sim.C.RW+sim.C.WARM0;warmRing.scale.setScalar(D);warmRing.position.set(0,0.003,0)}
   warmG.visible=!sim.C.RING&&sim.STAND()&&!sim.S.up; if(warmG.visible) warmG.position.set(sim.warmX()+200,0.004,0);
   const x=sim.S.storm; stormBox.position.set(x-40,4.5,0); stormEdge.position.set(x+0.5,3.5,0); gust.position.x=x;
 }
