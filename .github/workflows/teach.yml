@@ -1,0 +1,37 @@
+name: teach
+# المعلّم: يدوّر على أوامر ثابتة للجسم (53 رقم) تخليه يمشي واكف لگدام. يشتغل لما يتغير evo/teach.txt
+on:
+  push:
+    paths: ['evo/teach.txt']
+permissions:
+  contents: write
+concurrency:
+  group: teach-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: T1, sig: '0.2', start: evo/seed/teach_start.json}
+          - {name: T2, sig: '0.3', start: ''}
+          - {name: T3, sig: '0.5', start: ''}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm i --no-save @mujoco/mujoco@4.1.0
+      - name: teach (saves every 15 min)
+        env: {N: '${{ matrix.name }}', SIG: '${{ matrix.sig }}', START: '${{ matrix.start }}', G: '100000', T: '10', MAXMIN: '325', RANDW: '0', ASSIST: '0', CBW: '1', CBWL: '0.05', CBWF: '2', BARET: '2'}
+        run: |
+          mkdir -p evo/out
+          git config user.name "evolve-bot"; git config user.email "actions@github.com"
+          push(){ git add evo/out/teach_$N.* 2>/dev/null; git commit -qm "teach $N: $(tail -n1 evo/out/teach_$N.log | cut -c1-60)" || return 0
+            for i in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push -q && return 0; sleep $((RANDOM%20+5)); done; }
+          OUT=evo/out/teach_$N.json LOG=evo/out/teach_$N.log node tools/teach.mjs > /dev/null 2>run_err.txt &
+          P=$!
+          while kill -0 $P 2>/dev/null; do for t in $(seq 90); do kill -0 $P 2>/dev/null || break; sleep 10; done; push; done
+          push

@@ -1,0 +1,27 @@
+// المعلّم: بحث بانحياز مخرجات العقل بس (أوامر ثابتة: وضعية + إيقاع + توازن) حتى يمشي واكف لگدام
+import loadMujoco from '@mujoco/mujoco';
+import {createRequire} from 'module'; import fs from 'fs'; const require=createRequire(import.meta.url);
+const R=new URL('../src3d/',import.meta.url).pathname; const B=require(R+'body.js'), F=require(R+'sim3d.js');
+const mj=await loadMujoco(); const sim=F(mj,B); sim.newWorld(); const C=sim.C;
+const NO=C.NO, OB=C.NH*(C.NI+1), T=+(process.env.T||10), G=+(process.env.G||40), SIG=+(process.env.SIG||0.3), OUT=process.env.OUT||'/tmp/teach.json';
+let mean=new Float64Array(NO), m=new Float64Array(NO), v=new Float64Array(NO), it=0;
+if(process.env.START){const s=JSON.parse(fs.readFileSync(process.env.START));mean=Float64Array.from(s.mean||s.best.bias)}
+const gauss=()=>{let u=0,w=0;while(!u)u=Math.random();while(!w)w=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*w)};
+let best={f:-1e9}; const t0=Date.now(),MAXMS=(+process.env.MAXMIN||1e9)*60000, LOG=process.env.LOG;
+const say=m=>{console.log(m);if(LOG)fs.appendFileSync(LOG,m+'\n')};
+for(let g=1;g<=G&&Date.now()-t0<MAXMS;g++){
+  sim.newWorld(); const P=sim.S.pop, n=P.length, half=n/2, eps=[];
+  for(let k=0;k<half;k++){const e=Array.from({length:NO},gauss);eps.push(e)}
+  P.forEach((a,i)=>{a.w.fill(0);const e=eps[i%half],sg=i<half?1:-1;for(let j=0;j<NO;j++)a.w[OB+j*(C.NH+1)]=mean[j]+sg*SIG*e[j]});
+  while(sim.S.t<T){sim.step()}
+  const params=P.map(a=>Array.from({length:NO},(_,j)=>a.w[OB+j*(C.NH+1)]));
+  const fit=P.map(a=>a.best+1.5*a.upT/T+(a.alive?0.5:0)+(a.reached?3:0));
+  // تحديث ES (رتب)
+  const idx=[...fit.keys()].sort((x,y)=>fit[x]-fit[y]),rank=new Array(n);idx.forEach((k,r)=>rank[k]=r/(n-1)-0.5);
+  const grad=new Float64Array(NO);for(let k=0;k<half;k++){const d=rank[k]-rank[k+half];for(let j=0;j<NO;j++)grad[j]+=d*eps[k][j]/(half*SIG)}
+  it++;for(let j=0;j<NO;j++){m[j]=0.9*m[j]+0.1*grad[j];v[j]=0.999*v[j]+0.001*grad[j]**2;mean[j]+=0.08*(m[j]/(1-0.9**it))/(Math.sqrt(v[j]/(1-0.999**it))+1e-8)}
+  const bi=idx[n-1],ba=P[bi];if(fit[bi]>best.f){best={f:fit[bi],bias:params[bi],g,prog:ba.best,up:ba.upT}}
+  const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+  say(`g${g} fitAvg ${avg(fit).toFixed(2)} best ${fit[bi].toFixed(2)} prog ${avg(P.map(a=>a.best)).toFixed(2)}/${ba.best.toFixed(2)} up ${avg(P.map(a=>a.upT)).toFixed(1)}/${ba.upT.toFixed(1)} reach ${P.filter(a=>a.reached).length}`);
+  fs.writeFileSync(OUT,JSON.stringify({mean:Array.from(mean),best,layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},NO,OB}));
+}
