@@ -1,0 +1,38 @@
+name: evolve2
+# تطور أرض الثلج بلا متصفح: 3 تجارب، كل وحدة لحد 5 ساعات ونص.
+# كل 20 دقيقة تحفظ النتايج بالريبو (evo/out) حتى نشوف التقدم. يشتغل لما يتغير evo/go.txt
+on:
+  push:
+    paths: ['evo/go2.txt']
+permissions:
+  contents: write
+concurrency:
+  group: evolve2-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: R4, seed: '', essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '2', assist: '0', cb: '1', cbw: '1'}
+          - {name: R5, seed: '', essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '2', assist: '0', cb: '1', cbw: '0'}
+          - {name: R6, seed: evo/seed/anc_ring.json, essig: '0.05', lowair: '3', upcold: '0.3', life: '', rest: '1', effort: '1e-6', baret: '2', assist: '0', cb: '1', cbw: '1'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm i --no-save @mujoco/mujoco@4.1.0
+      - name: evolve (saves every 15 min)
+        env: {OUT: evo/out, MAXMIN: '325', ESSIG: '${{ matrix.essig }}', N: '${{ matrix.name }}', LOWAIR: '${{ matrix.lowair }}', UPCOLD: '${{ matrix.upcold }}', LIFE: '${{ matrix.life }}', REST: '${{ matrix.rest }}', EFFORT: '${{ matrix.effort }}', BARET: '${{ matrix.baret }}', ASSIST: '${{ matrix.assist }}', CB: '${{ matrix.cb }}', CBW: '${{ matrix.cbw }}', CBWL: '0.05', CBWF: '2', RANDW: '0'}
+        run: |
+          mkdir -p evo/out
+          git config user.name "evolve-bot"; git config user.email "actions@github.com"
+          push(){ git add evo/out/*_$N.* 2>/dev/null; git commit -qm "evolve $N: $(tail -n1 evo/out/log_$N.txt | cut -c1-60)" || return 0
+            for i in 1 2 3 4 5; do git pull -q --rebase -X theirs && git push -q && return 0; sleep $((RANDOM%20+5)); done; }
+          LOG=evo/out/log_$N.txt node tools/run3.mjs 100000 $N ${{ matrix.seed }} > /dev/null 2>run_err.txt &
+          P=$!
+          while kill -0 $P 2>/dev/null; do for t in $(seq 90); do kill -0 $P 2>/dev/null || break; sleep 10; done; push; done
+          push
