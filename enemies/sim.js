@@ -442,6 +442,7 @@ function standing(w) { // each clan can have one, and only its own people's back
       if ((old.back >= 1 || old.noble && old.noble.alive && old.boss === old.noble) && !(top && top.back > old.back * 1.5) && !(old.lostTo && old.lostTo.alive && old.boss === old.lostTo)) { if (!top) w.did.ruled += .25; top = old; } }
     if (top) { const n = { free: 0, fight: 0, heir: 0, named: 0 }; for (const p of w.live) if (p.alive && adult(p) && p.clan === c && p !== top) { let b = p, i = 0; while (b.boss && b.boss !== top && i++ < 40) b = b.boss; if (b.boss === top) n[b.how]++; } top.roseBy = n; }
     if (old && !old.alive && w.heir && w.heir[c] && w.heir[c].alive && w.grown[c] > 1 && !(top && top.back > w.heir[c].back * 1.5 + 1)) top = w.heir[c]; if (w.heir) w.heir[c] = null;
+    if (old && old.alive && old.clan === c && isLed(w, old)) top = old; // nobody is voted out while Ali holds his hand
     if (top === old) continue; w.leads[c] = top; if (top && !top.roseBy) top.roseBy = { free: 0, fight: 0, heir: 0, named: 0 };
     if (old) w.events.push({ k: 'fell', a: old, clan: c, why: !old.alive ? 'dead' : old.clan !== c ? 'wed' : old.lostTo && old.boss === old.lostTo ? 'beaten' : top ? 'passed' : 'left', by: top, years: (w.t - old.since) / C.YEAR }); if (top) top.since = w.t;
     if (top) { const n = top.roseBy; top.rose = HOW.reduce((a, b) => n[b] > n[a] ? b : a); w.did.leaders++; w.events.push({ k: 'lead', a: top, how: top.rose, n: top.back }); } }
