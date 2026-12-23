@@ -277,3 +277,10 @@
 - For the enemies thread: both work by village index, so two peoples get their own knowledge and reading without more work.
 - **Fixed after stage 30:** `senseWork` stopped the world when somebody in a brand-new village was sensed before its chest existed (`T.escort` of undefined): now `((T && T.escort) || [])`. Stages 28 and 29 had it too; carry this fix. `MAXC` went from 220 to 600: the sown field had been full from about year 24 to 32, a hidden limit that starved bigger realms. Faith now wears off (`FORGIVE`).
 - 40 years with the old limit: 178, 161 people on 61 and 64 (land 70 reached 154 at year 38), 4 to 5 villages; lands 61 and 64 had a great king by year 32.
+- After the limit was lifted: 174 people on 61 and 166 on 64 at year 40, 141 on 78 at year 32, 201 on 70 at year 34; a great king on 61, 64 and 70, none an emperor yet.
+
+## Stage 31: Ali builds, and leads anyone (same mind; the page before is `old/v30`)
+- `take(w, p)`, `order(w, k, x, y, t)`, `free1(w)`; state in `w.led = { p, cmd, msg, need }`. `lead` gives the body the wish that `think` would have given, so body, tools, wood, seed, law and danger are the same as for anyone. The mind keeps thinking underneath and has the body back when let go. Near thirst or hunger the body sees to that first, then goes on.
+- Commands: go, drink, eat, pick, wood, stone, mine, sow, house (also mends and improves), well, store, wall, bridge, spear, hoe, hunt, fight, feed. Checked with `take`/`order` on 8 lands: no walker gets stuck; a well, store or bridge is refused now and then where there is no room.
+- «إيدك» also drops a finished house (goes to the nearest grown person), store, wall and bridge.
+- **To carry it to the enemies page:** sim: the block from `isLed` to `lead`, the two lines in `step` (`w.led` cleared on death; `mine ? lead(...)`), `isLed` in `leaves` and in `raise`, the exports, and the new kinds in `drop0`. Page: the block from `DOES` to `clamp2`, `if (W.led) return command(...)` in the pointer handler, `offer(k)`, `leadText` in panel and frame; html: `#leadbox`, `#take`, `#letgo`, `#lead2` and their css. Leading a ruler also stops his own matters while he is led.
