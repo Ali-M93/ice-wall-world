@@ -143,7 +143,7 @@
 - Old world, 3 lands to year 430: one village vanished in each (years 125-200); marriages between villages 1 of 302, 1 of 267, 24 of 62. More than half of the grown people want to build at any moment but only 3-11% carry wood or stone: they rarely stand beside a tree or rock (1.7%).
 - `surv.js <dir> <train.json> <lesson> <land> <years>`: both villages every two years, and what they died of.
 
-## Stages 12 to 14: market, villages and realms, two rivers (`next/` until they are on the page)
+## Stages 12 to 14: market, villages and realms, two rivers (on the page since 23 December, older page in `old/v11`)
 - Coins (counted in copper, 10 to a silver, 100 to a gold): a silver at birth, beasts let some fall, children inherit, lost without children. Who wants something says what and how much; the other agrees or not. No price is set by us. Ore away from the rivers (iron makes tools last three times as long and hit harder; silver and gold are coins and never come back), nets, fish that run out and come back, one book a year in the temple (40 coppers; the buyer's children inherit it, grandchildren do not).
 - A village is five or more people (three of them grown) who have in fact come to live around a house 18 m or more from the old middle. If more than six in ten have, the village has moved. A realm is a leader who backs, through whoever he backs, the leader of another village.
 - When a leader dies the eldest grown child takes over, or the widow while they are small; people may choose again later. The first house begun near the middle of a village with a leader is the hall (24 pieces), and whoever builds near it adds to it.
@@ -155,3 +155,7 @@
 - Evolution stopped improving: 40 lessons in the two-river land moved the people left after five years from 27-30 to 30-35, inside the noise, and walls stayed near zero. It judges 24 minds by whole lands, so what one person did right is lost.
 - `rl.js` lets everybody in a land share one mind, adds a little chance to what they do, and makes what went better than expected likelier (PPO by hand, no library). About 160,000 moments a lesson, 16 s a lesson on four cores. The reward is only: being well, dying, a birth, losing a child, feeding a child, bringing a beast down, building. It never says how.
 - The same 4 unseen lands at year 24, before and after 100 lessons: 23, 48, 38, 36 -> 37, 57, 56, 96 alive.
+- Lesson 100 is the one on the page, not the last. Same 8 unseen lands, alive at year 24: lesson 100 has 59, 26, 47, 90 on lands 4-7 and 62 on average on the first four; lesson 200 has 42, 51, 41, 68 and 46. More lessons raised the reward but not how many live, so the reward does not measure long survival well.
+- Lesson 100, 4 other unseen lands to year 60: 84, 126, 124, 130 alive, 3 to 6 villages in the three largest, 1 of 4 fell to one village and founded again. Beasts are still the first cause of death (332 of about 630).
+- Adding feelings (home at night, fear near a beast) and softening the outputs (`FEEL` in `rl.js`) taught more wall (0-28 pieces) but 38 on average at year 24, so it was not used.
+- Not learned: temple books (0 bought in 4 lands of 60 years), ore (0-9 dug), rings of wall (1-34 pieces), houses (2-16 for 84-130 people), free pieces.

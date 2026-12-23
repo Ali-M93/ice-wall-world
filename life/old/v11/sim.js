@@ -1,52 +1,44 @@
-/* أرض الثلج — عالم العيشة، المرحلة 12: سوق وعملات ومعادن، سمك، وكتب.
+/* أرض الثلج — عالم العيشة، المرحلة 11: ليل ونهار وفصول، وعمر كامل، ووراثة.
    World + needs + brain + evolution. No drawing here: runs in the page, in a worker and in node.
    What is programmed: the land, what the body needs, what hands and mouth can do.
    What is learned: when to walk, where to, when to drink, pick and eat. */
 (function (root) {
 'use strict';
 const C = {
-  LAND: 72, WALL: 86,            // m: green land, then snow, then the ice wall
+  LAND: 56, WALL: 70,            // m: green land, then snow, then the ice wall
   RIVER_W: 1.5,                  // half width
-  TREES: 76, FRUIT: 4, REGROW: 12, // fruit per tree, seconds for one to grow back
+  TREES: 44, FRUIT: 4, REGROW: 12, // fruit per tree, seconds for one to grow back
   DT: 0.1, ROUND: 480,           // s
   VMAX: 3, TURN: 3.2,
   SIGHT: 22, EYES: 7, FOV: Math.PI * 4 / 3,
   THIRST: 1 / 40, HUNGER: .0085, WORK: 0.4, // per second; WORK = extra cost at full speed
   DRINK: 0.3, FRUIT_FOOD: 0.25, CARRY: 4, REACH: 1.7,
   DRY: .03, STARVE: .012, SNOW: 0.05, WET: 0.012, HEAL: .03,
-  YEAR: 96, ADULT: 18, REACHES: 5, FERTILE: 50, OLD: [68, 90], // seconds in a year; ages in years
-  CARRYING: 72, REST: 90, KID_HUNGER: .01, NEAR: 2, MAXP: 120, KIN: true,
+  YEAR: 96, ADULT: 15, REACHES: 5, FERTILE: 50, OLD: [68, 90], // seconds in a year; ages in years
+  CARRYING: 72, REST: 90, KID_HUNGER: .01, NEAR: 2, MAXP: 100, KIN: true,
   MUT: 0.2, // births inside the land: at 1 the children's minds slowly broke and every family died out (see NOTES)
   FARM: true, SEEDS: 3, SOW: 1.5, CROP: 3, RIPEN: 38, DRYLAND: 4, WETLAND: 7, SPACE: 1.6, ROT: 60, KIDPICK: 3, MAXC: 220, // seconds, fruit per crop, metres
   BEASTS: true, HIT: true, FIRST: 60, EVERY: 60, PACK: 20, BSPEED: 2.7, BITE: 0.35, BREACH: 1.3, BHEAL: 1, // one beast per PACK people, each wave
   HITPOW: 0.09, HREACH: 2.2, STAY: 40, FEAST: 8, KILLS: 2, THINK: 3, // everyone thinks every second step, in turns
-  TOOLS: true, ROCKS: 20, QUARRY: 5, QUARRYSTONE: 90, SEEP: 5, GATHER: 1, MAKE: 2.5, LOAD: 3, // loose rocks, quarries that never go away, stone in a quarry and seconds for a piece to come back; seconds to pick up wood or stone and to make a tool; how many of each fit in the hands
+  TOOLS: true, ROCKS: 14, QUARRY: 3, QUARRYSTONE: 90, SEEP: 5, GATHER: 1, MAKE: 2.5, LOAD: 3, // loose rocks, quarries that never go away, stone in a quarry and seconds for a piece to come back; seconds to pick up wood or stone and to make a tool; how many of each fit in the hands
   SPEARPOW: 4, SPEARREACH: 3.4, SPEARLIFE: 25, HOESOW: 0.5, HOECROP: 5, HOELIFE: 25, // spear: seconds of hitting; hoe: plantings
   WOOD: 8, REGROWTREE: 300, STONE: 60, NEWROCK: 500, // pieces in a tree before it falls, seconds for a stump to be a tree again, pieces in a rock before it is gone, seconds before the frost lifts a new one somewhere else
   HOUSES: true, NEED: 6, BUILD: 0.8, ROOM: 2.6, REST_IN: 3, MAXH: 40, BEDS: 4, STAND: 1300, // pieces of wood or stone in a house (stone counts double), metres, how many a house shelters, seconds it lasts
   STORMS: true, STORM1: 90, STORM: 150, BLOW: 16, FREEZE: .01, // a snow storm hurts whoever is not in a house; beasts cannot get in either
-  HILLS: 14, TALL: [3, 7], WIDE: [6, 10], CLIMB: 1.3, HIGHSIGHT: .07, DIVIDE: .8, // hills, metres; how much a slope slows; further sight per metre up; share of the trees on one bank and of the stone on the other
-  RIVERS: [13, 5], MEET: [16, 14], FERTILE_LAND: .8, // the two rivers: half the metres between them and how much that varies; how far south of the middle they meet, and how much that varies; how well the land between them grows without being by the water
-  FORD: .35, DEEP: .012, SHALLOW: .6, SKIN: 1, POUR: .5, // speed left in the river, harm per second in its middle, metres of safe edge; water a skin holds, how fast it fills
-  PLACES: { well: { need: 6, max: 40, gap: 12, reach: 2.2, last: 2800 }, store: { need: 5, max: 40, gap: 10, reach: 2.2, last: 2800 }, wall: { need: 2, max: 400, gap: 1.7, reach: 1.5, last: 2000 }, bridge: { need: 6, max: 40, gap: 9, reach: 3.2, last: 2800 } },
-  STOREFULL: 30, WALLHP: 25, STAKES: .05, TEMPLE: true, GIFTS: 90, GIFT: 6, // seconds between gifts while they are being taught; on the page only a hand gives
-  LEARN: { farm: .05, fight: .06, build: .04, gather: .025, herd: .1, smith: .12, fish: .08 }, KNOW: 1.5, // how much one go teaches (fight: a second), and how much skill one head holds in all: nobody is good at everything
+  HILLS: 11, TALL: [3, 7], WIDE: [6, 10], CLIMB: 1.3, HIGHSIGHT: .07, DIVIDE: .8, // hills, metres; how much a slope slows; further sight per metre up; share of the trees on one bank and of the stone on the other
+  FORD: .35, DEEP: .035, SHALLOW: .6, SKIN: 1, POUR: .5, // speed left in the river, harm per second in its middle, metres of safe edge; water a skin holds, how fast it fills
+  PLACES: { well: { need: 6, max: 4, gap: 12, reach: 2.2, last: 2800 }, store: { need: 5, max: 4, gap: 10, reach: 2.2, last: 2800 }, wall: { need: 2, max: 48, gap: 1.7, reach: 1.5, last: 2000 }, bridge: { need: 6, max: 4, gap: 9, reach: 3.2, last: 2800 } },
+  STOREFULL: 30, WALLHP: 6, TEMPLE: true, GIFTS: 90, GIFT: 6, // seconds between gifts while they are being taught; on the page only a hand gives
+  LEARN: { farm: .05, fight: .06, build: .04, gather: .025, herd: .1 }, KNOW: 1.5, // how much one go teaches (fight: a second), and how much skill one head holds in all: nobody is good at everything
   CLANS: true, GRUDGE: 100, // two families, one on each bank; seconds a clan remembers being robbed or beaten
-  WORTH: { house: 2, hall: 5, wall: .5, store: 1, well: .5, food: .08 }, // years of life a building left standing counts for when a mind is taught
-  MIGHT: [30, 25, 2.2], // how many people above 25, and how many years, make the beasts stronger, and the most; a small people is not hunted harder for being old
-  HALLNEED: 24, HALLBEDS: 12, HALLREACH: 7, HALLNEAR: 14, // the leader's house: pieces, how many it shelters, from how far people add to it, how near the village it stands
-  DEN: 12, DENOFF: 56, PACK0: 4, PACKMAX: 10, LITTER: 130, CUB: 110, RAID: 105, GUARDED: 7, // the beasts' own land: radius and distance from the middle; how many at first and at most; seconds between births, to grow up, between raids; how near they let anyone come
-  HORSES: 9, HORSEMAX: 18, HSPEED: 3.6, RIDE: 2, FOAL: 300, TREATS: 1, APART: 34, // wild ones, most of both kinds, their speed, how much faster a rider is, seconds between foals, fruits before one trusts you; metres between the two first homes
+  DEN: 12, DENOFF: 41, PACK0: 4, PACKMAX: 10, LITTER: 130, CUB: 110, RAID: 105, GUARDED: 7, // the beasts' own land: radius and distance from the middle; how many at first and at most; seconds between births, to grow up, between raids; how near they let anyone come
+  HORSES: 6, HORSEMAX: 12, HSPEED: 3.6, RIDE: 2, FOAL: 300, TREATS: 1, APART: 34, // wild ones, most of both kinds, their speed, how much faster a rider is, seconds between foals, fruits before one trusts you; metres between the two first homes
   BONDS: 8, CLOSE: 5, WARM: .0015, // how many people one can be attached to, how near counts as beside, how fast it grows a second (three times as fast for a child)
   BLOCKS: true, TOP: 4, PIT: -2, LAY: .7, STEPUP: 1, WINDFAR: 3, STUCK: 25, CLIMBOUT: 5, // free pieces of a metre: highest pile, deepest pit, seconds to lay or dig one, what a body can climb, how near a windbreak helps, seconds a beast needs to climb out, and a person
-  AWAY: 18, HAMLET: 9, SETTLERS: 5, // metres from the old village, how near a house one has to live, and how many people, before they are a village of their own
-  MARKET: true, BIRTHCOIN: 10, DROP: [1, 6], SILVER: .12, BOOK: 40, BOOKSKILL: .7, // coins are counted in copper: ten to a silver, ten silver to a gold; what a slain beast lets fall, how often it is silver, what a book costs and gives
-  ORE: { iron: 11, silver: 5, gold: 2 }, VEIN: { iron: 30, silver: 5, gold: 2 }, MINE: 3, ORESHY: 13, IRONLIFE: 3, IRONPOW: 1.5, // deposits, pieces in each (silver and gold never come back), seconds a piece, metres from the river, what iron does for a tool
-  FISH: 60, SPAWN: 3, HANDFISH: .1, NETFISH: .45, FREACH: 1.8, // fish the river holds, seconds for one more, chance a second to catch one by hand and by net
   MIXED: true, ENDWORTH: 2, // teaching looks at five years of a village with all ages in it, and counts those still alive at the end as worth two more
-  DAY: 24, SEASONS: true, NURSE: 3, ROTS: 30, CHILL: .012, TEACH: .002, // seconds in a day (four days, one to a season, make the year of 96 s); a child is carried and fed by the body of whoever carries it until this age; seconds for a carried fruit to go bad (a store keeps it); harm a second on the coldest night outside; how fast a child picks up the trade of a parent it is beside
+  DAY: 24, SEASONS: true, NURSE: 3, ROTS: 30, CHILL: .006, TEACH: .002, // seconds in a day (four days, one to a season, make the year of 96 s); a child is carried and fed by the body of whoever carries it until this age; seconds for a carried fruit to go bad (a store keeps it); harm a second on the coldest night outside; how fast a child picks up the trade of a parent it is beside
   PEOPLE: true, FACE: 3.5, BLOW_P: .07, YIELD: .4, TRUCE: 60, LEAD: 3, LEADSHARE: .3, SWORN: 800, // who is close enough to back or to strike; harm a second; who falls below this gives in; seconds of peace after; how many backers, and which share of the adults, make a leader; seconds before anyone may back somebody else, unless beaten
-  ANIMALS: true, WILD: 26, NEWWILD: 18, AHP: 0.15, MEAT: 6, SCARE: 2.6, ASPEED: 1.9, MILK: 22, BREED: 160, MAXA: 38 // hunted: meat once; tamed with a fruit: milk for good // pregnancy and rest after birth in seconds
+  ANIMALS: true, WILD: 16, NEWWILD: 28, AHP: 0.15, MEAT: 6, SCARE: 2.6, ASPEED: 1.9, MILK: 22, BREED: 160, MAXA: 24 // hunted: meat once; tamed with a fruit: milk for good // pregnancy and rest after birth in seconds
 };
 // inputs: 7 eyes x (water, fruit, snow), body 9, memory 3, then 7 eyes x (mate or parent, children), family 6
 // How big a mind was at each stage: inputs, hidden cells, outputs. New stages only add at the end, so old minds still fit.
@@ -61,11 +53,8 @@ const C = {
 // 9 adds 7 eyes for horses and 2 about the one in reach, 7 eyes for the people I am attached to, then 5 about them and where I was born, 3 about the beasts' land -> ride.
 // 10 adds the ground around the feet (8 neighbours and 2 ahead), shelter from the wind, water beside, earth in the hands, can lay, stuck -> dig, lay a piece, lift a piece.
 // 11 adds the clock: hour (2), season (2), warmth, dark, shade or shelter, carrying a small child.
-// 13 adds: I am in deep water, how fast I am being hurt, whose hall is waiting for hands, how strong the beasts are.
-// 12 adds what the person in front asks for (6) and offers, both purses, 7 eyes each for coins on the ground, ore and fish, then 6 about hands and the book
-//   -> what I ask for (6), my bid, sell, make a net, fish, buy the book.
-const STAGE = [{ i: 33, h: 12, o: 8 }, { i: 53, h: 16, o: 10 }, { i: 56, h: 18, o: 11 }, { i: 66, h: 20, o: 12 }, { i: 105, h: 28, o: 18 }, { i: 145, h: 34, o: 25 }, { i: 173, h: 40, o: 29 }, { i: 188, h: 44, o: 30 }, { i: 212, h: 48, o: 31 }, { i: 227, h: 52, o: 34 }, { i: 235, h: 54, o: 34 }, { i: 271, h: 60, o: 45 }, { i: 275, h: 64, o: 45 }];
-const [N1, N2, N3, N4, N5, N6, N7, N8, N9, N10, N11, N12] = STAGE, { i: NIN, h: NH, o: NOUT } = STAGE[STAGE.length - 1], NMEM = 3;
+const STAGE = [{ i: 33, h: 12, o: 8 }, { i: 53, h: 16, o: 10 }, { i: 56, h: 18, o: 11 }, { i: 66, h: 20, o: 12 }, { i: 105, h: 28, o: 18 }, { i: 145, h: 34, o: 25 }, { i: 173, h: 40, o: 29 }, { i: 188, h: 44, o: 30 }, { i: 212, h: 48, o: 31 }, { i: 227, h: 52, o: 34 }, { i: 235, h: 54, o: 34 }];
+const [N1, N2, N3, N4, N5, N6, N7, N8, N9, N10] = STAGE, { i: NIN, h: NH, o: NOUT } = STAGE[STAGE.length - 1], NMEM = 3;
 const NW = NIN * NH + (NH + 1) * NOUT;
 
 function rng(seed) { // mulberry32
@@ -88,9 +77,9 @@ function hills(w, r) {
   w.nextG = C.GIFTS * r();
 }
 const height = (w, x, y) => on2(w, w.high, x, y);
-// which land a place is on: trees like the one between the rivers, stone the two outside, so each has something the other lacks
-const bank = (w, x, y) => w.reg[cell(w, x, y)];
-const allowed = (w, r, x, y, side) => r() < ((bank(w, x, y) === 1) === side ? C.DIVIDE : 1 - C.DIVIDE);
+// which bank a place is on: trees like one, stone the other, so each side has something the other lacks
+function bank(w, x, y) { let m = 1e9, s = 0; const R = w.river; for (let i = 1; i < R.length; i += 2) { const p = R[i], q = R[i - 1], d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < m) { m = d; s = (p.x - q.x) * (y - q.y) - (p.y - q.y) * (x - q.x); } } return s > 0; }
+const allowed = (w, r, x, y, side) => r() < (bank(w, x, y) === side ? C.DIVIDE : 1 - C.DIVIDE);
 function addRock(w, r) {
   for (let k = 0; k < 600; k++) {
     const d = Math.sqrt(r()) * (C.LAND - 4), a = r() * 6.283, x = d * Math.cos(a), y = d * Math.sin(a);
@@ -100,17 +89,18 @@ function addRock(w, r) {
   return false;
 }
 function makeWorld(seed) {
-  const r = rng(seed), ang = Math.PI / 2 + (r() - .5) * .5, off = (r() - .5) * 12, p1 = r() * 6.283, p2 = r() * 6.283, p3 = r() * 6.283, a1 = 2 + r() * 2.5, a2 = 1 + r() * 1.2, wide = C.RIVERS[0] + r() * C.RIVERS[1], meet = C.MEET[0] + r() * C.MEET[1];
-  const ca = Math.cos(ang), sa = Math.sin(ang), at = (s, o) => ({ x: ca * s - sa * o, y: sa * s + ca * o }), mid = s => off + a1 * Math.sin(s * .07 + p1), east = [], west = []; // two rivers come out of the ice in the north, and meet in the south
-  const gap = s => { const u = clamp((meet - s) / 46, 0, 1); return s >= meet ? 0 : (wide + a2 * 1.4 * Math.sin(s * .13 + p2)) * Math.sin(u * Math.PI / 2) ** .8; };
-  for (let s = -C.WALL; s <= C.WALL; s += 1) { const m = mid(s) + a2 * Math.sin(s * .23 + p3) * (s > meet ? 1 : .5), g = gap(s); west.push(at(s, m + g)); if (s <= meet + 1) east.push(at(s, m - g)); }
-  const rivers = [west, east], river = west.concat(east);
-  const w = { seed, river, rivers, trees: [], crops: [], beasts: [], nextB: C.FIRST, came: 0, slain: 0, eatenBy: 0, sown: 0, farmed: 0, eaten: 0, t: 0, people: [], deaths: [], births: 0, weddings: 0, events: [], ids: 0 };
-  const N = C.WALL * 2 + 3; w.gn = N; w.grid = new Float32Array(N * N); w.reg = new Uint8Array(N * N); // distance to the river's middle
+  const r = rng(seed), ang = r() * 6.283, off = (r() - .5) * 14, a1 = 2 + r() * 3.5, a2 = 1 + r() * 1.5, p1 = r() * 6.283, p2 = r() * 6.283;
+  const ca = Math.cos(ang), sa = Math.sin(ang), river = [];
+  for (let s = -C.WALL; s <= C.WALL; s += 1) {
+    const o = off + a1 * Math.sin(s * .11 + p1) + a2 * Math.sin(s * .27 + p2);
+    river.push({ x: ca * s - sa * o, y: sa * s + ca * o });
+  }
+  const w = { seed, river, trees: [], crops: [], beasts: [], nextB: C.FIRST, came: 0, slain: 0, eatenBy: 0, sown: 0, farmed: 0, eaten: 0, t: 0, people: [], deaths: [], births: 0, weddings: 0, events: [], ids: 0 };
+  const N = C.WALL * 2 + 3; w.gn = N; w.grid = new Float32Array(N * N); // distance to the river's middle
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     let m = 1e9; const x = i - C.WALL - 1, y = j - C.WALL - 1;
     for (const p of river) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < m) m = d; }
-    w.grid[j * N + i] = Math.sqrt(m); { const s = ca * x + sa * y, o = ca * y - sa * x, m = mid(s) + a2 * Math.sin(s * .23 + p3) * (s > meet ? 1 : .5), g = gap(s); w.reg[j * N + i] = o > m + g ? 2 : s < meet && o > m - g ? 1 : 0; } // which land: beyond the one river, between the two, beyond the other
+    w.grid[j * N + i] = Math.sqrt(m);
   }
   hills(w, r);
   w.seen = river.filter((p, i) => i % 2 === 0 && Math.hypot(p.x, p.y) < C.LAND + 3);
@@ -124,7 +114,7 @@ function makeWorld(seed) {
   while (w.rocks.length < C.ROCKS + C.QUARRY && addRock(w, r));
   w.frost = 0;
   w.houses = []; w.animals = []; w.storm = 0; w.nextS = C.STORM1; w.nextA = 0; w.n = 0; w.r = r;
-  w.felled = 0; w.leads = [null, null]; w.halls = [null, null]; w.wrong = [0, 0]; w.horses = []; w.lay = new Int8Array(w.gn * w.gn); w.kind = new Uint8Array(w.gn * w.gn); w.wet = new Uint8Array(w.gn * w.gn); w.laid = 0; w.shape = 0; w.nextRaid = C.FIRST; w.nextCub = C.LITTER; w.raids = 0; w.nextRaid = C.FIRST; clock(w); w.coins = []; w.ore = []; w.fish = []; w.sales = []; w.minted = 0; w.sunk = 0; w.nextFish = 0; w.book = TRADES[r() * TRADES.length | 0]; w.nextBook = C.YEAR; lodes(w, r); for (let i = 0; i < C.FISH; i++) spawn(w); w.did = { sold: 0, soldOut: 0, spent: 0, mined: 0, iron: 0, precious: 0, fished: 0, netted: 0, nets: 0, books: 0, rotted: 0, adopted: 0, taught: 0, left: 0, dug: 0, laid: 0, lifted: 0, breeze: 0, canal: 0, trapped: 0, ford: 0, cubs: 0, broke: 0, rode: 0, foals: 0, stood: 0, stoodOwn: 0, gaveOwn: 0, gaveAll: 0, hadOwn: 0, hadAll: 0, home: 0, grownT: 0, traded: 0, abroad: 0, stolen: 0, clash: 0, mixed: 0, backed: 0, fights: 0, leaders: 0, ruled: 0, well: 0, store: 0, wall: 0, bridge: 0, filled: 0, sipped: 0, stored: 0, unstored: 0, offered: 0, blessed: 0, crossed: 0, spear: 0, hoe: 0, house: 0, hunted: 0, tamed: 0, milk: 0, meat: 0 };
+  w.felled = 0; w.leads = [null, null]; w.wrong = [0, 0]; w.horses = []; w.lay = new Int8Array(w.gn * w.gn); w.kind = new Uint8Array(w.gn * w.gn); w.wet = new Uint8Array(w.gn * w.gn); w.laid = 0; w.shape = 0; w.nextRaid = C.FIRST; w.nextCub = C.LITTER; w.raids = 0; w.nextRaid = C.FIRST; clock(w); w.did = { rotted: 0, adopted: 0, taught: 0, left: 0, dug: 0, laid: 0, lifted: 0, breeze: 0, canal: 0, trapped: 0, ford: 0, cubs: 0, broke: 0, rode: 0, foals: 0, stood: 0, stoodOwn: 0, gaveOwn: 0, gaveAll: 0, hadOwn: 0, hadAll: 0, home: 0, grownT: 0, traded: 0, abroad: 0, stolen: 0, clash: 0, mixed: 0, backed: 0, fights: 0, leaders: 0, ruled: 0, well: 0, store: 0, wall: 0, bridge: 0, filled: 0, sipped: 0, stored: 0, unstored: 0, offered: 0, blessed: 0, crossed: 0, spear: 0, hoe: 0, house: 0, hunted: 0, tamed: 0, milk: 0, meat: 0 };
   if (C.ANIMALS) for (let i = 0; i < C.WILD; i++) { const a = r() * 6.283, d = 10 + r() * (C.LAND - 13); addAnimal(w, d * Math.cos(a), d * Math.sin(a)); }
   if (C.BEASTS) for (let i = 0; i < C.PACK0; i++) addBeast(w, 1);
   for (let i = 0; i < C.HORSES; i++) { let x, y; do { const a = r() * 6.283, d = Math.sqrt(r()) * (C.LAND - 6); x = d * Math.cos(a); y = d * Math.sin(a); } while (inDen(w, x, y, 3)); addHorse(w, x, y); }
@@ -144,14 +134,13 @@ function on2(w, g, x, y) { // a value between four corners of a grid
 const clanOf = i => (i & 2) >> 1; // five men and five women in each village: with five in all, far from the others, a village ran out of partners who are not kin
 function den(w, r) { let best = -1; for (let k = 0; k < 60; k++) { const a = r() * 6.283, x = Math.cos(a) * C.DENOFF, y = Math.sin(a) * C.DENOFF, far = Math.min(...w.home.map(h => Math.hypot(h.x - x, h.y - y))) + (riverDist(w, x, y) > 9 ? 40 : 0); if (far > best) { best = far; w.den = { x, y, r: C.DEN }; } } }
 const inDen = (w, x, y, more = 0) => (w.den.x - x) ** 2 + (w.den.y - y) ** 2 < (w.den.r + more) ** 2;
-const nearRiver = (w, x, y) => { const d = w.rivers.map(R => R.reduce((m, p) => Math.min(m, (p.x - x) ** 2 + (p.y - y) ** 2), 1e9)); return d[1] < d[0]; };
-function settle(w, r) { // where each clan starts: its own river, not far from the water
-  let best = -1; for (let t = 0; t < 12 && best < C.APART; t++) { const two = [0, 1].map(c => { let x = 0, y = 0; for (let k = 0; k < 900; k++) { const d = Math.sqrt(r()) * 48, a = r() * 6.283; x = d * Math.cos(a); y = d * Math.sin(a); const q = riverDist(w, x, y); if (q > 5 && q < 11 && x * x + y * y < 2300 && c === (nearRiver(w, x, y) ? 1 : 0)) break; } return { x, y }; }), far = Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y); if (far > best) { best = far; w.home = two; two.forEach((h, c) => { h.side = bank(w, h.x, h.y); h.born = 0; }); } } }
+function settle(w, r) { // where each clan starts: its own bank, not far from the water
+  let best = -1; for (let t = 0; t < 12 && best < C.APART; t++) { const two = [0, 1].map(c => { let x = 0, y = 0; for (let k = 0; k < 900; k++) { const d = Math.sqrt(r()) * 38, a = r() * 6.283; x = d * Math.cos(a); y = d * Math.sin(a); const q = riverDist(w, x, y); if (q > 5 && q < 11 && bank(w, x, y) === !c) break; } return { x, y }; }), far = Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y); if (far > best) { best = far; w.home = two; } } }
 function addPerson(w, gene, mom, dad) {
   const r = w.r, clan = mom ? mom.clan : clanOf(w.ids); let x, y, k = 0;
   if (mom) { x = mom.x + (r() - .5); y = mom.y + (r() - .5); }
   else do { const o = C.CLANS ? w.home[clan] : { x: 0, y: 0 }, d = Math.sqrt(r()) * (C.CLANS ? 5 : 18), a = r() * 6.283; x = o.x + d * Math.cos(a); y = o.y + d * Math.sin(a); } while (riverDist(w, x, y) < C.RIVER_W + 1 && ++k < 200);
-  if (!mom) w.minted += C.BIRTHCOIN; const p = { id: w.ids++, clan, baby: undefined, top: undefined, rot: undefined, shade: undefined, up: undefined, rd: undefined, near: undefined, cold: undefined, kid: undefined, mate: undefined, wetland: undefined, spot: undefined, foe: undefined, rock: undefined, site: undefined, full: undefined, game: undefined, pet: undefined, trunk: undefined, well: undefined, box: undefined, shrine: undefined, site2: undefined, slope: undefined, face: undefined, home2: undefined, a: undefined, court: undefined, dryfoot: undefined, hitting: undefined, wantDeal: undefined, sworn: undefined, act2: undefined, sd: undefined, brawl: undefined, doing: undefined, pain: undefined, duty: undefined, raising: undefined, pieces: undefined, sipped: undefined, last: undefined, foeP: undefined, widowOf: undefined, roseBy: undefined, hitB: undefined, hits: undefined, bit: undefined, since: undefined, rose: undefined, rode: undefined, gaveUp: undefined, lostTo: undefined, from: undefined, carer: undefined, jam: undefined, lx: undefined, ly: undefined, bite: undefined, lode: undefined, fishing: undefined, fishN: undefined, wareSteel: undefined, part: mom ? (mom.part + dad.part) / 2 : clan, traded: 0, bonds: [], bx: x, by: y, mount: null, steed: null, mom: mom || null, dad: dad || null, line: mom ? Math.max(mom.line, dad.line) + 1 : 1, kids: [], spouse: null, preg: 0, rest: 0, unborn: null, fed: 0, gave: 0, seeds: 0, skin: 0, coins: mom ? 0 : C.BIRTHCOIN, iron: 0, net: 0, ware: { spear: 0, hoe: 0 }, steel: { spear: false, hoe: false }, want: -1, bid: 0, book: null, bought: 0, soldN: 0, earth: 0, lee: 0, pool: false, front: 0, boss: null, was: null, how: '', back: 0, words: [0, 0], truce: 0, struck: 0, skill: { farm: 0, fight: 0, build: 0, gather: 0, herd: 0, smith: 0, fish: 0 }, wood: 0, stone: 0, spear: 0, hoe: 0, workT: 0, inside: null, built: 0, hunted: 0, tamed: 0, sowT: 0, sown: 0,
+  const p = { id: w.ids++, clan, part: mom ? (mom.part + dad.part) / 2 : clan, traded: 0, bonds: [], bx: x, by: y, mount: null, steed: null, mom: mom || null, dad: dad || null, line: mom ? Math.max(mom.line, dad.line) + 1 : 1, kids: [], spouse: null, preg: 0, rest: 0, unborn: null, fed: 0, gave: 0, seeds: 0, skin: 0, earth: 0, lee: 0, pool: false, front: 0, boss: null, was: null, how: '', back: 0, words: [0, 0], truce: 0, struck: 0, skill: { farm: 0, fight: 0, build: 0, gather: 0, herd: 0 }, wood: 0, stone: 0, spear: 0, hoe: 0, workT: 0, inside: null, built: 0, hunted: 0, tamed: 0, sowT: 0, sown: 0,
     years: mom ? 0 : C.ADULT + r() * 8, end: C.OLD[0] + r() * (C.OLD[1] - C.OLD[0]), gene, sex: gene.sex, x, y, h: r() * 6.283 - Math.PI, v: 0, water: .7, food: mom ? .5 : .7, health: 1, carry: 0, alive: true, age: 0, cause: '',
     mem: new Float32Array(NMEM), inp: new Float32Array(NIN), hid: new Float32Array(NH), out: new Float32Array(NOUT), pickT: 0, eatT: 0, act: '', drank: 0, picked: 0, ate: 0 };
   w.people.push(p); return p;
@@ -162,7 +151,6 @@ function look3(inp, o, rel, close) { // spread one seen thing over the two neare
   if (i >= 0) { const v = close * (1 - u); if (v > inp[o + i]) inp[o + i] = v; }
   if (i + 1 < C.EYES) { const v = close * u; if (v > inp[o + i + 1]) inp[o + i + 1] = v; }
 }
-const need = h => h.hall !== undefined ? C.HALLNEED : C.NEED, whole = h => h.parts >= need(h), beds = h => h.hall !== undefined ? C.HALLBEDS : C.BEDS;
 const adult = p => p.years >= C.ADULT;
 const kin = (a, b) => a.mom === b || a.dad === b || b.mom === a || b.dad === a || (a.mom && (a.mom === b.mom || a.dad === b.dad));
 const couldWed = (a, b) => b.alive && a.sex !== b.sex && adult(a) && adult(b) && (a.spouse === b || (!a.spouse && !b.spouse && !(C.KIN && kin(a, b))));
@@ -178,72 +166,25 @@ function sensePeople(w, p) {
   let k = o + 2 * C.EYES;
   I[k++] = p.sex ? 1 : -1; I[k++] = grown ? 1 : 0; I[k++] = p.years / 75; I[k++] = p.preg > 0 ? 1 : 0; I[k++] = p.mate ? 1 : 0; I[k++] = p.kid ? 1 : 0;
 }
-const TRADES = ['farm', 'fight', 'build', 'herd', 'smith', 'fish'], WANTS = ['carry', 'wood', 'stone', 'iron', 'spear', 'hoe'];
-function lodes(w, r) { for (const k of ['iron', 'silver', 'gold']) for (let i = 0; i < C.ORE[k]; i++) for (let t = 0; t < 500; t++) { const d = Math.sqrt(r()) * (C.LAND - 4), a = r() * 6.283, x = d * Math.cos(a), y = d * Math.sin(a); if (riverDist(w, x, y) < C.ORESHY || inDen(w, x, y, 2) || w.ore.some(o => (o.x - x) ** 2 + (o.y - y) ** 2 < 30) || (w.temple && (w.temple.x - x) ** 2 + (w.temple.y - y) ** 2 < 36)) continue; w.ore.push({ kind: k, x, y, left: C.VEIN[k], id: w.ore.length }); break; } }
-function spawn(w, at) { const p = at || w.seen[w.r() * w.seen.length | 0]; w.fish.push({ x: p.x, y: p.y, h: w.r() * 6.283, turn: 0, id: w.fid = (w.fid || 0) + 1 }); }
-const inWater = (w, x, y) => { const k = cell(w, x, y); return w.lay[k] <= 0 && (w.wet[k] || on2(w, w.grid, x, y) < C.RIVER_W - .15) && Math.hypot(x, y) < C.LAND + 4; };
-/* Fish swim where there is water and nowhere else, so whatever closes the water closes it for them too. They come back while some are left. */
-function fishes(w, dt) {
-  if (w.t > w.nextFish && w.fish.length < C.FISH) { w.nextFish = w.t + C.SPAWN * (1 + 3 * Math.max(0, 1 - w.fish.length / (C.FISH * .5))); spawn(w, w.fish.length > 1 && w.r() < .7 ? w.fish[w.r() * w.fish.length | 0] : null); }
-  if (w.n % 2) return; dt *= 2; for (const f of w.fish) { if ((f.turn -= dt) < 0) { f.turn = .6 + w.r() * 2; f.h += (w.r() - .5) * 2.4; } const x = f.x + Math.cos(f.h) * .8 * dt, y = f.y + Math.sin(f.h) * .8 * dt; if (inWater(w, x, y)) { f.x = x; f.y = y; } else f.h += 1.9; }
-}
-function pay(w, p, n) { p.coins += n; }
-function senseMarket(w, p) {
-  const I = p.inp, f = p.face, S = C.SIGHT; let k = N11.i; if (f && f.want >= 0) I[k + f.want] = 1; k += 6; I[k++] = f ? f.bid / 20 : 0; I[k++] = Math.min(1.5, Math.log10(1 + p.coins) / 2); I[k++] = f ? Math.min(1.5, Math.log10(1 + f.coins) / 2) : 0;
-  const see = (list, reach) => { let best = null, m = reach * reach; for (const q of list) { const dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy; if (d2 < S * S) look3(I, k, wrap(Math.atan2(dy, dx) - p.h), 1 - Math.sqrt(d2) / S); if (d2 < m) { m = d2; best = q; } } k += C.EYES; return best; };
-  see(w.coins, 0); p.lode = see(w.ore, 2.2); p.bite = p.rd < C.RIVER_W + 2 || p.pool ? see(w.fish, C.FREACH) : (k += C.EYES, null);
-  I[k++] = p.lode ? (p.lode.kind === 'iron' ? .5 : 1) : 0; I[k++] = p.iron / C.LOAD; I[k++] = p.bite ? 1 : 0; I[k++] = p.net > 0 ? 1 : 0; I[k++] = (p.ware.spear + p.ware.hoe) / 2; I[k++] = p.shrine && w.book && p.coins >= C.BOOK ? 1 : 0;
-}
-const holds = (p, g) => g === 'spear' || g === 'hoe' ? p.ware[g] : p[g], fits = (p, g) => g === 'spear' || g === 'hoe' ? !(p[g] > 0) : p[g] < (g === 'carry' ? C.CARRY : C.LOAD);
-/* Selling: the one who wants says what and for how much; the other looks at the offer and agrees or not. Nobody sets a price. */
-function market(w, p, a, dt) {
-  const O = p.out; let b = -1, m = 0; for (let i = 0; i < 6; i++) if (O[34 + i] > m && fits(p, WANTS[i])) { m = O[34 + i]; b = i; } p.bid = Math.min(p.coins, Math.max(1, Math.round(1 + 19 * ((O[40] + 1) / 2) ** 2))); p.want = p.coins > 0 ? b : -1;
-  const q = p.face; if (a.sell && q && q.alive && q.want >= 0 && q.bid <= q.coins && q.bid > 0 && p.eatT <= 0 && q.eatT <= 0) { const g = WANTS[q.want]; if (holds(p, g) >= 1 && fits(q, g)) {
-    if (g === 'spear' || g === 'hoe') { p.ware[g]--; q[g] = 1; q.steel[g] = p.wareSteel; } else { p[g]--; q[g]++; if (g === 'carry') q.last = p.last; }
-    q.coins -= q.bid; p.coins += q.bid; p.soldN++; q.bought++; p.eatT = q.eatT = 1; p.act2 = 'deal'; w.did.sold++; w.did.spent += q.bid; if (p.clan !== q.clan) w.did.soldOut++; w.sales.push({ g, n: q.bid, t: w.t }); if (w.sales.length > 400) w.sales.shift(); warm(p, q, .03); warm(q, p, .03); w.events.push({ k: 'sale', a: p, b: q, g, n: q.bid }); } }
-  if (w.coins.length) for (let i = w.coins.length; i--;) { const c = w.coins[i]; if ((c.x - p.x) ** 2 + (c.y - p.y) ** 2 < 1.7) { p.coins += c.n; w.coins.splice(i, 1); w.events.push({ k: 'coin', a: p, n: c.n }); } }
-  if (a.book && p.shrine && w.book && p.coins >= C.BOOK && !p.book) { p.coins -= C.BOOK; w.sunk += C.BOOK; p.book = { trade: w.book, own: true }; p.skill[w.book] = Math.max(p.skill[w.book], C.BOOKSKILL); w.did.books++; w.events.push({ k: 'book', a: p, what: w.book }); w.book = null; }
-  if (p.workT > 0) return;
-  if (a.fish && p.bite && w.fish.includes(p.bite)) { let help = 0; for (const z of w.live) if (z !== p && z.fishing > 0 && (z.x - p.x) ** 2 + (z.y - p.y) ** 2 < 36) help++; p.fishing = .6; p.v *= .8; learn(p, 'fish', dt * .3); const net = p.net > 0; if (net) p.net = Math.max(0, p.net - dt / 60);
-    if (p.carry < C.CARRY && w.r() < (net ? C.NETFISH : C.HANDFISH) * (1 + p.skill.fish) * (1 + .4 * Math.min(3, help)) * dt) { w.fish.splice(w.fish.indexOf(p.bite), 1); p.bite = null; p.carry++; p.last = true; w.did.fished++; if (net) w.did.netted++; if (!p.fishN) w.events.push({ k: 'fish', a: p, net }); p.fishN = (p.fishN || 0) + 1; } }
-  else if (a.net && !p.net && p.wood >= 2) { p.wood -= 2; p.net = 1; p.workT = C.MAKE * 2; p.doing = 'make'; w.did.nets++; w.events.push({ k: 'net', a: p }); }
-  else if (a.gather && p.lode && p.lode.left > 0 && (p.lode.kind !== 'iron' || p.iron < C.LOAD)) { const o = p.lode; o.left--; p.workT = C.MINE * (1 - .5 * p.skill.gather); p.doing = 'mine'; learn(p, 'gather', 2); w.did.mined++; if (o.kind === 'iron') { p.iron++; w.did.iron++; } else { const n = o.kind === 'gold' ? 100 : 10; p.coins += n; w.minted += n; w.did.precious++; w.events.push({ k: 'ore', a: p, what: o.kind }); } if (o.left <= 0) { if (o.kind === 'iron') o.back = w.t + C.YEAR * 3; else w.ore.splice(w.ore.indexOf(o), 1); } }
-}
 /* Skills: what you do often you do better, and a head has room for only so much. */
-function learn(p, k, n = 1) { const S = p.skill; S[k] += C.LEARN[k] * n * (1 - S[k]); let t = 0; for (const j in S) t += S[j]; if (t > C.KNOW) for (const j in S) if (j !== k) S[j] = Math.max(p.book && p.book.trade === j ? C.BOOKSKILL * (p.book.own ? 1 : .8) : 0, S[j] * Math.max(0, 1 - (t - C.KNOW) / (t - S[k]))); }
+function learn(p, k, n = 1) { const S = p.skill; S[k] += C.LEARN[k] * n * (1 - S[k]); let t = 0; for (const j in S) t += S[j]; if (t > C.KNOW) for (const j in S) if (j !== k) S[j] *= Math.max(0, 1 - (t - C.KNOW) / (t - S[k])); }
 /* Standing: everyone may back one person. Nothing says how to choose: freely, after losing a fight, or the child of the one before.
    A leader is only whoever is backed by enough. What a leader has is two words that his people hear wherever they are. */
 const HOW = ['free', 'fight', 'heir'];
 function follow(w, p, q, how) { if (p.boss === q || p === q) return; let t = q; for (let i = 0; t && i < 9; i++) { if (t === p) { if (how !== 'fight') return; q.boss = null; break; } t = t.boss; } if (p.boss) p.was = p.boss; p.boss = q; p.how = how; p.sworn = w.t + C.SWORN; w.did.backed++; }
-/* Villages are not given. Where people of one village have in fact come to live around a house far from it, that is a new village; if most of them have, the village itself has moved.
-   Realms are not given either: when the one who leads a village backs (through whoever he backs) the leader of another, his village is part of that realm. */
-function villages(w) {
-  const near = (h, x, y) => (h.x - x) ** 2 + (h.y - y) ** 2;
-  for (let c = 0, K = w.home.length; c < K; c++) { if (!w.count || !w.count[c]) continue; let best = null, m = 0;
-    for (const h of w.houses) { if (!whole(h) || near(w.home[c], h.x, h.y) < C.AWAY ** 2 || w.home.some((o, i) => i !== c && w.count[i] && near(o, h.x, h.y) < C.AWAY ** 2)) continue; const P = w.live.filter(p => p.alive && p.clan === c && p.lx !== undefined && near(h, p.lx, p.ly) < C.HAMLET ** 2); if (P.length > m && P.filter(adult).length >= 3) { m = P.length; best = { h, P }; } }
-    if (!best || m < C.SETTLERS) continue; const at = { x: best.h.x, y: best.h.y, side: bank(w, best.h.x, best.h.y), born: w.t, from: c };
-    if (m > w.count[c] * .6) { Object.assign(w.home[c], { x: at.x, y: at.y, side: at.side }); w.did.moved = (w.did.moved || 0) + 1; w.events.push({ k: 'moved', clan: c }); continue; }
-    const k = w.home.length; w.home.push(at); w.leads.push(null); w.halls.push(null); w.wrong.push(0); w.ends.push(null); w.lost.push({}); w.grown.push(best.P.filter(adult).length); w.count.push(m); w.count[c] -= m; for (const p of best.P) p.clan = k; for (const h of w.houses) if (h.by && h.by.clan === k) h.moved = true; w.did.founded = (w.did.founded || 0) + 1; w.events.push({ k: 'found', clan: k, from: c, people: best.P, a: best.P.includes(best.h.by) ? best.h.by : best.P.filter(adult).sort((x, y) => y.back - x.back || y.years - x.years)[0] }); }
-  w.realm = w.realm || []; const R = w.home.map((_, c) => { const L = w.leads[c]; if (!L || !L.alive) return c; let b = L.boss, i = 0, to = c; while (b && b.alive && i++ < 40) { if (w.leads[b.clan] === b && b.clan !== c) to = b.clan; b = b.boss; } return to; });
-  for (let c = 0; c < R.length; c++) { let i = 0; while (R[R[c]] !== R[c] && i++ < 9) R[c] = R[R[c]]; if (R[R[c]] !== R[c]) R[c] = c; }
-  R.forEach((to, c) => { const was = w.realm[c] ?? c; if (to === was) return; if (to !== c) { w.did.joined = (w.did.joined || 0) + 1; w.events.push({ k: 'join', clan: c, to, a: w.leads[c], b: w.leads[to], how: w.leads[c].how }); } else if (w.count[c]) w.events.push({ k: 'split', clan: c, to: was }); }); w.realm = R;
-}
 function standing(w) { // each clan can have one, and only its own people's backing counts
-  { const K = w.home.length, n = Array(K).fill(0), blood = [0, 0]; for (const p of w.live) if (p.alive) { n[p.clan]++; if (p.part < 1) blood[0]++; if (p.part > 0) blood[1]++; } w.ends = w.ends || [null, null]; w.lost = w.lost || [{}, {}]; w.count = n;
+  { const n = [0, 0], blood = [0, 0]; for (const p of w.live) if (p.alive) { n[p.clan]++; if (p.part < 1) blood[0]++; if (p.part > 0) blood[1]++; } w.ends = w.ends || [null, null]; w.lost = w.lost || [{}, {}]; w.count = n;
     for (let i = w.told = w.told || 0; i < w.deaths.length; i++) { const p = w.deaths[i], L = w.lost[p.clan]; L.last = p; (L.log = L.log || []).push({ c: p.cause, t: w.t }); if (L.log.length > 200) L.log.shift(); } w.told = w.deaths.length;
-    for (let c = 0; c < K; c++) if (!n[c] && !w.ends[c] && w.lost[c].last) { const why = {}; for (const e of w.lost[c].log) if (w.t - e.t < 10 * C.YEAR) why[e.c] = (why[e.c] || 0) + 1; w.ends[c] = { t: w.t, why, last: w.lost[c].last, blood: blood[c], alone: n.some((m, i) => m && i !== c) }; w.events.push({ k: 'gone', clan: c, ...w.ends[c] }); } else if (n[c]) w.ends[c] = null; } // when a village ends: what its last ten years died of, and how many elsewhere carry its blood
-  w.grown = w.home.map(() => 0); for (const p of w.live) { p.back = 0; if (p.alive && adult(p)) w.grown[p.clan]++; if (p.boss && !p.boss.alive) { p.was = p.boss; p.boss = null; } }
-  for (let c = 0; c < w.home.length; c++) { const old = w.leads[c]; if (!old || old.alive || old.passed) continue; old.passed = true; // the crown goes to the eldest grown child, or while they are small to the widow or widower; those who backed the parent back the child until they choose otherwise
-    const heir = old.kids.filter(q => q.alive && adult(q) && q.clan === c).sort((x, y) => y.years - x.years)[0] || (old.widowOf && old.widowOf.alive && old.widowOf.clan === c ? old.widowOf : null); if (!heir) continue; for (const p of w.live) if (p.alive && p !== heir && p.was === old && (!p.boss || p.boss === old)) { p.boss = heir; p.how = 'heir'; p.sworn = w.t + C.SWORN * .5; } if (old.boss && old.boss.alive && old.boss !== heir) { heir.boss = old.boss; heir.how = 'heir'; } else heir.boss = null; w.heir = w.heir || []; w.heir[c] = heir; }
+    for (const c of [0, 1]) if (!n[c] && !w.ends[c] && w.lost[c].last) { const why = {}; for (const e of w.lost[c].log) if (w.t - e.t < 10 * C.YEAR) why[e.c] = (why[e.c] || 0) + 1; w.ends[c] = { t: w.t, why, last: w.lost[c].last, blood: blood[c], alone: n[1 - c] > 0 }; w.events.push({ k: 'gone', clan: c, ...w.ends[c] }); } else if (n[c]) w.ends[c] = null; } // when a village ends: what its last ten years died of, and how many elsewhere carry its blood
+  w.grown = [0, 0]; for (const p of w.live) { p.back = 0; if (p.alive && adult(p)) w.grown[p.clan]++; if (p.boss && !p.boss.alive) { p.was = p.boss; p.boss = null; } }
   for (const p of w.live) { p.top = null; if (p.alive && adult(p)) { let b = p.boss, i = 0; while (b && b.clan === p.clan && b.alive && i++ < 40) { b.back++; p.top = b; b = b.boss; } } } // who backs someone brings along those who back him
-  for (let c = 0; c < w.home.length; c++) { let top = null; const old = w.leads[c];
+  for (const c of [0, 1]) { let top = null; const old = w.leads[c];
     for (const p of w.live) if (p.alive && p.clan === c && p.back >= C.LEAD && p.back >= w.grown[c] * C.LEADSHARE && (!top || p.back > top.back || (p.back === top.back && p === old))) top = p;
     if (top) { w.did.ruled += .25; const n = { free: 0, fight: 0, heir: 0 }; for (const p of w.live) if (p.alive && adult(p) && p.clan === c && p !== top) { let b = p, i = 0; while (b.boss && b.boss !== top && i++ < 40) b = b.boss; if (b.boss === top) n[b.how]++; } top.roseBy = n; }
     if (old && old.alive && top !== old) { // the crown does not hang on one voice more or less
       if (old.back >= Math.max(2, w.grown[c] * C.LEADSHARE / 2) && !(top && top.back > old.back * 1.5) && !(old.lostTo && old.lostTo.alive && old.boss === old.lostTo)) { if (!top) w.did.ruled += .25; top = old; } }
     if (top) { const n = { free: 0, fight: 0, heir: 0 }; for (const p of w.live) if (p.alive && adult(p) && p.clan === c && p !== top) { let b = p, i = 0; while (b.boss && b.boss !== top && i++ < 40) b = b.boss; if (b.boss === top) n[b.how]++; } top.roseBy = n; }
-    if (old && !old.alive && w.heir && w.heir[c] && w.heir[c].alive && w.grown[c] > 1 && !(top && top.back > w.heir[c].back * 1.5 + 1)) top = w.heir[c]; if (w.heir) w.heir[c] = null;
-    if (top === old) continue; w.leads[c] = top; if (top && !top.roseBy) top.roseBy = { free: 0, fight: 0, heir: 0 };
+    if (top === old) continue; w.leads[c] = top;
     if (old) w.events.push({ k: 'fell', a: old, clan: c, why: !old.alive ? 'dead' : old.clan !== c ? 'wed' : old.lostTo && old.boss === old.lostTo ? 'beaten' : top ? 'passed' : 'left', by: top, years: (w.t - old.since) / C.YEAR }); if (top) top.since = w.t;
     if (top) { const n = top.roseBy; top.rose = HOW.reduce((a, b) => n[b] > n[a] ? b : a); w.did.leaders++; w.events.push({ k: 'lead', a: top, how: top.rose, n: top.back }); } }
 }
@@ -260,7 +201,7 @@ const spare = (p, q) => { let k = null, m = 0; for (const g of GOODS) { const d 
 function senseClan(w, p) {
   const I = p.inp, f = p.face; let k = N7.i; for (const q of w.live) if (q.alive && q.clan !== p.clan && adult(q)) { const dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy; if (d2 < C.SIGHT * C.SIGHT) look3(I, k, wrap(Math.atan2(dy, dx) - p.h), 1 - Math.sqrt(d2) / C.SIGHT); }
   k += C.EYES; I[k++] = p.box ? (p.box.clan === p.clan ? 1 : -1) : 0; I[k++] = f ? (f.clan === p.clan ? 1 : -1) : 0; I[k++] = f && spare(p, f) ? 1 : 0; I[k++] = f && spare(f, p) ? 1 : 0; I[k++] = f && f.wantDeal ? 1 : 0; I[k++] = w.wrong[p.clan] > 0 ? 1 : 0;
-  I[k++] = bank(w, p.x, p.y) === w.home[p.clan].side ? 1 : -1; I[k++] = p.home2 = Math.min(1, Math.hypot(w.home[p.clan].x - p.x, w.home[p.clan].y - p.y) / 30);
+  I[k++] = bank(w, p.x, p.y) === !p.clan ? 1 : -1; I[k++] = p.home2 = Math.min(1, Math.hypot(w.home[p.clan].x - p.x, w.home[p.clan].y - p.y) / 30);
 }
 /* A deal needs both to want it, and each to have more of something than the other. One piece for one piece. */
 function deal(w, p, q) {
@@ -291,14 +232,14 @@ function sense(w, p) {
   I[k++] = p.rd < C.RIVER_W + .7 ? 1 : 0; I[k++] = near ? 1 : 0; I[k++] = p.cold; I[k++] = p.v / C.VMAX; I[k++] = 1;
   for (let m = 0; m < NMEM; m++) I[k++] = p.mem[m];
   sensePeople(w, p);
-  p.wetland = clamp(1 - (p.rd - C.RIVER_W) / C.WETLAND, 0, 1); if (bank(w, p.x, p.y) === 1) p.wetland = Math.max(p.wetland, C.FERTILE_LAND); if (p.pool) p.wetland = 1; p.spot = C.FARM && p.seeds > 0 && canSow(w, p); k = N2.i;
+  p.wetland = clamp(1 - (p.rd - C.RIVER_W) / C.WETLAND, 0, 1); if (p.pool) p.wetland = 1; p.spot = C.FARM && p.seeds > 0 && canSow(w, p); k = N2.i;
   I[k++] = p.seeds / C.SEEDS; I[k++] = p.spot ? 1 : 0; I[k++] = p.wetland;
   p.foe = null; let fd = (p.spear > 0 ? C.SPEARREACH : C.HREACH) ** 2; const far = C.SIGHT * (1 + p.up * C.HIGHSIGHT) * (1 - .45 * w.dark), S3 = far * far; // from a hill you see further
   for (const b of w.beasts) { const dx = b.x - p.x, dy = b.y - p.y, d2 = dx * dx + dy * dy; if (d2 < S3) { look3(I, k, wrap(Math.atan2(dy, dx) - p.h), 1 - Math.sqrt(d2) / far); if (d2 < fd) { fd = d2; p.foe = b; } } }
   k += C.EYES; I[k++] = p.foe ? 1 : 0; I[k++] = p.bit > 0 ? 1 : 0;
   if (w.beasts.length) { let n = 0; for (const q of w.live) if (q !== p && q.alive && adult(q) && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < 25) n++; I[k] = Math.min(1, n / 5); }
   k = N4.i; const see = (list, o, reach, ok) => { let best = null, m = reach * reach; for (const q of list) { if (ok && !ok(q)) continue; const dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy; if (d2 < S3) look3(I, o, wrap(Math.atan2(dy, dx) - p.h), 1 - Math.sqrt(d2) / far); if (d2 < m) { m = d2; best = q; } } return best; };
-  p.rock = see(w.rocks, k, 2.2); const hs = see(w.houses, k + 7, C.ROOM); { const H = w.halls && w.halls[p.clan]; p.duty = H && !whole(H) && (H.x - p.x) ** 2 + (H.y - p.y) ** 2 < C.HALLREACH ** 2 ? H : null; } p.site = p.duty || hs && (!whole(hs) || hs.age > C.STAND * (hs.wear || 1) * .3) ? hs : null; if (p.duty) p.site = p.duty; const was = p.inside, done = hs && whole(hs); p.inside = done && (was === hs || (hs.n || 0) < beds(hs) || w.leads[p.clan] === p && hs.hall === p.clan) ? hs : null; if (p.inside && was !== hs) hs.n = (hs.n || 0) + 1; p.full = done && !p.inside;
+  p.rock = see(w.rocks, k, 2.2); const hs = see(w.houses, k + 7, C.ROOM); p.site = hs && (hs.parts < C.NEED || hs.age > C.STAND * (hs.wear || 1) * .3) ? hs : null; const was = p.inside, whole = hs && hs.parts >= C.NEED; p.inside = whole && (was === hs || (hs.n || 0) < C.BEDS) ? hs : null; if (p.inside && was !== hs) hs.n = (hs.n || 0) + 1; p.full = whole && !p.inside;
   const ar = p.spear > 0 ? C.SPEARREACH : C.HREACH; p.game = see(w.animals, k + 14, ar, q => !q.tame); p.pet = see(w.animals, k + 21, C.HREACH, q => q.tame); k += 28;
   p.trunk = null; for (const q of w.trees) if (q.up >= 1 && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < C.REACH ** 2) { p.trunk = q; break; }
   I[k++] = p.rock ? 1 : 0; I[k++] = p.trunk ? 1 : 0; I[k++] = p.wood / C.LOAD; I[k++] = p.stone / C.LOAD; I[k++] = p.spear > 0 ? 1 : 0; I[k++] = p.hoe > 0 ? 1 : 0;
@@ -315,7 +256,6 @@ function sense(w, p) {
   if (C.CLANS) senseClan(w, p);
   senseBonds(w, p);
   if (C.BLOCKS) senseGround(w, p);
-  if (C.MARKET) senseMarket(w, p); k = N12.i; I[k++] = p.rd < C.RIVER_W - C.SHALLOW && !p.dryfoot ? 1 : 0; I[k++] = Math.min(1.5, (p.pain || 0) * 25); I[k++] = p.duty ? 1 : 0; I[k++] = (w.might || 1) - 1;
   k = N10.i; I[k++] = w.hourS; I[k++] = w.hourC; I[k++] = w.yearS; I[k++] = w.yearC; I[k++] = w.warmth; I[k++] = w.dark; I[k++] = p.shade ? 1 : 0; I[k++] = p.baby ? 1 : 0;
 }
 /* Animals run from people until they are tired. One that is given a fruit stays, gives milk, and has young. */
@@ -341,7 +281,7 @@ function crowded(w, kind, x, y) { const R = WIDE[kind], hit = (q, k) => (q.x - x
 function room(w, kind, p) { // the nearest free spot within a step or two of the builder
   for (const d of [0, 1.2, 2.1]) for (let i = 0; i < (d ? 8 : 1); i++) { const a = p.h + i * .785, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d; if (!crowded(w, kind, x, y) && riverDist(w, x, y) > C.RIVER_W + 2.2) return { x, y, h: p.h }; } return null; }
 const KINDS = ['well', 'store', 'wall', 'bridge'];
-function crossing(w, x, y) { let m = 1e9, k = 1, B = w.rivers[0]; for (const R of w.rivers) for (let i = 1; i < R.length - 1; i++) { const d = (R[i].x - x) ** 2 + (R[i].y - y) ** 2; if (d < m) { m = d; k = i; B = R; } } return { x: B[k].x, y: B[k].y, h: Math.atan2(B[k + 1].y - B[k - 1].y, B[k + 1].x - B[k - 1].x) + Math.PI / 2 }; }
+function crossing(w, x, y) { let m = 1e9, k = 0; const R = w.river; for (let i = 1; i < R.length - 1; i++) { const d = (R[i].x - x) ** 2 + (R[i].y - y) ** 2; if (d < m) { m = d; k = i; } } return { x: R[k].x, y: R[k].y, h: Math.atan2(R[k + 1].y - R[k - 1].y, R[k + 1].x - R[k - 1].x) + Math.PI / 2 }; }
 function raise(w, p, a) {
   if (!p.wood && !p.stone) return false; let kind = null, best = a.build ? p.out[15] : 0, spot = null;
   for (let i = 0; i < 4; i++) { const v = p.out[19 + i], k = KINDS[i], P = C.PLACES[k]; if (v <= best) continue;
@@ -378,8 +318,8 @@ function horses(w, dt) {
 /* Attachment: who was beside me, who fed me, who hurt me; children take it in faster. It is only remembered here. What it is worth to them is theirs to learn. */
 function warm(p, q, n) { const B = p.bonds; let b = B.find(e => e.q === q); if (!b) { if (n <= 0) return; if (B.length >= C.BONDS) { let k = 0; for (let i = 1; i < B.length; i++) if (B[i].v < B[k].v) k = i; if (B[k].v > n * 4) { B[k].v -= n; return; } B.splice(k, 1); } B.push(b = { q, v: 0 }); } b.v = clamp(b.v + n * (1 - Math.max(0, b.v)), -1, 1); }
 const bond = (p, q) => { for (const b of p.bonds) if (b.q === q) return b.v; return 0; };
-function attach(w, dt) { for (const p of w.live) { if (!p.alive) continue; if (p.lx === undefined) { p.lx = p.x; p.ly = p.y; } const e = dt / (C.YEAR * .5); p.lx += (p.x - p.lx) * e; p.ly += (p.y - p.ly) * e; if (p.bonds.some(b => !b.q.alive)) p.bonds = p.bonds.filter(b => b.q.alive); const g = C.WARM * dt * (adult(p) ? 1 : 3); for (const q of w.live) if (q !== p && q.alive && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < C.CLOSE ** 2) warm(p, q, g);
-  if (!adult(p) && p.years > C.NURSE) for (const q of [p.mom, p.dad]) if (q && q.alive && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < C.CLOSE ** 2) for (const j in p.skill) if (q.skill[j] > p.skill[j] && !(q.book && q.book.trade === j)) { const g2 = C.TEACH * dt * (q.skill[j] - p.skill[j]) * 3; p.skill[j] += g2; w.did.taught += g2; }
+function attach(w, dt) { for (const p of w.live) { if (!p.alive) continue; if (p.bonds.some(b => !b.q.alive)) p.bonds = p.bonds.filter(b => b.q.alive); const g = C.WARM * dt * (adult(p) ? 1 : 3); for (const q of w.live) if (q !== p && q.alive && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < C.CLOSE ** 2) warm(p, q, g);
+  if (!adult(p) && p.years > C.NURSE) for (const q of [p.mom, p.dad]) if (q && q.alive && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < C.CLOSE ** 2) for (const j in p.skill) if (q.skill[j] > p.skill[j]) { const g2 = C.TEACH * dt * (q.skill[j] - p.skill[j]) * 3; p.skill[j] += g2; w.did.taught += g2; }
   if (adult(p) && p.mom) { w.did.grownT += dt; if ((p.x - p.bx) ** 2 + (p.y - p.by) ** 2 < 225) w.did.home += dt; } } }
 function senseBonds(w, p) {
   const I = p.inp, far = C.SIGHT; let k = N8.i, m = C.HREACH ** 2; p.steed = null;
@@ -431,16 +371,13 @@ function shapes(w) {
 function works(w, p, a, still) { // what hands can do with wood, stone and animals; whether to do it is up to them
   if (a.gather && C.TOOLS && p.rock && p.rock.stone > 0 && p.stone < C.LOAD) { p.stone++; if (--p.rock.stone <= 0) w.rocks = w.rocks.filter(q => q.stone > 0 || q.quarry); p.workT = C.GATHER * (1 - .6 * p.skill.gather); learn(p, 'gather'); p.doing = 'gather'; }
   else if (a.gather && C.TOOLS && p.trunk && p.trunk.wood > 0 && p.wood < C.LOAD) { p.wood++; if (--p.trunk.wood <= 0) { p.trunk.up = 0; p.trunk.fruit = 0; w.felled++; } p.workT = C.GATHER * (1 - .6 * p.skill.gather); learn(p, 'gather'); p.doing = 'gather'; }
-  else if (C.TOOLS && p.wood && (p.iron || p.stone) && ((a.spear && (!p.spear || p.ware.spear < 2)) || (a.hoe && (!p.hoe || p.ware.hoe < 2)))) { // the second one is to sell or give
-    const k = a.spear && !p.spear ? 'spear' : a.hoe && !p.hoe ? 'hoe' : a.spear && p.ware.spear < 2 && p.out[13] >= p.out[14] ? 'spear' : p.ware.hoe < 2 && a.hoe ? 'hoe' : 'spear', st = p.iron > 0; if (p[k] > 0 && p.ware[k] >= 2) return; p.wood--; if (st) p.iron--; else p.stone--;
-    if (p[k] > 0) { p.ware[k]++; p.wareSteel = st; } else { p[k] = 1; p.steel[k] = st; } p.workT = C.MAKE * (1 - .5 * p.skill.smith) * (1 - .3 * p.skill.build); learn(p, 'smith'); p.doing = 'make'; w.did[k]++; w.events.push({ k: 'made', a: p, what: k }); }
+  else if (C.TOOLS && p.wood && p.stone && ((a.spear && !p.spear) || (a.hoe && !p.hoe))) { const k = a.spear && !p.spear ? 'spear' : 'hoe'; p.wood--; p.stone--; p[k] = 1; p.workT = C.MAKE * (1 - .5 * p.skill.build); learn(p, 'build'); p.doing = 'make'; w.did[k]++; w.events.push({ k: 'made', a: p, what: k }); }
   else if (raise(w, p, a)) return;
   else if (C.HOUSES && a.build && (p.wood || p.stone)) {
     let h = p.site; if (h && !w.houses.includes(h)) h = null;
-    if (!h) { if (p.inside || w.houses.length >= C.MAXH || p.x * p.x + p.y * p.y > (C.LAND - 3) ** 2) return; const at = room(w, 'house', p); if (!at) return; h = { x: at.x, y: at.y, parts: 0, age: 0, by: p, h: p.h }; w.houses.push(h);
-      const H = w.home[p.clan]; if (w.leads[p.clan] && !w.halls[p.clan] && (at.x - H.x) ** 2 + (at.y - H.y) ** 2 < C.HALLNEAR ** 2) { h.hall = p.clan; w.halls[p.clan] = h; w.events.push({ k: 'hallbegun', a: p, clan: p.clan, b: w.leads[p.clan] }); } } // a village with a leader and no hall: the next house begun near its middle is the leader's, and whoever builds near it adds to it
+    if (!h) { if (p.inside || w.houses.length >= C.MAXH || p.x * p.x + p.y * p.y > (C.LAND - 3) ** 2) return; const at = room(w, 'house', p); if (!at) return; h = { x: at.x, y: at.y, parts: 0, age: 0, by: p, h: p.h }; w.houses.push(h); }
     const v = p.stone ? 2 : 1; if (p.stone) p.stone--; else p.wood--; p.workT = C.BUILD * (1 - .5 * p.skill.build); learn(p, 'build'); p.doing = 'build'; p.built++;
-    if (h.hall !== undefined) (h.hands = h.hands || new Set()).add(p.id); if (whole(h)) h.age = Math.max(0, h.age - C.STAND * v / need(h)); else if ((h.parts += v) >= need(h)) { h.age = 0; w.did.house++; if (h.hall !== undefined) { w.did.halls = (w.did.halls || 0) + 1; w.events.push({ k: 'hall', clan: h.hall, a: p, b: w.leads[h.hall], n: h.hands.size }); } w.events.push({ k: 'house', a: p }); }
+    if (h.parts >= C.NEED) h.age = Math.max(0, h.age - C.STAND * v / C.NEED); else if ((h.parts += v) >= C.NEED) { h.age = 0; w.did.house++; w.events.push({ k: 'house', a: p }); }
   }
   else if (a.tame && p.game && p.carry > 0 && (p.game.x - p.x) ** 2 + (p.game.y - p.y) ** 2 < C.HREACH ** 2) { const g = p.game; p.carry--; g.tame = true; g.keeper = p; g.hx = p.x; g.hy = p.y; p.tamed++; learn(p, 'herd'); w.did.tamed++; p.workT = .8; p.doing = 'tame'; w.events.push({ k: 'tame', a: p }); }
 }
@@ -448,10 +385,10 @@ function works(w, p, a, still) { // what hands can do with wood, stone and anima
    The land feeds only so many, so births slow down as it fills; if fewer than two are left, another comes out of the ice. */
 function beasts(w, dt) {
   if (C.BEASTS) { const n = w.beasts.length, big = w.beasts.filter(b => b.size >= 1 && !b.raid);
-    { const many = clamp((w.live.length - 25) / C.MIGHT[0], 0, 1.4), old = clamp(w.t / C.YEAR / C.MIGHT[1], 0, 1); w.might = Math.min(C.MIGHT[2], Math.max(w.taught || 0, 1 + .5 * many + .4 * old * Math.min(1, many * 2))); } if (n < 2 && w.nextCub > w.t + 15) w.nextCub = w.t + 15; if (w.t > w.nextCub) { w.nextCub = w.t + C.LITTER * (.7 + w.r() * .6); if (n < 2) addBeast(w, 1); else if (big.length > 1 && w.r() < 1 - n / C.PACKMAX) { addBeast(w, .4, big[0]); w.did.cubs++; w.events.push({ k: 'cub' }); } }
-    if (w.t > w.nextRaid && w.dark > .5) { w.nextRaid = w.t + C.RAID * (.7 + w.r() * .6); const go = big.slice(0, Math.min(Math.ceil(big.length * .7), 1 + Math.floor(w.live.length / C.PACK * w.might))); for (const b of go) { b.raid = true; b.t = b.kills = 0; } if (go.length) { w.raids++; w.events.push({ k: 'beast', n: go.length }); } } }
+    if (w.t > w.nextCub) { w.nextCub = w.t + C.LITTER * (.7 + w.r() * .6); if (n < 2) addBeast(w, 1); else if (big.length > 1 && w.r() < 1 - n / C.PACKMAX) { addBeast(w, .4, big[0]); w.did.cubs++; w.events.push({ k: 'cub' }); } }
+    if (w.t > w.nextRaid && w.dark > .5) { w.nextRaid = w.t + C.RAID * (.7 + w.r() * .6); const go = big.slice(0, Math.min(Math.ceil(big.length * .6), 1 + Math.floor(w.live.length / C.PACK))); for (const b of go) { b.raid = true; b.t = b.kills = 0; } if (go.length) { w.raids++; w.events.push({ k: 'beast', n: go.length }); } } }
   for (let i = w.beasts.length; i--;) { const b = w.beasts[i]; b.t += dt; b.bite = false; b.hurt = (b.hurt || 0) - dt; if (b.size < 1) { b.size = Math.min(1, b.size + dt * .6 / C.CUB); b.hp = Math.min(b.hp + dt * .6 / C.CUB, 1); }
-    if (b.hp <= 0) { const n = w.r() < C.SILVER ? 10 : C.DROP[0] + (w.r() * C.DROP[1] | 0); w.coins.push({ x: b.x, y: b.y, n }); w.minted += n; w.beasts.splice(i, 1); w.slain++; w.events.push({ k: 'slain', b, by: w.people.filter(p => p.alive && p.hitB === b.id) }); continue; }
+    if (b.hp <= 0) { w.beasts.splice(i, 1); w.slain++; w.events.push({ k: 'slain', b, by: w.people.filter(p => p.alive && p.hitB === b.id) }); continue; }
     if (b.feast > 0) { b.feast -= dt; b.v = 0; continue; }
     if (b.raid && (b.t > C.STAY || b.kills >= C.KILLS)) b.raid = false;
     const home = inDen(w, b.x, b.y); let tx, ty, slow = 1; b.prey = null; if (home && !b.raid && b.hp < 1) b.hp = Math.min(1, b.hp + .01 * dt);
@@ -461,9 +398,9 @@ function beasts(w, dt) {
     const want = Math.atan2(ty - b.y, tx - b.x), d = Math.hypot(tx - b.x, ty - b.y); b.h = wrap(b.h + clamp(wrap(want - b.h), -3 * dt, 3 * dt));
     b.v = d < C.BREACH * .7 ? 0 : slow * (.7 + .3 * b.size) * C.BSPEED * (riverDist(w, b.x, b.y) < C.RIVER_W ? .5 : 1) * climb((height(w, b.x + Math.cos(b.h), b.y + Math.sin(b.h)) - height(w, b.x, b.y)));
     let nx = b.x + Math.cos(b.h) * Math.min(b.v * dt, d), ny = b.y + Math.sin(b.h) * Math.min(b.v * dt, d); b.claw = false;
-    for (const q of w.builds) if (q.kind === 'wall' && q.parts >= C.PLACES.wall.need) { const ex = nx - q.x, ey = ny - q.y, l = Math.hypot(ex, ey); if (l < 1.5) { q.hp -= dt; b.hp -= C.STAKES * dt / (w.might || 1); b.claw = true; const m = 1.5 / (l || 1), t = .04 * Math.sign(ex * Math.sin(b.h) - ey * Math.cos(b.h)); nx = q.x + (l ? ex : 1) * m; ny = q.y + ey * m; nx += ey * t; ny -= ex * t; } }
+    for (const q of w.builds) if (q.kind === 'wall' && q.parts >= C.PLACES.wall.need) { const ex = nx - q.x, ey = ny - q.y, l = Math.hypot(ex, ey); if (l < 1.5) { q.hp -= dt; b.claw = true; const m = 1.5 / (l || 1), t = .04 * Math.sign(ex * Math.sin(b.h) - ey * Math.cos(b.h)); nx = q.x + (l ? ex : 1) * m; ny = q.y + ey * m; nx += ey * t; ny -= ex * t; } }
     { const x0 = b.x, y0 = b.y; b.x = nx; b.y = ny; if (w.shape && slide(w, b, x0, y0)) { b.jam = (b.jam || 0) + dt; if (b.jam > 2 && !b.trap && w.lay[cell(w, x0, y0)] < 0) { b.trap = true; w.did.trapped++; w.events.push({ k: 'trap', b }); } if (b.jam > C.STUCK) { b.jam = 0; b.trap = false; b.x = nx; b.y = ny; } } else if (b.jam > 0) { b.jam -= dt; if (b.jam <= 0) b.trap = false; } }
-    const p = b.prey; if (!go && p && !p.inside && (p.x - b.x) ** 2 + (p.y - b.y) ** 2 < C.BREACH ** 2) { b.bite = true; p.health -= C.BITE * b.size * Math.sqrt(w.might) * dt; p.bit = .5; if (p.health <= 0) { b.kills++; b.feast = C.FEAST; w.eatenBy++; } }
+    const p = b.prey; if (!go && p && !p.inside && (p.x - b.x) ** 2 + (p.y - b.y) ** 2 < C.BREACH ** 2) { b.bite = true; p.health -= C.BITE * b.size * dt; p.bit = .5; if (p.health <= 0) { b.kills++; b.feast = C.FEAST; w.eatenBy++; } }
   }
 }
 function canSow(w, p) {
@@ -471,22 +408,21 @@ function canSow(w, p) {
   const s = C.SPACE * C.SPACE; for (const c of w.crops) if ((c.x - p.x) ** 2 + (c.y - p.y) ** 2 < s) return false;
   for (const t of w.trees) if ((t.x - p.x) ** 2 + (t.y - p.y) ** 2 < s) return false; return true;
 }
-const on = new Int32Array(NIN), hook = { act: null }; // while they are taught, the teacher may add a little chance to what they do and note what came of it
+const on = new Int32Array(NIN);
 function think(p) {
   const W = p.gene.w, I = p.inp, H = p.hid, O = p.out; let k = 0, z = 0; for (let i = 0; i < NIN; i++) if (I[i] !== 0) on[z++] = i;
   for (let h = 0; h < NH; h++) { let s = 0; for (let j = 0; j < z; j++) { const i = on[j]; s += W[k + i] * I[i]; } k += NIN; H[h] = Math.tanh(s); }
-  for (let o = 0; o < NOUT; o++) { let s = W[k++]; for (let h = 0; h < NH; h++) s += W[k++] * H[h]; O[o] = s; }
-  if (hook.act) hook.act(p, on, z); for (let o = 0; o < NOUT; o++) O[o] = Math.tanh(O[o]);
+  for (let o = 0; o < NOUT; o++) { let s = W[k++]; for (let h = 0; h < NH; h++) s += W[k++] * H[h]; O[o] = Math.tanh(s); }
   for (let m = 0; m < NMEM; m++) p.mem[m] = O[5 + m];
   return { turn: O[0], speed: O[1], drink: O[2] > 0, pick: O[3] > 0, eat: O[4] > 0, court: O[8] > 0, give: O[9] > 0, plant: O[10] > 0, hit: O[11] > 0,
-    gather: O[12] > 0, spear: O[13] > 0, hoe: O[14] > 0, build: O[15] > 0, hunt: O[16] > 0, tame: O[17] > 0, fill: O[18] > 0, put: O[23] > 0, take: O[24] > 0, back: O[25] > 0, strike: O[26] > 0, deal: O[29] > 0, ride: O[30] > 0, dig: O[31] > 0, lay: O[32] > 0, lift: O[33] > 0, sell: O[41] > 0, net: O[42] > 0, fish: O[43] > 0, book: O[44] > 0 };
+    gather: O[12] > 0, spear: O[13] > 0, hoe: O[14] > 0, build: O[15] > 0, hunt: O[16] > 0, tame: O[17] > 0, fill: O[18] > 0, put: O[23] > 0, take: O[24] > 0, back: O[25] > 0, strike: O[26] > 0, deal: O[29] > 0, ride: O[30] > 0, dig: O[31] > 0, lay: O[32] > 0, lift: O[33] > 0 };
 }
 /* The only place that moves a body. The real walking body replaces this function:
    it gets the same wish (turn -1..1, speed; <=0 = stand) and must leave x, y, h, v. */
 const climb = s => clamp(1 - s * C.CLIMB, .35, 1.2);
 const mover = { step(w, p, wish, dt) {
   p.h = wrap(p.h + wish.turn * C.TURN * dt);
-  let goal = Math.max(0, wish.speed) * C.VMAX * (p.mount ? C.RIDE : 1); if (p.rd < C.RIVER_W && !p.dryfoot) goal *= C.FORD; else goal *= climb(p.slope); if (p.cold) goal *= .7; if (p.years < C.ADULT) goal *= .55 + .025 * p.years;
+  let goal = Math.max(0, wish.speed) * C.VMAX * (p.mount ? C.RIDE : 1); if (p.rd < C.RIVER_W && !p.dryfoot) goal *= C.FORD; else goal *= climb(p.slope); if (p.cold) goal *= .7; if (p.years < C.ADULT) goal *= .55 + .03 * p.years;
   p.v += clamp(goal - p.v, -8 * dt, 6 * dt);
   const x0 = p.x, y0 = p.y; p.x += Math.cos(p.h) * p.v * dt; p.y += Math.sin(p.h) * p.v * dt; const x1 = p.x, y1 = p.y;
   if (w.shape && slide(w, p, x0, y0)) { p.v *= .5; if ((p.jam = (p.jam || 0) + dt) > C.CLIMBOUT) { p.jam = 0; p.x = x1; p.y = y1; } } else if (p.jam > 0) p.jam -= dt; // a body that keeps pushing pulls itself up over the edge
@@ -513,12 +449,11 @@ function step(w) {
   if (w.rocks.length < C.ROCKS + C.QUARRY && (w.frost += dt) >= C.NEWROCK) { w.frost = 0; addRock(w, w.r); }
   for (const h of w.houses) h.n = 0; for (const p of w.live) if (p.inside) p.inside.n = (p.inside.n || 0) + 1;
   for (const t of w.trees) if (t.up < 1) { if ((t.up += dt / C.REGROWTREE) >= 1) { t.up = 1; t.wood = C.WOOD; } } else if ((w.season === 1 || w.season === 2) && t.fruit < C.FRUIT && (t.grow += dt) >= C.REGROW) { t.grow = 0; t.fruit++; }
-  beasts(w, dt); animals(w, dt); horses(w, dt); fishes(w, dt); for (const o of w.ore) if (o.left <= 0 && w.t > o.back) o.left = C.VEIN.iron; if (w.t > w.nextBook) { w.nextBook = w.t + C.YEAR; w.book = TRADES[w.r() * TRADES.length | 0]; } if (w.n % 5 === 0) attach(w, dt * 5); if (w.n % 5 === 0) standing(w); for (let c = 0; c < w.wrong.length; c++) if (w.wrong[c] > 0) w.wrong[c] -= dt; if (w.n % 50 === 0) villages(w); w.n++;
+  beasts(w, dt); animals(w, dt); horses(w, dt); if (w.n % 5 === 0) attach(w, dt * 5); if (w.n % 5 === 0) standing(w); for (const c of [0, 1]) if (w.wrong[c] > 0) w.wrong[c] -= dt; w.n++;
   if (C.STORMS) { if (w.storm > 0) w.storm -= dt; else if (w.t > w.nextS && w.season === 3) { w.storm = C.BLOW; w.nextS = w.t + C.STORM * (.8 + w.r() * .4); w.events.push({ k: 'storm' }); } }
   for (let i = w.builds.length; i--;) { const q = w.builds[i], P = C.PLACES[q.kind]; if (!q.byHand && (q.age += dt) > (q.parts >= P.need ? P.last : 60) || q.hp <= 0) w.builds.splice(i, 1); }
   if (C.GIFTS && !w.byHand && w.temple && w.t > w.nextG) { w.nextG = w.t + C.GIFTS * (.5 + w.r()); w.temple[['food', 'food', 'wood', 'stone', 'tool'][w.r() * 5 | 0]] += C.GIFT; }
-  for (let c = 0; c < w.home.length; c++) if (w.halls[c] && !w.houses.includes(w.halls[c])) w.halls[c] = null;
-  for (let i = w.houses.length; i--;) { const h = w.houses[i], done = whole(h); if (done) h.stood = true; h.wear = h.wear || .7 + w.r() * .9; if ((h.age += dt) < (h.stood ? C.STAND * h.wear * .5 : h.hall !== undefined ? 400 : 60)) continue; // a house that is let go loses a piece at a time and can be mended
+  for (let i = w.houses.length; i--;) { const h = w.houses[i], done = h.parts >= C.NEED; if (done) h.stood = true; h.wear = h.wear || .7 + w.r() * .9; if ((h.age += dt) < (h.stood ? C.STAND * h.wear * .5 : 60)) continue; // a house that is let go loses a piece at a time and can be mended
     if (!h.stood) { w.houses.splice(i, 1); continue; } h.age = C.STAND * h.wear * .5 - 25; if (--h.parts <= 0) w.houses.splice(i, 1); }
   for (let i = w.crops.length; i--;) { const c = w.crops[i]; if (c.ripe) { if (c.fruit <= 0 || (c.age += dt) > C.ROT) w.crops.splice(i, 1); } else if (w.season < 3 && (c.grow += dt * c.rate) >= 1) { c.ripe = true; c.age = 0; c.fruit = c.full; } }
   for (const p of w.live.slice()) {
@@ -527,11 +462,10 @@ function step(w) {
     if (p.carry > 0) { if ((p.rot = (p.rot || 0) + dt) > C.ROTS) { p.rot = 0; p.carry--; w.did.rotted++; } } else p.rot = 0;
     p.shade = !!p.inside || !!p.trunk || p.lee > .4;
     if (!p.a || (w.n + p.id) % C.THINK === 0) { sense(w, p); p.a = think(p); } const a = p.a; p.court = a.court; if (p.sowT > 0 || p.workT > 0) a.speed = 0; mover.step(w, p, a, dt);
-    if (!p.book && p.mom && p.years < C.ADULT && (w.n + p.id) % 50 === 0) for (const z of [p.mom, p.dad]) if (z.book && z.book.own) { p.book = { trade: z.book.trade, own: false, from: z }; p.skill[z.book.trade] = Math.max(p.skill[z.book.trade], C.BOOKSKILL * .8); break; } // a book's knowledge goes to the buyer's children and stops there
     p.age += dt; p.years += dt / C.YEAR; if (p.rest > 0) p.rest -= dt; p.act = p.v > .3 ? 'walk' : 'stand'; p.pickT -= dt; if (p.sowT > 0) p.sowT -= dt; p.eatT -= dt;
     if (p.bit > 0) p.bit -= dt; p.hitting = false;
-    if (C.HIT && a.hit && p.foe && p.years >= C.REACHES) { const g = (p.years < C.ADULT ? .5 : 1) * (p.spear > 0 ? C.SPEARPOW * (p.steel.spear ? C.IRONPOW : 1) : 1); if (p.spear > 0) p.spear = Math.max(0, p.spear - dt / (C.SPEARLIFE * (p.steel.spear ? C.IRONLIFE : 1))); p.foe.hp -= C.HITPOW * g * (1 + p.skill.fight) * dt / (w.might || 1); learn(p, 'fight', dt); p.foe.hurt = .3; p.hitB = p.foe.id; p.hits = (p.hits || 0) + dt; { const v = p.foe.prey; if (v && v !== p && v.alive) { w.did.stood += dt; if (bond(p, v) > .15) w.did.stoodOwn += dt; } } p.hitting = true; p.food -= .01 * dt; }
-    else if (a.hunt && p.years >= C.REACHES) { const g = p.game; if (g && !g.tame && g.hp > 0) { g.hp -= C.HITPOW * (p.spear > 0 ? C.SPEARPOW * (p.steel.spear ? C.IRONPOW : 1) : 1) * (1 + p.skill.herd) * dt; learn(p, 'herd', dt * .5); p.hitting = true; if (p.spear > 0) p.spear = Math.max(0, p.spear - dt / (C.SPEARLIFE * (p.steel.spear ? C.IRONLIFE : 1))); if (g.hp <= 0) { p.hunted++; w.did.hunted++; w.events.push({ k: 'hunt', a: p }); } } }
+    if (C.HIT && a.hit && p.foe && p.years >= C.REACHES) { const g = (p.years < C.ADULT ? .5 : 1) * (p.spear > 0 ? C.SPEARPOW : 1); if (p.spear > 0) p.spear = Math.max(0, p.spear - dt / C.SPEARLIFE); p.foe.hp -= C.HITPOW * g * (1 + p.skill.fight) * dt; learn(p, 'fight', dt); p.foe.hurt = .3; p.hitB = p.foe.id; p.hits = (p.hits || 0) + dt; { const v = p.foe.prey; if (v && v !== p && v.alive) { w.did.stood += dt; if (bond(p, v) > .15) w.did.stoodOwn += dt; } } p.hitting = true; p.food -= .01 * dt; }
+    else if (a.hunt && p.years >= C.REACHES) { const g = p.game; if (g && !g.tame && g.hp > 0) { g.hp -= C.HITPOW * (p.spear > 0 ? C.SPEARPOW : 1) * (1 + p.skill.herd) * dt; learn(p, 'herd', dt * .5); p.hitting = true; if (p.spear > 0) p.spear = Math.max(0, p.spear - dt / C.SPEARLIFE); if (g.hp <= 0) { p.hunted++; w.did.hunted++; w.events.push({ k: 'hunt', a: p }); } } }
     if (p.brawl > 0) { p.brawl -= dt; p.hitting = true; } if (C.PEOPLE && adult(p)) dealings(w, p, a, dt);
     const cost = 1 + C.WORK * (p.mount ? .2 : p.v / C.VMAX) * (1 + 2 * Math.max(0, p.slope));
     p.water -= C.THIRST * cost * (1 + (p.shade ? 0 : Math.max(0, w.warmth - .5) * 1.4)) * dt; p.food -= (p.years < C.REACHES ? C.KID_HUNGER : C.HUNGER * (p.preg > 0 ? 1.4 : 1)) * cost * dt;
@@ -545,23 +479,21 @@ function step(w) {
     if (p.carry > 0 && p.eatT <= 0 && a.give) { let own = 0, all = 0; for (const q of w.live) if (q !== p && q.alive && q.food < .75 && (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < 25) { all++; if (kin(p, q) || q.spouse === p) own++; } const to = p.kid || (p.face && p.face.food < .5 ? p.face : null); if (to && all) { w.did.hadOwn += own / all; w.did.hadAll++; w.did.gaveAll++; if (kin(p, to) || to.spouse === p) w.did.gaveOwn++; warm(to, p, .15); warm(p, to, .05); if (!p.kid) { p.carry--; to.food = Math.min(1, to.food + C.FRUIT_FOOD); p.gaveUp = (p.gaveUp || 0) + 1; p.eatT = 1; } } }
     if (a.give && p.kid && p.carry > 0 && p.eatT <= 0) { p.carry--; p.kid.food = Math.min(1, p.kid.food + C.FRUIT_FOOD * 1.6); p.kid.fed++; p.gave++; p.eatT = 1; w.events.push({ k: 'fed', a: p, b: p.kid }); }
     if (p.years >= C.REACHES && still > .4) swap(w, p, a);
-    if (p.fishing > 0) p.fishing -= dt; if (C.MARKET && p.years >= C.REACHES && still > .4) market(w, p, a, dt);
     if (C.BLOCKS && still > .4) pieces(w, p, a);
     if (p.workT > 0) p.workT -= dt; else if (p.years >= C.REACHES && still > .4) works(w, p, a, still);
-    if (a.plant && p.spot && p.sowT <= 0 && still > .4 && p.years >= C.REACHES) { p.seeds--; p.sown++; w.sown++; p.sowT = (p.hoe > 0 ? C.HOESOW : C.SOW) * (1 - .5 * p.skill.farm); learn(p, 'farm'); w.crops.push({ crop: true, full: (p.hoe > 0 ? C.HOECROP : C.CROP) + Math.round(2 * p.skill.farm), x: p.x, y: p.y, grow: 0, rate: (1 / C.DRYLAND + (1 - 1 / C.DRYLAND) * p.wetland) / C.RIPEN, fruit: 0, ripe: false, age: 0, by: p }); if (p.hoe > 0) p.hoe = Math.max(0, p.hoe - 1 / (C.HOELIFE * (p.steel.hoe ? C.IRONLIFE : 1))); if (p.sown === 1) w.events.push({ k: 'sow', a: p }); }
+    if (a.plant && p.spot && p.sowT <= 0 && still > .4 && p.years >= C.REACHES) { p.seeds--; p.sown++; w.sown++; p.sowT = (p.hoe > 0 ? C.HOESOW : C.SOW) * (1 - .5 * p.skill.farm); learn(p, 'farm'); w.crops.push({ crop: true, full: (p.hoe > 0 ? C.HOECROP : C.CROP) + Math.round(2 * p.skill.farm), x: p.x, y: p.y, grow: 0, rate: (1 / C.DRYLAND + (1 - 1 / C.DRYLAND) * p.wetland) / C.RIPEN, fruit: 0, ripe: false, age: 0, by: p }); if (p.hoe > 0) p.hoe = Math.max(0, p.hoe - 1 / C.HOELIFE); if (p.sown === 1) w.events.push({ k: 'sow', a: p }); }
     if (p.sex && a.court) court(w, p);
     if (p.preg > 0 && (p.preg -= dt) <= 0) birth(w, p);
     if (p.hitting) p.act = 'hit'; else if (p.workT > 0) p.act = p.doing; else if (p.sowT > 0) p.act = 'sow'; else if (p.pickT > 0) p.act = 'pick'; else if (p.eatT > 0) p.act = p.act2 || (p.act === 'sip' ? 'sip' : 'eat');
     const sd = bankSide(w, p); if (sd !== p.sd) { if (p.sd !== undefined && p.dryfoot) w.did.crossed++; p.sd = sd; }
     p.water = clamp(p.water, 0, 1); p.food = clamp(p.food, 0, 1);
     const chill = w.warmth < -.35 && !p.inside ? C.CHILL * (-w.warmth - .35) / .65 * (1 - p.lee * .8) : 0, dry = p.water <= 0 ? C.DRY : 0, st = p.food <= 0 ? C.STARVE : 0, sn = chill + C.SNOW * p.cold + (w.storm > 0 && !p.inside ? C.FREEZE * (1 + p.up * .08) * (1 - p.lee) : 0), wet = p.rd < C.RIVER_W - C.SHALLOW && !p.dryfoot ? C.DEEP : 0, hurt = dry + st + sn + wet;
-    p.pain = hurt + (p.bit > 0 ? .06 : 0); p.health += (hurt ? -hurt : p.water > .25 && p.food > .25 ? C.HEAL * (p.inside ? C.REST_IN : 1) : 0) * dt;
+    p.health += (hurt ? -hurt : p.water > .25 && p.food > .25 ? C.HEAL * (p.inside ? C.REST_IN : 1) : 0) * dt;
     if (p.years > p.end) { p.health = 0; p.old = true; }
     if (p.health <= 0) { p.alive = false; if (p.mount) { p.mount.rider = null; p.mount = null; } p.health = 0; p.act = 'dead'; if (p.spouse) { p.spouse.spouse = null; p.widowOf = p.spouse; }
-      p.cause = p.old ? 'age' : p.bit > 0 ? 'beast' : p.struck > 0 ? 'fight' : dry >= st && dry >= sn && dry ? 'thirst' : st >= sn + wet && st ? 'hunger' : wet > sn ? 'river' : 'cold'; w.deaths.push(p);
-      { if (p.coins > 0 && !p.kids.some(q => q.alive)) { w.sunk += p.coins; p.coins = 0; } const heirs = [...p.kids, p.widowOf].filter(q => q && q.alive && q.years >= C.REACHES).sort((x, y) => bond(p, y) - bond(p, x)), got = {}; // the closest first
-        if (p.coins > 0) { const own = p.kids.filter(q => q.alive), n = p.coins; own.forEach((q, i) => q.coins += (n / own.length | 0) + (i < n % own.length ? 1 : 0)); p.coins = 0; if (heirs[0]) got.coins = 1; }
-        if (heirs.length) { for (const [k, top] of [['iron', C.LOAD], ['carry', C.CARRY], ['wood', C.LOAD], ['stone', C.LOAD], ['seeds', C.SEEDS]]) for (const h of heirs) while (p[k] > 0 && h[k] < top) { p[k]--; h[k]++; got[k] = 1; }
+      p.cause = p.old ? 'age' : p.bit > 0 ? 'beast' : p.struck > 0 ? 'fight' : dry >= st && dry >= sn && dry ? 'thirst' : st >= sn && st ? 'hunger' : 'cold'; w.deaths.push(p);
+      { const heirs = [...p.kids, p.widowOf].filter(q => q && q.alive && q.years >= C.REACHES).sort((x, y) => bond(p, y) - bond(p, x)), got = {}; // the closest first
+        if (heirs.length) { for (const [k, top] of [['carry', C.CARRY], ['wood', C.LOAD], ['stone', C.LOAD], ['seeds', C.SEEDS]]) for (const h of heirs) while (p[k] > 0 && h[k] < top) { p[k]--; h[k]++; got[k] = 1; }
           for (const b of w.houses) if (b.by === p) { b.by = heirs[0]; got.house = 1; } for (const b of w.builds) if (b.by === p) b.by = heirs[0]; for (const b of w.horses) if (b.friend === p) { b.friend = heirs[0]; got.horse = 1; } for (const b of w.animals) if (b.keeper === p) { b.keeper = heirs[0]; b.hx = heirs[0].x; b.hy = heirs[0].y; got.herd = 1; }
           const list = Object.keys(got); if (list.length) { w.did.left++; heirs[0].from = heirs[0].from || []; heirs[0].from.push({ who: p, what: list }); w.events.push({ k: 'left', a: p, b: heirs[0], what: list }); } } }
       for (const k of ['spear', 'hoe']) if (p[k] > 0) { const h = [p.widowOf, ...p.kids].find(q => q && q.alive && q.years >= C.REACHES && !q[k]); if (h) { h[k] = p[k]; w.events.push({ k: 'heir', a: p, b: h, what: k }); } } }
@@ -577,7 +509,7 @@ function court(w, p) {
 }
 function birth(w, p) {
   const dad = p.unborn, k = addPerson(w, child(w.r, dad.gene, p.gene, w.r() < .5 ? 0 : 1, C.MUT), p, dad);
-  if (w.live) w.live.push(k); k.carer = p; k.coins = C.BIRTHCOIN; w.minted += C.BIRTHCOIN; p.preg = 0; p.rest = C.REST; p.food = Math.max(.05, p.food - .15); p.kids.push(k); dad.kids.push(k); w.births++; w.events.push({ k: 'born', a: k, b: p });
+  if (w.live) w.live.push(k); k.carer = p; p.preg = 0; p.rest = C.REST; p.food = Math.max(.05, p.food - .15); p.kids.push(k); dad.kids.push(k); w.births++; w.events.push({ k: 'born', a: k, b: p });
 }
 
 /* ---------- evolution: every child has a mother and a father ---------- */
@@ -587,7 +519,6 @@ function newGene(r, sex) {
   return { sex, w, look: { skin: r(), hair: r(), cloth: r(), tall: r() } };
 }
 function child(r, dad, mom, sex, mut = 1) {
-  if (hook.act) { const o = { sex, w: dad.w, look: { ...mom.look } }; return o; } // everyone learns with one mind while they are taught
   const w = new Float32Array(NW), big = r() < .15 ? .7 : .2, rate = r() < .5 ? .04 : .12;
   for (let h = 0; h < NH; h++) { const s = r() < .5 ? dad.w : mom.w; for (let i = 0; i < NIN; i++) w[h * NIN + i] = s[h * NIN + i]; }
   for (let o = 0; o < NOUT; o++) { const s = r() < .5 ? dad.w : mom.w, k = NIN * NH + o * (NH + 1); for (let i = 0; i <= NH; i++) w[k + i] = s[k + i]; }
@@ -642,27 +573,18 @@ function drop(w, kind, x, y) {
   if (d > C.LAND - 1 || (kind !== 'animal' && riverDist(w, x, y) < C.RIVER_W + .5)) return false;
   if (kind === 'food') w.crops.push({ crop: true, meat: true, gift: true, x, y, ripe: true, age: 0, grow: 1, rate: 0, fruit: C.MEAT, full: C.MEAT });
   if (kind === 'well') w.builds.push({ kind, x, y, h: 0, parts: C.PLACES.well.need, age: 0, food: 0, hp: C.WALLHP, by: null, byHand: true });
-  if (kind === 'iron' || kind === 'silver' || kind === 'gold') w.ore.push({ kind, x, y, left: C.VEIN[kind], id: Math.random() });
-  if (kind === 'coin') { w.coins.push({ x, y, n: 10 }); w.minted += 10; }
   if (kind === 'animal') addAnimal(w, x, y);
   if (kind === 'rock') w.rocks.push({ x, y, stone: C.STONE, size: 1 });
   if (kind === 'tree') w.trees.push({ x, y, wood: C.WOOD, up: 1, fruit: C.FRUIT, grow: 0, size: 1 });
   return true;
 }
 function founders(g, r) { if (!r.n) r = rng(r() * 4294967296); const o = []; for (let i = 0; i < 20; i++) o.push(child(r, g, g, i % 2, .2)); return o; }
-function start(g, seed, g2 = g) {
-  const r = rng(seed), w = makeWorld(r() * 4294967296); const A = founders(g, r), B = founders(g2, r); for (let i = 0; i < 20; i++) addPerson(w, (clanOf(i) ? B : A)[i]); if (C.MIXED) { let n = 0; for (const c of [0, 1]) { const P = w.people.filter(p => p.clan === c && !p.mom), M = P.filter(p => !p.sex), F = P.filter(p => p.sex); P.forEach(p => p.years = 20 + r() * 35); for (let i = 0; i < 6; i++) { const m = F[i % F.length], d = M[i % M.length]; if (!m || !d) continue; if (!m.spouse) { m.spouse = d; d.spouse = m; } const k = addPerson(w, child(r, d.gene, m.gene, i % 2, C.MUT), m, d); k.years = Math.min(i < 2 ? r() * 3 : 3 + r() * 11, Math.min(m.years, d.years) - C.ADULT); if (k.years < C.NURSE) k.carer = m; m.kids.push(k); d.kids.push(k); } } }
-  w.taught = 1 + r() * .9; // some lands start with strong beasts, so that a wall is worth learning
-  return w;
-}
 function play(g, seed, g2 = g) {
-  const w = start(g, seed, g2);
+  const r = rng(seed), w = makeWorld(r() * 4294967296); const A = founders(g, r), B = founders(g2, r); for (let i = 0; i < 20; i++) addPerson(w, (clanOf(i) ? B : A)[i]); if (C.MIXED) { let n = 0; for (const c of [0, 1]) { const P = w.people.filter(p => p.clan === c && !p.mom), M = P.filter(p => !p.sex), F = P.filter(p => p.sex); P.forEach(p => p.years = 15 + r() * 40); for (let i = 0; i < 6; i++) { const m = F[i % F.length], d = M[i % M.length]; if (!m || !d) continue; if (!m.spouse) { m.spouse = d; d.spouse = m; } const k = addPerson(w, child(r, d.gene, m.gene, i % 2, C.MUT), m, d); k.years = i < 2 ? r() * 3 : 3 + r() * 11; if (k.years < C.NURSE) k.carer = m; m.kids.push(k); d.kids.push(k); } } }
   run(w);
   const st = { years: 0, y0: 0, y1: 0, end: 0, wed: w.weddings, kids: 0, grown: 0, fed: 0, sown: w.sown, farmed: w.farmed, wild: w.wild || 0, came: w.came, slain: w.slain, eaten: w.eatenBy };
   for (const k in w.did) st[k] = w.did[k];
   for (const p of w.people) { st.years += p.age / C.YEAR; { const v = p.age / C.YEAR + (p.alive ? C.ENDWORTH : 0); st.y1 += p.part * v; st.y0 += (1 - p.part) * v; } if (p.alive) st.end++; if (p.mom) { st.kids++; if (p.years >= C.ADULT) st.grown++; if (p.fed) st.fed++; } }
-  // Five years are too short to see what a building is worth to those who come after, so the teacher counts it: this is the only thing rewarded besides years lived.
-  const give = (by, v) => { const q = by ? by.part : .5; st.y1 += q * v; st.y0 += (1 - q) * v; }; st.good = 0; for (const h of w.houses) if (whole(h)) { const v = h.hall !== undefined ? C.WORTH.hall : C.WORTH.house; give(h.by, v); st.good += v; } let n = 0; for (const q of w.builds) if (q.parts >= C.PLACES[q.kind].need && (q.kind !== 'wall' || ++n <= 60)) { const v = (C.WORTH[q.kind] || 0) + q.food * C.WORTH.food; give(q.by, v); st.good += v; }
   return st;
 }
 class Evolution {
@@ -685,9 +607,9 @@ class Evolution {
 function run(w, T = C.ROUND) { while (w.t < T && w.people.some(p => p.alive)) step(w); return w; }
 
 /* genes <-> text: one signed byte per weight */
-function pack(g) { let s = ''; for (const v of g.w) { const q = clamp(Math.round(v * 4000), -32767, 32767) + 32768; s += String.fromCharCode(q >> 8, q & 255); } return { s: g.sex, l: ['skin', 'hair', 'cloth', 'tall'].map(k => +g.look[k].toFixed(2)), w2: btoa(s) }; } // two bytes a weight
-function unpack(o) { const b = atob(o.w2 || o.w), two = !!o.w2, w = new Float32Array(two ? b.length / 2 : b.length); for (let i = 0; i < w.length; i++) w[i] = two ? (b.charCodeAt(2 * i) * 256 + b.charCodeAt(2 * i + 1) - 32768) / 4000 : (b.charCodeAt(i) - 128) / 21; return { sex: o.s, w, look: { skin: o.l[0], hair: o.l[1], cloth: o.l[2], tall: o.l[3] } }; }
+function pack(g) { let s = ''; const q = v => String.fromCharCode(clamp(Math.round(v * 21), -127, 127) + 128); for (const v of g.w) s += q(v); return { s: g.sex, l: ['skin', 'hair', 'cloth', 'tall'].map(k => +g.look[k].toFixed(2)), w: btoa(s) }; }
+function unpack(o) { const b = atob(o.w), w = new Float32Array(b.length); for (let i = 0; i < b.length; i++) w[i] = (b.charCodeAt(i) - 128) / 21; return { sex: o.s, w, look: { skin: o.l[0], hair: o.l[1], cloth: o.l[2], tall: o.l[3] } }; }
 
-const api = { C, whole, need, beds, NW, NIN, NH, NOUT, rng, makeWorld, riverDist, height, bond, shapes, cell, addPerson, step, run, mover, newGene, child, upgrade, adult, WANTS, TRADES, drop, founders, clanOf, play, start, hook, Evolution, Singles, LOOKS, pack, unpack };
+const api = { C, NW, NIN, NH, NOUT, rng, makeWorld, riverDist, height, bond, shapes, cell, addPerson, step, run, mover, newGene, child, upgrade, adult, drop, founders, clanOf, play, Evolution, Singles, LOOKS, pack, unpack };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Life = api;
 })(typeof self !== 'undefined' ? self : this);

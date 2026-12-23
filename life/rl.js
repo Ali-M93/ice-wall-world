@@ -1,27 +1,28 @@
 // node life/rl.js <seed> <lessons> <out.json> <stock.json> : each one learns from what happens to it.
 // Everybody in a land shares one mind while they are taught. What they do has a little chance in it; what then goes better than expected is made likelier (PPO, written out by hand).
 const { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), L = require('./sim.js'), fs = require('fs');
-const { C, NIN, NH, NOUT } = L, NA = NIN * NH + NOUT * (NH + 1), VH = 64, NV = NIN * VH + VH + 1 + VH, SIG = .5, GAMMA = .997, LAM = .95, CLIP = .2, BATCH = 2048, EPOCHS = 3;
+const { C, NIN, NH, NOUT } = L, NA = NIN * NH + NOUT * (NH + 1), VH = 64, NV = NIN * VH + VH + 1 + VH, SIG = .5, GAMMA = .997, LAM = .96, CLIP = .2, BATCH = 2048, EPOCHS = 3;
 // what a moment is worth: how well one is, a birth, a child, a beast brought down, something built. Nothing here says how to get it.
-const WELL = p => p.health + .4 * Math.min(1, p.food) + .4 * Math.min(1, p.water), GOOD = { born: 2, lostkid: -2, death: -3, fed: .15, piece: .1, house: .6, hall: 1, wall: .3, slain: 1, store: .04 };
+const WELL = p => p.health + .4 * Math.min(1, p.food) + .4 * Math.min(1, p.water), GOOD = { born: 2, lostkid: -2, death: -3, fed: .15, piece: .1, house: .6, hall: 1, wall: .3, slain: 1, store: .04 }, FEEL = { home: .015, fear: .02 }; // and two feelings, each think: at ease under a roof when it is dark or freezing, afraid with a beast on the loose close by and no roof
 if (!isMainThread) {
   const A = new Float32Array(workerData.A), V = new Float32Array(workerData.V), GA = new Float32Array(NA), GV = new Float32Array(NV), rng = L.rng(workerData.seed), vh = new Float32Array(VH), ah = new Float32Array(NH), mu = new Float32Array(NOUT);
-  let D = null;
+  let D = null, land = null;
   const value = (I, from, n, ix, vals) => { let k = NIN * VH, s = V[k + VH + VH]; for (let h = 0; h < VH; h++) { let t = V[k + h], b = h * NIN; for (let j = 0; j < n; j++) t += V[b + ix[from + j]] * vals[from + j]; vh[h] = Math.tanh(t); s += V[k + VH + h] * vh[h]; } return s; };
   function gather(seed) {
     const cap = 90000, S = { n: 0, at: new Int32Array(cap + 1), ix: new Uint16Array(cap * 110), v: new Float32Array(cap * 110), act: new Float32Array(cap * NOUT), mu: new Float32Array(cap * NOUT), val: new Float32Array(cap), rew: new Float32Array(cap), next: new Int32Array(cap).fill(-1), done: new Uint8Array(cap) }; let top = 0;
     const last = new Map(), g = { sex: 0, w: A, look: {} }, note = (p, r) => { const e = last.get(p); if (e) e.r += r; };
     L.hook.act = (p, on, z) => { const I = p.inp, O = p.out, u = WELL(p), e = last.get(p); if (S.n >= cap || top + z > S.ix.length) return; const i = S.n++; S.at[i] = top; for (let j = 0; j < z; j++) { S.ix[top] = on[j]; S.v[top++] = I[on[j]]; } S.at[i + 1] = top; S.val[i] = value(I, S.at[i], z, S.ix, S.v);
-      if (e) { S.rew[e.i] = e.r + u - e.u + (p.built - e.b) * GOOD.piece; S.next[e.i] = i; e.i = i; e.r = 0; e.u = u; e.b = p.built; } else last.set(p, { i, r: 0, u, b: p.built });
+      const roof = !!p.inside; let f = roof && (land.dark > .5 || land.warmth < -.35 || land.storm > 0) ? FEEL.home : 0; if (!roof) for (const b of land.beasts) if (b.raid || b.prey === p) { const d = Math.hypot(b.x - p.x, b.y - p.y); if (d < 9) f -= FEEL.fear * (1 - d / 9); }
+      if (e) { S.rew[e.i] = f + e.r + u - e.u + (p.built - e.b) * GOOD.piece; S.next[e.i] = i; e.i = i; e.r = 0; e.u = u; e.b = p.built; } else last.set(p, { i, r: 0, u, b: p.built });
       for (let o = 0; o < NOUT; o++) { S.mu[i * NOUT + o] = O[o]; O[o] += SIG * rng.n(); S.act[i * NOUT + o] = O[o]; } };
-    const w = L.start(g, seed); let dead = 0, eaten = 0; const st = {};
-    while (w.t < C.ROUND && w.people.some(p => p.alive)) { L.step(w);
+    const w = land = L.start(g, seed); let dead = 0, eaten = 0; const st = {};
+    let indoor = 0, nights = 0; while (w.t < C.ROUND && w.people.some(p => p.alive)) { L.step(w); if (w.dark > .5 && w.n % 10 === 0) for (const p of w.live) { nights++; indoor += !!p.inside; }
       for (const e of w.events) { if (e.k === 'born') { note(e.b, GOOD.born); note(e.a.dad, GOOD.born); } else if (e.k === 'fed') note(e.a, GOOD.fed); else if (e.k === 'house') note(e.a, GOOD.house); else if (e.k === 'raised') note(e.a, GOOD[e.what] || .3); else if (e.k === 'slain') for (const p of e.by) note(p, GOOD.slain); else if (e.k === 'hall') for (const p of w.live) if (p.alive && p.clan === e.clan) note(p, GOOD.hall); } w.events.length = 0;
       for (; dead < w.deaths.length; dead++) { const p = w.deaths[dead], e = last.get(p); if (e) { S.rew[e.i] = e.r + GOOD.death * (p.cause === 'age' ? 0 : 1) - e.u; S.done[e.i] = 1; last.delete(p); } for (const q of [p.mom, p.dad]) if (q && q.alive && p.years < C.ADULT) note(q, GOOD.lostkid); } }
     for (const e of last.values()) S.done[e.i] = 2; // cut short, not ended
     S.adv = new Float32Array(S.n); S.ret = new Float32Array(S.n); for (let i = S.n; i--;) { const nx = S.next[i], v1 = nx >= 0 ? S.val[nx] : S.done[i] === 2 ? S.val[i] : 0, d = S.rew[i] + GAMMA * v1 - S.val[i]; S.adv[i] = d + (nx >= 0 ? GAMMA * LAM * S.adv[nx] : 0); S.ret[i] = S.adv[i] + S.val[i]; }
     L.hook.act = null; let m = 0, q = 0, rs = 0; for (let i = 0; i < S.n; i++) { m += S.adv[i]; q += S.adv[i] ** 2; rs += S.rew[i]; } m /= S.n; q = Math.sqrt(q / S.n - m * m) + 1e-6; for (let i = 0; i < S.n; i++) S.adv[i] = Math.max(-6, Math.min(6, (S.adv[i] - m) / q)); D = S;
-    const live = w.people.filter(p => p.alive), y = w.people.reduce((a, p) => a + p.age, 0) / C.YEAR; return { n: S.n, end: live.length, years: y, rew: rs, eaten: w.eatenBy, slain: w.slain, kids: w.births, house: w.houses.filter(L.whole).length, wall: w.did.wall, store: w.did.store, stored: w.did.stored, sold: w.did.sold, fished: w.did.fished, river: w.deaths.filter(p => p.cause === 'river').length, hunger: w.deaths.filter(p => p.cause === 'hunger').length, thirst: w.deaths.filter(p => p.cause === 'thirst').length, cold: w.deaths.filter(p => p.cause === 'cold').length };
+    const live = w.people.filter(p => p.alive), y = w.people.reduce((a, p) => a + p.age, 0) / C.YEAR; return { n: S.n, end: live.length, years: y, rew: rs, eaten: w.eatenBy, indoors: 100 * indoor / (nights || 1), slain: w.slain, kids: w.births, house: w.houses.filter(L.whole).length, wall: w.did.wall, store: w.did.store, stored: w.did.stored, sold: w.did.sold, fished: w.did.fished, river: w.deaths.filter(p => p.cause === 'river').length, hunger: w.deaths.filter(p => p.cause === 'hunger').length, thirst: w.deaths.filter(p => p.cause === 'thirst').length, cold: w.deaths.filter(p => p.cause === 'cold').length };
   }
   function grad(actor) { GA.fill(0); GV.fill(0); const S = D, s2 = SIG * SIG, ko = NIN * NH, kv = NIN * VH; let kl = 0, vl = 0;
     for (let b = 0; b < BATCH; b++) { const i = rng() * S.n | 0, f = S.at[i], z = S.at[i + 1] - f, ix = S.ix, v = S.v;
