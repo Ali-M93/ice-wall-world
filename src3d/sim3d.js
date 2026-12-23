@@ -133,14 +133,14 @@ function resetLife(){
   mj.mj_resetData(model,data); S.t=0; S.storm=STAND()?-1e6:-C.STORMGAP; S.tick=0; setGravity();
   if(S.assist==null&&S.up&&C.ASSIST) S.assist=1;
   const P0=S.pose0||C.POSE0; C.P0T=P0?meta[0].joints.map(n=>(P0.j[n]||0)*Math.PI/180):null; if(P0){for(let i=0;i<C.POP;i++)setPose(i,P0)}
-  if(C.RING&&STAND()&&!S.up){const D=C.RW+C.WARM0,al=S.ringA||0;for(let i=0;i<C.POP;i++){const P=A[i],q=data.qpos,ph=2*Math.PI*i/C.POP,ps=ph+Math.PI+al;
+  if(C.RING&&STAND()&&!S.up){const D=C.RW+C.WARM0,al=env('RINGA')!=null?+env('RINGA'):S.ringA||0;for(let i=0;i<C.POP;i++){const P=A[i],q=data.qpos,ph=2*Math.PI*i/C.POP,ps=ph+Math.PI+al;
     q[P.rq]=D*Math.cos(ph);q[P.rq+1]=D*Math.sin(ph);const w2=q[P.rq+3],x2=q[P.rq+4],y2=q[P.rq+5],z2=q[P.rq+6],w1=Math.cos(ps/2),z1=Math.sin(ps/2);
     q[P.rq+3]=w1*w2-z1*z2;q[P.rq+4]=w1*x2-z1*y2;q[P.rq+5]=w1*y2+z1*x2;q[P.rq+6]=w1*z2+z1*w2}}
   if(P0) groundAll([...Array(C.POP).keys()])
   mj.mj_forward(model,data); markAnchors();
 }
 function spawnGen(brains){
-  if(C.RING){S.up=false;S.grav=1;S.ringA=C.WALL?0:(Math.random()*2-1)*Math.PI} // كل جيل وجههم لاتجاه جديد
+  if(C.RING){S.up=false;S.grav=1;S.ringA=C.WALL&&env('RINGMAX')==null?0:(Math.random()*2-1)*Math.PI*(env('RINGMAX')!=null?+env('RINGMAX'):1)} // كل جيل وجههم لاتجاه جديد
   S.life=0; S.pop=brains.map((b,i)=>newAgent(b,i)); resetLife();
   if(S.gen>1) S.pop[0].champ=true;
 }
