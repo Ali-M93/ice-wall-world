@@ -91,7 +91,7 @@ if(!window.THREE){$('load').textContent='ما گدرت أحمّل three.js. تأ
 let mj;
 try{ const m=await import('./src3d/mujoco.js'); mj=await m.default(); }
 catch(e){ $('load').textContent='ما گدرت أشغّل MuJoCo: '+(e&&e.message||e); throw e }
-const sim=IceSim3D(mj,IceBody), C=sim.C, SAVE='iceWallWorld3d.v7';
+const sim=IceSim3D(mj,IceBody), C=sim.C, SAVE='iceWallWorld3d.v8';
 try{const p=JSON.parse(localStorage.getItem('iceWallPose1')||'null');if(p)C.POSE0=p}catch(e){}
 function save(){try{const st=sim.exportState();st.pop=st.pop.map(b=>b.map(v=>+v.toFixed(4)));localStorage.setItem(SAVE,JSON.stringify(st))}catch(e){}}
 function load(){try{return sim.importState(JSON.parse(localStorage.getItem(SAVE)||'null'))}catch(e){return false}}
