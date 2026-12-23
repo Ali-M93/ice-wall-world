@@ -65,3 +65,12 @@ Ali: «ممكن هسه نخلي قره متحاربه», then: the one-people pa
 
 - Occupied land is close to 0: rulers seldom stand long enough on the other's land with more spears. To be looked at next.
 - Three peoples, 4 lands (100-103), year 9: 75 alive, 1.8 marches, 5 killed, one alliance a land.
+
+## Land and supplies (e3, second update)
+- Occupation was 0 because it needed the king's own spear and 25 s of standing; now his fellows' and allies' spears count and a square takes about 8 s, never within `HEART` of a living village. See the table below.
+- An army takes `RATION` fruit each from the chest at the start, and gets hungry 1.6 times as fast off its own land. Chests are mostly empty this early, so most armies leave without food (.3 to .5 fruit a land) and about 25 times a land someone goes home hungry or thirsty (enemies from the start). `w.losses[c]` counts the dead of each village by trade.
+
+| year 8, per land | alive | squares taken | killed |
+|---|---|---|---|
+| neighbours, lands 100-103 | 55 | 10.8 | 2.8 |
+| enemies, lands 100-107 | 52 | 5.4 | 2.2 |
