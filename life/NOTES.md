@@ -241,3 +241,10 @@
 - 8 years: land 61 58 people against 57 without, land 78 40 against 28; 84 to 145 levied, 51 to 68 paid out, 12 to 82 refusals a land.
 - The page: standard above a ruler, helmet on a paid guard, gold band on the ruler's grown children.
 - To carry it over: `crown`, `chestOf`, `newWays`, the lines with `due`, and the call in `senseWork`; `drawRanks` on the page.
+
+## Stage 26: houses that get better, and an order (same mind; the page before is `old/v25`)
+- `TIER`: hut (3 pieces, 2 beds), log house (7, 4 beds), stone house (16, 6 beds, builder's skill .58), upper floor (28 and two irons, 10 beds, skill .78). `better` and `canBetter`: only someone who knows how and carries the right thing can raise a house a step; the hands do it with the same act as building, so nothing had to be taught.
+- A new house is begun only while the village lacks beds (a house counts for the nearest village, begun ones too); before this 39 people had 39 houses. Now 8 to 16 houses for 47 to 69 people.
+- `lane`: if the ruler cares for order (`ways.plan`, inherited like the levy) new houses stand in rows along the river; if not, everyone builds where they stand. So villages differ.
+- 8 years on lands 61, 78, 70, 64: 69, 55, 47, 56 people. The first stone houses come around year 6 to 8; no upper floor yet by year 8 to 10.
+- To carry it over: `tier`, `need`, `beds`, `lasts`, `canBetter`, `better`, `lane`, the lines with `C.STEPS`; `makeHome` on the page.
