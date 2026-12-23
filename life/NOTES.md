@@ -211,3 +211,15 @@
 - Price: 20 lands (60 to 79), year 24: 101 alive against 110 without sleep (hunger and beasts). Sleep costs hours; accepted.
 - Each sense was taught alone: `GOAL=fear|cry|sleep ONLY=<its 4 inputs> SHOW=4 LR=4e-3 node rl.js`.
 - To carry it to another copy of the world: `drowse`, `senseBed`, `senseFear`, `senseCry` and their constants from `sim.js`, the fields `asleep`, `sleepy`, `brawn`, and the mind (`upgrade` grows an older one to the new inputs, with zeros).
+
+## Stage 23: one people, slower time, crafts (`stock/stage23_s43.json`, lesson 328; the page before, with two villages, is `old/v22`)
+- Ali asked to begin with one people, one village and a village head whose rank grows, and said time ran too fast. The old day was 24 s and the year 96 s.
+- Time: `DAY` 72 s, `YEAR` 288 s. Hunger, thirst and work keep their speed in seconds, so a life holds three times as much work. Pregnancy, litters, raids, storms, how long houses and oaths last, weariness and sleepiness were stretched with it; `CHILL` lowered. `REST` 150 (at 270 a land had 42 people by year 12, at 150 it had 63).
+- `ONE`: 20 founders in one village between the rivers. Part of a village of 30 (`CROWDED`) that lives around a house far off (8 people) becomes a village; the ruler names a noble there (`name1`: own child first, else the closest), who may leave later. A new ruler inherits the nobles of the last.
+- Rank (`RANKS`, `rank`) comes only from what is ruled: village head, city prince 35 people, king 2 villages and 60, great king 3 and 120, emperor 5 and 220.
+- A village without a ruler takes whoever has the most behind them; a ruler falls only when nobody is left or someone else has half as many again. The first village has a ruler about nine tenths of the time.
+- Crafts: `gift` (seven, from the parents with a little chance), learning is faster with a gift, a skill not used fades (`FADE`), a master works more than three times as fast as a beginner (`slow`). `needs` measures what each village lacks, `choose` picks a craft once a year from gift, skill, need and how many do it already. Nobody is given a craft and nothing is forbidden.
+- `senseWork` (324-334): by day, fed and rested, the way to one's own work, and which hands to use there. Taught alone: `GOAL=work ONLY=324-334 SHOW=4 LR=6e-3 node rl.js 43 16 out.json <stage 22 mind>`. At their work they now do it 84 to 100 of 100 times. The first try left farmers standing in the field (7 of 100): the sign for the hands was too weak beside the one for the feet.
+- Still weak: builders build about four times as often as the rest, but everyone still does a bit of everything; the mixes lie 23% from the common one.
+- `MAXP` 300. Measured: 156 people 8 ms a step with four lands at once here, ten steps to a second at speed 1.
+- To carry it to another copy: `needs`, `choose`, `workplace`, `senseWork`, `ruler`, `name1`, `rank` and their constants; the time constants go together or not at all.
