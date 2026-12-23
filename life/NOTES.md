@@ -187,3 +187,11 @@
 - Exam, 16 lands, year 40: 112 alive on average, 114 for the page before (the same, within noise). `TURNBACK` alone showed no gain in thirst.
 - Ore is still not learned (10 to 20 pieces in 40 years, as before).
 - Judge by 20 lands or more at year 24 or later: a change that looks harmless at year 14 can cost a tenth by year 24.
+
+## Stage 20: ore worth walking to (`stock/stage20_s32.json`, lesson 264; the page before is `old/v19`)
+- Iron lies 10 to 23 m from the homes, but grown people spent under 1% of their time within 8 m of any vein.
+- They were right not to go: with iron given free for every tool, 20 lands at year 24 had 90 alive against 93. Now an iron spear hits 3 times as hard as a stone one (`IRONPOW`, was 1.5) and an iron hoe adds 3 to a crop (`IRONCROP`): iron for free then gave 98 against 94 (40 lands).
+- New sense `senseOre` (4 inputs, 304-307): whoever sees a vein, the whole village knows it; the way is felt by a grown one with a use for it, no baby in the arms and water enough. Taught alone: `GOAL=ore ONLY=304-307 SHOW=4 LR=4e-3 node rl.js 32 12 out.json stage19`.
+- First try cost lives (77 against 90): one piece a trip, births 82 against 104. Now they fill up (`LOAD`), keep water in hand (`SPARE`) and feel only veins within 18 m (`ORETELL`; 30 m: 76, 14 m: 96, 18 m: 90 on the same 20 lands).
+- 40 lands, year 24: 97 alive against 86 with the sense off; about 70 pieces dug a land instead of 1; eaten by beasts 525 against 803, starved 137 against 252. Thirst is not better (268 against 234).
+- 16 lands, year 40: 120 alive on average, 112 for the page before; 143 pieces dug; walls 16; about one book a land.
