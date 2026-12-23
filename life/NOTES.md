@@ -156,6 +156,6 @@
 - `rl.js` lets everybody in a land share one mind, adds a little chance to what they do, and makes what went better than expected likelier (PPO by hand, no library). About 160,000 moments a lesson, 16 s a lesson on four cores. The reward is only: being well, dying, a birth, losing a child, feeding a child, bringing a beast down, building. It never says how.
 - The same 4 unseen lands at year 24, before and after 100 lessons: 23, 48, 38, 36 -> 37, 57, 56, 96 alive.
 - Lesson 100 is the one on the page, not the last. Same 8 unseen lands, alive at year 24: lesson 100 has 59, 26, 47, 90 on lands 4-7 and 62 on average on the first four; lesson 200 has 42, 51, 41, 68 and 46. More lessons raised the reward but not how many live, so the reward does not measure long survival well.
-- Lesson 100, 4 other unseen lands to year 60: 84, 126, 124, 130 alive, 3 to 6 villages in the three largest, 1 of 4 fell to one village and founded again. Beasts are still the first cause of death (332 of about 630).
+- Lesson 100, 4 other unseen lands to year 60: 84, 126, 124, 130 alive, 3 to 5 villages in the three largest, 1 of 4 fell to one village and founded again. Beasts are still the first cause of death (332 of 615).
 - Adding feelings (home at night, fear near a beast) and softening the outputs (`FEEL` in `rl.js`) taught more wall (0-28 pieces) but 38 on average at year 24, so it was not used.
 - Not learned: temple books (0 bought in 4 lands of 60 years), ore (0-9 dug), rings of wall (1-34 pieces), houses (2-16 for 84-130 people), free pieces.
