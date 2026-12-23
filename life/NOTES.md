@@ -231,3 +231,13 @@
 - Guards walk to where their land is weakest, and beyond it when it is strong: that is how it grows.
 - 8 years, with land and without: land 61 61 people against 59, land 78 40 against 55, 64 at 7 years 34 against 31, 65 33 against 28. Within noise of one another; 20 lands not yet run.
 - To carry it over: `lands`, `fields`, `tend`, `holdAt`, `sq`, `mid2`, the arrays made in `makeWorld`, the cases `farm` and `fight` in `workplace`; on the page `drawBorders`.
+
+## Stage 25: the ruler's chest, wages, the call (same mind; the page before is `old/v24`)
+- `crown`: people owe the ruler a share of what they harvest on held land (`levy`, at most half) and pay it, in fruit or copper, when they come near the hall, the ruler or the ruler's grown children, who go about as collectors. Whoever does not stand with the ruler may refuse, the less the more guards there are; whoever pays while hungry may turn away.
+- From the chest guards get a wage (they live at home; the wage also draws people to the craft, `PAID`) and the hungry are fed.
+- How much of each is the ruler's own: `ways` = levy, wage, open. Inherited with a little chance; each year a ruler tries something a little different and keeps it only if the village did better (people, food and health, backing, land). This is learning within one life, apart from the mind.
+- A noble passes 30% of the chest to their king each year.
+- The call: a raiding beast within 34 m of the village and the ruler calls. Everyone with a spear who stands with them and has no baby feels the way to it through `senseWork`, the same sense as for one's own work, so nothing had to be taught. `chest[c].call` holds what is called against: for a war put an enemy, a house or a place there instead of a beast.
+- 8 years: land 61 58 people against 57 without, land 78 40 against 28; 84 to 145 levied, 51 to 68 paid out, 12 to 82 refusals a land.
+- The page: standard above a ruler, helmet on a paid guard, gold band on the ruler's grown children.
+- To carry it over: `crown`, `chestOf`, `newWays`, the lines with `due`, and the call in `senseWork`; `drawRanks` on the page.
