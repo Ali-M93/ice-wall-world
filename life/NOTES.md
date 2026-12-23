@@ -160,3 +160,13 @@
 - Adding feelings (home at night, fear near a beast) and softening the outputs (`FEEL` in `rl.js`) taught more wall (0-28 pieces) but 38 on average at year 24, so it was not used.
 - Not learned: temple books (0 bought in 4 lands of 60 years), ore (0-9 dug), rings of wall (1-34 pieces), houses (2-16 for 84-130 people), free pieces.
 - Asked for by Ali: the rivers now meet 46-56 m south of the middle instead of 16-30 (`MEET`), so the land between them is 21% of the land instead of 15%. Same minds, not taught again, 20 lands at year 24: 61 alive on average before, 56 after (lands differ by far more than that); one of the 20 was down to 5, mostly thirst.
+
+## Stages 16 and 17: rest, remembered places, copying, boats, sounds, the book of the land (`stock/stage17_s8.json`; the page before is `old/v15`)
+- Thirst: of 91 deaths by thirst (20 lands, 14 years) 65 began within 12 m of the river and 2 beyond 22 m. They kept working, circled, or stood still, and all had empty skins. Now everyone remembers where they last saw water and their own roof (direction and distance), hands give up when dried out (`FAINT`), and teaching leaves people thirsty or hungry where they stand now and then (`drill` in `rl.js`), because a mind that meets this rarely learns little about it.
+- A mind that was bred is stiff: about four in ten hidden cells were always fully on or off. 100 lessons with it: reward -92 to -65 and nothing gained in the exam. `fresh.js` lets a new mind copy the old one's choices (95% the same), and that one went -85 to 0 in 55 lessons.
+- The bigger fault: children's random differences (`child`) were sized for the old, larger weights and spoiled what had been taught. Same mind, 20 lands, year 14: 33 alive with full differences, 41 with none, 45 with a fifth (`DRIFT`). Check this whenever weights change size.
+- Weariness: legs at .7 when worn out were slower than a beast (28-33 alive); at .9 it costs little (40).
+- Exam, 20 unseen lands, year 14: the page before 45.8, lesson 90 45.8, with 11.3 houses instead of 6.7. 8 other lands, year 40: all alive, 92 on average (37 to 130).
+- Copying (`copy`): a child from 0 to 18 shifts the last layer of its mind towards what the best-off, closest grown person near it does. No effect on survival measured (31.8 with, 32.4 without, with the older mind).
+- Boats are made and used (4 to 25 built in 30 years, 900 to 7200 m rowed). Sounds go with a place (one is made twice as often under a roof), the same in 4 lands, but nobody has been shown to react to one: do not call it a language.
+- Still not learned: books (0), walls (3 pieces in 40 years), ore (0 to 7).
