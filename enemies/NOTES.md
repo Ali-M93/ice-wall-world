@@ -74,3 +74,7 @@ Ali: «ممكن هسه نخلي قره متحاربه», then: the one-people pa
 |---|---|---|---|
 | neighbours, lands 100-103 | 55 | 10.8 | 2.8 |
 | enemies, lands 100-107 | 52 | 5.4 | 2.2 |
+
+## Knowledge, beliefs and leading by touch (stages 30 and 31 of `life/`, 8e19575, merged)
+- The page before is `old/e3`. A led ruler has three more words, `warcall`, `warmarch`, `warhome` (in `lead`); the call goes to the nearest realm that is no ally and makes it an enemy (`order`), waits for daylight, and skips the rest between campaigns. Tapping an enemy is `strike`. Tried with a node script on 3 lands: 6 to 15 soldiers marched and arrived, one enemy king killed. The led one's own matters stand still.
+- Two keys stood twice in `C`, and the later one won: `APART` (34, so `leaves` compared with undefined and nobody ever left a trade to others) and `GIFT` (.35, so what fell at the temple counted .35, not 6). Here they are `LEAVE` and `TALENT`; mine that clashed are `SIEGE` and `COOL`. With `LEAVE` working: 53 alive at year 6 on lands 100-103, 54 without.
