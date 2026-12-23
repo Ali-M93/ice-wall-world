@@ -15,7 +15,7 @@ for(let g=1;g<=G&&Date.now()-t0<MAXMS;g++){
   P.forEach((a,i)=>{a.w.fill(0);const e=eps[i%half],sg=i<half?1:-1;for(let j=0;j<NO;j++)a.w[OB+j*(C.NH+1)]=mean[j]+sg*SIG*e[j]});
   // التقدم يتحسب بس وهو واكف (الراس أعلى من 1.1 م): الطيحة لگدام والزحف ما ينحسبن
   const d=sim.data,A=sim.A,last=P.map(a=>null),upProg=P.map(()=>0);
-  while(sim.S.t<T){sim.step();P.forEach((a,i)=>{if(!a.alive)return;const Q=A[a.id],x=d.xpos[3*Q.pelvis],y=d.xpos[3*Q.pelvis+1],r=Math.hypot(x,y),hz=d.xpos[3*Q.head+2];
+  while(sim.S.t<T&&sim.S.pop===P&&P.some(a=>a.alive)){sim.step();if(sim.S.pop!==P)break;P.forEach((a,i)=>{if(!a.alive)return;const Q=A[a.id],x=d.xpos[3*Q.pelvis],y=d.xpos[3*Q.pelvis+1],r=Math.hypot(x,y),hz=d.xpos[3*Q.head+2];
     if(last[i]!=null&&hz>1.1)upProg[i]+=Math.max(-0.05,last[i]-r);last[i]=r})}
   const params=P.map(a=>Array.from({length:NO},(_,j)=>a.w[OB+j*(C.NH+1)]));
   const STANDM=process.env.TMODE==='stand'; // مرحلة أولى: الوكفة بس (كم ثانية يبقى الراس عالي)
