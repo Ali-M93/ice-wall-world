@@ -170,3 +170,9 @@
 - Copying (`copy`): a child from 0 to 18 shifts the last layer of its mind towards what the best-off, closest grown person near it does. No effect on survival measured (31.8 with, 32.4 without, with the older mind).
 - Boats are made and used (4 to 25 built in 30 years, 900 to 7200 m rowed). Sounds go with a place (one is made twice as often under a roof), the same in 4 lands, but nobody has been shown to react to one: do not call it a language.
 - Still not learned: books (0), walls (3 pieces in 40 years), ore (0 to 7).
+
+## Stage 18: walls that feel safer, a stronger pull to water (`stock/stage18_s10.json`, lesson 240 counting from the fresh mind; the page before is `old/v17`)
+- 20 lands, year 14: the first page of the morning 41.5 alive, lesson 90 45.8, lesson 190 47.0, lesson 240 48.6, and 51.3 once a dry body lasts longer (`DRY` .03 -> .019, about 3 to 4 days without water in all). Eaten by beasts: 270, 267, 211, 208, 221. Thirst: 91, 74, 99, 96, 45.
+- 8 other lands, year 40: 92 alive on average at lesson 90, 122 now, all eight alive.
+- Before that change one trip to the water in about 300 failed; more teaching did not lower it.
+- Walls 3 to 5 pieces in 40 years: safer to stand beside, still rarely built. Books still 0.

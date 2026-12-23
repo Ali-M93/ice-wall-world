@@ -13,7 +13,7 @@ const C = {
   SIGHT: 22, EYES: 7, FOV: Math.PI * 4 / 3,
   THIRST: 1 / 40, HUNGER: .0085, WORK: 0.4, // per second; WORK = extra cost at full speed
   DRINK: 0.3, FRUIT_FOOD: 0.25, CARRY: 4, REACH: 1.7,
-  DRY: .03, STARVE: .012, SNOW: 0.05, WET: 0.012, HEAL: .03,
+  DRY: .019, STARVE: .012, SNOW: 0.05, WET: 0.012, HEAL: .03,
   YEAR: 96, ADULT: 18, REACHES: 5, FERTILE: 50, OLD: [68, 90], // seconds in a year; ages in years
   CARRYING: 72, REST: 90, KID_HUNGER: .01, NEAR: 2, MAXP: 120, KIN: true,
   MUT: 0.2, // births inside the land: at 1 the children's minds slowly broke and every family died out (see NOTES)
@@ -325,8 +325,9 @@ function sense(w, p) {
   senseBonds(w, p);
   if (C.BLOCKS) senseGround(w, p);
   p.guard = walls; if (p.inside && p.inside.hall === undefined || p.inside && !p.bed) p.bed = p.inside; if (p.bed && !w.houses.includes(p.bed)) p.bed = null;
-  const toward = (x, y) => { const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx) - p.h, n = Math.min(1, d / 6); I[k++] = Math.sin(a) * n; I[k++] = Math.cos(a) * n; return d; };
-  k = N13.i; if (p.wx === p.wx) I[k + 2] = Math.min(1, toward(p.wx, p.wy) / 30); k = N13.i + 3; if (p.bed) I[k + 2] = 1 - .7 * Math.min(1, toward(p.bed.x, p.bed.y) / 40); k = N13.i + 6;
+  // a body feels the way to water more the drier it is, and the way home more in the dark and in a storm
+  const toward = (x, y, pull = 1) => { const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx) - p.h, n = Math.min(1, d / 6) * pull; I[k++] = Math.sin(a) * n; I[k++] = Math.cos(a) * n; return d; };
+  k = N13.i; if (p.wx === p.wx) I[k + 2] = Math.min(1, toward(p.wx, p.wy, .3 + 2.7 * clamp(1.1 - p.water * 1.6, 0, 1)) / 30); k = N13.i + 3; if (p.bed) I[k + 2] = 1 - .7 * Math.min(1, toward(p.bed.x, p.bed.y, .3 + 1.7 * Math.max(w.dark, w.storm > 0 ? 1 : 0) * clamp(p.water * 3, 0, 1)) / 40); k = N13.i + 6;
   I[k++] = p.tired; I[k++] = Math.max(0, 1 - p.water * 4); I[k++] = Math.max(0, 1 - p.food * 4); I[k++] = Math.min(1, walls / 3); if (T && w.book && !p.book) { if (Math.hypot(T.x - p.x, T.y - p.y) < C.LIGHT) toward(T.x, T.y); else k += 2; I[k] = p.coins >= C.BOOK ? 1 : 0; }
   if (C.BOATS) senseWater(w, p);
   if (C.MARKET) senseMarket(w, p); k = N12.i; I[k++] = p.rd < C.RIVER_W - C.SHALLOW && !p.dryfoot ? 1 : 0; I[k++] = Math.min(1.5, (p.pain || 0) * 25); I[k++] = p.duty ? 1 : 0; I[k++] = (w.might || 1) - 1;
