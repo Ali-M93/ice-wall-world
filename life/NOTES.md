@@ -195,3 +195,10 @@
 - First try cost lives (77 against 90): one piece a trip, births 82 against 104. Now they fill up (`LOAD`), keep water in hand (`SPARE`) and feel only veins within 18 m (`ORETELL`; 30 m: 76, 14 m: 96, 18 m: 90 on the same 20 lands).
 - 40 lands, year 24: 97 alive against 86 with the sense off; about 70 pieces dug a land instead of 1; eaten by beasts 525 against 803, starved 137 against 252. Thirst is not better (268 against 234).
 - 16 lands, year 40: 120 alive on average, 112 for the page before; 143 pieces dug; walls 16; about one book a land.
+
+## Stage 21: thirst that gets one up (`stock/stage21_s33.json`, lesson 276; the page before is `old/v20`)
+- 89 deaths by thirst in 8 lands (24 years): half under a roof, half aged 3 to 17. Followed through their last half day, most lay at rest with water 3 to 7 m away and remembered. Rest had been taught too well.
+- `senseThirst` (4 inputs, 308-311): nothing at all until water is under .35 with an empty skin (or under .12), then the way to the water last seen and whether one is in reach of it, until water is back at .7. Taught alone: `GOAL=water ONLY=308-311 SHOW=4 LR=4e-3 node rl.js 33 12 out.json stage20`.
+- Same 8 lands: 89 -> 1. 40 lands, year 24: thirst 268 -> 7, 109 alive on average instead of 97. 16 lands, year 40: 131 instead of 120, every land at 120 or more.
+- So the limit of 120 (`MAXP`, no new pregnancies) now decides how many they are, from about year 24 to 28.
+- Do villages get ways of their own? 300 moments shown to every mind of a land (6 lands, year 30): share of the differences that lies between villages, minus what shuffling gives: 3.1 points without copying, 4.1 with `HEED` .03, 4.7 with .12. So there are small village ways, mostly from kinship; copying may add a little, but 6 lands do not settle it.

@@ -41,7 +41,7 @@ const C = {
   BLOCKS: true, TOP: 4, PIT: -2, LAY: .7, STEPUP: 1, WINDFAR: 3, STUCK: 25, CLIMBOUT: 5, // free pieces of a metre: highest pile, deepest pit, seconds to lay or dig one, what a body can climb, how near a windbreak helps, seconds a beast needs to climb out, and a person
   AWAY: 18, HAMLET: 9, SETTLERS: 5, // metres from the old village, how near a house one has to live, and how many people, before they are a village of their own
   MARKET: true, BIRTHCOIN: 10, DROP: [1, 6], SILVER: .12, BOOK: 100, BOOKSKILL: .7, // coins are counted in copper: ten to a silver, ten silver to a gold; what a slain beast lets fall, how often it is silver, what a book costs and gives
-  ORE: { iron: 11, silver: 5, gold: 2 }, VEIN: { iron: 30, silver: 5, gold: 2 }, MINE: 3, ORESHY: 13, IRONLIFE: 3, IRONPOW: 3, IRONCROP: 3, ORETELL: 18, SPARE: .4, // deposits, pieces in each (silver and gold never come back), seconds a piece, metres from the river, what iron does for a spear, what an iron hoe adds to a crop, how far a body still feels the way to a vein its village knows
+  ORE: { iron: 11, silver: 5, gold: 2 }, VEIN: { iron: 30, silver: 5, gold: 2 }, MINE: 3, ORESHY: 13, IRONLIFE: 3, IRONPOW: 3, IRONCROP: 3, ORETELL: 18, SPARE: .4, PARCHED: .35, // deposits, pieces in each (silver and gold never come back), seconds a piece, metres from the river, what iron does for a spear, what an iron hoe adds to a crop, how far a body still feels the way to a vein its village knows, the water it keeps in hand for that; how dry a body is when thirst speaks louder than rest
   FISH: 60, SPAWN: 3, HANDFISH: .1, NETFISH: .45, FREACH: 1.8, // fish the river holds, seconds for one more, chance a second to catch one by hand and by net
   MIXED: true, ENDWORTH: 2, // teaching looks at five years of a village with all ages in it, and counts those still alive at the end as worth two more
   WEARY: [26, 6, 14], SLOWED: .1, SLOWHANDS: .3, FAINT: .08, EASY: .35, LIGHT: 70, TURNBACK: .014, // seconds of being up until worn out, seconds of rest under a roof and outside until fresh; what weariness takes from legs and hands; how dry a body is when its hands give up; how much farther a beast thinks someone is for each wall beside them; from how far the temple's light is seen while a book is waiting; how much water a body keeps for each metre of the way back
@@ -72,8 +72,8 @@ const C = {
 // 14 adds where I last knew water and my own roof to be (which way, how far), how weary, parched and starving I am, the walls beside me, the temple's light.
 // 12 adds what the person in front asks for (6) and offers, both purses, 7 eyes each for coins on the ground, ore and fish, then 6 about hands and the book
 //   -> what I ask for (6), my bid, sell, make a net, fish, buy the book.
-const STAGE = [{ i: 33, h: 12, o: 8 }, { i: 53, h: 16, o: 10 }, { i: 56, h: 18, o: 11 }, { i: 66, h: 20, o: 12 }, { i: 105, h: 28, o: 18 }, { i: 145, h: 34, o: 25 }, { i: 173, h: 40, o: 29 }, { i: 188, h: 44, o: 30 }, { i: 212, h: 48, o: 31 }, { i: 227, h: 52, o: 34 }, { i: 235, h: 54, o: 34 }, { i: 271, h: 60, o: 45 }, { i: 275, h: 64, o: 45 }, { i: 288, h: 72, o: 45 }, { i: 304, h: 80, o: 49 }, { i: 308, h: 80, o: 49 }];
-const [N1, N2, N3, N4, N5, N6, N7, N8, N9, N10, N11, N12, N13, N14, N15] = STAGE, { i: NIN, h: NH, o: NOUT } = STAGE[STAGE.length - 1], NMEM = 3;
+const STAGE = [{ i: 33, h: 12, o: 8 }, { i: 53, h: 16, o: 10 }, { i: 56, h: 18, o: 11 }, { i: 66, h: 20, o: 12 }, { i: 105, h: 28, o: 18 }, { i: 145, h: 34, o: 25 }, { i: 173, h: 40, o: 29 }, { i: 188, h: 44, o: 30 }, { i: 212, h: 48, o: 31 }, { i: 227, h: 52, o: 34 }, { i: 235, h: 54, o: 34 }, { i: 271, h: 60, o: 45 }, { i: 275, h: 64, o: 45 }, { i: 288, h: 72, o: 45 }, { i: 304, h: 80, o: 49 }, { i: 308, h: 80, o: 49 }, { i: 312, h: 80, o: 49 }];
+const [N1, N2, N3, N4, N5, N6, N7, N8, N9, N10, N11, N12, N13, N14, N15, N16] = STAGE, { i: NIN, h: NH, o: NOUT } = STAGE[STAGE.length - 1], NMEM = 3;
 const NW = NIN * NH + (NH + 1) * NOUT;
 
 function rng(seed) { // mulberry32
@@ -329,7 +329,7 @@ function sense(w, p) {
   const toward = (x, y, pull = 1) => { const dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy), a = Math.atan2(dy, dx) - p.h, n = Math.min(1, d / 6) * pull; I[k++] = Math.sin(a) * n; I[k++] = Math.cos(a) * n; return d; };
   k = N13.i; if (p.wx === p.wx) I[k + 2] = Math.min(1, toward(p.wx, p.wy, .3 + 2.7 * clamp(1.1 - p.water * 1.6, 0, 1)) / 30); k = N13.i + 3; if (p.bed) I[k + 2] = 1 - .7 * Math.min(1, toward(p.bed.x, p.bed.y, .3 + 1.7 * Math.max(w.dark, w.storm > 0 ? 1 : 0) * clamp(p.water * 3, 0, 1)) / 40); k = N13.i + 6;
   I[k++] = p.tired; I[k++] = Math.max(0, 1 - p.water * 4); I[k++] = Math.max(0, 1 - p.food * 4); I[k++] = Math.min(1, walls / 3); if (T && w.book && !p.book) { const want = p.coins >= C.BOOK && Math.hypot(T.x - p.x, T.y - p.y) < C.LIGHT && p.wx === p.wx ? clamp((p.water - .2 - C.TURNBACK * Math.hypot(p.wx - p.x, p.wy - p.y)) * 5, 0, 1) : 0; if (want > 0) { toward(T.x, T.y, 3 * want); I[k] = want; } }
-  if (C.BOATS) senseWater(w, p); if (C.MARKET) senseOre(w, p);
+  if (C.BOATS) senseWater(w, p); if (C.MARKET) senseOre(w, p); senseThirst(w, p);
   if (C.MARKET) senseMarket(w, p); k = N12.i; I[k++] = p.rd < C.RIVER_W - C.SHALLOW && !p.dryfoot ? 1 : 0; I[k++] = Math.min(1.5, (p.pain || 0) * 25); I[k++] = p.duty ? 1 : 0; I[k++] = (w.might || 1) - 1;
   k = N10.i; I[k++] = w.hourS; I[k++] = w.hourC; I[k++] = w.yearS; I[k++] = w.yearC; I[k++] = w.warmth; I[k++] = w.dark; I[k++] = p.shade ? 1 : 0; I[k++] = p.baby ? 1 : 0;
 }
@@ -417,6 +417,11 @@ function senseBonds(w, p) {
 /* Boats: wood put together at the water's edge. One goes only where there is water, faster than legs, and holds more than hands. What is left in it stays in it for whoever sits down next. */
 const HELD = ['carry', 'wood', 'stone', 'iron'];
 function ashore(p, w) { const b = p.mount; if (b && b.boat && w) for (const t of [.8, -.8, 1.57, -1.57, 0, 3.14]) { const x = p.x + Math.cos(p.h + t) * 2.4, y = p.y + Math.sin(p.h + t) * 2.4; if (riverDist(w, x, y) > C.RIVER_W) { p.x = x; p.y = y; p.v = 0; break; } } if (b && b.boat) for (const g of HELD) { const over = Math.max(0, p[g] - (g === 'carry' ? C.CARRY : C.LOAD)); p[g] -= over; b.hold[g] += over; } if (b) b.rider = null; p.mount = null; }
+// thirst that wakes one up: nothing at all until the body is nearly dry and the skin is empty, and then until it has drunk its fill: the way to the water last seen, and whether one stands in reach of it
+function senseThirst(w, p) {
+  const was = p.parched; p.parched = false; if (p.water >= (was ? .7 : C.PARCHED) || (!was && p.skin > .05 && p.water > .12) || p.wx !== p.wx || (p.mount && p.mount.boat)) return; p.parched = true;
+  const I = p.inp, k = N16.i, dx = p.wx - p.x, dy = p.wy - p.y, a = Math.atan2(dy, dx) - p.h, wet = p.rd < C.RIVER_W + .7 || !!p.pool || !!p.well, n = wet ? 0 : 3; I[k] = Math.sin(a) * n; I[k + 1] = Math.cos(a) * n; I[k + 2] = wet ? 1 : 0; I[k + 3] = clamp(.4 + 2 * (C.PARCHED - p.water), .2, 1);
+}
 /* Whoever sees a vein, the whole village knows it. The way there is felt only by a grown one with a use for it (no iron tool yet, or silver and gold for the taking), no baby in the arms and water enough for the way back. */
 function senseOre(w, p) {
   const S2 = C.SIGHT * C.SIGHT; p.vein = null; let m = C.ORETELL ** 2; const need = (p.iron < 1 || p.lode && p.lode.kind === 'iron' && p.iron < C.LOAD) && !(p.steel.spear && p.spear > 0 && p.steel.hoe && p.hoe > 0), free = adult(p) && !p.baby && !p.inside && p.wx === p.wx;
