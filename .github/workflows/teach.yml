@@ -16,16 +16,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: T1, sig: '0.1', sigw: '0.02', cbwf: '2', start: evo/seed/teach_walk0.json}
-          - {name: T2, sig: '0.1', sigw: '0.05', cbwf: '2', start: evo/seed/teach_walk0.json}
-          - {name: T3, sig: '0.1', sigw: '0.03', cbwf: '1', start: evo/seed/teach_walk0.json}
+          - {name: T1, sig: '0.1', sigw: '0.02', cbwf: '1', start: evo/seed/teach_walk1.json}
+          - {name: T2, sig: '0.1', sigw: '0.05', cbwf: '1', start: evo/seed/teach_walk1.json}
+          - {name: T3, sig: '0.1', sigw: '0.03', cbwf: '1', start: evo/seed/teach_walk1.json}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save @mujoco/mujoco@4.1.0
       - name: teach (saves every 15 min)
-        env: {N: '${{ matrix.name }}', SIG: '${{ matrix.sig }}', START: '${{ matrix.start }}', TW: '1', SIGW: '${{ matrix.sigw }}', G: '100000', T: '15', MAXMIN: '325', RANDW: '0', ASSIST: '0', CBW: '1', CBWL: '0.05', CBWF: '${{ matrix.cbwf }}', BARET: '2'}
+        env: {N: '${{ matrix.name }}', SIG: '${{ matrix.sig }}', START: '${{ matrix.start }}', TW: '1', SIGW: '${{ matrix.sigw }}', G: '100000', T: '25', MAXMIN: '325', RANDW: '0', ASSIST: '0', CBW: '1', CBWL: '0.05', CBWF: '${{ matrix.cbwf }}', BARET: '2'}
         run: |
           set +e
           mkdir -p evo/out
