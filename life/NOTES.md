@@ -268,3 +268,10 @@
 - `shop`: while a village has a smith, others leave tools to them; whoever lacks a spear or hoe and stands by one gets it at the lately usual price, or for a fruit. A smith keeps up to 4 of each ready.
 - Smithing done by smiths: 37 to 72% (lands 61, 64, 70, 78, 6 years), from 9 to 23%. People at year 6: 40, 43, 46, 42, against 35, 45, 48, 44.
 - Fishing and hunting stay mixed: with some 15 grown people hardly anyone takes them as a trade, so there is nobody to leave them to. See again in bigger villages.
+
+## Stage 30: what a village knows, and what it believes (same mind; the page before is `old/v29`)
+- `lore`: masters' skill gathers in `w.lore[c]`, outlives them for a while and speeds learning there; it gives crops, spears and tools (`WISE`). `ways.school` spends the chest on it (up to `SCHOOL` a year). New villages take 70% along.
+- Two ways of ruling, forced for 6 years on lands 70 and 78: all for teaching 52 and 44 people, all for guards 49 and 48. Building known 60 to 78% against 43 to 45%, farming 52% against 29 to 33%; guards 1 to 2 against 3 to 5. Neither wins outright.
+- `sign`, `creed`: `w.reads[c]` is how a village reads each thing that falls from «إيدك», storms and beasts (random at first, a new village drifts from its parent); `p.faith` from fear (-1) to love (1), shared with neighbours and children. Fear holds back from others' fields, love feeds the hungry, and believing otherwise than the king's village is a reason to break away (`why: 'creed'`).
+- One storm a day by hand for 4 years: land 70 came to love the hand (0.76), land 78 to fear it (-0.63). Food by hand: loved on both (0.53, 0.91).
+- For the enemies thread: both work by village index, so two peoples get their own knowledge and reading without more work.
