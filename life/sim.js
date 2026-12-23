@@ -26,7 +26,7 @@ const C = {
   HOUSES: true, NEED: 6, BUILD: 0.8, ROOM: 2.6, REST_IN: 3, MAXH: 40, BEDS: 4, STAND: 1300, // pieces of wood or stone in a house (stone counts double), metres, how many a house shelters, seconds it lasts
   STORMS: true, STORM1: 90, STORM: 150, BLOW: 16, FREEZE: .01, // a snow storm hurts whoever is not in a house; beasts cannot get in either
   HILLS: 14, TALL: [3, 7], WIDE: [6, 10], CLIMB: 1.3, HIGHSIGHT: .07, DIVIDE: .8, // hills, metres; how much a slope slows; further sight per metre up; share of the trees on one bank and of the stone on the other
-  RIVERS: [13, 5], MEET: [16, 14], FERTILE_LAND: .8, // the two rivers: half the metres between them and how much that varies; how far south of the middle they meet, and how much that varies; how well the land between them grows without being by the water
+  RIVERS: [13, 5], MEET: [46, 10], FERTILE_LAND: .8, // the two rivers: half the metres between them and how much that varies; how far south of the middle they meet, and how much that varies; how well the land between them grows without being by the water
   FORD: .35, DEEP: .012, SHALLOW: .6, SKIN: 1, POUR: .5, // speed left in the river, harm per second in its middle, metres of safe edge; water a skin holds, how fast it fills
   PLACES: { well: { need: 6, max: 40, gap: 12, reach: 2.2, last: 2800 }, store: { need: 5, max: 40, gap: 10, reach: 2.2, last: 2800 }, wall: { need: 2, max: 400, gap: 1.7, reach: 1.5, last: 2000 }, bridge: { need: 6, max: 40, gap: 9, reach: 3.2, last: 2800 } },
   STOREFULL: 30, WALLHP: 25, STAKES: .05, TEMPLE: true, GIFTS: 90, GIFT: 6, // seconds between gifts while they are being taught; on the page only a hand gives

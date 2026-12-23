@@ -159,3 +159,4 @@
 - Lesson 100, 4 other unseen lands to year 60: 84, 126, 124, 130 alive, 3 to 5 villages in the three largest, 1 of 4 fell to one village and founded again. Beasts are still the first cause of death (332 of 615).
 - Adding feelings (home at night, fear near a beast) and softening the outputs (`FEEL` in `rl.js`) taught more wall (0-28 pieces) but 38 on average at year 24, so it was not used.
 - Not learned: temple books (0 bought in 4 lands of 60 years), ore (0-9 dug), rings of wall (1-34 pieces), houses (2-16 for 84-130 people), free pieces.
+- Asked for by Ali: the rivers now meet 46-56 m south of the middle instead of 16-30 (`MEET`), so the land between them is 21% of the land instead of 15%. Same minds, not taught again, 20 lands at year 24: 61 alive on average before, 56 after (lands differ by far more than that); one of the 20 was down to 5, mostly thirst.
