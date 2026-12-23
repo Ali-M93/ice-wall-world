@@ -1,0 +1,16 @@
+NI 150 NO 53 NW 4949
+gen 1 stage stand g 1.00 lvl 0 life 33.0 upTop 40.0 upAvg 30.6 best 45.0 reach 23% surv 43% bestX 4.4 up 1.31 {"run":0,"two":25,"four":0,"crawl":0,"still":5} 57s
+gen 2 stage stand g 1.00 lvl 0 life 22.2 upTop 40.0 upAvg 16.6 best 45.0 reach 20% surv 27% bestX 4.8 up 1.17 {"run":0,"two":12,"four":0,"crawl":0,"still":18} 116s
+gen 3 stage stand g 1.00 lvl 0 life 24.3 upTop 40.0 upAvg 19.1 best 45.0 reach 23% surv 33% bestX 4.1 up 1.18 {"run":0,"two":17,"four":0,"crawl":0,"still":13} 174s
+gen 4 stage stand g 1.00 lvl 0 life 19.9 upTop 40.0 upAvg 15.2 best 45.0 reach 7% surv 20% bestX 3.8 up 1.14 {"run":0,"two":13,"four":0,"crawl":0,"still":17} 233s
+gen 5 stage stand g 1.00 lvl 0 life 25.6 upTop 40.0 upAvg 21.3 best 45.0 reach 17% surv 30% bestX 3.6 up 1.14 {"run":0,"two":16,"four":0,"crawl":0,"still":14} 293s
+gen 6 stage stand g 1.00 lvl 0 life 20.3 upTop 40.0 upAvg 14.7 best 45.0 reach 10% surv 13% bestX 3.8 up 1.18 {"run":0,"two":9,"four":0,"crawl":0,"still":21} 351s
+gen 7 stage stand g 1.00 lvl 0 life 22.0 upTop 40.0 upAvg 17.1 best 44.9 reach 3% surv 13% bestX 3.4 up 1.18 {"run":0,"two":8,"four":0,"crawl":0,"still":22} 410s
+gen 8 stage stand g 1.00 lvl 0 life 24.7 upTop 40.0 upAvg 19.3 best 45.0 reach 17% surv 23% bestX 3.7 up 1.22 {"run":0,"two":15,"four":0,"crawl":0,"still":15} 468s
+gen 9 stage stand g 1.00 lvl 0 life 25.9 upTop 40.0 upAvg 21.1 best 45.0 reach 23% surv 33% bestX 4.1 up 1.16 {"run":1,"two":16,"four":0,"crawl":0,"still":13} 526s
+gen 10 stage stand g 1.00 lvl 0 life 25.3 upTop 40.0 upAvg 20.3 best 45.0 reach 13% surv 27% bestX 3.7 up 1.22 {"run":0,"two":17,"four":0,"crawl":0,"still":13} 584s
+gen 11 stage stand g 1.00 lvl 0 life 21.2 upTop 40.0 upAvg 15.8 best 45.0 reach 13% surv 17% bestX 3.7 up 1.18 {"run":0,"two":11,"four":0,"crawl":0,"still":19} 642s
+gen 12 stage stand g 1.00 lvl 0 life 22.1 upTop 40.0 upAvg 16.5 best 45.0 reach 10% surv 20% bestX 3.8 up 1.17 {"run":2,"two":10,"four":0,"crawl":0,"still":18} 700s
+gen 13 stage stand g 1.00 lvl 0 life 25.6 upTop 40.0 upAvg 21.3 best 45.0 reach 17% surv 27% bestX 3.7 up 1.22 {"run":0,"two":16,"four":0,"crawl":0,"still":14} 758s
+gen 14 stage stand g 1.00 lvl 0 life 23.5 upTop 40.0 upAvg 18.2 best 45.0 reach 23% surv 27% bestX 4.1 up 1.17 {"run":0,"two":13,"four":0,"crawl":0,"still":17} 816s
+gen 15 stage stand g 1.00 lvl 0 life 27.4 upTop 40.0 upAvg 23.2 best 45.0 reach 27% surv 33% bestX 3.9 up 1.22 {"run":0,"two":15,"four":0,"crawl":0,"still":15} 874s
