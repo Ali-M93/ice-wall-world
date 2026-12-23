@@ -16,16 +16,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: T1, sig: '0.2', start: ''}
-          - {name: T2, sig: '0.3', start: ''}
-          - {name: T3, sig: '0.5', start: ''}
+          - {name: T1, sig: '0.1', start: evo/seed/teach_stand.json}
+          - {name: T2, sig: '0.2', start: evo/seed/teach_stand.json}
+          - {name: T3, sig: '0.3', start: evo/seed/teach_stand.json}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save @mujoco/mujoco@4.1.0
       - name: teach (saves every 15 min)
-        env: {N: '${{ matrix.name }}', SIG: '${{ matrix.sig }}', START: '${{ matrix.start }}', G: '100000', T: '20', TMODE: 'stand', MAXMIN: '325', RANDW: '0', ASSIST: '0', CBW: '1', CBWL: '0.05', CBWF: '2', BARET: '2'}
+        env: {N: '${{ matrix.name }}', SIG: '${{ matrix.sig }}', START: '${{ matrix.start }}', G: '100000', T: '15', MAXMIN: '325', RANDW: '0', ASSIST: '0', CBW: '1', CBWL: '0.05', CBWF: '2', BARET: '2'}
         run: |
           set +e
           mkdir -p evo/out
