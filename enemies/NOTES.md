@@ -38,7 +38,7 @@ Ali: he expected a war with an army, and found only single enemies. The page bef
 | killed / gave in, a land | .7 / 10 | 1.9 / 17.5 |
 | alive | 82 | 65 |
 
-- 1.4 of the 2.1 conquests a land were by 2 or 3 people. No king fled in the exam. Kings killed: .2 a land. War costs a fifth of the people. Only mutual enmity was examined at this stage, not `ENMITY: 2`.
+- 1.4 of the 2.1 conquests a land were by 2 or 3 people. No king fled in the exam. Kings killed: .2 a land. War costs a fifth of the people. With `ENMITY: 2`, 8 lands to year 12: one march a land, two lands with a conquest.
 
 ## Waiting for the one-village work in `life/` (Ali's ideas, 23 December)
 - Trades in families, so that killing a village's farmer or builder is felt; guarding those who matter; choosing targets.
