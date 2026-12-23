@@ -248,3 +248,8 @@
 - `lane`: if the ruler cares for order (`ways.plan`, inherited like the levy) new houses stand in rows along the river; if not, everyone builds where they stand. So villages differ.
 - 8 years on lands 61, 78, 70, 64: 69, 55, 47, 56 people. The first stone houses come around year 6 to 8; no upper floor yet by year 8 to 10.
 - To carry it over: `tier`, `need`, `beds`, `lasts`, `canBetter`, `better`, `lane`, the lines with `C.STEPS`; `makeHome` on the page.
+
+## Stage 27: four kinds of land (same mind; the page before is `old/v26`)
+- `w.bio`, `wildAt`: grove between the rivers, forest on one outer side, stony steppe on the other (which is which changes from land to land), marsh where the rivers have joined. `KEEPS` holds how much wood and stone each has, how fast crops ripen (steppe .55, forest .85, grove 1, marsh 1.25) and what lives there.
+- `KINDS`: sheep, forest deer, steppe gazelle, marsh buffalo; they differ in speed, how far they flee, meat, milk and how much they stand. To the senses they are all animals, so the mind did not have to change.
+- 8 years on lands 61, 78, 70, 64: 45 to 51 people where the page before had 47 to 69, with other terrain, so not the same lands; deaths alike.

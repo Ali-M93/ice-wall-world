@@ -7,7 +7,7 @@
 const C = {
   LAND: 72, WALL: 86,            // m: green land, then snow, then the ice wall
   RIVER_W: 1.5,                  // half width
-  TREES: 76, FRUIT: 4, REGROW: 12, // fruit per tree, seconds for one to grow back
+  TREES: 92, FRUIT: 4, REGROW: 12, // fruit per tree, seconds for one to grow back
   DT: 0.1, ROUND: 480,           // s
   VMAX: 3, TURN: 3.2,
   SIGHT: 22, EYES: 7, FOV: Math.PI * 4 / 3,
@@ -28,6 +28,8 @@ const C = {
   LANDS: true, SQUARE: 4, CLAIM: .012, FORGET: .0016, WARY: .6, TEND: .05, SOIL: .5, PLOTS: 26, // land is held in squares of so many metres; how fast a guard's round makes a square theirs, how fast it is lost when nobody walks it (a second); how much farther a beast thinks someone on guarded land is; how much better soil grows for each sowing by the one who holds it, and the most; how far from the village a ruler gives out fields
   CROWN: true, PAYNEAR: 5, WAGE: [2, 2], TRYOUT: 288, PASSON: .3, SUMMON: 34, PAID: .5, // the ruler's chest: how near one pays or is paid; what a full wage is a day, in fruit and in copper; how long a ruler tries a way of ruling before judging it; what part of a noble's chest goes on to their king each year; how near a beast must be to the village for the ruler's call; how much a wage draws people to stand guard
   STEPS: true, TIER: { need: [3, 7, 16, 28], beds: [2, 4, 6, 10], stand: [.45, 1, 2.2, 3.5], skill: [0, .3, .58, .78] }, BEAMS: 2, LANE: 7.5, PLAN: 20, // a hut, a log house, a stone house, one with an upper floor: pieces, how many it shelters, how long it lasts, how well its builder must know the craft; iron in the last; metres between houses in a village with an order, and how far from its middle the order goes
+  WILDS: true, MARSH: 13, KEEPS: { grove: { trees: .55, rocks: .18, soil: 1, beast: ['sheep'] }, forest: { trees: 1, rocks: .3, soil: .85, beast: ['deer', 'deer', 'sheep'] }, steppe: { trees: .1, rocks: 1, soil: .55, beast: ['sheep', 'gazelle'] }, marsh: { trees: .22, rocks: .06, soil: 1.25, beast: ['buffalo'] } }, // four kinds of land: how far the marsh reaches from the joined river; how much grows and lies there, how fast crops ripen, what lives there
+  KINDS: { sheep: { speed: 1, meat: 1, milk: 1, shy: 1, hp: 1 }, deer: { speed: 1.45, meat: 1.5, milk: .5, shy: 1.6, hp: 1 }, gazelle: { speed: 1.75, meat: 1, milk: .4, shy: 1.9, hp: .7 }, buffalo: { speed: .7, meat: 2.3, milk: 2, shy: .6, hp: 2.6 } }, // against a sheep: how fast it runs, meat, milk when tamed, from how far it flees, how much it stands
   HOUSES: true, NEED: 6, BUILD: 0.8, ROOM: 2.6, REST_IN: 3, MAXH: 120, BEDS: 4, STAND: 3600, // pieces of wood or stone in a house (stone counts double), metres, how many a house shelters, seconds it lasts
   STORMS: true, STORM1: 270, STORM: 450, BLOW: 16, FREEZE: .01, // a snow storm hurts whoever is not in a house; beasts cannot get in either
   HILLS: 14, TALL: [3, 7], WIDE: [6, 10], CLIMB: 1.3, HIGHSIGHT: .07, DIVIDE: .8, // hills, metres; how much a slope slows; further sight per metre up; share of the trees on one bank and of the stone on the other
@@ -103,7 +105,8 @@ function hills(w, r) {
 const height = (w, x, y) => on2(w, w.high, x, y);
 // which land a place is on: trees like the one between the rivers, stone the two outside, so each has something the other lacks
 const bank = (w, x, y) => w.reg[cell(w, x, y)];
-const allowed = (w, r, x, y, side) => r() < ((bank(w, x, y) === 1) === side ? C.DIVIDE : 1 - C.DIVIDE);
+const LANDSKIND = ['grove', 'forest', 'steppe', 'marsh'], wildAt = (w, x, y) => w.bio ? LANDSKIND[w.bio[clamp(Math.round(y) + C.WALL + 1, 0, w.gn - 1) * w.gn + clamp(Math.round(x) + C.WALL + 1, 0, w.gn - 1)]] : 'grove';
+const allowed = (w, r, x, y, side) => w.bio ? r() < C.KEEPS[wildAt(w, x, y)][side ? 'trees' : 'rocks'] : r() < ((bank(w, x, y) === 1) === side ? C.DIVIDE : 1 - C.DIVIDE);
 function addRock(w, r) {
   for (let k = 0; k < 600; k++) {
     const d = Math.sqrt(r()) * (C.LAND - 4), a = r() * 6.283, x = d * Math.cos(a), y = d * Math.sin(a);
@@ -125,6 +128,7 @@ function makeWorld(seed) {
     for (const p of river) { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < m) m = d; }
     w.grid[j * N + i] = Math.sqrt(m); { const s = ca * x + sa * y, o = ca * y - sa * x, m = mid(s) + a2 * Math.sin(s * .23 + p3) * (s > meet ? 1 : .5), g = gap(s); w.reg[j * N + i] = o > m + g ? 2 : s < meet && o > m - g ? 1 : 0; } // which land: beyond the one river, between the two, beyond the other
   }
+  if (C.WILDS) { const flip = r() < .5 ? 2 : 0; w.bio = new Uint8Array(N * N); for (let k = 0; k < N * N; k++) { const x = k % N - C.WALL - 1, y = (k / N | 0) - C.WALL - 1, s = ca * x + sa * y; w.bio[k] = s > meet - 6 && w.grid[k] < C.MARSH + 3 * Math.sin(s * .4 + p1) ? 3 : w.reg[k] === 1 ? 0 : w.reg[k] === flip ? 1 : 2; } } // the south where the rivers have met is marsh; of the two outer lands one is forest and the other stony steppe
   hills(w, r);
   w.seen = river.filter((p, i) => i % 2 === 0 && Math.hypot(p.x, p.y) < C.LAND + 3);
   for (let k = 0; k < 4000 && w.trees.length < C.TREES; k++) {
@@ -145,7 +149,7 @@ function makeWorld(seed) {
 }
 function addHorse(w, x, y) { const h = { horse: true, x, y, h: w.r() * 6.283, v: 0, tame: false, trust: 0, rider: null, tired: 0, turn: 0, go: 0, want: 0, age: 100, breed: 0, id: w.ids3 = (w.ids3 || 0) + 1 }; w.horses.push(h); return h; }
 function addBeast(w, size, at) { const a = w.r() * 6.283, d = Math.sqrt(w.r()) * w.den.r * .8, b = { id: w.came++, x: at ? at.x : w.den.x + Math.cos(a) * d, y: at ? at.y : w.den.y + Math.sin(a) * d, h: a, v: 0, hp: C.BHEAL * size, size, t: 0, feast: 0, kills: 0, raid: false, prey: null, turn: 0, want: a }; w.beasts.push(b); return b; }
-function addAnimal(w, x, y) { const a = { animal: true, crop: true, x, y, h: w.r() * 6.283, v: 0, hp: C.AHP, tame: false, fruit: 0, milk: 0, breed: 0, turn: 0, age: 0, tired: 0 }; w.animals.push(a); return a; }
+function addAnimal(w, x, y) { const a = { animal: true, crop: true, x, y, h: w.r() * 6.283, v: 0, hp: C.AHP, tame: false, fruit: 0, milk: 0, breed: 0, turn: 0, age: 0, tired: 0, kind: 'sheep', land: undefined }; if (w.bio) { const L = wildAt(w, x, y), B = C.KEEPS[L].beast; a.kind = B[w.r() * B.length | 0]; a.land = L; a.hp *= C.KINDS[a.kind].hp; } w.animals.push(a); return a; }
 const riverDist = (w, x, y) => on2(w, w.grid, x, y);
 function on2(w, g, x, y) { // a value between four corners of a grid
   const N = w.gn, fx = clamp(x + C.WALL + 1, 0, N - 1.001), fy = clamp(y + C.WALL + 1, 0, N - 1.001), i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, k = j * N + i;
@@ -408,13 +412,13 @@ function animals(w, dt) {
   if (!C.ANIMALS) return; let wild = 0, tame = 0; for (const a of w.animals) a.tame ? tame++ : wild++;
   if (w.t > w.nextA && wild < C.WILD) { w.nextA = w.t + C.NEWWILD; const a = w.r() * 6.283; addAnimal(w, Math.cos(a) * (C.LAND - 1), Math.sin(a) * (C.LAND - 1)); }
   for (let i = w.animals.length; i--;) { const a = w.animals[i]; a.age += dt;
-    if (a.hp <= 0) { w.animals.splice(i, 1); w.crops.push({ crop: true, meat: true, x: a.x, y: a.y, ripe: true, age: 0, grow: 1, rate: 0, fruit: C.MEAT, full: C.MEAT }); continue; }
-    if ((a.turn -= dt) < 0) { a.turn = 1 + w.r() * 3; a.go = w.r() < .5 ? .5 : 0; a.want = w.r() * 6.283; if (!a.tame && w.r() < .35) a.goal = w.seen[w.r() * w.seen.length | 0]; } // wild ones come down to the river to drink
+    if (a.hp <= 0) { w.animals.splice(i, 1); w.crops.push({ crop: true, meat: true, x: a.x, y: a.y, ripe: true, age: 0, grow: 1, rate: 0, fruit: Math.round(C.MEAT * C.KINDS[a.kind].meat), full: Math.round(C.MEAT * C.KINDS[a.kind].meat) }); w.did['got_' + a.kind] = (w.did['got_' + a.kind] || 0) + 1; continue; }
+    if ((a.turn -= dt) < 0) { a.turn = 1 + w.r() * 3; a.go = w.r() < .5 ? .5 : 0; a.want = w.r() * 6.283; if (!a.tame && w.r() < .35) { a.goal = w.seen[w.r() * w.seen.length | 0]; if (a.land && !a.goal0) for (let t = 0; t < 12 && wildAt(w, a.goal.x + (a.goal.x > a.x ? -4 : 4), a.goal.y) !== a.land; t++) a.goal = w.seen[w.r() * w.seen.length | 0]; } } // wild ones come down to the river to drink
     let v = a.go, want = a.want;
     if (a.tame) { const dx = a.hx - a.x, dy = a.hy - a.y; if (dx * dx + dy * dy > 16) { want = Math.atan2(dy, dx); v = .9; }
-      if (a.fruit < 3 && (a.milk += dt) > C.MILK) { a.milk = 0; a.fruit++; }
-      if (tame > 1 && w.animals.length < C.MAXA && (a.breed += dt) > C.BREED) { a.breed = 0; const b = addAnimal(w, a.x, a.y); b.tame = true; b.hx = a.hx; b.hy = a.hy; } }
-    else { let m = C.SCARE ** 2, q = null; for (const p of w.live) { const d = (p.x - a.x) ** 2 + (p.y - a.y) ** 2; if (d < m) { m = d; q = p; } } if (q && a.tired < 4) { want = Math.atan2(a.y - q.y, a.x - q.x); v = C.ASPEED; a.tired += dt; } else { if (a.tired > 0) a.tired -= dt * .4; if (a.goal) { const dx = a.goal.x - a.x, dy = a.goal.y - a.y; if (dx * dx + dy * dy < 9) a.goal = null; else { want = Math.atan2(dy, dx); v = 1; } } } }
+      if (a.fruit < 3 && (a.milk += dt * C.KINDS[a.kind].milk) > C.MILK) { a.milk = 0; a.fruit++; }
+      if (tame > 1 && w.animals.length < C.MAXA && (a.breed += dt) > C.BREED) { a.breed = 0; const b = addAnimal(w, a.x, a.y); b.kind = a.kind; b.hp = C.AHP * C.KINDS[a.kind].hp; b.tame = true; b.hx = a.hx; b.hy = a.hy; } }
+    else { const K = C.KINDS[a.kind]; let m = (C.SCARE * K.shy) ** 2, q = null; for (const p of w.live) { const d = (p.x - a.x) ** 2 + (p.y - a.y) ** 2; if (d < m) { m = d; q = p; } } if (q && a.tired < 4) { want = Math.atan2(a.y - q.y, a.x - q.x); v = C.ASPEED * K.speed; a.tired += dt; } else { if (a.tired > 0) a.tired -= dt * .4; if (a.goal) { const dx = a.goal.x - a.x, dy = a.goal.y - a.y; if (dx * dx + dy * dy < 9) a.goal = null; else { want = Math.atan2(dy, dx); v = 1; } } } }
     if (Math.hypot(a.x, a.y) > C.LAND - 1.5) want = Math.atan2(-a.y, -a.x) + .6;
     a.h = wrap(a.h + clamp(wrap(want - a.h), -5 * dt, 5 * dt)); a.v = v; a.x += Math.cos(a.h) * v * dt; a.y += Math.sin(a.h) * v * dt; }
 }
@@ -742,7 +746,7 @@ function step(w) {
     { const up = p.v > .4 || p.workT > 0 || p.sowT > 0 || p.hitting; p.tired = clamp(p.tired + (up ? dt / C.WEARY[0] : -dt / C.WEARY[p.inside ? 1 : 2]), 0, 1); }
     if (C.BLOCKS && !weak && still > .4) pieces(w, p, a);
     if (p.workT > 0) p.workT -= dt * (1 - C.SLOWHANDS * p.tired) * (HANDWORK[p.doing] ? 1 : p.brawn); else if (!weak && p.years >= C.REACHES && still > .4) works(w, p, a, still);
-    if (a.plant && !weak && p.spot && p.sowT <= 0 && still > .4 && p.years >= C.REACHES) { p.seeds--; p.sown++; w.sown++; p.sowT = (p.hoe > 0 ? C.HOESOW : C.SOW) * slow(p.skill.farm); learn(p, 'farm'); w.crops.push({ crop: true, full: (p.hoe > 0 ? C.HOECROP + (p.steel.hoe ? C.IRONCROP : 0) : C.CROP) + Math.round(5 * p.skill.farm - 1), x: p.x, y: p.y, grow: 0, rate: (1 / C.DRYLAND + (1 - 1 / C.DRYLAND) * p.wetland) / C.RIPEN * (1 + tend(w, p)), fruit: 0, ripe: false, age: 0, by: p }); if (p.hoe > 0) p.hoe = Math.max(0, p.hoe - 1 / (C.HOELIFE * (p.steel.hoe ? C.IRONLIFE : 1))); if (p.sown === 1) w.events.push({ k: 'sow', a: p }); }
+    if (a.plant && !weak && p.spot && p.sowT <= 0 && still > .4 && p.years >= C.REACHES) { p.seeds--; p.sown++; w.sown++; p.sowT = (p.hoe > 0 ? C.HOESOW : C.SOW) * slow(p.skill.farm); learn(p, 'farm'); w.crops.push({ crop: true, full: (p.hoe > 0 ? C.HOECROP + (p.steel.hoe ? C.IRONCROP : 0) : C.CROP) + Math.round(5 * p.skill.farm - 1), x: p.x, y: p.y, grow: 0, rate: (1 / C.DRYLAND + (1 - 1 / C.DRYLAND) * p.wetland) / C.RIPEN * (1 + tend(w, p)) * (w.bio ? C.KEEPS[wildAt(w, p.x, p.y)].soil : 1), fruit: 0, ripe: false, age: 0, by: p }); if (p.hoe > 0) p.hoe = Math.max(0, p.hoe - 1 / (C.HOELIFE * (p.steel.hoe ? C.IRONLIFE : 1))); if (p.sown === 1) w.events.push({ k: 'sow', a: p }); }
     if (p.sex && a.court) court(w, p);
     if (p.preg > 0 && (p.preg -= dt) <= 0) birth(w, p);
     if (p.hitting) p.act = 'hit'; else if (p.workT > 0) p.act = p.doing; else if (p.sowT > 0) p.act = 'sow'; else if (p.pickT > 0) p.act = 'pick'; else if (p.eatT > 0) p.act = p.act2 || (p.act === 'sip' ? 'sip' : 'eat');
@@ -882,6 +886,6 @@ function run(w, T = C.ROUND) { while (w.t < T && w.people.some(p => p.alive)) st
 function pack(g) { let s = ''; for (const v of g.w) { const q = clamp(Math.round(v * 4000), -32767, 32767) + 32768; s += String.fromCharCode(q >> 8, q & 255); } return { s: g.sex, l: ['skin', 'hair', 'cloth', 'tall'].map(k => +g.look[k].toFixed(2)), w2: btoa(s) }; } // two bytes a weight
 function unpack(o) { const b = atob(o.w2 || o.w), two = !!o.w2, w = new Float32Array(two ? b.length / 2 : b.length); for (let i = 0; i < w.length; i++) w[i] = two ? (b.charCodeAt(2 * i) * 256 + b.charCodeAt(2 * i + 1) - 32768) / 4000 : (b.charCodeAt(i) - 128) / 21; return { sex: o.s, w, look: { skin: o.l[0], hair: o.l[1], cloth: o.l[2], tall: o.l[3] } }; }
 
-const api = { C, whole, need, beds, CRAFTS, tier, rank, realmOf, mid2, sq, heldBy, NW, NIN, NH, NOUT, rng, makeWorld, riverDist, aboard, height, bond, shapes, cell, addPerson, step, run, mover, newGene, child, upgrade, adult, WANTS, TRADES, drop, founders, clanOf, play, start, hook, Evolution, Singles, LOOKS, pack, unpack };
+const api = { C, whole, need, beds, CRAFTS, tier, rank, realmOf, mid2, sq, heldBy, wildAt, NW, NIN, NH, NOUT, rng, makeWorld, riverDist, aboard, height, bond, shapes, cell, addPerson, step, run, mover, newGene, child, upgrade, adult, WANTS, TRADES, drop, founders, clanOf, play, start, hook, Evolution, Singles, LOOKS, pack, unpack };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Life = api;
 })(typeof self !== 'undefined' ? self : this);
