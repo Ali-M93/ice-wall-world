@@ -295,16 +295,17 @@ function leave(p) { if (p.body) { dropBody(p.body); p.tag.remove(); p.body = nul
 let foes = 1; // 1: both hold each other for enemies; 2: only the red village does
 $('foes').onclick = e => { const n = +e.target.dataset.n; if (!n) return; foes = n; for (const b of $('foes').children) b.setAttribute('aria-pressed', +b.dataset.n === n); again(); };
 let brawl = null; $('brawl').onclick = () => { if (!brawl) return; follow = false; const { x, y } = brawl; ctl.target.set(x, lift(x, y), y); cam.position.set(x + 9, lift(x, y) + 15, y + 17); };
+function cry(t) { say(t); const li = document.createElement('li'); li.textContent = $('log').firstChild.textContent; $('warLog').prepend(li); while ($('warLog').children.length > 6) $('warLog').lastChild.remove(); $('noWar').hidden = true; } // the war keeps its own list, so births and houses do not push it away
 const hateWord = v => v <= 0 ? 'ما تعتبرها عدو' : v < .4 ? 'زعلانة عليها' : v < .8 ? 'تعتبرها عدو' : 'عدو لدود';
 function warPanel() {
   const n = W.war, by = c => W.slain2[c] || 0; $('killed').textContent = n.killed; $('yielded').textContent = n.yielded; $('torn').textContent = n.torn; $('handsN').textContent = n.hands; $('looted').textContent = coin(n.looted); $('dead0').textContent = by(0); $('dead1').textContent = by(1);
   const rows = []; for (let a = 0; a < W.home.length; a++) for (let b = 0; b < W.home.length; b++) if (a !== b && W.count && W.count[a] && W.count[b]) rows.push([CLAN[a] + ' ويا ' + CLAN[b], W.hate[a][b], !Life.hostile(W, a, b)]); rows.sort((x, y) => y[1] - x[1]);
-  $('hate').textContent = ''; for (const [t, v, calm] of rows.slice(0, 8)) { const d = document.createElement('div'); d.className = 'need hateRow'; d.innerHTML = '<span></span><i><u></u></i><b></b>'; d.children[0].textContent = t; d.querySelector('u').style.cssText = `width:${v * 100}%;background:var(--fruit)`; d.children[2].textContent = calm ? 'صلح' : hateWord(v); $('hate').append(d); }
+  $('hate').textContent = ''; for (const [t, v, calm] of rows.slice(0, 8)) { const d = document.createElement('div'); d.className = 'need hateRow'; d.innerHTML = '<span></span><i><u></u></i><b></b>'; d.children[0].textContent = t; d.querySelector('u').style.cssText = `width:${v * 100}%;background:var(--fruit)`; d.children[2].textContent = calm ? 'مو أعداء' : hateWord(v); $('hate').append(d); }
   if (brawl && W.t - brawl.t > 12) brawl = null; $('brawl').hidden = !brawl;
 }
 function begin(gen, genes) {
   genNow = gen; if (W) W.people.forEach(leave); for (const o of pack.values()) { dropBody(o.g); o.tag.remove(); } pack = new Map();
-  C.ENMITY = foes; brawl = null; W = Life.makeWorld(Math.random() * 4294967296); W.byHand = true; acc = 0; endT = 0; CLAN.length = 2; panel.key = ''; $('log').textContent = $('odd').textContent = ''; oddSeen = new Set(); $('noodd').hidden = false; drawLand(W); drawFruit(W);
+  C.ENMITY = foes; brawl = null; $('warLog').textContent = ''; $('noWar').hidden = false; W = Life.makeWorld(Math.random() * 4294967296); W.byHand = true; acc = 0; endT = 0; CLAN.length = 2; panel.key = ''; $('log').textContent = $('odd').textContent = ''; oddSeen = new Set(); $('noodd').hidden = false; drawLand(W); drawFruit(W);
   $('tags').textContent = ''; used = [0, 0]; (genes.length > 1 ? genes.map(Life.unpack) : Life.founders(Life.upgrade(Life.unpack(genes[0]), Life.rng(1)), Math.random)).forEach(g => { g.look = {}; for (const k of Life.LOOKS) g.look[k] = Math.random(); return enter(Life.addPerson(W, g)); }); who = W.people[0];
   tale = null; $('tale').textContent = ''; W.told1 = new Set(); tell('نزل 20 نفر على أرض ما شايفيها قبل، 10 بكل قرية. ' + (foes === 1 ? 'القريتين أعداء من أول يوم.' : 'القرية الحمرة تعتبر الزرگة عدو، والزرگة ما تعتبرها.'));
   say('نزلوا 20 على أرض ما شايفيها قبل، 10 بكل قرية.'); gens(); panel(); chart();
@@ -356,11 +357,11 @@ function tick() {
     if (e.k === 'heir') say(b.name + (b.sex ? ' ورثت ' : ' ورث ') + TOOL[e.what] + ' من ' + a.name);
     if (e.k === 'house') say('كمل بيت جديد، آخر قطعة حطّ' + (a.sex ? 'تها ' : 'ها ') + a.name);
     if (e.k === 'raised' && (e.what !== 'wall' || W.did.wall % 5 === 1)) say(a.name + (a.sex ? ' كمّلت ' : ' كمّل ') + { well: 'بير', store: 'مخزن أكل', wall: 'قطعة حائط', bridge: 'جسر على النهر' }[e.what]);
-    if (e.k === 'killed') { brawl = { x: b.x, y: b.y, t: W.t }; say(a.name + (a.sex ? ' كتلت ' : ' كتل ') + b.name + ' من ' + CLAN[b.clan]); }
-    if (e.k === 'yield') { brawl = { x: a.x, y: a.y, t: W.t }; say(a.name + (a.sex ? ' استسلمت إل' : ' استسلم إل') + b.name + ' من ' + CLAN[b.clan]); }
-    if (e.k === 'tear') { brawl = { x: a.x, y: a.y, t: W.t }; say(a.name + (a.sex ? ' تهدّم ' : ' يهدّم ') + { house: 'بيت', wall: 'حائط', store: 'مخزن', well: 'بير' }[e.what] + ' من بيوت العدو'.replace('بيوت ', e.what === 'house' ? 'بيوت ' : 'أبنية ')); }
-    if (e.k === 'hand') say(a.name + ' و' + b.name + ' من القريتين مدّوا إيدهم لبعض');
-    if (e.k === 'peace') say('صلح بين ' + CLAN[a.clan] + ' و' + CLAN[b.clan] + '!');
+    if (e.k === 'killed') { brawl = { x: b.x, y: b.y, t: W.t }; cry(a.name + (a.sex ? ' كتلت ' : ' كتل ') + b.name + ' من ' + CLAN[b.clan]); }
+    if (e.k === 'yield') { brawl = { x: a.x, y: a.y, t: W.t }; cry(a.name + (a.sex ? ' استسلمت إل' : ' استسلم إل') + b.name + ' من ' + CLAN[b.clan]); }
+    if (e.k === 'tear') { brawl = { x: a.x, y: a.y, t: W.t }; cry(a.name + (a.sex ? ' تهدّم ' : ' يهدّم ') + { house: 'بيت', wall: 'حائط', store: 'مخزن', well: 'بير' }[e.what] + ' من بيوت العدو'.replace('بيوت ', e.what === 'house' ? 'بيوت ' : 'أبنية ')); }
+    if (e.k === 'hand') cry(a.name + ' و' + b.name + ' من القريتين مدّوا إيدهم لبعض');
+    if (e.k === 'peace') cry('صلح بين ' + CLAN[a.clan] + ' و' + CLAN[b.clan] + '!');
     if (e.k === 'offer' && a.offered === 1) say(a.name + (a.sex ? ' خلّت أكل بالمعبد' : ' خلّى أكل بالمعبد'));
     if (e.k === 'bless' && a.blessed === 1) say(a.name + (a.sex ? ' أخذت ' : ' أخذ ') + { food: 'أكل', wood: 'خشب', stone: 'حجر', tool: 'رمح' }[e.what] + ' من المعبد');
     if (e.k === 'lead') say(CLAN[a.clan] + ': ' + a.name + (a.sex ? ' صارت القائدة، ' : ' صار القائد، ') + ROSE[e.how] + ' (وياه' + (a.sex ? 'ا ' : ' ') + e.n + ')');
