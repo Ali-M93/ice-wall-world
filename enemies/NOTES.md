@@ -44,3 +44,24 @@ Ali: he expected a war with an army, and found only single enemies. The page bef
 - Trades in families, so that killing a village's farmer or builder is felt; guarding those who matter; choosing targets.
 - Borders and farmland: crossing them as a cause of war, land as its prize. The king's tax in return for protection, soldiers' pay.
 - Science as a weapon; supplies and planning before a winter war (an army that starves loses); a beaten village that comes back by knowledge.
+
+# Peoples on the new land (e3) — 2026-12-23
+Ali: «ممكن هسه نخلي قره متحاربه», then: the one-people page is for new things, this page is for how peoples deal with each other, freely. The page before is `old/e2`.
+- `sim.js`, `page.js`, `index.html`, `rl.js` are `life/` stage 29 (branch `claude/living-world`, 084d083) merged with e2. `PEOPLES` 2 or 3 of `START` 16 each, `ONE: false`; everything of the one-people land (ranks, nobles, realm land, fields, trades, law, chest) works per people. `home[c].folk` is the people a village descends from.
+- Mind: `taught_e3.json` 328 = `life/stock/stage23_s43.json` with the war columns and rows of `taught_e2.json` put in after input 335 (both grew from the same stage 20 mind, whose cells are unchanged, so they fit). Nothing was taught for e3. 312 = the mind before trades, with e1's.
+- Soldiers are steered by the inputs that already mean "my work is there" (`senseWork`), so the taught mind follows them. Guards with a spear always answer a call.
+- Hate starts at 0 and is per pair of realms (`anger`): theft, beating, killing, land taken, threat, revolt, and a long common border times the ruler's `ways.war` (`relations`, four times a year). From `ANGER` they are enemies. It fades, and trade, weddings and visits lower it. `ENMITY: 1` is the button "enemies from the start".
+- Rulers have two more ways, `war` and `deal`: inherited, tried a little each year, kept if the village did better. `envoy`: a ruler walks to another; talk, trade, alliance (`pact`), wedding of their children, peace (`calm`), threat and tribute, refusal. What comes out depends on both rulers' ways, strength, hunger, losses. This is a rule we wrote, not something learned by the net; the net decides call, march, flee, join, strike.
+- A people's ruler does not come under another people's by backing them in passing (it happened in three of the first four lands within a few years and ended the peoples).
+- Not done yet: supplies and cold on a campaign, killing farmers or builders on purpose, a page view of what a death cost the village.
+
+| 12 unseen lands (100-111), year 9, two peoples of 16, per land | neighbours | enemies from the start |
+|---|---|---|
+| alive | 59 | 49 |
+| marches / soldiers at the start of one | .9 / 4.2 | 3.2 / 8.6 |
+| killed / gave in | 1.9 / 6 | 4.8 / 12 |
+| rulers' meetings (trade, talk, alliance, peace, threat) | 4 | few |
+| lands with a killing | 8 of 12 | 8 of 8 looked at |
+
+- Occupied land is close to 0: rulers seldom stand long enough on the other's land with more spears. To be looked at next.
+- Three peoples, 4 lands (100-103), year 9: 75 alive, 1.8 marches, 5 killed, one alliance a land.
