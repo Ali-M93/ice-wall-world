@@ -87,7 +87,8 @@ function drawLand(w) {
 function drawFruit(w) { w.trees.forEach((t, i) => { for (let f = 0; f < C.FRUIT; f++) { const a = t.a + f * 1.57; put(fruits, i * C.FRUIT + f, t.x + Math.cos(a) * 1.55 * t.size, lift(t.x, t.y) + 2.25 * t.size, t.y + Math.sin(a) * 1.55 * t.size, f < t.fruit ? 1 : 0); } }); fruits.instanceMatrix.needsUpdate = true; }
 const MEAT = new T.Color('#8c2f22').convertSRGBToLinear(), GREEN = new T.Color('#4f9a2e').convertSRGBToLinear(), GOLD = new T.Color('#e2b43a').convertSRGBToLinear();
 function drawCrops(w) {
-  for (let i = 0; i < CROPS; i++) { const c = w.crops[i], g = c ? c.meat ? .12 : c.ripe ? 1 : c.grow : 0, h = c ? .25 + g * 1.05 : 0, b = c ? lift(c.x, c.y) : 0; put(stalks, i, c ? c.x : 0, b + h * .7, c ? c.y : 0, c ? .8 + g * .6 : 0, h * 1.4, c ? .8 + g * .6 : 0); if (c) stalks.setColorAt(i, c.meat ? MEAT : c.ripe ? GOLD : GREEN);
+  const N = Math.min(CROPS, Math.max(w.crops.length, drawCrops.last ?? CROPS)); drawCrops.last = w.crops.length;
+  for (let i = 0; i < N; i++) { const c = w.crops[i], g = c ? c.meat ? .12 : c.ripe ? 1 : c.grow : 0, h = c ? .25 + g * 1.05 : 0, b = c ? lift(c.x, c.y) : 0; put(stalks, i, c ? c.x : 0, b + h * .7, c ? c.y : 0, c ? .8 + g * .6 : 0, h * 1.4, c ? .8 + g * .6 : 0); if (c) stalks.setColorAt(i, c.meat ? MEAT : c.ripe ? GOLD : GREEN);
     for (let f = 0; f < C.CROP; f++) { const a = f * 2.1 + i, on = c && c.ripe && f < c.fruit; put(heads, i * C.CROP + f, on ? c.x + Math.cos(a) * .4 : 0, b + (c && c.meat ? .3 : 1) + f * .24, on ? c.y + Math.sin(a) * .4 : 0, on ? 1.3 : 0); } }
   stalks.instanceMatrix.needsUpdate = heads.instanceMatrix.needsUpdate = stalks.instanceColor.needsUpdate = true;
 }
