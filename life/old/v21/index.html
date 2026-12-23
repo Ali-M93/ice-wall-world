@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>أرض الثلج: عالم العيشة</title>
+<meta name="claude:search" content="A 3D life simulation in Iraqi Arabic: a round green land with a river and fruit trees inside an ice wall, where ten small people, five men and five women, learn by evolution to drink, gather fruit, marry, raise children, plant seeds by the river make spears and hoes, build houses against snow storms, hunt or raise animals, and defend their families from beasts. Everyone has bird wings. The viewer orbits the camera by touch, taps a person to see their thirst, hunger and what they see, compares early and late training, and can train a new line from zero on their own device.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Lalezar&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7fbfc,#0c211d);--ink:light-dark(#12302a,#e8f4f0);--soft:light-dark(#4c665f,#a3bdb5);--line:light-dark(#d3e2e0,#25433c);--fill:light-dark(#e4eff0,#17362f);--water:light-dark(#1673c4,#4fa8ee);--fruit:light-dark(#c9431a,#ff7d4f);--good:light-dark(#2b7a3d,#6cc47e);--love:light-dark(#b0307a,#f07ab8);--foe:light-dark(#4a3fb0,#a59bff);--kid:light-dark(#7a5a00,#e6bd45);--on:light-dark(#fff,#0c211d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2{font-family:Lalezar,"IBM Plex Sans Arabic",sans-serif;font-weight:400;line-height:1.1;margin:0}
+#scene{position:relative;height:62vh;height:62svh;min-height:340px;background:#bfe0ee;overflow:hidden}
+#scene canvas{display:block;touch-action:none}
+#head{position:absolute;inset-inline-start:16px;top:12px;color:#0d2b33;pointer-events:none}
+#head h1{font-size:32px}#head p{margin:2px 0 0;font-weight:600}
+#wait{position:absolute;inset:0;display:grid;place-content:center;color:#0d2b33;font-weight:600;text-align:center;padding:24px}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden;direction:ltr}
+.tag{position:absolute;left:0;top:0;width:44px;margin-left:-22px;text-align:center;font-size:13px;line-height:1.2;font-weight:600;color:#0d2b33;will-change:transform}
+.tag b{display:none;white-space:nowrap;background:#ffffffd9;border-radius:6px;padding:1px 6px;margin:0 -30px 2px;width:max-content;position:relative;left:50%;transform:translateX(-50%)}
+.tag.on b,.near .tag b{display:block}
+.tag i{display:block;height:4px;border-radius:2px;background:#0d2b3355;margin-top:2px;overflow:hidden}.tag u{display:block;height:100%;transform-origin:0 0}
+.tag i:nth-of-type(1) u{background:#1e90f0}.tag i:nth-of-type(2) u{background:#ff6a35}
+/* a crowd seen from far: bars only on the chosen one */
+.foe i u{background:#8b3dff!important}.foe b{display:block;background:#2b1d6be6;color:#fff}
+.many:not(.near) .tag:not(.on):not(.foe) i{display:none}
+#bar{position:absolute;inset-inline:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--fill);color:var(--ink);cursor:pointer;touch-action:manipulation}
+#bar button{background:#ffffffe6;color:#0d2b33}
+button[aria-pressed=true],#bar button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#bar button[aria-pressed=true]{background:#0d2b33;color:#fff}
+@media(max-width:600px){#bar{gap:6px;inset-inline:8px}#bar button{padding:0 9px;font-size:14px}}
+#hand{display:flex;gap:6px;flex-wrap:wrap;flex-basis:100%}#hand[hidden]{display:none}#bar #hand button{background:#e8542a;color:#fff}#bar #hand button[aria-pressed=true]{background:#fff;color:#b5360f;outline:3px solid #e8542a}
+#hint{position:absolute;top:92px;inset-inline:16px;width:fit-content;background:#0d2b33e6;color:#fff;border-radius:10px;padding:8px 12px;font-weight:600;pointer-events:none}#hint[hidden]{display:none}
+.clans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.clan{border-top:5px solid #e0342a;background:var(--fill);border-radius:0 0 10px 10px;padding:10px 12px}.clan.c1{border-color:#2456d6}.clan b{display:block;font:400 21px/1.2 Lalezar,sans-serif}.clan p{margin:4px 0 0}.clan p:not(.soft){font-weight:700}
+
+#odd{list-style:none;padding:0;margin:0 0 8px}#odd button{width:100%;text-align:start;min-height:44px;margin-bottom:6px;font-weight:600}
+body.night #head h1,body.night #head p{color:#fff;text-shadow:0 1px 6px #0009}
+button:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+main{padding:20px 16px 40px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto}
+h2{font-size:25px;margin-bottom:8px}p{margin:0 0 10px;max-width:65ch}
+.row{display:flex;gap:8px;flex-wrap:wrap}.soft{color:var(--soft)}#tale details{border-top:1px solid var(--line);padding:4px 0}#tale summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}#tale summary::before{content:"◂";margin-inline-end:8px}#tale details[open] summary::before{content:"▾"}#tale ul{margin:0;padding:0;list-style:none}#tale li{padding:4px 0;line-height:1.6}#tale p{margin:6px 0 10px}
+.stat{display:flex;gap:24px;margin:12px 0 4px;flex-wrap:wrap}.stat b{display:block;font:400 34px/1 Lalezar,sans-serif}
+.need{display:grid;grid-template-columns:56px 1fr 44px;gap:10px;align-items:center;margin:7px 0}
+.need i{height:10px;border-radius:5px;background:var(--fill);overflow:hidden}.need u{display:block;height:100%;border-radius:5px}
+#eyes{display:grid;grid-template-columns:56px repeat(7,1fr);gap:3px;margin-top:6px;align-items:center}#eyes i{height:18px;border-radius:4px;background:var(--fill);overflow:hidden}#eyes u{display:block;height:100%}
+#chart{position:relative;direction:ltr;height:210px;touch-action:pan-y}#chart svg{display:block;width:100%;height:100%}
+#chart text{fill:var(--soft);font:13px "IBM Plex Sans Arabic",Tahoma,sans-serif}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 10px;font-size:14px;line-height:1.4;direction:rtl;white-space:nowrap;display:none}
+h3{font-size:17px;margin:14px 0 4px}.rules{margin:0;padding-inline-start:20px}.rules li{margin:4px 0}
+#family{margin:0 0 12px;padding:0;list-style:none;color:var(--soft)}
+.scroll{overflow-x:auto}
+#log{list-style:none;margin:0;padding:0}#log li{padding:6px 0;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:6px 4px;text-align:start;border-bottom:1px solid var(--line)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+@media(min-width:900px){#scene{height:68vh}main{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;padding-top:28px}#head h1{font-size:44px}}
+</style></head><body>
+<div id="scene"><div id="wait">الأرض دا تتجهز…</div><div id="tags"></div>
+<div id="head"><h1>أرض الثلج</h1><p id="now"></p></div>
+<div id="hint" role="status" hidden></div><div id="bar"><div id="hand" hidden></div><button id="hands" aria-pressed="false">إيدك</button><button id="speed" aria-label="سرعة الوقت">السرعة 1×</button><button id="pause" aria-pressed="false">وگّف</button><button id="fresh">أرض جديدة</button><button id="home">الأرض كلها</button></div></div>
+<main>
+<section><h2>العائلة هسه</h2><div class="stat" style="margin-top:4px"><div><b id="alive"></b>عايشين</div><div><b id="kids"></b>أطفال</div><div><b id="line"></b>أجيال</div><div><b id="crops"></b>زرعة بالأرض</div><div><b id="share"></b>من أكلهم زراعة</div><div><b id="homes"></b>بيوت</div><div><b id="herd"></b>حيوانات مربّاية</div><div><b id="felled"></b>أشجار انگطعت</div><div><b id="hunted"></b>انصادت</div><div><b id="slain"></b>وحوش انكتلت</div><div><b id="eaten"></b>أكلهم الوحش</div></div>
+<p class="soft" style="margin-top:10px">اليوم 24 ثانية، والسنة 4 أيام: ربيع وصيف وخريف وشتا، يعني دقيقة و36 ثانية. عمر 70 سنة حوالي ساعتين، وبسرعة 10× حوالي 11 دقيقة.</p>
+<h2 style="margin-top:20px">القرى والممالك</h2><div class="clans" id="clans"></div><div class="stat" style="margin-top:4px"><div><b id="founded"></b>قرى أسسوها</div><div><b id="kings"></b>ممالك هسه</div><div><b id="ended"></b>قرى انتهت</div></div><p class="soft">إذا جماعة (5 أو أكثر) عاشت حول بيت بعيد عن قريتها، يصيرون قرية جديدة. وإذا قائد قرية وگف ويا قائد قرية ثانية، تصير قريته تابعة لمملكته. ماكو حد لعدد القرى.</p><p class="soft">محد يعيّن القائد. كل واحد يوگف ويا اللي يريده، واللي يوگفون وياه يجون وراه. اللي يجمع ثلث الكبار من قريته (3 أو أكثر) يصير القائد. ومن يموت ياخذ الحكم أكبر أولاده، أو أرملته إذا أطفاله صغار، وبعدين يگدرون يغيروه. واللي تتزوج من القرية الثانية تصير من قرية رجلها.</p><div class="stat" style="margin-top:4px"><div><b id="abroad"></b>تجارة بين القريتين</div><div><b id="traded"></b>كل التبادلات</div><div><b id="stolen"></b>سرقة من مخزن الثانية</div><div><b id="clash"></b>عركات بين القريتين</div><div><b id="mixed"></b>زواج بين القريتين</div></div>
+<h2 style="margin-top:20px">السوق والفلوس</h2><p class="soft">كل واحد ينولد وياه فضة وحدة. 10 نحاس بفضة، و10 فضة بذهبة. الأسعار يحددوها هم: اللي يريد يگول شگد يدفع، والثاني يوافق لو لا.</p><div class="stat" style="margin-top:4px"><div><b id="sold"></b>مرة باعوا واشتروا</div><div><b id="topshare"></b>من الفلوس عد أغنى عُشر</div><div><b id="broke"></b>ما عدهم فلوس</div></div>
+<ul id="wealth" style="list-style:none;padding:0;margin:8px 0"><li>أغنى واحد: <span id="rich"></span></li><li>الفلوس اللي بإيديهم: <span id="money"></span></li><li>دخل للعالم من البداية: <span id="minted"></span></li><li>طلع من العالم: <span id="sunk"></span></li></ul>
+<div class="scroll"><table><thead><tr><th>الشي</th><th>سعره هسه</th><th>السعر</th><th>انباع</th></tr></thead><tbody id="prices"></tbody></table></div>
+<h2 style="margin-top:20px">المعادن والسمك والكتب</h2><div class="stat" style="margin-top:4px"><div><b id="mined"></b>حديد انحفر</div><div><b id="precious"></b>فضة وذهب انحفرت</div><div><b id="fishleft"></b>سمك بالنهر</div><div><b id="fished"></b>سمچة انصادت</div><div><b id="nets"></b>شبك انصنع</div><div><b id="books"></b>كتب انباعت</div></div><p class="soft" id="book"></p>
+<h2 style="margin-top:20px">الزوارق</h2><div class="stat" style="margin-top:4px"><div><b id="boats"></b>زوارق بالأنهر</div><div><b id="rowing"></b>مركوبة هسه</div><div><b id="sailed"></b>متر مشوا بيها</div></div>
+<h2 style="margin-top:20px">أصواتهم</h2><p class="soft">انطيناهم ثلاث أصوات بلا أي معنى. الجدول يقيس شنو يصير حواليهم من يطلعون الصوت، فإذا اتفقوا على معنى يبين هنا.</p><div class="scroll"><table><thead><tr><th>الصوت</th><th>شگد يطلعوه</th><th>أكثر شي وياه</th></tr></thead><tbody id="sounds"></tbody></table></div>
+<h2 style="margin-top:20px">أرض الوحوش والأحصنة</h2><div class="stat" style="margin-top:4px"><div><b id="beasts"></b>وحوش عايشين</div><div><b id="raids"></b>هجمات</div><div><b id="horses"></b>أحصنة</div><div><b id="tameH"></b>متربّية</div><div><b id="riders"></b>مركوبة هسه</div></div><p class="soft">الوحوش ترجع دايماً، وتقوى كل ما زادوا الناس وكبرت السنين. قوتها هسه <b id="might"></b>× من البداية.</p>
+<h2 style="margin-top:20px">العائلة والوطن</h2><p class="soft">ما برمجنا ولاء. هاي أرقام مقاسة من اللي يسووه.</p><div class="stat" style="margin-top:4px"><div><b id="homing"></b>من وقت الكبار قرب مكان ولادتهم</div><div><b id="defend"></b>من دفاعهم عن غيرهم كان عن ناس قريبين منهم</div><div><b id="feedOwn"></b>من الأكل اللي ينطوه يروح لأهلهم</div><div><b id="nearOwn"></b>نسبة أهلهم من الجوعانين القريبين</div></div>
+<h2 style="margin-top:20px">شغلهم</h2><p class="soft">كل واحد يتعلم من التكرار، ومحد يگدر يتقن كل شي.</p><div class="stat" style="margin-top:4px"><div><b id="j_farm"></b>مزارعين</div><div><b id="j_fight"></b>حرس</div><div><b id="j_build"></b>بنّايين</div><div><b id="j_gather"></b>جمّاعين</div><div><b id="j_herd"></b>صيادين</div><div><b id="j_smith"></b>حدادين</div><div><b id="j_fish"></b>سمّاكين</div></div>
+<h2 style="margin-top:20px">شنو بنوا</h2><div class="stat" style="margin-top:4px"><div><b id="n_well"></b>آبار</div><div><b id="n_store"></b>مخازن</div><div><b id="stored"></b>أكل مخزون</div><div><b id="n_wall"></b>قطع حائط</div><div><b id="n_bridge"></b>جسور</div></div>
+<h2 style="margin-top:20px">كتاب تاريخ الأرض</h2><p class="soft">ينكتب وحده من اللي يصير، كل عشر سنين فصل.</p><div id="tale"></div>
+<h2 style="margin-top:20px">أشياء غريبة سوّوها</h2><p class="soft">القطع الحرة ما إلها أسماء: يحفرون ويكوّمون وين ما يريدون، والشكل يحدد شنو يصير. دوس على السطر وتروحله الكامرة.</p><ul id="odd"></ul><p id="noodd" class="soft">بعد ما سوّوا شي غريب بهاي الأرض.</p><div class="stat" style="margin-top:4px"><div><b id="laid"></b>قطعة تكوّمت</div><div><b id="dug"></b>حفرة انحفرت</div><div><b id="canal"></b>متر دخله المي</div><div><b id="ford"></b>قطعة بالنهر</div><div><b id="trapped"></b>وحش علگ بحفرة</div></div>
+<h2 style="margin-top:20px">المعبد</h2><p class="soft">إنت تخليلهم بيه أكل أو خشب أو حجر أو رمح من زر «إيدك»، وهم يقررون شنو يسوون.</p><div class="stat" style="margin-top:4px"><div><b id="blessed"></b>مرة أخذوا منه</div><div><b id="offered"></b>مرة خلّوا بيه أكل</div></div>
+<h2 style="margin-top:22px">شگد متعلمين؟</h2>
+<p>اختار رقم وتنزل أرض جديدة بناس تعلموا هالگد. درس 90 من بداية التعليم، ودرس 264 قبل ما يتعلمون يگومون من الراحة من يعطشون، ودرس 276 آخر شي.</p>
+<div class="row" id="gens"></div></section>
+<section><h2 id="who"></h2><p id="doing"></p><ul id="family"></ul><div id="needs"></div>
+<div id="eyes"></div><p class="soft" style="margin-top:6px">شنو يشوف: سبع عيون من يساره ليمينه، وكل ما قرب الشي صار اللون أقوى.</p>
+<button id="follow" aria-pressed="false">تابعه بالكامرة</button></section>
+<section><h2>شگد يبقى من القبيلة بعد 5 سنين</h2><div id="chart"><svg role="img" aria-label="معدل عدد العايشين بعد 5 سنين، لكل درس"></svg><div id="tip"></div></div>
+<details><summary>الأرقام بجدول</summary><div class="scroll"><table><thead><tr><th>الدرس</th><th>بقوا</th><th>انولدوا</th><th>بيوت</th><th>أكلهم الوحش</th><th>وحوش انكتلت</th><th>بيع وشراء</th><th>سمك</th></tr></thead><tbody id="rows"></tbody></table></div></details></section>
+<section><h2>القواعد</h2><h3>إحنا حاطيها، وما يگدرون يغيرونها</h3><ul class="rules"><li>الجوع والعطش والتعب والبرد والغرگ، والعمر بين 68 و90 سنة</li><li>اللي يشتغل يتعب، والتعبان يمشي ويشتغل أبطأ. النوم جوه البيت يريّح أكثر من ضعف النوم برّه</li><li>بلا ماي يتحملون حوالي 3 إلى 4 أيام، ومن ينشف الجسم ما تگدر الإيد تشتغل</li><li>العطشان يحس باتجاه الماي أقوى، ومن يظلم يحس باتجاه بيته</li><li>الوحش يختار الأسهل: اللي يمّه حائط يبين إله أبعد</li><li>الطفل يشوف كبير قريب منه ويقلّده، ويورّث اللي تعلمه لأطفاله</li><li>الزورق من 3 خشبات، أسرع من المشي وما يطلع من الماي، ويشيل 8 زيادة من كل شي</li><li>المعبد بيه كتاب واحد بالسنة وسعره ذهبية. ضوّه ما يجذب إلا اللي وياه سعره ومايه يكفيه يرجع للنهر</li><li>الزواج والأطفال من عمر 18، والأخوان ما يتزوجون بعض</li><li>اللي تتزوج من قرية ثانية تصير من قرية رجلها</li><li>كل واحد ينولد وياه فضة. 10 نحاس بفضة، و10 فضة بذهبة</li><li>الفلوس والبيت والحصان والحلال يورثها الأطفال، والفلوس تروح إذا ماكو أطفال</li><li>الحكم يروح لأكبر أولاده، ولد لو بنية. وإذا بعدهم صغار تاخذه الأرملة</li><li>علم الكتاب ينورث لجيل واحد بس، وما ياخذ من راسهم مكان صنعة ثانية</li><li>اللي يشوف معدن تعرفه قريته كلها، ويحسون بطريقه إذا أقرب من 18 متر ومايهم يكفي</li><li>الرمح الحديد أقوى 3 مرات على الوحش، والمسحاة الحديد تزيد المحصول 3</li><li>من يصير الماي بالجسم قليل كلش، العطش يصير أقوى من الراحة ويحسون باتجاه آخر ماي شافوه</li><li>5 أو أكثر عايشين حول بيت بعيد عن قريتهم يصيرون قرية</li><li>إذا قائد قرية يوگف ويا قائد ثاني، قريته تتبع مملكته</li><li>الوحوش ترجع دايماً، وتقوى ويا الناس والسنين</li><li>المقالع ينمو حجرها، والفضة والذهب إذا خلصن ما يرجعن</li><li>من يوصلون 120 ما يصير حمل جديد (اللي حامل تجيب، فممكن يوصلون 140 أو أكثر شوية)، حتى تبقى الصفحة خفيفة على الآيباد</li></ul><h3>هم يقررونها ويتعلموها</h3><ul class="rules"><li>وين يعيشون ومنو يتزوجون وشنو يشتغلون</li><li>منو يوگفون وياه، ومنو يتعاركون وياه</li><li>شنو يشترون وبيش، وإذا يبيعون لو لا</li><li>شنو يبنون ووين: بيت، حائط، جسر، بير، مخزن</li><li>شوكت يهربون من الوحش وشوكت يواجهوه</li><li>شوكت يطلعون صوت، وشنو يعني</li><li>شنو يسوون بالقطع الحرة والمعبد</li></ul></section>
+<section><h2>علّمهم من الصفر</h2>
+<p>ناس جديدين ما يعرفون شي، يتعلمون هسه على جهازك. خلّي الصفحة مفتوحة. الشرب والأكل يتعلموهن أول، والعائلة والزراعة ياخذن وقت أطول. والوحوش والعواصف ما تجيهم إلا بعد ما يعرفون يعيشون.</p>
+<div class="row"><button id="live" aria-pressed="false">ابدي من الصفر</button><button id="wipe" hidden>امسح وابدي غيرهم</button></div><p class="soft" id="liveNote" style="margin-top:8px"></p>
+<h2 style="margin-top:20px">شصار</h2><ul id="log"></ul></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="sim.js"></script><script src="people.js"></script><script src="page.js"></script>
+</body></html>

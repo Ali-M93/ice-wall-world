@@ -202,3 +202,12 @@
 - Same 8 lands: 89 -> 1. 40 lands, year 24: thirst 268 -> 7, 109 alive on average instead of 97. 16 lands, year 40: 131 instead of 120, every land at 120 or more.
 - So the limit of 120 (`MAXP`, no new pregnancies) now decides how many they are, from about year 24 to 28.
 - Do villages get ways of their own? 300 moments shown to every mind of a land (6 lands, year 30): share of the differences that lies between villages, minus what shuffling gives: 3.1 points without copying, 4.1 with `HEED` .03, 4.7 with .12. So there are small village ways, mostly from kinship; copying may add a little, but 6 lands do not settle it.
+
+## Stage 22: fear, cry, sleep and bodies (`stock/stage22_s36.json`, lesson 312; the page before is `old/v21`)
+- Why everybody looked the same (measured on grown people): day like night (walking 50% / 47% of the time), 187 of 194 best at farming, building 2% of all work.
+- `senseFear` (312-315): a child near a beast feels the way home. `senseCry` (316-319): a grown one hears its cry and goes to it. 40 lands, year 24: 113 and 112 alive against 109, eaten 409 and 316 against 503.
+- `drowse` and `senseBed` (320-323): sleepiness grows by night (`DROWSY`), whoever is near sleep feels the way to a bed, and falls asleep (`asleep`) wherever they are if it grows too strong. By night about 53% asleep at any moment, by day 20%; about 65% of the sleep is outside, for lack of houses (6 to 10 for 70 people).
+- `BRAWN`: strength is inherited, men 1.12 on average, women .92, spread .1; it counts in blows and heavy work, not in making tools and taming. Women eat .88. Carrying a child unborn slows the walk (`HEAVY`).
+- Price: 20 lands (60 to 79), year 24: 101 alive against 110 without sleep (hunger and beasts). Sleep costs hours; accepted.
+- Each sense was taught alone: `GOAL=fear|cry|sleep ONLY=<its 4 inputs> SHOW=4 LR=4e-3 node rl.js`.
+- To carry it to another copy of the world: `drowse`, `senseBed`, `senseFear`, `senseCry` and their constants from `sim.js`, the fields `asleep`, `sleepy`, `brawn`, and the mind (`upgrade` grows an older one to the new inputs, with zeros).
