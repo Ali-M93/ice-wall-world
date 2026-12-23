@@ -176,3 +176,14 @@
 - 8 other lands, year 40: 92 alive on average at lesson 90, 122 now, all eight alive.
 - Before that change one trip to the water in about 300 failed; more teaching did not lower it.
 - Walls 3 to 5 pieces in 40 years: safer to stand beside, still rarely built. Books still 0.
+
+## Stage 19: the road to the temple, walls (`stock/stage19_s31.json`, lesson 252; the page before is `old/v18`)
+- Why no book was ever bought: the temple is 50 to 60 m from the homes and in 4 lands (25 years) no grown person came within 22 m of it. Walls: the output stood at -.91 +- .13, chosen in 2 of 100 moments; its bias was raised by .55 (3 to 4 pieces in 40 years became 11).
+- Rewards for a book, a feeling for each metre nearer, setting people down near the temple with a full purse, a school land in four, and leading them by the hand: over 130 lessons the turning towards the temple grew to about a tenth of what is needed. Too rare a moment for PPO.
+- An example (`SHOW`) works in 10 to 20 lessons, but shifted everything else: year 40 fell from 124 to 85 (101 with the light switched off, so it was the mind, not only the road), also with the old mind held up as an anchor.
+- What worked: `ONLY=285-287` teaches just the weights of the temple sense, and that sense is now zero unless there is a book, its price in the purse, the light in reach and water enough for the way back (`TURNBACK`). Whoever does not feel it is exactly as before. Command: `ONLY=285-287 SHOW=4 LR=4e-3 node rl.js 31 12 out.json <stage 18 mind with the wall bias raised>`.
+- Price: at 40 coppers mostly young women went, early on; births by year 24 93 against 105 and 81 people against 94 (40 lands), deaths the same. At 100 (one gold) 94 against 94. The price of that: 8 books in 40 lands by year 24, and 0.5 a land by year 40.
+- What a book teaches no longer takes room from the other skills.
+- Exam, 16 lands, year 40: 112 alive on average, 114 for the page before (the same, within noise). `TURNBACK` alone showed no gain in thirst.
+- Ore is still not learned (10 to 20 pieces in 40 years, as before).
+- Judge by 20 lands or more at year 24 or later: a change that looks harmless at year 14 can cost a tenth by year 24.
