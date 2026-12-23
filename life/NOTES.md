@@ -223,3 +223,11 @@
 - Still weak: builders build about four times as often as the rest, but everyone still does a bit of everything; the mixes lie 23% from the common one.
 - `MAXP` 300. Measured: 156 people 8 ms a step with four lands at once here, ten steps to a second at speed 1.
 - To carry it to another copy: `needs`, `choose`, `workplace`, `senseWork`, `ruler`, `name1`, `rank` and their constants; the time constants go together or not at all.
+
+## Stage 24: land (same mind as stage 23; the page before is `old/v23`)
+- The land is cut in squares of 4 m (`SQUARE`). A square belongs to a village because someone keeps it (`lands`): guards on their rounds most, armed people, houses and passers-by a little. Nobody there for about two years and it is nobody's again. Where two villages press on one square the stronger press wins, so land can change hands: this is what a war can use.
+- What it is good for: a raiding beast takes someone on well held land to be up to 1.6 times farther away (`WARY`), and the ruler can give out fields there.
+- Fields (`fields`): whoever rules a village gives each farmer without one a square: those of their own family, whoever they are close to and the skilled first. Sowing by its holder feeds the soil (`TEND`) until crops grow half as fast again (`SOIL`). It goes back when the farmer dies, leaves the craft or the village; a child who farms inherits it. Nobody builds a house on or beside one.
+- Guards walk to where their land is weakest, and beyond it when it is strong: that is how it grows.
+- 8 years, with land and without: land 61 61 people against 59, land 78 40 against 55, 64 at 7 years 34 against 31, 65 33 against 28. Within noise of one another; 20 lands not yet run.
+- To carry it over: `lands`, `fields`, `tend`, `holdAt`, `sq`, `mid2`, the arrays made in `makeWorld`, the cases `farm` and `fight` in `workplace`; on the page `drawBorders`.
