@@ -263,3 +263,8 @@
 - **Law** (`took`, `heldBack`): picking in another's field can be seen by the owner or a guard; the ruler (`ways.law`) lets go, has it returned, fines or beats. Law fixed at 1 against 0: 36 against 45 thefts on land 61, 20 against 95 on 78 (6 years).
 - **For the enemies thread:** carry `realmland` with `army`, `leaves`, `ruling` and `matter`; `chest[c].call` is unchanged. Occupation needs `w.leads[c]` with a spear on the other's land.
 - **Later, beliefs (Ali's idea):** habits and beliefs of their own round the temple, different from village to village, one more reason to break away; people notice what falls from «إيدك» (food, a beast, a storm) and each village reads it in its own way, one loves it, another fears it. Invented only, no real religion or symbol.
+
+## Stage 29: the village smith (same mind; the page before is `old/v28`)
+- `shop`: while a village has a smith, others leave tools to them; whoever lacks a spear or hoe and stands by one gets it at the lately usual price, or for a fruit. A smith keeps up to 4 of each ready.
+- Smithing done by smiths: 37 to 72% (lands 61, 64, 70, 78, 6 years), from 9 to 23%. People at year 6: 40, 43, 46, 42, against 35, 45, 48, 44.
+- Fishing and hunting stay mixed: with some 15 grown people hardly anyone takes them as a trade, so there is nobody to leave them to. See again in bigger villages.
