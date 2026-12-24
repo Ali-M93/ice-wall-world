@@ -5,11 +5,14 @@
 (function (root) {
 // the numbers ES may tune (tools/walkes.mjs); these are hand-picked starting values
 // all angles are added to the birth stance (C.P0T: knees bent, hips back, like a bird), which already balances
-const DEF = { thSw: .15, cd: .6, cv: .25, thA: .03, cdS: .6, cvS: .25, kneeHi: .5, kneeLo: 0, kneeSt: 0, kT: 1.0, lean0: .05, klean: .15, tMin: .22, tMax: .55, ankSw: 0, ankSt: 0, kR: .6, turnA: .35, vMax: 1.2 };
+const DEF = { thSw: .15, cd: .6, cv: .25, thA: .03, cdS: .6, cvS: .25, kneeHi: .5, kneeLo: 0, kneeSt: 0, kT: 1.0, lean0: .05, klean: .15, tMin: .22, tMax: .55, ankSw: 0, ankSt: 0, kR: .6, turnA: .35, vMax: 1.2,
+  // wings (Ali 24/12: «they still don't use the wings»): small now (30%), so they work as balance, like arms: the wing on the low side lifts / sweeps against the tilt
+  wF0: 0, wRo: 0, wPi: 0, wTp: 0, wSt: 0 };
+const SCALE = { wF0: .3, wRo: .8, wPi: .8, wTp: .5, wSt: .4 }; // how far ES may try these at first (they start at 0)
 const KEYS = Object.keys(DEF);
 function makeWalker(C) {
   const jn = C.JN, idx = n => jn.indexOf(n), side = s => ({ hipF: idx('hipF' + s), hipA: idx('hipA' + s), hipR: idx('hipR' + s), knee: idx('knee' + s), ankF: idx('ankF' + s), ankI: idx('ankI' + s), toe: idx('toe' + s) });
-  const L = [side('L'), side('R')];
+  const L = [side('L'), side('R')], WG = [0, 1].map(i => { const n = i ? 'R' : 'L'; return { F: idx('wgF' + n), S: idx('wgS' + n), T: idx('wgT' + n) } });
   // one step of the controller for agent a. P: its addresses, v: views (qpos, qvel, xpos, xmat, com), out: Float64Array(NJ) of targets (NaN = leave to the brain)
   function step(a, P, v, dt, out) {
     const K = a.wk || C.WK || DEF; out.fill(NaN);
@@ -37,13 +40,18 @@ function makeWalker(C) {
     out[S.hipA] = qa + K.kR * sg * tRoll;
     out[S.knee] = R0[S.knee] + K.kneeSt; out[S.ankF] = R0[S.ankF] + K.ankSt; out[S.ankI] = R0[S.ankI]; out[S.toe] = R0[S.toe];
     out[S.hipR] = -turn * K.turnA * .5;
+    // wings, only when the numbers carry them (older walk numbers leave the wings to the brain)
+    if (K.wRo !== undefined && WG[0].F >= 0) for (let i = 0; i < 2; i++) { const g = WG[i], sd = i ? -1 : 1; // the wing joints are mirrored, so the same angle is the same motion on both sides
+      out[g.F] = R0[g.F] + K.wF0 + sd * K.wRo * tRoll + K.wPi * (tPitch - a.tp0);
+      out[g.T] = R0[g.T] + K.wTp * (tPitch - a.tp0);
+      out[g.S] = R0[g.S] + sd * K.wSt * (i === sw ? 1 : -1) * Math.min(1, vCmd / .6); } // a swing with the step, like arms
     // change legs when the swinging foot lands (after a short least time), or when it has swung too long
     const land = f[sw][2] < a.fz0 + .025;
     if ((w.t > K.tMin && land) || w.t > K.tMax) { w.st = sw; w.t = 0; a.steps = (a.steps || 0) + 1; }
     return out;
   }
-  return { step, DEF, KEYS };
+  return { step, DEF, KEYS, SCALE };
 }
-makeWalker.DEF = DEF; makeWalker.KEYS = KEYS;
+makeWalker.DEF = DEF; makeWalker.KEYS = KEYS; makeWalker.SCALE = SCALE;
 if (typeof module !== 'undefined') module.exports = makeWalker; else root.makeWalker = makeWalker;
 })(typeof window !== 'undefined' ? window : globalThis);

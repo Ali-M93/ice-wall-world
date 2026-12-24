@@ -2,11 +2,11 @@
 import loadMujoco from '@mujoco/mujoco';
 import {createRequire} from 'module'; import fs from 'fs'; const require=createRequire(import.meta.url);
 const R=new URL('../src3d/',import.meta.url).pathname; const B=require(R+'body.js'), F=require(R+'sim3d.js'), W=require(R+'walker.js');
-const mj=await loadMujoco(); const CMD=process.env.CMD==='1'; /* CMD: orders change every 2 s (speed 0..vMax, turn -1..1), and following them counts */ const T=+(process.env.T||10), SIG=+(process.env.SIG||0.25), OUT=process.env.OUT||'/tmp/walkes.json', LOG=process.env.LOG, MAXMS=(+process.env.MAXMIN||1e9)*60000, G=+(process.env.G||1e9), VC=+(process.env.VCMD||0.6);
+const mj=await loadMujoco(); const CMD=process.env.CMD==='1'; /* CMD: orders change every 2 s (speed 0..vMax, turn -1..1), and following them counts */ const T=+(process.env.T||10), SIG=+(process.env.SIG||0.25), OUT=process.env.OUT||'/tmp/walkes.json', LOG=process.env.LOG, MAXMS=(+process.env.MAXMIN||1e9)*60000, G=+(process.env.G||1e9), VC=+(process.env.VCMD??0.6);
 const sim=F(mj,B,{POP:30,PUPPET:1,RING:0,WALL:0,WCTL:1}); const C=sim.C, K=W.KEYS, ND=K.length;
 const ANC=JSON.parse(fs.readFileSync(process.env.ANC||'evo/seed/anc_walk.json'));
 let mean=Float64Array.from(K.map(k=>W.DEF[k])); if(process.env.START){const s=JSON.parse(fs.readFileSync(process.env.START));mean=Float64Array.from(K.map(k=>s.wk[k]??W.DEF[k]))}
-const scale=Float64Array.from(K.map(k=>0.3*Math.abs(W.DEF[k])+0.05));
+const scale=Float64Array.from(K.map(k=>(W.SCALE||{})[k]??0.3*Math.abs(W.DEF[k])+0.05));
 const gauss=()=>{let u=0,w=0;while(!u)u=Math.random();while(!w)w=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*w)};
 const m=new Float64Array(ND),v=new Float64Array(ND);let it=0,best={f:-1e9};const t0=Date.now(),say=x=>{console.log(x);if(LOG)fs.appendFileSync(LOG,x+'\n')};
 const wk=x=>Object.fromEntries(K.map((k,j)=>[k,x[j]]));

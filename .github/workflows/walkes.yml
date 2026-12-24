@@ -16,16 +16,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: W1, sig: '0.25', t: '12', cmd: '0'}
-          - {name: W2, sig: '0.25', t: '12', cmd: '1'}
-          - {name: W3, sig: '0.4', t: '16', cmd: '1'}
+          - {name: W1, sig: '0.25', t: '12', cmd: '0', vc: '0.6'}
+          - {name: W2, sig: '0.3', t: '12', cmd: '0', vc: '0'}
+          - {name: W3, sig: '0.25', t: '12', cmd: '1', vc: '0.6'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm i --no-save @mujoco/mujoco@4.1.0
       - name: walkes teacher (saves every 15 min)
-        env: {N: '${{ matrix.name }}', SIG: '${{ matrix.sig }}', T: '${{ matrix.t }}', CMD: '${{ matrix.cmd }}', START: evo/seed/walk_w1.json, ANC: evo/seed/anc_body1.json, GU: '0', MAXMIN: '325', RANDW: '0', ASSIST: '0', CBW: '1'}
+        env: {N: '${{ matrix.name }}', SIG: '${{ matrix.sig }}', T: '${{ matrix.t }}', CMD: '${{ matrix.cmd }}', VCMD: '${{ matrix.vc }}', START: evo/seed/walk_w1.json, ANC: evo/seed/anc_body1.json, GU: '0', MAXMIN: '325', RANDW: '0', ASSIST: '0', CBW: '1'}
         run: |
           set +e
           mkdir -p evo/out
