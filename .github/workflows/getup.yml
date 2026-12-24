@@ -1,0 +1,38 @@
+name: getup
+# معلّم الگعدة: يدوّر على حركات الگعدة من الطيحة. يشتغل لما يتغير evo/getup.txt
+on:
+  push:
+    paths: ['evo/getup.txt']
+permissions:
+  contents: write
+concurrency:
+  group: getup-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: U1, k: '5', gud: '0.8', sig: '0.3'}
+          - {name: U2, k: '7', gud: '0.6', sig: '0.3'}
+          - {name: U3, k: '7', gud: '1.0', sig: '0.5'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm i --no-save @mujoco/mujoco@4.1.0
+      - name: getup teacher (saves every 15 min)
+        env: {N: '${{ matrix.name }}', K: '${{ matrix.k }}', GUD: '${{ matrix.gud }}', SIG: '${{ matrix.sig }}', T: '12', MAXMIN: '325', RANDW: '0', ASSIST: '0', CBW: '1', BARET: '2'}
+        run: |
+          set +e
+          mkdir -p evo/out
+          git config user.name "evolve-bot"; git config user.email "actions@github.com"
+          push(){ git add evo/out/getup_$N.* 2>/dev/null; git commit -qm "getup $N: $(tail -n1 evo/out/getup_$N.log | cut -c1-60)" || return 0
+            for i in 1 2 3 4 5; do git pull -q --rebase --autostash -X theirs 2>>push_err.txt && git push -q 2>>push_err.txt && return 0; git rebase --abort 2>/dev/null; sleep $((RANDOM%20+5)); done; tail -5 push_err.txt; return 0; }
+          OUT=evo/out/getup_$N.json LOG=evo/out/getup_$N.log node tools/getup.mjs > /dev/null 2>run_err.txt &
+          P=$!
+          while kill -0 $P 2>/dev/null; do for t in $(seq 90); do kill -0 $P 2>/dev/null || break; sleep 10; done; push; done
+          push; tail -20 run_err.txt

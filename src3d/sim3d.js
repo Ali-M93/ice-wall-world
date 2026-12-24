@@ -8,7 +8,7 @@ const C={
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||(env('CAMP')==='1'?8:2)), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:+(env('RKP')||4), RKV:+(env('RKV')||0.25), HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), WARM0:+(env('WARM0')||8), WARMS:+(env('WARMS')||3), WALL:env('WALL')!=='0', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), CBW:env('CBW')!=='0', CBWL:+(env('CBWL')||0.05), CBWF:+(env('CBWF')||1), CBT:env('CBT')==='1', CBTA:+(env('CBTA')||0.3), CBTG:+(env('CBTG')||1.5), CBTS:+(env('CBTS')??0.5), WALKD:env('WALKD'), NI:0, NO:0
+  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), WARM0:+(env('WARM0')||8), WARMS:+(env('WARMS')||3), WALL:env('WALL')!=='0', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), CBW:env('CBW')!=='0', CBWL:+(env('CBWL')||0.05), CBWF:+(env('CBWF')||1), GU:env('GU')==='1', GUD:+(env('GUD')||0.8), GUK:null, CBT:env('CBT')==='1', CBTA:+(env('CBTA')||0.3), CBTG:+(env('CBTG')||1.5), CBTS:+(env('CBTS')??0.5), WALKD:env('WALKD'), NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
@@ -30,7 +30,7 @@ function build(){
   C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1+C.NC; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
   C.NE=C.COMB?5:3; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
   C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
-  const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR'),wgFL:jn.indexOf('wgFL'),wgFR:jn.indexOf('wgFR'),wgTL:jn.indexOf('wgTL'),wgTR:jn.indexOf('wgTR'),ankFL:jn.indexOf('ankFL'),ankFR:jn.indexOf('ankFR'),ankIL:jn.indexOf('ankIL'),ankIR:jn.indexOf('ankIR'),hipAL:jn.indexOf('hipAL'),hipAR:jn.indexOf('hipAR'),hipRL:jn.indexOf('hipRL'),hipRR:jn.indexOf('hipRR'),hipFR_:0}; C.CPG=new Float64Array(C.NJ);
+  const jn=meta[0].joints; C.JN=jn; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR'),wgFL:jn.indexOf('wgFL'),wgFR:jn.indexOf('wgFR'),wgTL:jn.indexOf('wgTL'),wgTR:jn.indexOf('wgTR'),ankFL:jn.indexOf('ankFL'),ankFR:jn.indexOf('ankFR'),ankIL:jn.indexOf('ankIL'),ankIR:jn.indexOf('ankIR'),hipAL:jn.indexOf('hipAL'),hipAR:jn.indexOf('hipAR'),hipRL:jn.indexOf('hipRL'),hipRR:jn.indexOf('hipRR'),hipFR_:0}; C.CPG=new Float64Array(C.NJ);
   // عضلات الجناح سريعة (مثل الطيور): ما تقاوم السرعة مثل عضلات الرجل
   C.RKPJ=jn.map(n=>/^wg/.test(n)?8:C.RKP); C.RKVJ=jn.map(n=>/^wg/.test(n)?0.02:C.RKV);
   // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
@@ -240,7 +240,12 @@ function step(){
       const leanS=leanHS+(C.COMB?C.COMK*a.eS/0.3:0), gs=C.BALS*Math.max(0,1+(a.out[C.NJ+5]||0))*3*leanS;
       cpg[C.LEG.ankIL]+=gs; cpg[C.LEG.ankIR]-=gs; cpg[C.LEG.hipAL]+=gs*0.5; cpg[C.LEG.hipAR]-=gs*0.5;}
     if(wamp>0&&C.LEG.wgFL>=0){a.wph=((a.wph||0)+6.283*fr*C.WINGF*dt)%6.283; const w=wamp*C.CPGWING*Math.sin(a.wph),tw=wamp*C.CPGTWIST*Math.cos(a.wph);cpg[C.LEG.wgFL]+=w;cpg[C.LEG.wgFR]+=w;cpg[C.LEG.wgTL]+=tw;cpg[C.LEG.wgTR]+=tw;}
-    for(let i=0;i<C.NJ;i++){let j=P.J[i],o=Math.max(-1,Math.min(1,a.out[i]+cpg[i])),r0=C.REST&&C.P0T?C.P0T[i]:0,tgt0=o>0?r0+o*(j.hi-r0):r0+o*(r0-j.lo),/* فطرة الوضعية (فكرة علي، مثل الطفل): العقل الساكت = يمسك وكفة الولادة، والعقل يعدّل عليها *//* أول ثانية من الولادة العضلات تصحى شوية شوية من الوكفة الأولى، ما تنفض مرة وحدة */tgt=C.P0T&&a.age<C.WAKE?C.P0T[i]+(tgt0-C.P0T[i])*a.age/C.WAKE:tgt0,tg=a.cb?Math.max(j.lo,Math.min(j.hi,tgt+a.cb[i])):tgt,e=C.RKPJ[i]*(tg-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
+    // برنامج الگعدة (الحبل الشوكي، مثل الطفل اللي يتعلم يگوم): إذا راسه بقى واطي، يسوي حركات الگعدة خطوة خطوة، وبعدها يرجع للعقل
+    let gu=null; if(C.GU&&(a.guk||C.GUK)){const K=a.guk||C.GUK,hz=v.xpos[3*P.head+2];
+      if(!a.gu){a.lowT=hz<0.7?(a.lowT||0)+dt:0; if(a.lowT>0.4){a.gu={t:0};a.getups=(a.getups||0)+1}}
+      if(a.gu){a.gu.t+=dt;const n=K.length/C.NJ,f=a.gu.t/C.GUD,k=Math.floor(f);if(k>=n-1){a.gu=null;a.lowT=0}else{const r=f-k;gu=new Float64Array(C.NJ);for(let i=0;i<C.NJ;i++)gu[i]=K[k*C.NJ+i]*(1-r)+K[(k+1)*C.NJ+i]*r}}}
+    a.inGU=!!gu;
+    for(let i=0;i<C.NJ;i++){let j=P.J[i],o=gu?Math.max(-1,Math.min(1,gu[i])):Math.max(-1,Math.min(1,a.out[i]+cpg[i])),r0=C.REST&&C.P0T?C.P0T[i]:0,tgt0=o>0?r0+o*(j.hi-r0):r0+o*(r0-j.lo),/* فطرة الوضعية (فكرة علي، مثل الطفل): العقل الساكت = يمسك وكفة الولادة، والعقل يعدّل عليها *//* أول ثانية من الولادة العضلات تصحى شوية شوية من الوكفة الأولى، ما تنفض مرة وحدة */tgt=C.P0T&&a.age<C.WAKE?C.P0T[i]+(tgt0-C.P0T[i])*a.age/C.WAKE:tgt0,tg=a.cb&&!gu?Math.max(j.lo,Math.min(j.hi,tgt+a.cb[i])):tgt,e=C.RKPJ[i]*(tg-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
       // المخيخ يعرف وزن جسمه: يحسب العزم اللي تحتاجه كل مفصل حتى ما يطيح بالجاذبية (ناقص الأوتار) ويضيفه للعضلة الصح
       if(C.CB&&C.CBG){const t=data.qfrc_bias[j.d]-data.qfrc_passive[j.d];e+=C.CBG*(t>0?t/C.TMX[P.u0+2*i]:t/C.TMX[P.u0+2*i+1])}
       const f1=a.fat[2*i],f2=a.fat[2*i+1];
@@ -249,6 +254,7 @@ function step(){
   // إيد الأم (تجربة الليل، مثل الطفل اللي يتعلم يوكف): قوة ناعمة تمسك صدره بمكان الوكفة، وتضعف كل ما يتعلمون، لحد ما تختفي.
   // ما تنطي نقاط، بس تخليه يحس شلون الوكفة. القوة أقصاها (المساعدة × وزنه).
   {const xf=data.xfrc_applied; xf.fill(0);
+   for(const a of S.pop){if(a.push&&S.t<a.push[2]){const b=A[a.id].chest;xf[6*b]+=a.push[0];xf[6*b+1]+=a.push[1]}} // دفعة (للفحص: نوگعه ونشوف يگوم)
    if(C.ASSIST&&UP()&&(S.assist||0)>0){const g=gravity();
     for(const a of S.pop){if(!a.alive||a.ax==null)continue;const P=A[a.id],b=P.chest,cx=data.xpos[3*b],cy=data.xpos[3*b+1],cz=data.xpos[3*b+2],v=data.qvel,cap=S.assist*P.mass*g,k=S.assist*P.mass*g/0.15;
      const cl=f=>Math.max(-cap,Math.min(cap,f));
@@ -394,6 +400,7 @@ function fromAncestors(A){
   const L=A.layout||{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};
   const top=(A.mean?[{b:A.mean},...A.top]:A.top).map(t=>upgrade(t.b,L)); // العقل الوسط أول واحد
   S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},stage:A.stage||'stand',up:A.up!==undefined?!!A.up:true,assist:A.assist,grav:A.grav||0,warmLv:A.warmLv||0,gen:1,t:0,hist:[],firsts:{},log:[],level:A.level||0,algo:'es',es:null};
+  if(A.getup&&A.getup.length%C.NJ===0){C.GUK=Float64Array.from(A.getup);if(env('GU')!=='0')C.GU=true}
   ESeps=null;
   spawnGen(Array.from({length:C.POP},(_,i)=>top[Math.floor(i/2)%top.length].slice()));
   say(`🧬 رجعوا من الأجداد: أفضل ${top.length} عقل من جيل ${A.gen} توزعوا على الكل، ويبدون تعلم جديد منهم`,true);
