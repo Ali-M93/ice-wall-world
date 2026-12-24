@@ -6,6 +6,7 @@ process.env.GU='1';
 const R=new URL('../src3d/',import.meta.url).pathname; const B=require(R+'body.js'), F=require(R+'sim3d.js');
 const mj=await loadMujoco(); const sim=F(mj,B); const C=sim.C;
 const ANC=JSON.parse(fs.readFileSync(process.env.ANC||'evo/seed/anc_walk.json'));
+const IMM=process.env.IMMORTAL!=='0'; // وقت التمرين ما يموتون (نتعلم الحركة بس)، والفحص الأخير بالقواعد الحقيقية
 const K=+(process.env.K||5), T=+(process.env.T||15), G=+(process.env.G||1e9), SIG=+(process.env.SIG||0.3), OUT=process.env.OUT||'/tmp/getup.json', LOG=process.env.LOG, MAXMS=(+process.env.MAXMIN||1e9)*60000;
 sim.fromAncestors(ANC); const NJ=C.NJ, jn=C.JN, ND=(K-1)*NJ;
 const gauss=()=>{let u=0,w=0;while(!u)u=Math.random();while(!w)w=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*w)};
@@ -23,7 +24,7 @@ for(let g=1;g<=G&&Date.now()-t0<MAXMS;g++){
   P.forEach((a,i)=>{const e=eps[i%half],sg=i<half?1:-1,kk=new Float64Array(K*NJ);for(let j=0;j<ND;j++)kk[j]=Math.max(-1,Math.min(1,mean[j]+sg*SIG*e[j]));a.guk=kk;
     const M=A[a.id].mass*9.81*(0.6+0.4*Math.random()),an=ang+i*2.4;a.push=[M*Math.cos(an),M*Math.sin(an),0.9];});
   const upAfter=P.map(()=>0),stood=P.map(()=>false),hzS=P.map(()=>0),hzM=P.map(()=>0);let ns=0;
-  while(sim.S.t<T&&sim.S.pop===P&&P.some(a=>a.alive)){sim.step();if(sim.S.pop!==P)break;P.forEach((a,i)=>{if(!a.alive||sim.S.t<2)return;const hz=d.xpos[3*A[a.id].head+2];hzS[i]+=hz;if(hz>hzM[i])hzM[i]=hz;if(hz>1.1&&!a.inGU){upAfter[i]+=C.DT;stood[i]=true}})}
+  while(sim.S.t<T&&sim.S.pop===P&&P.some(a=>a.alive)){sim.step();if(sim.S.pop!==P)break;if(IMM)P.forEach(a=>{a.hp=1;a.temp=37});P.forEach((a,i)=>{if(!a.alive||sim.S.t<2)return;const hz=d.xpos[3*A[a.id].head+2];hzS[i]+=hz;if(hz>hzM[i])hzM[i]=hz;if(hz>1.1&&!a.inGU){upAfter[i]+=C.DT;stood[i]=true}})}
   const ns_=(T-2)/C.DT;const fit=P.map((a,i)=>upAfter[i]+3*hzS[i]/ns_+2*hzM[i]+(a.getups?0:-3)+(a.alive?0.5:0)); // الوكفة الكاملة أهم شي، بس الراس اللي يرتفع شوية شوية هم ينحسب // اللي ما وگع ما ينحسب زين (لازم يطيح ويگوم)
   const idx=[...fit.keys()].sort((x,y)=>fit[x]-fit[y]),rank=new Array(n);idx.forEach((k,r)=>rank[k]=r/(n-1)-0.5);
   const grad=new Float64Array(ND);for(let k=0;k<half;k++){const dd=rank[k]-rank[k+half];for(let j=0;j<ND;j++)grad[j]+=dd*eps[k][j]/half}
