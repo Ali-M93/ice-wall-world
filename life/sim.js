@@ -977,7 +977,7 @@ function canSow(w, p) {
   const s = C.SPACE * C.SPACE; for (const c of w.crops) if ((c.x - p.x) ** 2 + (c.y - p.y) ** 2 < s) return false;
   if (C.FENCED && w.own) { const k = sq(w, p.x, p.y); if (k < 0 || !mayTill(w, p, k)) return false; } if (C.ROADS) { const k = cell(w, p.x, p.y); if (w.pave[k]) return false; } for (const t of w.trees) if ((t.x - p.x) ** 2 + (t.y - p.y) ** 2 < s) return false; return true;
 }
-const on = new Int32Array(NIN), hook = { act: null, mind: null }; // while they are taught, the teacher may add a little chance to what they do and note what came of it
+const on = new Int32Array(NIN), hook = { act: null, mind: null, led: null }; // while they are taught, the teacher may add a little chance to what they do and note what came of it
 const seenV = new Float64Array(NIN);
 function think(p) {
   const W = p.gene.w, I = p.inp, H = p.hid, O = p.out; let k = 0, z = 0; for (let i = 0; i < NIN; i++) if (I[i] !== 0) { seenV[z] = I[i]; on[z++] = i; }
@@ -1054,7 +1054,7 @@ function step(w) { if (w.led && !w.led.p.alive) w.led = null;
     if (p.carry > 0) { if ((p.rot = (p.rot || 0) + dt) > C.ROTS) { p.rot = 0; p.carry--; w.did.rotted++; } } else p.rot = 0;
     if (C.LOADS) household(w, p, dt); if (C.SHOPS && w.shops && (w.n + p.id) % 5 === 0) trade(w, p);
     p.shade = !!p.inside || !!p.trunk || p.lee > .4;
-    if (!p.a || (w.n + p.id) % (w.live.length > C.THRONG ? C.THINK + 2 : C.THINK) === 0) { sense(w, p); p.a = think(p); } drowse(w, p, dt); const mine = isLed(w, p); if (mine) { p.asleep = false; p.sleepy = Math.min(.95, p.sleepy); } const a = mine ? lead(w, p, dt) : p.asleep ? DREAM : p.a; p.court = a.court; if (p.post && !mine && !p.asleep && (p.post.x - p.x) ** 2 + (p.post.y - p.y) ** 2 < 1.4) a.speed = 0; if (p.trek && p.trek.go && !mine && !p.asleep) { a.turn = clamp(wrap(Math.atan2(p.trek.y - p.y, p.trek.x - p.x) - p.h) * 1.5, -1, 1); a.speed = 1; a.build = a.gather = a.pick = a.plant = false; } const weak = p.asleep || p.water < C.FAINT; if (weak) p.workT = p.sowT = 0; if (!p.asleep && (p.sowT > 0 || p.workT > 0)) a.speed = 0; mover.step(w, p, a, dt);
+    if (!p.a || (w.n + p.id) % (w.live.length > C.THRONG ? C.THINK + 2 : C.THINK) === 0) { sense(w, p); p.a = think(p); } drowse(w, p, dt); const mine = isLed(w, p); if (mine) { p.asleep = false; p.sleepy = Math.min(.95, p.sleepy); } const a = mine ? lead(w, p, dt) : p.asleep ? DREAM : p.a; if (mine && hook.led && w.n % 5 === 0) hook.led(p, a); p.court = a.court; if (p.post && !mine && !p.asleep && (p.post.x - p.x) ** 2 + (p.post.y - p.y) ** 2 < 1.4) a.speed = 0; if (p.trek && p.trek.go && !mine && !p.asleep) { a.turn = clamp(wrap(Math.atan2(p.trek.y - p.y, p.trek.x - p.x) - p.h) * 1.5, -1, 1); a.speed = 1; a.build = a.gather = a.pick = a.plant = false; } const weak = p.asleep || p.water < C.FAINT; if (weak) p.workT = p.sowT = 0; if (!p.asleep && (p.sowT > 0 || p.workT > 0)) a.speed = 0; mover.step(w, p, a, dt);
     if (C.COPY && !hook.act && p.years < C.ADULT && (w.n + p.id) % 10 === 0) copy(w, p);
     if (!p.book && p.mom && p.years < C.ADULT && (w.n + p.id) % 50 === 0) for (const z of [p.mom, p.dad]) if (z.book && z.book.own) { p.book = { trade: z.book.trade, own: false, from: z }; p.skill[z.book.trade] = Math.max(p.skill[z.book.trade], C.BOOKSKILL * .8); break; } // a book's knowledge goes to the buyer's children and stops there
     p.age += dt; p.years += dt / C.YEAR * aging(p); if (p.rest > 0) p.rest -= dt; p.act = p.asleep ? 'sleep' : p.v > .3 ? 'walk' : 'stand'; p.pickT -= dt; if (p.sowT > 0) p.sowT -= dt; p.eatT -= dt;
@@ -1118,7 +1118,7 @@ function newGene(r, sex) {
 }
 function child(r, dad, mom, sex, mut = 1) {
   if (hook.act) { const o = { sex, w: dad.w, look: { ...mom.look } }; return o; } // everyone learns with one mind while they are taught
-  if (hook.mind) { const m = hook.mind(r, dad, mom); if (m) { const look = {}; for (const k in dad.look) look[k] = clamp((r() < .5 ? dad : mom).look[k] + r.n() * .04, 0, 1); return { sex, w: m.w, look, bank: m.bank }; } } // whoever is born here gets a mind out of the bank (bank/mind.js); looks, talents, craft and courage still come from the parents
+  if (hook.mind) { const m = hook.mind(r, dad, mom); if (m) { const look = {}; for (const k in dad.look) look[k] = clamp((r() < .5 ? dad : mom).look[k] + r.n() * .04, 0, 1); return { ...m, sex, look }; } } // whoever is born here gets a mind out of the bank (bank/mind.js); looks, talents, craft and courage still come from the parents
   const w = new Float32Array(NW), big = r() < .15 ? .7 : .2, rate = r() < .5 ? .04 : .12;
   for (let h = 0; h < NH; h++) { const s = r() < .5 ? dad.w : mom.w; for (let i = 0; i < NIN; i++) w[h * NIN + i] = s[h * NIN + i]; }
   for (let o = 0; o < NOUT; o++) { const s = r() < .5 ? dad.w : mom.w, k = NIN * NH + o * (NH + 1); for (let i = 0; i <= NH; i++) w[k + i] = s[k + i]; }
