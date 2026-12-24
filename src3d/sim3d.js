@@ -1,10 +1,12 @@
 // أرض الثلج 3D: نفس الفكرة، بس فيزياء حقيقية (MuJoCo). نبرمج الجسم والعالم بس، والسلوك يتعلمونه بالتطور.
 // الهدف الوحيد يعيشون. التقييم = معدل عمرهم بالأرواح الثلاث.
 (function(root){
-function IceSim3D(mj,B){
-const env=k=>(typeof process!=='undefined'&&process.env?process.env[k]:undefined);
+function IceSim3D(mj,B,O){
+// O: إعدادات من برا (مثل عالم العيشة: POP و PUPPET)، تغلب على متغيرات البيئة
+const env=k=>O&&O[k]!=null?String(O[k]):env0(k);
+const env0=k=>(typeof process!=='undefined'&&process.env?process.env[k]:undefined);
 const C={
-  POP:30, PLAYER:28, POSE0:env('POSEJ')?JSON.parse(env('POSEJ')):env('NOPOSE')==='1'?null:{pitch:0,j:{hipFL:16,hipFR:16,hipAL:8,hipAR:8,kneeL:39,kneeR:39,ankFL:-20,ankFR:-20,toeL:-8,toeR:-8,waF:15,nkF:-13,shFL:12,shFR:12,shAL:11,shAR:11,elbL:32,elbR:32,proL:-1,proR:-1,tlF:-15,tl2F:-1}}, /* وكفة علي: ركب منثنية لگدام، ورك لورا، مثل الطير */ WINGS:env('WINGS')!=='0', WINGSC:+(env('WINGSC')||0.3), DT:0.005, THINK:4, CAMP:env('CAMP')==='1', LIFE:+(env('LIFE')||(env('CAMP')==='1'?12:40)), LIVES:+(env('LIVES')||1), ELITE:+(env('ELITE')||5), /* علي: روح وحدة، وكل 5 أجيال يبقى الأفضل */
+  POP:+(env('POP')||30), PLAYER:28, PUPPET:env('PUPPET')==='1', /* PUPPET: الجسم بس يمشي بعالم ثاني (ما يموت ولا تخلص الأجيال)، والعالم الثاني هو اللي يقرر العيشة */ POSE0:env('POSEJ')?JSON.parse(env('POSEJ')):env('NOPOSE')==='1'?null:{pitch:0,j:{hipFL:16,hipFR:16,hipAL:8,hipAR:8,kneeL:39,kneeR:39,ankFL:-20,ankFR:-20,toeL:-8,toeR:-8,waF:15,nkF:-13,shFL:12,shFR:12,shAL:11,shAR:11,elbL:32,elbR:32,proL:-1,proR:-1,tlF:-15,tl2F:-1}}, /* وكفة علي: ركب منثنية لگدام، ورك لورا، مثل الطير */ WINGS:env('WINGS')!=='0', WINGSC:+(env('WINGSC')||0.3), DT:0.005, THINK:4, CAMP:env('CAMP')==='1', LIFE:+(env('LIFE')||(env('CAMP')==='1'?12:40)), LIVES:+(env('LIVES')||1), ELITE:+(env('ELITE')||5), /* علي: روح وحدة، وكل 5 أجيال يبقى الأفضل */
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:+(env('HEADH')??0.027), IMPACT:+(env('IMPACT')??0.08), EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||(env('CAMP')==='1'?8:2)), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:+(env('RKP')||4), RKV:+(env('RKV')||0.25), HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
@@ -300,9 +302,10 @@ function step(){
     a.age+=dt; a.best=Math.max(a.best,X); if(hz>1.2) a.upT+=dt; // وقت الوكفة (الراس أعلى من 120 سم)
     const vx=Math.hypot(w.qvel[P.rd],w.qvel[P.rd+1]);
     if(Math.abs(vx)>0.15){a.moveT+=dt;a.headSum+=hz*dt;if(hands)a.handT+=dt;if(sit)a.sitT+=dt;if(feet<1&&!bare)a.airT+=dt}
+    if(C.PUPPET){a.hp=1;a.temp=37;a.food=1}
     if(a.hp<=0){a.hp=0;a.alive=false}
   }
-  if(S.t>=C.LIFE||S.pop.every(a=>!a.alive)){
+  if(!C.PUPPET&&(S.t>=C.LIFE||S.pop.every(a=>!a.alive))){
     if(S.life<C.LIVES-1){nextLife();return false}
     endGen(); return true;
   }
