@@ -127,3 +127,27 @@ The page before is `old/e8`.
 - Until now only villages founded from a kingdom could break away (`loyalty`, `loyal`); a conquered one could only be strong enough or wait. Now `loyalty` takes the conqueror as king: the first year holds by fear, then hunger, the levy it now pays (`PASSON`), no work, belief, a bold ruler and what the war left (`SORE` of its hate) draw it away. It stands alone or goes to another king, an enemy of the conqueror or an ally of its own.
 - A village changes hands at once (`w.realm` in `wars`); before, the same siege could beat it several times in a row.
 - Three peoples, lands 100, 101, 103, 16 years: 25 times a village was beaten, 6 times one turned (tax 2, neglect 2, what the war left 2), once to another king, several more were freed when the 2 years were up. No land was decided for good.
+
+## Walls, faster generations, and a ruler who answers (Ali: "the other king should respond, not be stormed unaware")
+The page before is `old/e9`. Stage 37 of `life/` (94a2c76) is merged.
+- **Walls in war**: an enemy soldier is kept out by the ring; the army tears at one gate or weak piece (`m.breach`, `STOUT`), guards throw stones, people take refuge inside.
+- **News** (`news`, `runner`): an army is noticed by anybody awake within `HORN` 24 m, a lookout `LOOKOUT` 32, a guard on a tower `FROMTOP` 45; less when it marches, half by night. Whoever sees it runs to the ruler; only then does the ruler know. A village with an enemy keeps one lookout by the border in daylight. Nobody saw: event `surprise`.
+- **Answer** (`answer`): `meet`, `hold`, `wall`, `pay` (the attacker may refuse), `submit`, weighed by ways, nerve, hate, strength and the wall. We gave the choices and the weights; this is not learned. The defending camp is a camp with `def`, `vs`, `plan`; who meets waits until the attacker marches, so they face each other between the villages.
+- **Helpers** (`helpers`): villages that obey, a lord, allies, and enemies of the enemy; each ruler answers. Refusing costs an ally the pact, a vassal a fine. "An ally helped" was nearly always 0 because it needed a pact alive on that very day and a throw of the dice, and vassals never counted.
+- **Who leads** (`whoLeads`): the ruler, a grown child, a fighter of the village or an allied ruler. `m.king` is the commander, `m.lord` the ruler. A sent commander killed: the army turns back (`headfell`), the land keeps its ruler.
+- Event names: `over(why)` pushes `why` as an event name with only `a`; do not reuse such a name (`fallen`) for something else.
+- Measure: attacking armies that came to blows, and the other people already stood as an army (`met2.js`: 3 or more soldiers and a camp when the first is within 17 m of the attacker's leader). Lands 200-207, neighbours, 10 years, same lands before (walls only) and after; before, "met" could only be two armies that happened to be out at once.
+
+| | before | after |
+|---|---|---|
+| lands | 8 | 8 |
+| attacks that came to blows | 29 | 11 |
+| met by an army | 10 | 9 |
+| alive a land | 136 | 166 |
+| killed a land | 41 | 22 |
+| dead of hunger, all | 50 | 48 |
+| slips | 0 | 0 |
+| times somebody came to help | 1 | 11 |
+| surprises at the line | 0 | 0 |
+
+Wars are fewer than before, probably because a village that defends itself is a harder prey (not tested apart).
