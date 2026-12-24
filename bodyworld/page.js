@@ -303,7 +303,7 @@ function pose(p, u, time) {
   if (!p.alive) { p.fall = Math.min(1, (p.fall || 0) + .04); b.rotation.order = 'YXZ'; b.rotation.z = p.fall * 1.5; b.position.y = gy + .25 * p.fall; return; }
   if (p.act === 'carried' && p.carer && p.carer.body) { const c = p.carer.body, a = -c.rotation.y; b.position.set(c.position.x - Math.cos(a) * .42, c.position.y + 1.15 * c.scale.y, c.position.z - Math.sin(a) * .42); b.rotation.y = c.rotation.y; b.scale.setScalar(.62); for (const l of b.legs) l.rotation.z = .7; return; }
   if (p.mount && p.mount.boat) b.position.y = .3; else if (p.mount) b.position.y = gy + 1.05; else if (p.dryfoot && !(W.shape && W.lay[Life.cell(W, p.x, p.y)])) b.position.y = .5; else if (p.rd < C.RIVER_W) b.position.y = -.35;
-  { const m = (p.asleep ? 1 : 0) + (p.granted ? 2 : 0); if (m !== b.dozing) { b.dozing = m; p.tag.firstChild.textContent = (p.granted ? '★ ' : '') + p.name + (p.asleep ? ' 💤' : ''); } }
+  { const m = (p.asleep ? 1 : 0) + (p.granted ? 2 : 0) + (p.phys ? 4 : 0); if (m !== b.dozing) { b.dozing = m; p.tag.firstChild.textContent = (p.phys ? '🦴 ' : '') + (p.granted ? '★ ' : '') + p.name + (p.asleep ? ' 💤' : ''); } }
   b.lie = (b.lie || 0) + ((p.asleep ? 1 : 0) - (b.lie || 0)) * .12; if (b.lie > .02) { b.rotation.order = 'YXZ'; b.rotation.z = b.lie * 1.5; b.position.y = gy + .3 * b.lie; if (p.asleep) { b.arms.forEach(a => a.rotation.z *= .8); b.legs.forEach(l => l.rotation.z *= .8); b.belly && (b.belly.visible = p.preg > 0); return; } }
   p.phase += p.v * .06; const sw = Math.sin(p.phase * 2.2) * Math.min(1, p.v / 1.5) * .75, up = p.act === 'gather' || p.act === 'raise' || p.act === 'dig' || p.act === 'lay' || p.act === 'lift' || p.act === 'build' || p.act === 'make' ? 1.5 + Math.sin(time * 9) * .5 : p.act === 'hit' ? 1.6 + Math.sin(time * 16) * .9 : p.act === 'pick' ? 2.7 : p.wave > 0 || crying(p) ? 2.4 : p.act === 'eat' || p.act === 'sip' ? 2.1 : 0, bow = p.act === 'drink' ? .75 : p.act === 'put' || p.act === 'take' ? .6 : p.act === 'deal' ? .2 : p.act === 'sow' ? .95 : 0;
   b.legs[0].rotation.z = p.mount ? .9 : sw; b.legs[1].rotation.z = p.mount ? .9 : -sw; b.tilt = (b.tilt || 0) + (bow - (b.tilt || 0)) * .15; b.rotation.order = 'YXZ'; b.rotation.z = -b.tilt;
@@ -743,23 +743,26 @@ let BR = null; const BODYM = [];
     const m = await import('./body/mujoco.js'), mj = await m.default();
     BR = makeBridge({ mj, B: IceBody, F: IceSim3D, anc: window.BODYANC, Life });
     const M = BR.sim.model, d = BR.sim.data, NG = M.ngeom, GPA = (NG - 1) / BR.slots.length, gt = M.geom_type, gs = M.geom_size;
-    const skin = new T.MeshLambertMaterial({ color: '#e8a86a', side: T.DoubleSide }), dark = new T.MeshLambertMaterial({ color: '#2a2018', side: T.DoubleSide });
-    BR.slots.forEach((s, i) => { const grp = new T.Group(), list = []; scene.add(grp);
+    // dressed like their people: skin, clothes on the trunk, upper arms and thighs, wings like the rest (repainted when the body passes to another person)
+    const CLOTH = /^(pelvis|abd|chest|thigh|uarm)/, WING = /^(wbone|wing)/;
+    BR.slots.forEach((s, i) => { const grp = new T.Group(), list = []; scene.add(grp); const mat = c => new T.MeshLambertMaterial({ color: c, side: T.DoubleSide }), skin = mat('#e8a86a'), cloth = mat('#4a7bd0'), dark = mat('#f4f4f0'); grp.mats = { skin, cloth, dark };
       for (let g = 1 + i * GPA; g < 1 + (i + 1) * GPA; g++) { const t = gt[g], a = gs[3 * g], b = gs[3 * g + 1], c = gs[3 * g + 2]; let geo;
         if (t === 2) geo = new T.SphereGeometry(a, 10, 8); else if (t === 3) { geo = new T.CylinderGeometry(a, a, 2 * b + 2 * a, 10); geo.rotateX(Math.PI / 2); } else if (t === 5) { geo = new T.CylinderGeometry(a, a, 2 * b, 10); geo.rotateX(Math.PI / 2); } else if (t === 6) geo = new T.BoxGeometry(2 * a, 2 * b, 2 * c); else if (t === 4) { geo = new T.SphereGeometry(1, 10, 8); geo.scale(a, b, c); } else continue;
-        const o = new T.Mesh(geo, /wbone|wing/.test(BR.sim.meta()[i].geoms[(g - 1) % GPA] || '') ? dark : skin); o.matrixAutoUpdate = false; o.castShadow = true; grp.add(o); list.push([g, o]); }
+        const nm = BR.sim.meta()[i].geoms[(g - 1) % GPA] || '', o = new T.Mesh(geo, WING.test(nm) ? dark : CLOTH.test(nm) ? cloth : skin); o.matrixAutoUpdate = false; o.castShadow = true; grp.add(o); list.push([g, o]); }
       BODYM.push({ s, grp, list }); });
-    const note = document.createElement('div'); note.id = 'bodyNote'; note.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9;background:#0b1622cc;color:#fff;font:13px system-ui;padding:6px 10px;border-radius:8px;max-width:340px;direction:rtl'; document.body.appendChild(note); BODYM.note = note;
+    const note = document.createElement('div'); note.id = 'bodyNote'; note.style.cssText = 'position:absolute;left:8px;top:8px;z-index:9;background:#0b1622cc;color:#fff;font:12px system-ui;padding:6px 10px;border-radius:8px;max-width:300px;direction:rtl;pointer-events:none'; if (getComputedStyle(box).position === 'static') box.style.position = 'relative'; box.appendChild(note); BODYM.note = note;
   } catch (e) { console.log('bodies off', e); }
 })();
 function drawBodies() {
   if (!BR) return; const d = BR.sim.data, xp = d.geom_xpos, xm = d.geom_xmat;
   for (const { s, grp, list } of BODYM) { grp.visible = !!(s.p && s.p.alive); if (!grp.visible) continue;
+    if (grp.who !== s.p) { grp.who = s.p; const L = s.p.gene.look, f = s.p.sex; grp.mats.skin.color.set(mix('#f1c9a0', '#8a5530', L.skin)); grp.mats.cloth.color.setHSL(f ? (.83 + L.cloth * .27) % 1 : .5 + L.cloth * .2, .55, .45); grp.mats.dark.color.set(f ? '#f4f4f0' : '#1d1d22'); }
     const c = Math.cos(s.dh), n = Math.sin(s.dh), Q = BR.sim.A[s.a.id], px = d.xpos[3 * Q.pelvis], py = d.xpos[3 * Q.pelvis + 1];
     const lx0 = s.ox + c * (px - s.px) - n * (py - s.py), ly0 = s.oy + n * (px - s.px) + c * (py - s.py), gy = lift(lx0, ly0);
-    for (const [g, o] of list) { const p = 3 * g, m = 9 * g, dx = xp[p] - s.px, dy = xp[p + 1] - s.py, lx = s.ox + c * dx - n * dy, ly = s.oy + n * dx + c * dy;
+    const K = 1.45; // drawn as big as the people around them (the physics body is 1.5 m)
+    for (const [g, o] of list) { const p = 3 * g, m = 9 * g, dx = px + (xp[p] - px) * K - s.px, dy = py + (xp[p + 1] - py) * K - s.py, lx = s.ox + c * dx - n * dy, ly = s.oy + n * dx + c * dy;
       const r0 = [c * xm[m] - n * xm[m + 3], c * xm[m + 1] - n * xm[m + 4], c * xm[m + 2] - n * xm[m + 5]], r1 = [n * xm[m] + c * xm[m + 3], n * xm[m + 1] + c * xm[m + 4], n * xm[m + 2] + c * xm[m + 5]];
-      o.matrix.set(r0[0], r0[1], r0[2], lx, xm[m + 6], xm[m + 7], xm[m + 8], xp[p + 2] + gy, r1[0], r1[1], r1[2], ly, 0, 0, 0, 1); o.matrixWorldNeedsUpdate = true; } }
+      o.matrix.set(K * r0[0], K * r0[1], K * r0[2], lx, K * xm[m + 6], K * xm[m + 7], K * xm[m + 8], xp[p + 2] * K + gy, K * r1[0], K * r1[1], K * r1[2], ly, 0, 0, 0, 1); o.matrixWorldNeedsUpdate = true; } }
   const st = BR.st, on = BR.slots.filter(s => s.p && s.p.alive);
   if (BODYM.note && (drawBodies.t = (drawBodies.t || 0) + 1) % 15 === 0) BODYM.note.textContent = `🦴 ${on.length} أنفار يمشون بجسم أرض الثلج الحقيقي (${on.map(s => s.p.name || '').join('، ')}). عقل العالم يگولهم وين، والجسم يمشي بروحه، وجوعهم وعطشهم أبطأ ${Math.round(1 / C.BODYNEED)} مرات لأن الجسم أبطأ. طاحوا ${st.falls} مرة، وگوّمناهم إحنا ${Math.max(0, st.resets - st.given)}. الفيزياء ${st.steps ? (st.ms / (st.steps * BR.sim.C.DT) / 10).toFixed(0) : 0}% من الوقت.`;
 }
