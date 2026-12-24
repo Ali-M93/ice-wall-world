@@ -435,3 +435,17 @@ Ali asked how they could come to make clothes. First part: warmth, leather, wool
 - Clothes stay few: 0 to 44 worn among 134 to 234 people at year 14, and one land found nothing at all. In land 90, 133 people knew leather and 21 wore something: hides are the limit (about 16 animals a year). Hides from slain beasts would be a next step.
 - On the page a ruler in a dyed coat also gets a cloak of that colour; that is only a picture.
 - **To carry it to the enemies page:** `HUES`, `soak` and the dye lines of `FINDS`; from `/* Colour.` to the end of `dyer`; `colours` in `villages`; `regard` in `attach`; the shell where fish are caught; the condition with `F.hue` in `tinker` and the dye branch in `gain`; the constants beside `DYES`. In the page `DYE`, `HUEW`, `HUEFROM`, the event `hue`, the cloak in `clothe`.
+
+## Stage 46: beast fur
+- A slain beast gives a fur and three skins (`PELTS`) to those who fought it (`pelts`): the fur to whoever has fought beasts most, skins to the rest. Whoever can sew leather makes the warmest coat of it (`wearK` 'fur', up to 92% of the cold, about 6 years); it draws eyes like a rare colour and is not dyed.
+- 8 lands, 12 years, without and with: 77 and 117 people wearing something, but 61 of the 117 in one land; people 149.9 and 149.1; deaths 69 and 83. No gain in lives one can see.
+
+## Stage 47: wings (the page before both is `old/v45`)
+Ali: they still do not use their wings.
+- `wings` runs before `mover.step`. Unlearned, people flap now and then (`FLUTTER`): with a beast near, before a river, children at play. Mostly nothing comes of it; the chance grows with each try (`TAKEOFF`). Once lifted they can do it again, and get better. Whoever has seen `SAWFLY` 3 flights within 18 m gets it (a parent's counts twice).
+- When to fly is each one's own: `p.wv` holds how it turned out for `flee`, `cross` and `play`, and moves by a third towards each new outcome (`landed`); whoever learns by watching starts from the teacher's.
+- Limits, all ours: 2 to 9 s aloft, 1 to 3.2 m high, breath back in 40 s, food; not with more than `FLYLOAD` 3 in weight (fleeing, wood and stone are dropped), a child, a mount, in a storm, stiff with cold. Walls are never flown over (`solid` still holds them); beasts cannot bite above .9 m.
+- 8 lands, 8 years, without and with: every land learned it, first in years .4 to 1.8, and by year 8 81 to 98% could fly. River crossings 2393 and 6437, 2776 of the latter ended dry on the other side in flight. 67 of 69 flights from a beast got away. People 80.1 and 77.8, deaths 46 and 50, by beasts 24 and 21, bridges 10 and 13: no difference one can tell from 8 lands.
+- A bug on the way: sleepers all share one `DREAM` object; writing speed into it sent every sleeper into the snow. Never write to `a` for somebody asleep.
+- Led by hand: button «طير» (`Life.flap`); gift «سر الطيران».
+- **To carry both to the enemies page:** `pelts` and its call in `beasts`, the fur part of `tailor`, `dress` with `fur`; from `/* Wings.` to the end of `flap`; the call before `mover.step`; `p.fly` in `mover.step` (speed, `dryfoot`), `treadOn`, `drowse`; the two conditions in `beasts`; `fly` left out of `seeArt` and of the yearly book; the fields in `addPerson`; the constants beside `WINGS`. In the page the lines with `p.fly` and `b.air` in `pose`, `flap`, `NOFLY`. For war: let blows from the ground miss whoever is above .9 m, and let archers aim at them.
