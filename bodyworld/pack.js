@@ -1,0 +1,4 @@
+// node life/pack.js <taught.json> <last lesson> [lessons to offer, e.g. 20,100,200] : write people.js for the page
+const fs = require('fs'), d = JSON.parse(fs.readFileSync(process.argv[2])), G = +process.argv[3], want = (process.argv[4] || '').split(',').filter(Boolean).concat(G + ''), keep = {}; for (const g of want) if (d.keep[g]) keep[g] = d.keep[g];
+const H = d.hist.slice(0, G), hist = H.map((h, i) => { const o = { gen: h.gen }, near = H.slice(Math.max(0, i - 9), i + 10); for (const k of ['end', 'years', 'kids', 'house', 'eaten', 'slain', 'sold', 'fished']) o[k] = +(near.reduce((a, q) => a + (q[k] || 0), 0) / near.length).toFixed(2); return o; }); // a lesson is four lands, so each point is the mean of the twenty around it
+fs.writeFileSync(__dirname + '/people.js', `// made by pack.js from life/rl.js seed ${d.seed}, ${G} lessons\nconst PEOPLE=${JSON.stringify({ hist, keep })};\n`);
