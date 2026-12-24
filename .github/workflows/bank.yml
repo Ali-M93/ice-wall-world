@@ -75,7 +75,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      matrix: {part: [0, 1, 2, 3, 4, 5]}
+      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -84,7 +84,7 @@ jobs:
         with: {name: first}
       - run: |
           git fetch -q --depth 1 origin mind-bank-data && git show FETCH_HEAD:bank.json > bank_now.json
-          node bank/exam.js run ${{ matrix.part }} 6 $(jq .examLands bank/go.json) $(jq .examYears bank/go.json) bank_now.json first.json exam.json
+          EXAM_ARMS="$(jq -r '.arms // "now same first bank"' bank/go.json)" node bank/exam.js run ${{ matrix.part }} 10 $(jq .examLands bank/go.json) $(jq .examYears bank/go.json) bank_now.json first.json exam.json
       - uses: actions/upload-artifact@v4
         with: {name: 'exam-${{ matrix.part }}', path: exam.json, retention-days: 30}
   result:
@@ -96,4 +96,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: {pattern: 'exam-*', path: e}
-      - run: node bank/exam.js sum e/*/exam.json | tee -a $GITHUB_STEP_SUMMARY
+      - run: EXAM_ARMS="$(jq -r '.arms // "now same first bank"' bank/go.json)" node bank/exam.js sum e/*/exam.json | tee -a $GITHUB_STEP_SUMMARY
