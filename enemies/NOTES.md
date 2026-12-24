@@ -185,3 +185,14 @@ The page before is `old/e13`. Stage 40 of `life/` (2d2102d) is merged.
 - **Death of a ruler of several villages** (`heirs`, `divide`): each village weighs the heir, a claimant or nobody.
 - 8 lands, 3 peoples, 16 years (`gift` additions came after this run): 86 scouts sent, 53 reports, 18 armies went home without fighting, 4 second attacks, 175 alive a land, 85 to 254; no slips.
 - **Open**: the realm divided once in 8 lands. Rulers seldom die in office with villages under them: most are replaced alive, often several times in a year.
+
+## The ladder: knight, noble, prince; coups; a realm that changes hands (e15)
+The page before is `old/e14`.
+- **Realm changes hands** (`heirs`, `divide`): also when a ruler who reigned half a year or more is replaced alive, which is how most reigns end. Before: 1 division in 8 lands of 16 years; now 10 in 4 lands of 11 years.
+- **Titles** (`p.peer`, `PEER`, `honours`, `esteem`, `deserving`, `ennoble`): deeds are counted (war, work, care), the ruler weighs them by their own ways and affection and walks to do it like any other matter (`title`). At most one grade at a time, half a year apart. Prince only for the ruler's child or whoever governs a village.
+- **Rights**: quarterly pay (`stipend`), a field from noble up, up to 2 x grade followers, likelier to govern a village (`name1`) and lead an army (`whoLeads`). **Duties**: sworn to a call (`enlist`), outside the quota; two calls missed while fit and the ruler may take the title. The eldest child inherits and has two years to add one deed.
+- **Coup** (`coup`): a noble or prince, by nerve, backing, unpaid pay, hunger and little love for the ruler. We add up arms on both sides with chance; it is not a fight one can watch.
+- **Marriage between houses**: rulers of the two villages warm to each other.
+- An empty chest does not stop titles, except for a wise ruler. Unpaid nobles hold it against the ruler. With the chest as a gate nobody passed knight in 12 years.
+- 4 lands (300, 302, 305, 306), 10 years, without and with titles: alive 506 and 476, killed 311 and 373, coups 0 and 3 (all won). Four lands: no sure difference. 26 raised to noble by the ruler, nobody to prince yet.
+- Fixed: two elements shared the id `refused`, so refusals of war showed refusals of the levy.
