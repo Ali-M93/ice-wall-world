@@ -227,3 +227,15 @@ The page before is `old/e17`.
 - **Taken in** (`annex`, `joined`, `blend`): the ruler of a village held for .3 year or more may send families, name one of them to run it, and run one wall round both if no river lies between. The natives (`p.native`) blend by marriage and time, or rise (`uprise`).
 - Large land, 2 peoples, 8 years: with first homes 52 m apart nobody marched in 7 of 8 lands. With 42 m and the border rule over the strip, 3 of 4 had deaths in war. Few houses in the strip (0 to 3, older than it). `annex` was seen only in lands set up for it: taking a village in by itself has not come up yet.
 - **Followers of someone who moved away**: 34 of 38 people followed someone who had gone to run another village, so the ruler showed 2 backers and was easy to overthrow. They now follow whom that person answers to. A ruler does not raise the one they overthrew within two years.
+
+## e19: الحاكم يوجّه، والاقتصاد، والرضا، وعلم الحلف
+- الحاكم (6 كبار أو أكثر) ما يشتغل بإيده. درجته من الناس والقرى والأبنية الكاملة (`RANKS` صار بيها رقم ثالث، `standsIn`).
+- `econ` مرة باليوم لكل قرية: ضريبة، حصص، شراء، أجرة. مفاتيح `ways` الجديدة: `tax` `ration` `buy` `works` `heed`، وتدخل بالتجربة السنوية (`STEERS`)، ودرجة السنة صار بيها `.5 * T.mood`. `T.now` هو اللي انقرر اليوم بعد حساب الجوع والحرب.
+- الفلاح بأجرة (`hired`): اللي يحصده وهو شبعان يروح بالسلة (`p.basket`) وينتقل للمخزن (`deliver`). قبلها الناس يحصدون بس من يجوعون، فالمخزن چان دائماً فارغ مهما چانت الضريبة.
+- الرضا `T.mood` وأسبابه `T.moodWhy`، والاحتجاج `protest` (الحاكم يرضخ لو يفرّق)، ويدخل بالانقلاب والهجرة.
+- الأكل ينباع بين القرى حسب الزايد والحاجة (`envoy`)، لحد 24.
+- الولادات: `roomy` تخففها من ثلثين الحد، وما توگف إذا الأطفال أقل من 28%. قبلها چانت توگف كلها يم الحد، وعلي شاف طفل واحد بين 452. `MAXP` 650 و`MAXC` 2400 بالأرض الكبيرة.
+- الحلف: اللي ياخذ الحكم بالقوة يقرر يكمّله لو يكسره (حدث `pact`). العلم المشترك: `alliesOf`، `drawUnions`.
+- القياس (أرض كبيرة، 8 أراضي 940–947): 6 سنين، e18 = 548 عايش و49 ماتوا جوع. مسودة e19 نفس المدة = حوالي 730 و21. الأكل بالمخزن للنفر من 0.15 إلى 0.7. الحروب صارت أقل لأنهم شبعانين. النسخة النهائية 8 سنين: 1008 عايش، 21 جوع، 4 احتجاجات، 4 انقلابات.
+- السرعة هنا: 450 نفر 28 ملي ثانية للخطوة، 650 نفر 58. ما انقاست على الآيباد بـ650.
+- نقاط مفتوحة: الشراء من الناس نادر (لأن محد يخزن زايد بإيده)، وأكل ينباع لقرية بنص حرب بعد ما صار بالتجارب.
