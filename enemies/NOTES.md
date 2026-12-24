@@ -196,3 +196,13 @@ The page before is `old/e14`.
 - An empty chest does not stop titles, except for a wise ruler. Unpaid nobles hold it against the ruler. With the chest as a gate nobody passed knight in 12 years.
 - 4 lands (300, 302, 305, 306), 10 years, without and with titles: alive 506 and 476, killed 311 and 373, coups 0 and 3 (all won). Four lands: no sure difference. 26 raised to noble by the ruler, nobody to prince yet.
 - Fixed: two elements shared the id `refused`, so refusals of war showed refusals of the levy.
+
+## Bows at war, no conquest without an army, names that do not pile up (e16)
+The page before is `old/e15`. Stages 41 and 42 of `life/` (e23c036) are merged. `p.arts` is now what one knows how to make (the bow); a commander's leanings moved to `p.tactics`, `TACTICS`.
+- **Archers** (`marks`, `shoot`, `armOf` 'bow'): whoever has arrows and no spear stands behind the line and keeps 3/4 of the bow's reach; one with a spear fights with it and still shoots when nobody is near. Never at children, the yielded or people indoors. `PIERCE` 4.5; shields, ranks and the ruler's guard soften it.
+- Tried before: archers with spears kept back too. Their side lost 10 of 13 (16 lands).
+- 20 lands, enemies from the start, 3 years, four bows on one side: 8 won, 8 lost, 4 neither (without bows 7, 8, 5); 36 of 241 killed by arrows. So arrows kill but four archers do not decide a war.
+- Left alone, 3 lands of 9 years: found in all three, lost again in two; one arrow death. War with bows is rare unless the art spreads or the hand gives it.
+- **Conquest without an army** (seen in Ali's picture): a king killed in any quarrel handed over his village. 8 of 11 neighbour lands had it within 10 years. Now it takes an army in the field (`crown`); otherwise `regicide`: more hate, a new ruler, a cause for war.
+- Neighbours, 2 peoples, 12 lands, 10 years, after: an army marched in 11 of 12, 1 to 11 times; every occupation had an army; 107 alive and 32 killed a land. The first cause was border (7), threat (2), theft, a claim to the throne.
+- **Names** on the page: one a cell; the one you follow, rulers and commanders first, then the nearest (idea from `bodyworld/`).
