@@ -249,7 +249,7 @@ function step(){
       if(a.gu){a.gu.t+=dt;const n=K.length/C.NJ,f=a.gu.t/C.GUD,k=Math.floor(f);if(k>=n-1){a.gu=null;a.lowT=0}else{const r=f-k;gu=new Float64Array(C.NJ);for(let i=0;i<C.NJ;i++)gu[i]=K[k*C.NJ+i]*(1-r)+K[(k+1)*C.NJ+i]*r}}}
     a.inGU=!!gu;
     // المشي المكتوب (walker.js): أهداف الرجلين بالراديان، تغلب على العقل والإيقاع والمخيخ للرجلين بس
-    let wc=null; if(C.WCTL&&!gu&&makeWalker){if(!WALKER)WALKER=makeWalker(C); a.ctl=a.ctl||new Float64Array(C.NJ); wc=WALKER.step(a,P,v,dt,a.ctl)}
+    let wc=null; if(a.wOff)a.walk=null; /* wOff: this one stands with its brain (the walker only knows walking) */ if(C.WCTL&&!gu&&!a.wOff&&makeWalker){if(!WALKER)WALKER=makeWalker(C); a.ctl=a.ctl||new Float64Array(C.NJ); wc=WALKER.step(a,P,v,dt,a.ctl)}
     for(let i=0;i<C.NJ;i++){let j=P.J[i],o=gu?Math.max(-1,Math.min(1,gu[i])):Math.max(-1,Math.min(1,a.out[i]+cpg[i])),r0=C.REST&&C.P0T?C.P0T[i]:0,tgt0=o>0?r0+o*(j.hi-r0):r0+o*(r0-j.lo),/* فطرة الوضعية (فكرة علي، مثل الطفل): العقل الساكت = يمسك وكفة الولادة، والعقل يعدّل عليها *//* أول ثانية من الولادة العضلات تصحى شوية شوية من الوكفة الأولى، ما تنفض مرة وحدة */tgt=C.P0T&&a.age<C.WAKE?C.P0T[i]+(tgt0-C.P0T[i])*a.age/C.WAKE:tgt0,tg=wc&&wc[i]===wc[i]?Math.max(j.lo,Math.min(j.hi,wc[i])):a.cb&&!gu?Math.max(j.lo,Math.min(j.hi,tgt+a.cb[i])):tgt,e=C.RKPJ[i]*(tg-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
       // المخيخ يعرف وزن جسمه: يحسب العزم اللي تحتاجه كل مفصل حتى ما يطيح بالجاذبية (ناقص الأوتار) ويضيفه للعضلة الصح
       if(C.CB&&C.CBG){const t=data.qfrc_bias[j.d]-data.qfrc_passive[j.d];e+=C.CBG*(t>0?t/C.TMX[P.u0+2*i]:t/C.TMX[P.u0+2*i+1])}

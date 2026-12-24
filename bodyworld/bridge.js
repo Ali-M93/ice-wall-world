@@ -5,7 +5,7 @@
 function makeBridge(o) {
   const { mj, B, F, anc, Life } = o, n = o.n || Life.C.BODIES, C = Life.C;
   const sim = F(mj, B, { POP: n, PUPPET: 1, RING: 0, WALL: 0, CBT: 1, ...(o.opts || {}) }); sim.fromAncestors(anc); // the ancestors file brings the written walker (walk) and the getting up (getup)
-  const SC = sim.C, d = sim.data, A = sim.A, qpos0 = Float64Array.from(d.qpos), sub = Math.round(C.DT / SC.DT);
+  const SC = sim.C, d = sim.data, A = sim.A, qpos0 = Float64Array.from(d.qpos), sub = Math.round(C.DT / SC.DT * (o.btime ?? +(typeof process !== 'undefined' && process.env && process.env.BTIME || 2))); // btime: how many body seconds pass in one world second (the world's clock is squeezed: a year is 288 s)
   const slots = sim.S.pop.map((a, i) => ({ a, i, p: null, ox: 0, oy: 0, px: 0, py: 0, dh: 0, downT: 0 }));
   const st = { given: 0, resets: 0, falls: 0, steps: 0, ms: 0, walked: 0, n: -1, getups: 0 };
   const Q = s => A[s.a.id], yaw = s => Math.atan2(d.xmat[Q(s).pelvis * 9 + 3], d.xmat[Q(s).pelvis * 9]);
@@ -34,14 +34,23 @@ function makeBridge(o) {
     for (const s of slots) { if (!s.p) continue; const hz = head(s);
       if (hz < .7) { if (s.downT === 0) st.falls++; s.downT += C.DT; if (s.downT > (o.getupT || 8) && !s.a.inGU) stand(s); } else { if (s.downT > 0 && s.a.getups) st.getups++; s.downT = 0; } }
   }
+  const ev = k => typeof process !== 'undefined' && process.env ? process.env[k] : undefined;
+  const WOFF = (o.woff ?? ev('WOFF') ?? '1') !== '0', VW = +(o.vw ?? ev('VW') ?? .6);
+  const TAU = o.tau ?? (typeof process !== 'undefined' && process.env && process.env.TAU ? +process.env.TAU : .5);
   Life.mover.body = (w, p, wish, dt) => {
     if (st.n !== w.n) { st.n = w.n; advance(w); }
     const s = p.phys; if (!s || s.p !== p) { p.phys = null; return; }
     const [x, y] = pel(s), [lx, ly] = toLife(s, x, y); const vx = d.qvel[Q(s).rd], vy = d.qvel[Q(s).rd + 1];
     st.walked += Math.hypot(lx - p.x, ly - p.y);
     p.x = lx; p.y = ly; p.h = Life.wrap ? Life.wrap(yaw(s) + s.dh) : yaw(s) + s.dh; p.v = Math.hypot(vx, vy); p.down = s.downT > 0;
-    s.a.turnCmd = Math.max(-1, Math.min(1, wish.turn || 0)); // the mind's turn becomes the turn reflex's order
-    s.a.vcmd = Math.max(0, Math.min(1, wish.speed || 0)) * ((SC.WK && SC.WK.vMax) || .6); // and its speed the written walker's (walker.js)
+    // the mind's orders change every tick; a real body can't follow jumps, so they are smoothed (TAU s) like a person easing into a turn
+    const k = Math.min(1, (dt || C.DT) / Math.max(1e-3, TAU));
+    s.tc = (s.tc || 0) + k * (Math.max(-1, Math.min(1, wish.turn || 0)) - (s.tc || 0));
+    s.vc = (s.vc || 0) + k * (Math.max(0, Math.min(1, wish.speed || 0)) - (s.vc || 0));
+    s.a.turnCmd = s.tc; // the turn reflex's order
+    // the written walker (walker.js) is steady only near its own pace (0.6): slower it falls in 3-5 s. So: walk at that pace, or stop and stand with the brain
+    if (WOFF) { if (s.vc < .2) s.a.wOff = true; else if (s.vc > .35) s.a.wOff = false; s.a.vcmd = VW; }
+    else s.a.vcmd = s.vc * ((SC.WK && SC.WK.vMax) || .6);
     const R = Math.hypot(p.x, p.y), M = C.WALL - 1; if (R > M) { p.x *= M / R; p.y *= M / R; anchor(s); }
     p.dryfoot = false;
   };
