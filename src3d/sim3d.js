@@ -8,7 +8,7 @@ const C={
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:0.027, IMPACT:0.08, EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||(env('CAMP')==='1'?8:2)), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:+(env('RKP')||4), RKV:+(env('RKV')||0.25), HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), WARM0:+(env('WARM0')||8), WARMS:+(env('WARMS')||3), WALL:env('WALL')!=='0', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), CBW:env('CBW')!=='0', CBWL:+(env('CBWL')||0.05), CBWF:+(env('CBWF')||1), WALKD:env('WALKD'), NI:0, NO:0
+  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), WARM0:+(env('WARM0')||8), WARMS:+(env('WARMS')||3), WALL:env('WALL')!=='0', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), CBW:env('CBW')!=='0', CBWL:+(env('CBWL')||0.05), CBWF:+(env('CBWF')||1), CBT:env('CBT')==='1', CBTA:+(env('CBTA')||0.3), CBTG:+(env('CBTG')||1.5), CBTS:+(env('CBTS')??0.5), WALKD:env('WALKD'), NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
@@ -30,7 +30,7 @@ function build(){
   C.NJ=meta[0].joints.length; C.NT=meta[0].parts.length; C.NM=2*C.NJ; C.NO=C.NJ+1+C.NC; // العقل يگول لكل مفصل وين يروح، وشگد يشد الجسم كله
   C.NE=C.COMB?5:3; C.NI=2*C.NJ+6+6+2+C.NT+8+C.NE; // وبالآخر: العين تشوف الأرض الخضرة // المفاصل والسرعات، الاتجاه، السرعة والدوران، الطول، اللمس، والباقي
   C.NW=(C.NI+1)*C.NH+(C.NH+1)*C.NO;
-  const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR'),wgFL:jn.indexOf('wgFL'),wgFR:jn.indexOf('wgFR'),wgTL:jn.indexOf('wgTL'),wgTR:jn.indexOf('wgTR'),ankFL:jn.indexOf('ankFL'),ankFR:jn.indexOf('ankFR'),ankIL:jn.indexOf('ankIL'),ankIR:jn.indexOf('ankIR'),hipAL:jn.indexOf('hipAL'),hipAR:jn.indexOf('hipAR'),hipFR_:0}; C.CPG=new Float64Array(C.NJ);
+  const jn=meta[0].joints; C.LEG={hipFL:jn.indexOf('hipFL'),hipFR:jn.indexOf('hipFR'),kneeL:jn.indexOf('kneeL'),kneeR:jn.indexOf('kneeR'),wgFL:jn.indexOf('wgFL'),wgFR:jn.indexOf('wgFR'),wgTL:jn.indexOf('wgTL'),wgTR:jn.indexOf('wgTR'),ankFL:jn.indexOf('ankFL'),ankFR:jn.indexOf('ankFR'),ankIL:jn.indexOf('ankIL'),ankIR:jn.indexOf('ankIR'),hipAL:jn.indexOf('hipAL'),hipAR:jn.indexOf('hipAR'),hipRL:jn.indexOf('hipRL'),hipRR:jn.indexOf('hipRR'),hipFR_:0}; C.CPG=new Float64Array(C.NJ);
   // عضلات الجناح سريعة (مثل الطيور): ما تقاوم السرعة مثل عضلات الرجل
   C.RKPJ=jn.map(n=>/^wg/.test(n)?8:C.RKP); C.RKVJ=jn.map(n=>/^wg/.test(n)?0.02:C.RKV);
   // أجزاء ما بيها جلد سميك (كلها عدا القدمين)
@@ -217,6 +217,8 @@ function step(){
     const zx=v.xmat[P.chest*9+2],zy=v.xmat[P.chest*9+5];let hx0=v.xmat[P.pelvis*9],hy0=v.xmat[P.pelvis*9+3];const hl0=Math.hypot(hx0,hy0)||1;hx0/=hl0;hy0/=hl0;
     const leanHF=zx*hx0+zy*hy0, leanHS=-zx*hy0+zy*hx0;
     const leanF=leanHF, stepAuto=C.STEPT*Math.max(0,1+(a.out[C.NJ+6]||0))*Math.max(0,leanF-0.05);
+    if(C.CBT){let hx=v.xmat[P.pelvis*9],hy=v.xmat[P.pelvis*9+3];const px=v.xpos[P.pelvis*3],py=v.xpos[P.pelvis*3+1];const g=a.goal||(C.RING?[0,0]:null);
+      if(a.turnCmd!=null) a.turn=a.turnCmd; else if(g){const ang=Math.atan2(g[1]-py,g[0]-px)-Math.atan2(hy,hx);a.turn=C.CBTG*Math.atan2(Math.sin(ang),Math.cos(ang))} else a.turn=0;}
     if(C.CBW) a.drive=C.WALKD!=null&&C.WALKD!==''?+C.WALKD:Math.max(0,a.out[C.NJ+1]);
     const amp=Math.min(1.5,Math.max(stepAuto,pl?PL.walk*(PL.fast?1:0.75):Math.max(0,a.out[C.NJ+1]))), fr=pl?(PL.fast?1.5:0.95):0.6+0.45*(a.out[C.NJ+2]+1);
     a.ph=(a.ph+6.283*fr*dt)%6.283;
@@ -226,6 +228,8 @@ function step(){
       cpg[C.LEG.kneeL]=amp*C.CPGKNEE*Math.max(0,cL); cpg[C.LEG.kneeR]=amp*C.CPGKNEE*Math.max(0,-cL);
       // وين يحط رجله (مخيخ المشي): الرجل اللي بالهوا تروح لگدام أكثر كل ما ثقله رايح لگدام أسرع
       if(C.CBW&&a.eF!=null){const fp=Math.max(-0.5,Math.min(0.8,C.CBWF*a.eF)); if(cL>0) cpg[C.LEG.hipFL]+=fp; else cpg[C.LEG.hipFR]+=fp;}}
+    // اللفّة (مخيخ اللف): الرجل اللي بالهوا تندار لصوب اللفة، واللي على الأرض تدير الحوض لنفس الصوب. a.turn من -1 (يمين) لـ1 (يسار)
+    if(C.CBT&&a.turn){const u=Math.max(-1,Math.min(1,a.turn))*C.CBTA, zl=v.xpos[3*P.ft[0]+2], zr=v.xpos[3*P.ft[1]+2], sw=zl>zr?C.LEG.hipRL:C.LEG.hipRR, st=zl>zr?C.LEG.hipRR:C.LEG.hipRL; cpg[sw]+=u; cpg[st]-=u*C.CBTS;}
     // رفرفة الأجنحة: نفس الإيقاع، الجناحين سوا (مثل الطيور). يبدي مطفي، والعقل يختار قوته.
     const wamp=pl?(PL.flap?1:0):Math.max(0,a.out[C.NJ+3]||0);
     // فطرة التوازن (فكرة علي، مثل الإنسان): الأذن الداخلية تحس إذا الجسم مايل لگدام لو لورا، والحبل الشوكي
