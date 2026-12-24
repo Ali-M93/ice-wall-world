@@ -304,7 +304,7 @@ Ali led someone and found no time left between drinking and eating. Measured on 
 | harvested, sold | 5165, 417 | 6160, 509 |
 | levied / wages paid | 243 / 75 | 139 / 25 |
 
-- Someone led to build house after house for 12 minutes (4 lands): 29 to 47% of the time went to the body, now 15 to 19%; 13 to 21 houses, now 34 to 41.
+- Someone led to build house after house for 12 minutes (4 lands): 29 to 47% of the time went to the body, now 11 to 18%; 13 to 21 houses, now 25 to 42.
 - To the temple and back, led, from water .7 and food .6, 70 to 80 m away (12 people, 3 lands): 5 came back, now 12, all with a book. Water still falls to between 0 and .23 on the way. Villagers left to themselves, given the price: 118 set out and 8 died, now 151 and 5 (all by beasts); about half turn back.
 - The mind is the same, so people keep the habit of picking often: they still eat when full. Forbidding that (no eating above .9) halved the harvest, for seeds come from eating, and cost people (43.5 at year 8); a louder call to work (`PULL` 5) cost people too (47.9). Neither is in.
 - The levy fell and varies a lot between lands; watch it when shops and rent come in.
@@ -312,3 +312,10 @@ Ali led someone and found no time left between drinking and eating. Measured on 
 - Leading: a tap on the temple is `book`: go there and buy the year's book.
 - **World-stopping bug** in `decide` (`work`): a village founded a moment ago has no `w.calls[c]`. Fixed, here and in `old/v31`.
 - **To carry it to the enemies page:** the numbers above, `TURNBACK`, `N` guarded in `decide`, `case 'book'` in `lead`, and in the page the first line of `command` and the word for `book` in `DOING`/`FDOING`.
+
+## Stage 33: paths and roads (the page before is `old/v32`)
+Ali asked how to get them to build roads. Nobody is made to: `w.wear` counts metres walked on each square metre; from `TROD` 4 on it is a path (up to 20% quicker), grass takes it back in 1.4 to 5 years (`GRASS`). Feet lean a little to where it is trodden (`FEET`). A ruler with coins who finds `ROADMIN` worn metres can go there and pay for paving for a year (`road` in `matter`/`decide`, `T.road`); builders and stone gatherers lay one stone at a time for a coin (`paving`, `roadFor`). Paved (`w.pave`) is 45% quicker and stays.
+- 8 lands, 8 years, against stage 32: people 53.9 (52.8), harvest 6045 (6160), 44% of all walking on paths, 12% on stone, 31 times a ruler paid, 130 m² paved a land.
+- Two things failed first: with `TROD` 12 and no lean, no paths formed (tracks too scattered); and keeping crops off paths cut the harvest by a third, because farmers wear their own fields. Now sowing turns the path back into soil, and only paving is barred.
+- By hand: «طريق» in «إيدك» (3 by 3 m), and `road` for someone led.
+- **To carry it to the enemies page:** everything between `/* Paths.` and `const bankSide`, the two places in `mover.step`, `ways` in `step`, `road` in `matter`, `decide`, `drop0` and `lead`, `way` in `workplace` (`build`, `gather`), `paving` at the top of `works`, `p.jobT`; in the page `drawWays` and the words.
