@@ -1,5 +1,5 @@
 name: bank-round
-# جولة وحدة من بنك العقول: 4 أجهزة تلعب عوالم كاملة، وبعدها درس واحد يحدّث البنك
+# جولة وحدة من بنك العقول: 8 أجهزة تلعب عوالم كاملة، وبعدها درس واحد يحدّث البنك
 on:
   workflow_call:
     inputs:
@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      matrix: {part: [1, 2, 3, 4]}
+      matrix: {part: [1, 2, 3, 4, 5, 6, 7, 8]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
