@@ -151,3 +151,8 @@ The page before is `old/e9`. Stage 37 of `life/` (94a2c76) is merged.
 | surprises at the line | 0 | 0 |
 
 Wars are fewer than before, probably because a village that defends itself is a harder prey (not tested apart).
+
+## Villages farther apart (stage 38 of `life/`, b8ca280)
+The page before is `old/e10`.
+- On land 205 villages 19 to 21 m apart fought in the middle of a muster: 6 conquests, 51 killed and no army that marched. Now a new village is 36 m from every other (`sendOff`) or 30 m (`AWAY`). `newVillage` also grows the matrices between villages (hate, calm, pact, foes, camp and the rest); soldiers, scouts and runners are not sent off, and whoever is called up stops trekking.
+- The same 8 lands, 10 years: 22 attacks came to blows, 21 met by an army (9 of 11 before this, 10 of 29 before rulers answered). About 20 defenders under arms. Villages beaten: 5 in all, 13 and 26 before. 121 alive and 37 killed a land.
