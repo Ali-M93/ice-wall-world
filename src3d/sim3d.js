@@ -406,7 +406,8 @@ function fromAncestors(A){
   const L=A.layout||{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};
   const top=(A.mean?[{b:A.mean},...A.top]:A.top).map(t=>upgrade(t.b,L)); // العقل الوسط أول واحد
   S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},stage:A.stage||'stand',up:A.up!==undefined?!!A.up:true,assist:A.assist,grav:A.grav||0,warmLv:A.warmLv||0,gen:1,t:0,hist:[],firsts:{},log:[],level:A.level||0,algo:'es',es:null};
-  if(A.getup&&A.getup.length%C.NJ===0){C.GUK=Float64Array.from(A.getup);if(env('GU')!=='0')C.GU=true}
+  if(A.getup&&A.getup.length%C.NJ===0){C.GUK=Float64Array.from(A.getup);if(A.gud)C.GUD=A.gud;if(env('GU')!=='0')C.GU=true}
+  if(A.walk&&env('WCTL')!=='0'){C.WK=A.walk;C.WCTL=true} // المشي المكتوب وأرقامه (walker.js)
   ESeps=null;
   spawnGen(Array.from({length:C.POP},(_,i)=>top[Math.floor(i/2)%top.length].slice()));
   say(`🧬 رجعوا من الأجداد: أفضل ${top.length} عقل من جيل ${A.gen} توزعوا على الكل، ويبدون تعلم جديد منهم`,true);
