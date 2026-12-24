@@ -70,7 +70,7 @@ jobs:
     with: {round: 8, next: 9}
   exam:
     needs: [start, r1, r2, r3, r4, r5, r6, r7, r8]
-    if: ${{ !cancelled() && needs.r1.result == 'success' }}
+    if: ${{ !cancelled() && (needs.r1.result == 'success' || needs.start.outputs.rounds == '0') }} # rounds 0: only the exam, of the bank as it is
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
