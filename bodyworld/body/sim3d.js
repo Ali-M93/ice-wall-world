@@ -2,6 +2,7 @@
 // الهدف الوحيد يعيشون. التقييم = معدل عمرهم بالأرواح الثلاث.
 (function(root){
 function IceSim3D(mj,B,O){
+const makeWalker=typeof module!=='undefined'?require('./walker.js'):root.makeWalker; let WALKER=null;
 // O: إعدادات من برا (مثل عالم العيشة: POP و PUPPET)، تغلب على متغيرات البيئة
 const env=k=>O&&O[k]!=null?String(O[k]):env0(k);
 const env0=k=>(typeof process!=='undefined'&&process.env?process.env[k]:undefined);
@@ -10,7 +11,7 @@ const C={
   NH:24, MRATE:0.05, MSIZE:0.2,
   STORM:0.5, STORMGAP:3, VMAX:2.5,
   COLD:0.022, LOWAIR:+(env('LOWAIR')||3), BARE:0.015, HEAD:+(env('HEADH')??0.027), IMPACT:+(env('IMPACT')??0.08), EFFORT:+(env('EFFORT')||1e-6), HOLD:0.0015, KLOSS:+(env('KLOSS')||0.4), BARET:+(env('BARET')||(env('CAMP')==='1'?8:2)), META:0.06, KHEAT:0.00003, HYPO:+(env('HYPO')||0.08), FUP:0.04, FDN:0.05, RKP:+(env('RKP')||4), RKV:+(env('RKV')||0.25), HEAL:0.05, ASSIST:env('ASSIST')!=='0', UPCOLD:+(env('UPCOLD')||0.3), WAKE:+(env('WAKE')||1), REST:env('REST')!=='0', ESSIG:+(env('ESSIG')||0.04), ESLR:+(env('ESLR')||0.01), HUNGER:env('HUNGER')==='1', FOODB:+(env('FOODB')||0.035), FOODW:+(env('FOODW')||0.0001), EAT:0.4, STARVE:+(env('STARVE')||0.06),
-  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), WARM0:+(env('WARM0')||8), WARMS:+(env('WARMS')||3), WALL:env('WALL')!=='0', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), CBW:env('CBW')!=='0', CBWL:+(env('CBWL')||0.05), CBWF:+(env('CBWF')||1), GU:env('GU')==='1', GUD:+(env('GUD')||0.8), GUK:null, CBT:env('CBT')==='1', CBTA:+(env('CBTA')||0.3), CBTG:+(env('CBTG')||1.5), CBTS:+(env('CBTS')??0.5), WALKD:env('WALKD'), NI:0, NO:0
+  OSC:1.2, NC:6, BALS:+(env('BALS')||2), STEPT:+(env('STEPT')||4), CPGWING:0.7, WINGF:+(env('WINGF')||2.5), CPGTWIST:+(env('TWIST')||0.6), BAL:+(env('BAL')||2), CPGHIP:0.45, CPGKNEE:0.6, PAIN:env('PAIN')==='0'?0:1, COMB:env('COMB')!=='0', COMK:+(env('COMK')||0), COMV:+(env('COMV')??1), CB:env('CB')!=='0', RING:env('RING')!=='0', RW:+(env('RW')||1.5), WARM0:+(env('WARM0')||8), WARMS:+(env('WARMS')||3), WALL:env('WALL')!=='0', CBK:+(env('CBK')||10), CBD:+(env('CBD')||0.3), CBG:+(env('CBG')??1), CBW:env('CBW')!=='0', CBWL:+(env('CBWL')||0.05), CBWF:+(env('CBWF')||1), WCTL:env('WCTL')==='1', WK:null, GU:env('GU')==='1', GUD:+(env('GUD')||0.8), GUK:null, CBT:env('CBT')==='1', CBTA:+(env('CBTA')||0.3), CBTG:+(env('CBTG')||1.5), CBTS:+(env('CBTS')??0.5), WALKD:env('WALKD'), NI:0, NO:0
 };
 let S=null, model=null, data=null, meta=null, A=null; // A: عناوين كل جسم بالنموذج
 // ================= بناء العالم =================
@@ -247,7 +248,9 @@ function step(){
       if(!a.gu){a.lowT=hz<0.7?(a.lowT||0)+dt:0; if(a.lowT>0.4){a.gu={t:0};a.getups=(a.getups||0)+1}}
       if(a.gu){a.gu.t+=dt;const n=K.length/C.NJ,f=a.gu.t/C.GUD,k=Math.floor(f);if(k>=n-1){a.gu=null;a.lowT=0}else{const r=f-k;gu=new Float64Array(C.NJ);for(let i=0;i<C.NJ;i++)gu[i]=K[k*C.NJ+i]*(1-r)+K[(k+1)*C.NJ+i]*r}}}
     a.inGU=!!gu;
-    for(let i=0;i<C.NJ;i++){let j=P.J[i],o=gu?Math.max(-1,Math.min(1,gu[i])):Math.max(-1,Math.min(1,a.out[i]+cpg[i])),r0=C.REST&&C.P0T?C.P0T[i]:0,tgt0=o>0?r0+o*(j.hi-r0):r0+o*(r0-j.lo),/* فطرة الوضعية (فكرة علي، مثل الطفل): العقل الساكت = يمسك وكفة الولادة، والعقل يعدّل عليها *//* أول ثانية من الولادة العضلات تصحى شوية شوية من الوكفة الأولى، ما تنفض مرة وحدة */tgt=C.P0T&&a.age<C.WAKE?C.P0T[i]+(tgt0-C.P0T[i])*a.age/C.WAKE:tgt0,tg=a.cb&&!gu?Math.max(j.lo,Math.min(j.hi,tgt+a.cb[i])):tgt,e=C.RKPJ[i]*(tg-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
+    // المشي المكتوب (walker.js): أهداف الرجلين بالراديان، تغلب على العقل والإيقاع والمخيخ للرجلين بس
+    let wc=null; if(C.WCTL&&!gu&&makeWalker){if(!WALKER)WALKER=makeWalker(C); a.ctl=a.ctl||new Float64Array(C.NJ); wc=WALKER.step(a,P,v,dt,a.ctl)}
+    for(let i=0;i<C.NJ;i++){let j=P.J[i],o=gu?Math.max(-1,Math.min(1,gu[i])):Math.max(-1,Math.min(1,a.out[i]+cpg[i])),r0=C.REST&&C.P0T?C.P0T[i]:0,tgt0=o>0?r0+o*(j.hi-r0):r0+o*(r0-j.lo),/* فطرة الوضعية (فكرة علي، مثل الطفل): العقل الساكت = يمسك وكفة الولادة، والعقل يعدّل عليها *//* أول ثانية من الولادة العضلات تصحى شوية شوية من الوكفة الأولى، ما تنفض مرة وحدة */tgt=C.P0T&&a.age<C.WAKE?C.P0T[i]+(tgt0-C.P0T[i])*a.age/C.WAKE:tgt0,tg=wc&&wc[i]===wc[i]?Math.max(j.lo,Math.min(j.hi,wc[i])):a.cb&&!gu?Math.max(j.lo,Math.min(j.hi,tgt+a.cb[i])):tgt,e=C.RKPJ[i]*(tg-v.qpos[j.q])-C.RKVJ[i]*v.qvel[j.d];
       // المخيخ يعرف وزن جسمه: يحسب العزم اللي تحتاجه كل مفصل حتى ما يطيح بالجاذبية (ناقص الأوتار) ويضيفه للعضلة الصح
       if(C.CB&&C.CBG){const t=data.qfrc_bias[j.d]-data.qfrc_passive[j.d];e+=C.CBG*(t>0?t/C.TMX[P.u0+2*i]:t/C.TMX[P.u0+2*i+1])}
       const f1=a.fat[2*i],f2=a.fat[2*i+1];
@@ -403,7 +406,8 @@ function fromAncestors(A){
   const L=A.layout||{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC};
   const top=(A.mean?[{b:A.mean},...A.top]:A.top).map(t=>upgrade(t.b,L)); // العقل الوسط أول واحد
   S={v:1,mode:'run3d',layout:{NJ:C.NJ,NT:C.NT,NE:C.NE,NC:C.NC},stage:A.stage||'stand',up:A.up!==undefined?!!A.up:true,assist:A.assist,grav:A.grav||0,warmLv:A.warmLv||0,gen:1,t:0,hist:[],firsts:{},log:[],level:A.level||0,algo:'es',es:null};
-  if(A.getup&&A.getup.length%C.NJ===0){C.GUK=Float64Array.from(A.getup);if(env('GU')!=='0')C.GU=true}
+  if(A.getup&&A.getup.length%C.NJ===0){C.GUK=Float64Array.from(A.getup);if(A.gud)C.GUD=A.gud;if(env('GU')!=='0')C.GU=true}
+  if(A.walk&&env('WCTL')!=='0'){C.WK=A.walk;C.WCTL=true} // المشي المكتوب وأرقامه (walker.js)
   ESeps=null;
   spawnGen(Array.from({length:C.POP},(_,i)=>top[Math.floor(i/2)%top.length].slice()));
   say(`🧬 رجعوا من الأجداد: أفضل ${top.length} عقل من جيل ${A.gen} توزعوا على الكل، ويبدون تعلم جديد منهم`,true);

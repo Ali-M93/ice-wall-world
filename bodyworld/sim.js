@@ -8,7 +8,7 @@ const C = {
   LAND: 72, WALL: 86,            // m: green land, then snow, then the ice wall
   RIVER_W: 1.5,                  // half width
   TREES: 92, FRUIT: 4, REGROW: 12, // fruit per tree, seconds for one to grow back
-  BODIES: 3, BODYNEED: .1, // bodyworld: how many grown people walk in a real body, and how slow their needs run (the body is about 30 times slower than VMAX)
+  BODIES: 3, BODYNEED: .3, // bodyworld: how many grown people walk in a real body, and how slow their needs run (the body is about 30 times slower than VMAX)
   DT: 0.1, ROUND: 480,           // s
   VMAX: 3, TURN: 3.2,
   SIGHT: 22, EYES: 7, FOV: Math.PI * 4 / 3,

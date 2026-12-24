@@ -4,7 +4,7 @@
 (function (root) {
 function makeBridge(o) {
   const { mj, B, F, anc, Life } = o, n = o.n || Life.C.BODIES, C = Life.C;
-  const sim = F(mj, B, { POP: n, PUPPET: 1, RING: 0, WALL: 0, CBT: 1, ...(o.opts || {}) }); sim.fromAncestors(anc);
+  const sim = F(mj, B, { POP: n, PUPPET: 1, RING: 0, WALL: 0, CBT: 1, ...(o.opts || {}) }); sim.fromAncestors(anc); // the ancestors file brings the written walker (walk) and the getting up (getup)
   const SC = sim.C, d = sim.data, A = sim.A, qpos0 = Float64Array.from(d.qpos), sub = Math.round(C.DT / SC.DT);
   const slots = sim.S.pop.map((a, i) => ({ a, i, p: null, ox: 0, oy: 0, px: 0, py: 0, dh: 0, downT: 0 }));
   const st = { given: 0, resets: 0, falls: 0, steps: 0, ms: 0, walked: 0, n: -1, getups: 0 };
@@ -32,7 +32,7 @@ function makeBridge(o) {
     for (let k = 0; k < sub; k++) sim.step();
     st.steps += sub; st.ms += Date.now() - t0;
     for (const s of slots) { if (!s.p) continue; const hz = head(s);
-      if (hz < .7) { if (s.downT === 0) st.falls++; s.downT += C.DT; if (s.downT > (o.getupT || 4) && !s.a.inGU) stand(s); } else { if (s.downT > 0 && s.a.getups) st.getups++; s.downT = 0; } }
+      if (hz < .7) { if (s.downT === 0) st.falls++; s.downT += C.DT; if (s.downT > (o.getupT || 8) && !s.a.inGU) stand(s); } else { if (s.downT > 0 && s.a.getups) st.getups++; s.downT = 0; } }
   }
   Life.mover.body = (w, p, wish, dt) => {
     if (st.n !== w.n) { st.n = w.n; advance(w); }
@@ -41,6 +41,7 @@ function makeBridge(o) {
     st.walked += Math.hypot(lx - p.x, ly - p.y);
     p.x = lx; p.y = ly; p.h = Life.wrap ? Life.wrap(yaw(s) + s.dh) : yaw(s) + s.dh; p.v = Math.hypot(vx, vy); p.down = s.downT > 0;
     s.a.turnCmd = Math.max(-1, Math.min(1, wish.turn || 0)); // the mind's turn becomes the turn reflex's order
+    s.a.vcmd = Math.max(0, Math.min(1, wish.speed || 0)) * ((SC.WK && SC.WK.vMax) || .6); // and its speed the written walker's (walker.js)
     const R = Math.hypot(p.x, p.y), M = C.WALL - 1; if (R > M) { p.x *= M / R; p.y *= M / R; anchor(s); }
     p.dryfoot = false;
   };
