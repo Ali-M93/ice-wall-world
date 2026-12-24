@@ -334,5 +334,20 @@ Ali asked how to get them to build roads. Nobody is made to: `w.wear` counts met
 - Once a village has a shop, nobody sells from hand to hand on its land (`STREET`).
 - Rent (`shops`): 1 to 5 coppers a day to the chest of whoever holds the land; the ruler's own way decides (`ways.rent`, tried out and inherited like the levy). Six days unpaid and it is closed. A dead keeper's family takes over.
 - By hand: «محل» (goes to the best seller nearby). Led: `shop` to build, tap a shop to buy (`buy`). Building by touch now takes the nearest free place within 5 m of the tap, for houses too.
-- 8 lands, 8 years, against stage 34 (49.9 people): see the table line below.
-- 8 lands: people 53, hunger deaths 19, 51 shops opened, 34 open at the end, 16 closed for rent, 326 sales and 112 purchases from others by shops, 620 coppers rent; 1525 sales from hand to hand, nearly all before the village had a shop or off its land.
+- 8 lands, 8 years, against stage 34 (49.9 people): people 53, hunger deaths 19, 51 shops opened, 34 open at the end, 16 closed for rent, 326 sales and 112 purchases from others by shops, 620 coppers rent; 1525 sales from hand to hand, nearly all before the village had a shop or off its land.
+- **To carry it to the enemies page:** from the shops comment to the end of `shops` and `errand`, its call in `senseWork` before `workplace`, the call of `shops` in `step`, `shop` and `buy` in `lead`, `shop` in `drop`; in the page the stall, the words and the two counters. Rent goes to whoever holds the land (`w.own`), so a conquered street pays the new ruler.
+
+## Stage 36: marked fields (the page before is `old/v35`)
+- Seeds take only in a marked square: somebody's own (`w.plot`, for them and their family) or the village's (`w.field`, village number and one more), where everyone of the village may sow and pick. Nobody assigns the common ones: sowing beside a field widens it (`newField`, `markField`), up to one square for every person (`SHAREOF`); a second field starts at least `FIRSTFIELD` 16 m from the first. A year unsown and the square is wild again (`fallow`). Turned common soil gets better with sowing, like one's own.
+- Farmers and whoever has two seeds and is not hungry walk to the nearest free place in a field (`furrow`, in `workplace` and `errand`).
+- 8 lands, 8 years:
+
+| | stage 35 | fields, nobody walks to them | fields, first try | now |
+|---|---|---|---|---|
+| people | 53 | 45 | 50 | 51 |
+| deaths by hunger, all lands | 19 | 48 | 36 | 25 |
+| harvest | 5986 | 3645 | 5854 | 6255 |
+
+  The first try had one square for 1.4 people, let the half hungry walk off to sow, and common soil improved at .4 of the pace of one's own. The village of land 61 stays small in every version with fields (22 to 30 people, 41 before). One run a land, so small differences are chance.
+- Led: `sow` marks a field wherever nobody else's land is.
+- **To carry it to the enemies page:** from `/* Fields.` to the end of `furrow`, the first line of `canSow`, `markField` at the sowing, `tend`, `fallow` in `step`, the first line of case 'farm' in `workplace`, the first line of `errand`; in the page the common squares in `drawBorders`, the counter `commons` and the word for the event `field`.
