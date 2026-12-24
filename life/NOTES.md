@@ -400,4 +400,4 @@ Ali gave a village plenty of food and materials and it made nothing of them; and
 
 ## Stage 41: people and villages from the hand (the page before is `old/v40`)
 Written by the enemies thread (`enemies/sim.js`, commit aed209c: `newcomer`, `settlers`, `hamlet`; on the page `GROUPS`, `FOLKS`, `handBar`, `welcome`) and brought over without its tables of hate and pacts. «إيدك» now has four groups of buttons.
-- 6 lands, a village set down at a random place at year 1.5, independent and under the ruler, 4 years: all 12 still there with a leader, 5 to 24 people (10 at the start), 6 to 14 houses; three ended below 10, mostly by hunger (up to 12 deaths). In 11 of 12 the leader, also of a village set down as independent, ended up backing the first village's ruler; nothing makes them.
+- 6 lands, a village set down at a random place at year 1.5, independent and under the ruler, 4 years: all 12 still there with a leader, 5 to 24 people (10 at the start), 6 to 14 houses; two ended below 10, by hunger (8 and 12 deaths). In 11 of 12 the leader, also of a village set down as independent, ended up backing the first village's ruler; nothing makes them.
