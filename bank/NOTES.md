@@ -17,3 +17,11 @@ Page: https://claude.ai/artifact/8KHf3opttVK3GRN3G6pChW (slug 3b3d9f84-10b5-451e
 - `home.js`: what each life added to a mind is kept in the page's database (`home_<round>/p<k>`, 32 minds a piece) every 45 s and is there at the next birth. Leading someone teaches them (`follow`). A quarter of what a life added stays, at most 1.5 in any number.
 - Before a new bank goes on the page: list the collection, `node bank/take.js bank.json docs.jsonl out.json`, then build from that, or his games are lost to the bank.
 - `python3 bank/build.py <bank.json> <folder>` makes the page from the present `life/`. In `life/sim.js` there are three small additions only: `hook.mind` in `child`, `hook.led` in `step`, and both names in `hook`.
+
+## الصنايع والحكم (24/12، طلب علي: البنّاء والحداد والحاكم بصفحة الشعوب يشتغلون بعقول البنك)
+- `lean`: كل عقل عنده 7 أرقام زيادة، ميله لكل صنعة. تنضاف على حسابه هو من يختار (`choose`)، وما تجبره.
+- `knack`: الصنعة اللي عاش بيها بحياة سابقة يتعلمها أسرع (`KNACK` مقسوم على الصنايع حسب شگد اشتغل بيها).
+- `ways`: من حكم، طرق حكمه تنحفظ وتنخلط نص بنص ويا طرق بيته من يحكم مرة ثانية.
+- `patch.py` يركب الخطافات على أي sim.js (عالم العيشة أو الشعوب) وينعاد بلا ضرر. `bank/world/` نسخة عالم الشعوب e18.
+- `SIM=world` (العادي) أو `SIM=life` يختار العالم. الجولات والامتحان لازم بنفس العالم.
+- فحص 8 أراضي، 5 سنين، عالم الشعوب: العايشين 80.4 العقول الحالية، 81.6 البنك بلا ميل ولا خبرة، 81.8 البنك وياهم. اللي يشتغل صنعته الأولى 57% (219 من 382). 8 أراضي قليلة، فهذا يگول «ماكو ضرر واضح» بس.

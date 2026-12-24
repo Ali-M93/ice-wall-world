@@ -3,7 +3,7 @@
    The kinds of moment are the K directions in which the hidden cells of the taught mind vary most while people live (made by basis.js). So a mind is 49 x 9 small numbers, 441 bytes, and fits any later mind that keeps those cells. */
 (function (root) {
 'use strict';
-const OUTS = 49, K = 8, Q = K + 1, ND = OUTS * Q, UNIT = 32, STILL = new Set([5, 6, 7]); // the memory cells are left alone
+const OUTS = 49, K = 8, Q = K + 1, ND = OUTS * Q, CRAFTS = ['farm', 'fight', 'build', 'gather', 'herd', 'smith', 'fish'], NX = ND + CRAFTS.length, LEAN = .22, KNACK = .7, UNIT = 32, STILL = new Set([5, 6, 7]); // the memory cells are left alone
 const FOLK = [
   { k: 'farm', ar: 'أهل الزرع', love: { farm: 1 } },
   { k: 'fight', ar: 'أهل السيف', love: { fight: 1 } },
@@ -15,18 +15,25 @@ const FOLK = [
   { k: 'odd', ar: 'أهل العجب', love: { odd: 1 } },
 ];
 const b64 = { on: a => { let s = ''; const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); }, off: t => { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; } };
-const packD = d => { const q = new Int8Array(ND); for (let i = 0; i < ND; i++) q[i] = Math.max(-127, Math.min(127, Math.round(d[i] * UNIT))); return b64.on(q); };
-const unpackD = t => Float32Array.from(new Int8Array(b64.off(t)), x => x / UNIT);
+/* After the 441 numbers of what one does come 7 of how drawn one is to each craft (LEAN of the scale on which a trade is chosen). */
+const packD = d => { const q = new Int8Array(NX); for (let i = 0; i < NX; i++) q[i] = Math.max(-127, Math.min(127, Math.round((d[i] || 0) * UNIT))); return b64.on(q); };
+const unpackD = t => { const q = new Int8Array(b64.off(t)), d = new Float32Array(NX); for (let i = 0; i < Math.min(NX, q.length); i++) d[i] = q[i] / UNIT; return d; };
 const readBasis = o => ({ S: o.S, mean: new Float32Array(b64.off(o.mean)), sd: Float32Array.from(o.sd), V: new Float32Array(b64.off(o.V)), NH: o.NH }); // V: K rows of NH
 // the last step of the mind with this character added; everything before it is shared
 function dress(L, base, B, d) { const { NIN, NH } = L, w = base.slice(), O = NIN * NH; if (NH !== B.NH) throw Error('this bank was made for another mind');
   for (let o = 0; o < OUTS; o++) { if (STILL.has(o)) continue; const k = O + o * (NH + 1); let c = d[o * Q]; for (let j = 0; j < K; j++) { const g = B.S * d[o * Q + 1 + j] / B.sd[j]; let m = 0; for (let h = 0; h < NH; h++) { const v = B.V[j * NH + h]; w[k + 1 + h] += g * v; m += B.mean[h] * v; } c -= g * m / B.S; } w[k] += B.S * c; } return w; }
 // what a life added to it (children grow like whoever they watch; only the last step changes), said in the same small numbers
-function gained(L, born, w, B) { const { NIN, NH } = L, O = NIN * NH, g = new Float32Array(ND);
+function gained(L, born, w, B) { const { NIN, NH } = L, O = NIN * NH, g = new Float32Array(NX);
   for (let o = 0; o < OUTS; o++) { if (STILL.has(o)) continue; const k = O + o * (NH + 1); let c = (w[k] - born[k]) / B.S; for (let j = 0; j < K; j++) { let s = 0, m = 0; for (let h = 0; h < NH; h++) { const v = B.V[j * NH + h]; s += (w[k + 1 + h] - born[k + 1 + h]) * v; m += B.mean[h] * v; } g[o * Q + 1 + j] = s * B.sd[j] / B.S; c += s * m / B.S; } g[o * Q] = c; } return g; }
+/* What a mind brings along besides its character. Crafts it lived by before are learned quicker (KNACK, shared among them by how often: nobody is quick at everything). And if it has ruled, it begins with the ways of ruling that served, half and half with those of its house. */
+function brings(p, d, m, r) { const g = p.gene, c = CRAFTS.map((_, i) => (m.c ? m.c[i] : 0) + (r && r.c ? r.c[i] : 0)), all = c.reduce((a, b) => a + b, 0) + 4; p.lean = {}; CRAFTS.forEach((k, i) => { p.lean[k] = LEAN * d[ND + i]; if (p.gift && p.gift[k] !== undefined) p.gift[k] = Math.min(2.2, p.gift[k] + KNACK * c[i] / all); });
+  const W = [m.ways, r && r.ways].filter(Boolean); if (p.ways && W.length) { p.ways = { ...p.ways }; for (const k in p.ways) { let s = 0, n = 0; for (const o of W) if (o.v[k] > 0 || o.v[k] === 0) { s += o.v[k] * o.n; n += o.n; } if (n > 0) p.ways[k] = (p.ways[k] + s / n) / 2; } } }
+// what a life at work leaves behind: the craft it was lived by, and for whoever ruled for two years or more the ways that served best
+function worked(L, p) { const Y = L.C.YEAR, i = p.years >= L.C.ADULT + 2 && p.craft ? CRAFTS.indexOf(p.craft) : -1, c = CRAFTS.map((_, k) => k === i ? 1 : 0), w = p.crowned && p.tryT !== undefined && p.was2 ? { n: 1, v: { ...p.was2 } } : null; return { c, w }; }
+const waysAdd = (a, b) => { if (!b) return a || null; if (!a) return { n: b.n, v: { ...b.v } }; const n = a.n + b.n, v = {}; for (const k of new Set([...Object.keys(a.v), ...Object.keys(b.v)])) v[k] = +((((a.v[k] ?? b.v[k]) * a.n) + ((b.v[k] ?? a.v[k]) * b.n)) / n).toFixed(3); return { n, v }; };
 /* open(L, base, bank, pick): from now on everyone born in this copy of the world gets a mind out of the bank. pick(r, dad, mom) says which one; without it any of them. */
 function open(L, base, bank, pick) { const B = bank.B || (bank.B = readBasis(bank.basis)); bank.at = bank.at || new Map(bank.minds.map(m => [m.n, m]));
-  L.hook.mind = (r, dad, mom) => { const m = (pick && pick(r, dad, mom)) || bank.minds[r() * bank.minds.length | 0]; return m && { w: dress(L, base, B, unpackD(m.d)), bank: m }; }; return () => { L.hook.mind = null; }; }
+  L.hook.mind = (r, dad, mom) => { const m = (pick && pick(r, dad, mom)) || bank.minds[r() * bank.minds.length | 0]; if (!m) return null; const d = unpackD(m.d); return { w: dress(L, base, B, d), bank: m, d0: d }; }; L.hook.born = p => { if (p.gene.bank) brings(p, p.gene.d0, p.gene.bank, null); }; return () => { L.hook.mind = L.hook.born = null; }; }
 
 /* The diary of one land: what each mind did with its life there. Used by the rounds on GitHub and by the page alike. */
 const ACTS = ['walk', 'stand', 'sleep', 'drink', 'sip', 'pick', 'eat', 'sow', 'hit', 'gather', 'make', 'build', 'raise', 'mine', 'tame', 'hunt', 'fish', 'deal', 'dig', 'lay', 'lift', 'put', 'take', 'row', 'ride'], WAYS = ['far', 'alone', 'night', 'talk'], NB = ACTS.length + WAYS.length, ACT = Object.fromEntries(ACTS.map((k, i) => [k, i])), DEED = ['farm', 'fight', 'wise', 'build', 'trade', 'wild', 'care'];
@@ -48,6 +55,6 @@ function follow(L, p, a) { const { NIN, NH } = L, W = p.gene.w, H = p.hid; let s
   for (const k in LEDTO) { if (a[k] !== true || k === 'eat' || k === 'drink') continue; const at = NIN * NH + LEDTO[k] * (NH + 1); let s = W[at]; for (let h = 0; h < NH; h++) s += W[at + 1 + h] * H[h]; list[k] = (list[k] || 0) + 1; const e = .6 - Math.tanh(s); if (e <= 0) continue; const g = L.C.HEED * e * 2 / s2; W[at] += g; for (let h = 0; h < NH; h++) W[at + 1 + h] += g * H[h]; } }
 const NAME1 = ['سراج', 'نجم', 'صگر', 'ليث', 'ساري', 'غيث', 'رعد', 'هلال', 'فجر', 'شهاب', 'نورس', 'سنبل', 'ريحان', 'عنبر', 'برق', 'زاهر', 'وهج', 'سيف', 'ذيب', 'نمر', 'غزال', 'بدر', 'ضي', 'مطر', 'صخر', 'رمح', 'نخيل', 'فرات', 'دجيل', 'سومر', 'أكد', 'آشور', 'نينار', 'لبنة', 'سدرة', 'زيتون', 'ياقوت', 'مرجان', 'فيروز', 'كهرمان'], NAME2 = ['الصبور', 'السريع', 'الهادي', 'العنيد', 'الكريم', 'الجريء', 'الحكيم', 'الضحوك', 'السهران', 'الجوّال', 'البعيد', 'الوفي', 'الغريب', 'الأول', 'المستعجل', 'الدافي', 'العالي', 'الساكت', 'الحالم', 'الشاطر', 'البسيط', 'القوي', 'الحذر', 'الصادق', 'المرح', 'الناطر', 'اللمّاح', 'الراسي', 'الخفيف', 'الأصيل'];
 const nameOf = n => { const k = NAME1.length * NAME2.length, i = (n - 1) * 463 % k, r = (n - 1) / k | 0; return NAME1[i % NAME1.length] + ' ' + NAME2[i / NAME1.length | 0] + (r ? ' ' + (r + 1) : ''); };
-const api = { OUTS, K, Q, ND, NB, ACTS, WAYS, DEED, FOLK, STILL, b64, packD, unpackD, readBasis, dress, gained, open, follow, Diary, nameOf };
+const api = { NX, CRAFTS, brings, worked, waysAdd, OUTS, K, Q, ND, NB, ACTS, WAYS, DEED, FOLK, STILL, b64, packD, unpackD, readBasis, dress, gained, open, follow, Diary, nameOf };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Bank = api;
 })(typeof self !== 'undefined' ? self : this);
