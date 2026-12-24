@@ -326,3 +326,13 @@ Ali asked how to get them to build roads. Nobody is made to: `w.wear` counts met
 - 8 lands, 8 years, against stage 33: people 49.9 (53.9), hunger deaths 13 (16), harvest 5887 (6045), 243 bags sewn (59 as gifts), 2100 things put down at home, 309 meals from it. The weight costs a few people; with `HEAVE` .035 it was 49.1.
 - **World-stopping bug** (third of its kind): a ruler who changed village kept a case from the old one, `w.cases[c]` undefined in `matter`. Fixed here and in `old/v28` to `old/v33`. `workplace` now also catches a slip in a ruler's thinking and counts it in `w.did.slips` (text in `w.slip`), so tests see it and the land goes on.
 - **To carry it to the enemies page:** from `/* Carrying.` to the end of `household`, `aboard` replaced by `p.mount && p.mount.boat` in three places, `spill` in `ashore` and `riding`, `p.hide` at the kill, the line in `mover.step`, the call in `step`, the guards for `w.cases` and the `try` in `workplace`; in the page the bag on the back.
+- **Fix after stage 34** (found by the enemies thread): `KEEPS` was written twice in `C`, so food in a home store never spoiled. The time is now `LARDER`. Names in `C` are now checked for doubles before each stage; there are none.
+
+## Stage 35: shops and rent (the page before is `old/v34`)
+- Whoever has sold 6 times from hand to hand (`SELLER`), wants to sell and has wood or stone puts up a stall (`openShop`, a `builds` entry of kind `shop`; `w.shops`), one for every 9 people of the village. The keeper puts surplus there; it sells while they are away, and buys from others at `CUT` .6 of its price. Prices rise 12% with each sale and fall 15% for a day without one.
+- What takes people there (`errand`): their own stall, hunger or a missing tool with money for it, and what they wish for (`p.want`, learned) at a price they would give (`p.bid`, learned). The hungry get food for what they have.
+- Once a village has a shop, nobody sells from hand to hand on its land (`STREET`).
+- Rent (`shops`): 1 to 5 coppers a day to the chest of whoever holds the land; the ruler's own way decides (`ways.rent`, tried out and inherited like the levy). Six days unpaid and it is closed. A dead keeper's family takes over.
+- By hand: «محل» (goes to the best seller nearby). Led: `shop` to build, tap a shop to buy (`buy`). Building by touch now takes the nearest free place within 5 m of the tap, for houses too.
+- 8 lands, 8 years, against stage 34 (49.9 people): see the table line below.
+- 8 lands: people 53, hunger deaths 19, 51 shops opened, 34 open at the end, 16 closed for rent, 326 sales and 112 purchases from others by shops, 620 coppers rent; 1525 sales from hand to hand, nearly all before the village had a shop or off its land.
