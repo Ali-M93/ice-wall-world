@@ -1,0 +1,46 @@
+name: bank-round
+# جولة وحدة من بنك العقول: 4 أجهزة تلعب عوالم كاملة، وبعدها درس واحد يحدّث البنك
+on:
+  workflow_call:
+    inputs:
+      round: {type: number, required: true}
+      next: {type: number, required: true}
+permissions:
+  contents: write
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: {part: [1, 2, 3, 4]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/download-artifact@v4
+        with: {name: 'bank-${{ inputs.round }}', path: now}
+      - run: |
+          node bank/round.js now/bank.json $((GITHUB_RUN_NUMBER * 10000 + ${{ inputs.round }} * 100 + ${{ matrix.part }})) $(jq .minutes bank/go.json) $(jq .years bank/go.json) round.json
+      - uses: actions/upload-artifact@v4
+        with: {name: 'round-${{ inputs.round }}-${{ matrix.part }}', path: round.json, retention-days: 3}
+  learn:
+    needs: play
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/download-artifact@v4
+        with: {name: 'bank-${{ inputs.round }}', path: now}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'round-${{ inputs.round }}-*', path: played}
+      - name: the lesson, then keep the bank (one commit only, so the repository does not grow)
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir next; SIZE=$(jq .size bank/go.json) node bank/learn.js now/bank.json next/bank.json played/*/round.json | tee next/log.txt
+          bash bank/keep.sh next/bank.json now/bank.json
+      - uses: actions/upload-artifact@v4
+        with: {name: 'bank-${{ inputs.next }}', path: next/bank.json, retention-days: 7}

@@ -1,0 +1,1 @@
+{ "note": "a push that changes this file starts one run of the bank. It ends by itself after `rounds` rounds.", "size": 96, "spread": 0.15, "fresh": true, "rounds": 6, "minutes": 20, "years": 9, "examLands": 24, "examYears": 13 }

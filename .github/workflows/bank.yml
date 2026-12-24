@@ -1,0 +1,99 @@
+name: bank
+# بنك العقول. يشتغل بس من يتغير bank/go.json، ويخلص وحده بعد عدد الجولات المكتوب بيه (الأكثر 8).
+# للتوقيف: GitHub > Actions > bank > Cancel run
+on:
+  push:
+    branches: ['claude/mind-bank']
+    paths: ['bank/go.json']
+permissions:
+  contents: write
+concurrency:
+  group: bank
+  cancel-in-progress: false
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: {rounds: '${{ steps.g.outputs.rounds }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - id: g
+        run: |
+          echo "rounds=$(jq .rounds bank/go.json)" >> $GITHUB_OUTPUT; mkdir now
+          node bank/learn.js new $(jq .size bank/go.json) 1 $(jq .spread bank/go.json) first.json
+          if [ "$(jq .fresh bank/go.json)" = true ]; then cp first.json now/bank.json; else git fetch -q --depth 1 origin mind-bank-data && git show FETCH_HEAD:bank.json > now/bank.json; fi
+      - uses: actions/upload-artifact@v4
+        with: {name: bank-1, path: now/bank.json, retention-days: 7}
+      - uses: actions/upload-artifact@v4
+        with: {name: first, path: first.json, retention-days: 7}
+  r1:
+    needs: start
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 1 }}
+    uses: ./.github/workflows/bank-round.yml
+    with: {round: 1, next: 2}
+  r2:
+    needs: [start, r1]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 2 }}
+    uses: ./.github/workflows/bank-round.yml
+    with: {round: 2, next: 3}
+  r3:
+    needs: [start, r2]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 3 }}
+    uses: ./.github/workflows/bank-round.yml
+    with: {round: 3, next: 4}
+  r4:
+    needs: [start, r3]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 4 }}
+    uses: ./.github/workflows/bank-round.yml
+    with: {round: 4, next: 5}
+  r5:
+    needs: [start, r4]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 5 }}
+    uses: ./.github/workflows/bank-round.yml
+    with: {round: 5, next: 6}
+  r6:
+    needs: [start, r5]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 6 }}
+    uses: ./.github/workflows/bank-round.yml
+    with: {round: 6, next: 7}
+  r7:
+    needs: [start, r6]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 7 }}
+    uses: ./.github/workflows/bank-round.yml
+    with: {round: 7, next: 8}
+  r8:
+    needs: [start, r7]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 8 }}
+    uses: ./.github/workflows/bank-round.yml
+    with: {round: 8, next: 9}
+  exam:
+    needs: [start, r1, r2, r3, r4, r5, r6, r7, r8]
+    if: ${{ !cancelled() && needs.r1.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: {part: [0, 1, 2, 3, 4, 5]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - uses: actions/download-artifact@v4
+        with: {name: first}
+      - run: |
+          git fetch -q --depth 1 origin mind-bank-data && git show FETCH_HEAD:bank.json > bank_now.json
+          node bank/exam.js run ${{ matrix.part }} 6 $(jq .examLands bank/go.json) $(jq .examYears bank/go.json) bank_now.json first.json exam.json
+      - uses: actions/upload-artifact@v4
+        with: {name: 'exam-${{ matrix.part }}', path: exam.json, retention-days: 30}
+  result:
+    needs: exam
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'exam-*', path: e}
+      - run: node bank/exam.js sum e/*/exam.json | tee -a $GITHUB_STEP_SUMMARY

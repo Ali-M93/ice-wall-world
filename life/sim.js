@@ -977,7 +977,7 @@ function canSow(w, p) {
   const s = C.SPACE * C.SPACE; for (const c of w.crops) if ((c.x - p.x) ** 2 + (c.y - p.y) ** 2 < s) return false;
   if (C.FENCED && w.own) { const k = sq(w, p.x, p.y); if (k < 0 || !mayTill(w, p, k)) return false; } if (C.ROADS) { const k = cell(w, p.x, p.y); if (w.pave[k]) return false; } for (const t of w.trees) if ((t.x - p.x) ** 2 + (t.y - p.y) ** 2 < s) return false; return true;
 }
-const on = new Int32Array(NIN), hook = { act: null }; // while they are taught, the teacher may add a little chance to what they do and note what came of it
+const on = new Int32Array(NIN), hook = { act: null, mind: null }; // while they are taught, the teacher may add a little chance to what they do and note what came of it
 const seenV = new Float64Array(NIN);
 function think(p) {
   const W = p.gene.w, I = p.inp, H = p.hid, O = p.out; let k = 0, z = 0; for (let i = 0; i < NIN; i++) if (I[i] !== 0) { seenV[z] = I[i]; on[z++] = i; }
@@ -1118,6 +1118,7 @@ function newGene(r, sex) {
 }
 function child(r, dad, mom, sex, mut = 1) {
   if (hook.act) { const o = { sex, w: dad.w, look: { ...mom.look } }; return o; } // everyone learns with one mind while they are taught
+  if (hook.mind) { const m = hook.mind(r, dad, mom); if (m) { const look = {}; for (const k in dad.look) look[k] = clamp((r() < .5 ? dad : mom).look[k] + r.n() * .04, 0, 1); return { sex, w: m.w, look, bank: m.bank }; } } // whoever is born here gets a mind out of the bank (bank/mind.js); looks, talents, craft and courage still come from the parents
   const w = new Float32Array(NW), big = r() < .15 ? .7 : .2, rate = r() < .5 ? .04 : .12;
   for (let h = 0; h < NH; h++) { const s = r() < .5 ? dad.w : mom.w; for (let i = 0; i < NIN; i++) w[h * NIN + i] = s[h * NIN + i]; }
   for (let o = 0; o < NOUT; o++) { const s = r() < .5 ? dad.w : mom.w, k = NIN * NH + o * (NH + 1); for (let i = 0; i <= NH; i++) w[k + i] = s[k + i]; }
