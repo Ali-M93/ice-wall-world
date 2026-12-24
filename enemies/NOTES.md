@@ -96,3 +96,17 @@ The page before is `old/e4`. Lands 100-107, year 7, per land:
 The page before is `old/e5`. Lands 100-107, year 7: enemies 60 alive (58 before), 34 marched a land in 2.4 marches (about 14 each), 35 dead of hunger over the 8 lands (48); neighbours 71 (71), 34 dead of hunger (31). No slip in a ruler's thinking on 3 lands of 6 years.
 - `KEEPS` was used twice in `C` (the wilds' table and how much longer food keeps at home): the table won, so food at home never rotted. Here the second is `LARDER`.
 - `marched` in the exam is a mean over lands of everyone who marched, not the size of one march.
+
+## Shops, rent and marked fields (stages 35 and 36 of `life/`, 193c80d)
+The page before is `old/e6`. Lands 100-107, year 7, one run a land:
+
+| | enemies, before | enemies, now | neighbours, before | neighbours, now |
+|---|---|---|---|---|
+| alive | 60 | 67 | 71 | 79 |
+| dead of hunger, all 8 lands | 35 | 56 | 34 | 37 |
+| marches a land | 2.4 | 2.5 | 1.3 | .6 |
+| killed a land | 3.9 | 2.4 | 2.2 | 1.0 |
+
+- Added here: a common field goes to whoever holds the land under it (`fallow`, `w.did.fieldsLost`), so an occupied field feeds the new owner.
+- Rulers' ways are nine here (`war`, `deal`, `rent` too): the list in `villages` picks with `w.r() * 9`.
+- Shops, step time and frame time: no slower (1.4 ms, 10 ms in the test browser).
