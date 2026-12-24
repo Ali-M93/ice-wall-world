@@ -156,3 +156,9 @@ Wars are fewer than before, probably because a village that defends itself is a 
 The page before is `old/e10`.
 - On land 205 villages 19 to 21 m apart fought in the middle of a muster: 6 conquests, 51 killed and no army that marched. Now a new village is 36 m from every other (`sendOff`) or 30 m (`AWAY`). `newVillage` also grows the matrices between villages (hate, calm, pact, foes, camp and the rest); soldiers, scouts and runners are not sent off, and whoever is called up stops trekking.
 - The same 8 lands, 10 years: 22 attacks came to blows, 21 met by an army (9 of 11 before this, 10 of 29 before rulers answered). About 20 defenders under arms. Villages beaten: 5 in all, 13 and 26 before. 121 alive and 37 killed a land.
+
+## Walls are solid (stage 39 of `life/`, 083e9e9; Ali: people cross the stone fence)
+The page before is `old/e11`. Merged without `byGate`; `w.walls` is now their wall map, the list this page counts for a village's strength is `w.ramps`, and `WALLOFF` is gone.
+- An enemy soldier finds no gate open, makes no door, climbs only after 5 x `OVER`, and looks for a way round only when the army is not breaking a standing piece (`ram` in `solid`): then all go at one piece and through the hole.
+- 8 lands with a ring round both villages, enemies from the start, 420 s, crossings of a standing piece that is no gate: 853 before, 10 now, none of the 10 by an enemy soldier. Armies still break in: villages beaten 7 times now, 2 before; 1.9 ms a step (1.6).
+- Neighbours, lands 200, 201, 202, 206, 10 years: 6 armies marched, 14 before; 143 alive, 106 before. All 6 were met. Four lands, so partly chance.
