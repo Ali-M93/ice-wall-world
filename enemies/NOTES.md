@@ -110,3 +110,11 @@ The page before is `old/e6`. Lands 100-107, year 7, one run a land:
 - Added here: a common field goes to whoever holds the land under it (`fallow`, `w.did.fieldsLost`), so an occupied field feeds the new owner.
 - Rulers' ways are nine here (`war`, `deal`, `rent` too): the list in `villages` picks with `w.r() * 9`.
 - Shops, step time and frame time: no slower (1.4 ms, 10 ms in the test browser).
+
+## An army one can see (Ali: "I see no army and no organised attack")
+The page before is `old/e7`. His pictures were of `life/`, which has no wars; but here too it was a crowd behind a ruler.
+- `drill` (places, five times a second at most) and `drilled` (what a soldier does) keep the order: muster beside the village (`rally`), files of 4 behind the ruler, spears first, riders on the wings, up to 3 guards; `line` 17 m from the enemy's middle, `charge` together, `back` together. Who joins, marches and flees is still the mind's. Phases: muster, march, line, charge, back; events `line`, `charge`, `retreat`.
+- A wall across the way: `m.breach`, one piece for all, `q.gate` first.
+- Why armies did not leave in an ordinary game: the ruler was holding a small child and nobody could take it (`minder`, now up to `LAP` 3 each); a ruler voted out ended the campaign (`standing`); the army of a finished war was stuck (`sides`).
+- **World-stopping bug** (on the page since e3): a ruler dying while the army was out left `K` null in `senseWork`. Fixed, and a slip in anybody's senses is now caught and counted in `w.did.slips`.
+- Enemies from the start, lands 100-107, year 7: 54 alive (67 before), 9.7 killed a land (2.4), 13 to a march. Neighbours, 4 lands of 14 years: an army of 7 to 13 marched in 3 of 4, first at year 8 to 13.
