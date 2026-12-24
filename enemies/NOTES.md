@@ -126,4 +126,4 @@ The page before is `old/e8`.
 - `drawLords`: the winner's flag above the village's own; border posts in both colours.
 - Until now only villages founded from a kingdom could break away (`loyalty`, `loyal`); a conquered one could only be strong enough or wait. Now `loyalty` takes the conqueror as king: the first year holds by fear, then hunger, the levy it now pays (`PASSON`), no work, belief, a bold ruler and what the war left (`SORE` of its hate) draw it away. It stands alone or goes to another king, an enemy of the conqueror or an ally of its own.
 - A village changes hands at once (`w.realm` in `wars`); before, the same siege could beat it several times in a row.
-- Three peoples, lands 100, 101, 103, 16 years: 25 times a village was beaten, 6 times one turned (tax 2, neglect 2, war 1, one more), several more were freed when the 2 years were up. No land was decided for good.
+- Three peoples, lands 100, 101, 103, 16 years: 25 times a village was beaten, 6 times one turned (tax 2, neglect 2, what the war left 2), once to another king, several more were freed when the 2 years were up. No land was decided for good.
