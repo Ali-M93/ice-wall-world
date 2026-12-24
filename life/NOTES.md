@@ -419,3 +419,11 @@ Seen in a picture Ali sent: 50 of 87 asleep outside on an autumn night, with 27 
 - After: 2 to 10% in seven lands. In the eighth 54%, where there were .68 beds a head: 15 houses for 112 people. Houses there are simply too few; not looked into yet. Deaths in 6 years, all lands: 51 before, 43 after.
 - Names no longer lie over one another (`nameOut`): the one you follow, rulers, then the nearest. The idea is from the body thread.
 - **To carry it to the enemies page:** `abed` and `homing`, their calls in `step` and the condition in `drowse`; `toward` takes where it keeps its way as a last argument; `home` in `addPerson`; the constants beside `HOMING`. In the page `nameOut` and the lines in `frame` that fill `names`.
+
+## Stage 44: clothes (the page before is `old/v43`)
+Ali asked how they could come to make clothes. First part: warmth, leather, wool. Dye and what rulers wear come next; armour belongs to the enemies thread.
+- The reason: in winter out of doors a body eats up to half more (`COLDFOOD`) and loses health (`CHILL`, as before). A leather coat keeps off up to 55% of it, wool up to 80%, by how well it was made. `p.shiver` is the cold felt lately; whoever shivers tries things out more often.
+- Two lines in `FINDS`: hide split with a stone, wool rubbed round a stick. `shear` takes wool from a tame sheep without harm, once in `FLEECE` 200 s. `tailor` clothes oneself, then family, then neighbours who are cold, for coins. Leather lasts about 3 years, wool 2.
+- 8 lands, 10 years: leather found in 6 (years 1.5, 2.6, 4.3, 4.8, 5.0, 6.3), lost in one after a year; wool in 2 (6.6, 7.8): it needs somebody who tamed sheep. Most worn at once: 41 of 96. The bow in 5 of these 8.
+- Against stage 43 on the same lands: people 100.6 and 112.1, deaths about the same. Winter costs more than it did, and clothes come late and to some, so there are somewhat fewer people.
+- **To carry it to the enemies page:** from `/* Clothes.` to the end of `tailor`; the call in `household`, `dress` in `tinker`, the two extra lines of `FINDS`, `wool` in `PUT`, the block with `frost` where food is spent and `warmOf` in `chill`; `dress` in `GIFTS2` and `grant`; the fields in `addPerson`; the constants beside `CLOTHES`. In the page `clothe` and its call in `pose`, `ART`, `HOWTO`. Armour could be another `wearK` with a weight and what it keeps off.
