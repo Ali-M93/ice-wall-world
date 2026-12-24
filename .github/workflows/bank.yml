@@ -23,7 +23,7 @@ jobs:
         run: |
           echo "rounds=$(jq .rounds bank/go.json)" >> $GITHUB_OUTPUT; mkdir now
           node bank/learn.js new $(jq .size bank/go.json) 1 $(jq .spread bank/go.json) first.json
-          if [ "$(jq .fresh bank/go.json)" = true ]; then cp first.json now/bank.json; else git fetch -q --depth 1 origin mind-bank-data && git show FETCH_HEAD:bank.json > now/bank.json; fi
+          if [ "$(jq .fresh bank/go.json)" = true ]; then cp first.json now/bank.json; else git fetch -q --depth 1 origin mind-bank-data && git show FETCH_HEAD:bank.json > kept.json && node bank/learn.js grow kept.json $(jq .size bank/go.json) now/bank.json; fi
       - uses: actions/upload-artifact@v4
         with: {name: bank-1, path: now/bank.json, retention-days: 7}
       - uses: actions/upload-artifact@v4
