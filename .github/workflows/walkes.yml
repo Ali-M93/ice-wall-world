@@ -1,0 +1,38 @@
+name: walkes
+# بحث أرقام المشي المكتوب (walker.js). يشتغل لما يتغير evo/walkes.txt
+on:
+  push:
+    paths: ['evo/walkes.txt']
+permissions:
+  contents: write
+concurrency:
+  group: walkes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: W1, sig: '0.25', t: '8'}
+          - {name: W2, sig: '0.5', t: '8'}
+          - {name: W3, sig: '0.35', t: '12'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm i --no-save @mujoco/mujoco@4.1.0
+      - name: walkes teacher (saves every 15 min)
+        env: {N: '${{ matrix.name }}', SIG: '${{ matrix.sig }}', T: '${{ matrix.t }}', MAXMIN: '325', RANDW: '0', ASSIST: '0', CBW: '1'}
+        run: |
+          set +e
+          mkdir -p evo/out
+          git config user.name "evolve-bot"; git config user.email "actions@github.com"
+          push(){ git add evo/out/walkes_$N.* 2>/dev/null; git commit -qm "walkes $N: $(tail -n1 evo/out/walkes_$N.log | cut -c1-60)" || return 0
+            for i in 1 2 3 4 5; do git pull -q --rebase --autostash -X theirs 2>>push_err.txt && git push -q 2>>push_err.txt && return 0; git rebase --abort 2>/dev/null; sleep $((RANDOM%20+5)); done; tail -5 push_err.txt; return 0; }
+          OUT=evo/out/walkes_$N.json LOG=evo/out/walkes_$N.log node tools/walkes.mjs > /dev/null 2>run_err.txt &
+          P=$!
+          while kill -0 $P 2>/dev/null; do for t in $(seq 90); do kill -0 $P 2>/dev/null || break; sleep 10; done; push; done
+          push; tail -20 run_err.txt
