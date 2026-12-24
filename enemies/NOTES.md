@@ -119,3 +119,11 @@ The page before is `old/e7`. His pictures were of `life/`, which has no wars; bu
 - **World-stopping bug** (on the page since e3): a ruler dying while the army was out left `K` null in `senseWork`. Fixed, and a slip in anybody's senses is now caught and counted in `w.did.slips`.
 - Enemies from the start, lands 100-107, year 7: 54 alive (67 before), 9.7 killed a land (2.4), 13 to a march. Neighbours, 4 lands of 14 years: an army of 7 to 13 marched in 3 of 4, first at year 8 to 13.
 - Neighbours, 6 lands (100-105) of 20 years: 22 campaigns, at least one on every land (1 to 8), 6 to an army on average, 99 alive. The two lands of the version before that were followed for 16 years had 2 and 4 campaigns of 4 to 6. `BORDER` .9 instead of .5 gave no more of them on two lands, so it stays. What keeps armies small is grown people: about 20 of 100, spread over 3 to 5 villages.
+
+## Beaten villages: seen on the map, and free to turn (Ali: like Kuwait, like Kurdistan)
+The page before is `old/e8`.
+- The counter of beaten villages left out those whose king was killed; `w.taken` counts both.
+- `drawLords`: the winner's flag above the village's own; border posts in both colours.
+- Until now only villages founded from a kingdom could break away (`loyalty`, `loyal`); a conquered one could only be strong enough or wait. Now `loyalty` takes the conqueror as king: the first year holds by fear, then hunger, the levy it now pays (`PASSON`), no work, belief, a bold ruler and what the war left (`SORE` of its hate) draw it away. It stands alone or goes to another king, an enemy of the conqueror or an ally of its own.
+- A village changes hands at once (`w.realm` in `wars`); before, the same siege could beat it several times in a row.
+- Three peoples, lands 100, 101, 103, 16 years: 25 times a village was beaten, 6 times one turned (tax 2, neglect 2, war 1, one more), several more were freed when the 2 years were up. No land was decided for good.
