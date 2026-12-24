@@ -23,8 +23,9 @@ function makeBridge(o) {
   }
   function give(w) { // keep n grown people embodied: when one dies, the body goes to another grown person
     if (w !== st.w) { st.w = w; for (const s of slots) { if (s.p) s.p.phys = null; s.p = null; } }
-    for (const s of slots) { if (s.p && !s.p.alive) { s.p.phys = null; s.p = null; } if (s.p) continue;
-      const q = w.live.find(p => p.alive && !p.phys && Life.adult(p) && !p.mount); if (!q) continue; q.phys = s; s.p = q; q.bodyAt = w.t; st.given++; stand(s); }
+    const rulers = new Set(w.leads || []); // rulers keep the quick simple body: a body 15 times slower cannot rule (until walking is faster)
+    for (const s of slots) { if (s.p && (!s.p.alive || rulers.has(s.p))) { s.p.phys = null; s.p = null; } if (s.p) continue;
+      const q = w.live.find(p => p.alive && !p.phys && Life.adult(p) && !p.mount && !rulers.has(p)); if (!q) continue; q.phys = s; s.p = q; q.bodyAt = w.t; st.given++; stand(s); }
   }
   function advance(w) {
     const t0 = Date.now(); give(w);
