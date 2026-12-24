@@ -78,3 +78,16 @@ Ali: «ممكن هسه نخلي قره متحاربه», then: the one-people pa
 ## Knowledge, beliefs and leading by touch (stages 30 and 31 of `life/`, 8e19575, merged)
 - The page before is `old/e3`. A led ruler has three more words, `warcall`, `warmarch`, `warhome` (in `lead`); the call goes to the nearest realm that is no ally and makes it an enemy (`order`), waits for daylight, and skips the rest between campaigns. Tapping an enemy is `strike`. Tried with a node script on 3 lands: 6 to 15 soldiers marched and arrived, one enemy king killed. The led one's own matters stand still.
 - Two keys stood twice in `C`, and the later one won: `APART` (34, so `leaves` compared with undefined and nobody ever left a trade to others) and `GIFT` (.35, so what fell at the temple counted .35, not 6). Here they are `LEAVE` and `TALENT`; mine that clashed are `SIEGE` and `COOL`. The whole table starved them (the other thread saw it on 8 lands; four had not shown it): lands 100-107, year 6, 49 alive and 89 dead of hunger. With food open to all (`farm`, `herd`, `fish` 0) 55 alive and 50 dead of hunger, so that is what the page has.
+
+## Slower hunger and thirst (stage 32 of `life/`, f0bfb10)
+The page before is `old/e4`. Lands 100-107, year 7, per land:
+
+| | enemies, before | enemies, now | neighbours, now |
+|---|---|---|---|
+| alive | 44 | 58 | 71 |
+| soldiers in a march | 8 | 13 | 5 |
+| soldiers who went home hungry or thirsty | 32 | 2 | .5 |
+| squares taken | 16 | 17 | 12 |
+| dead of hunger, all 8 lands | 108 | 48 | 31 |
+
+- Supplies hardly matter now: a campaign is too short to starve. If they should, raise `MARCHHUNGER`.
