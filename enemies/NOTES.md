@@ -176,3 +176,12 @@ The page before is `old/e12`. Ali sent pictures of year 32: 91 of 104 grown call
 - **Camps** (`tents`, `campPlace`): 6 pieces of wood outside the village; health, rest and slower hunger there, and nearer to the enemy, who sees it.
 - **Commanders** (`ARTS`, `artsOf`, `useArts`, `learnWar`): leanings `tent` and `near`, moved by the result of their own campaigns and picked up by grown children and the closest four men. We gave the choices and the rule; which way each people leans is theirs.
 - **Hand**: `drop(w, 'people', x, y, { craft, n })` and `drop(w, 'village', x, y, { under })`; `welcome` in the page gives them names and bodies at once, also while paused. Buttons in four groups.
+
+## Gifts, a wise ruler, planning an attack, and the death of a ruler (e14)
+The page before is `old/e13`. Stage 40 of `life/` (2d2102d) is merged.
+- **Gifts for war** (`grant`: `warrior`, `general`): a warrior gets the skill of a master, nerve and an iron spear; a general gets leanings to scout, camp and try again, and `p.vet`, which makes rulers likelier to hand over the army (`whoLeads`). Whether they do is the ruler's choice.
+- **Wisdom before war** (`weigh`): a wise ruler calls only when 1.25 times as strong and under 20% are hungry; otherwise goes to talk.
+- **Planning** (`ARTS`): `scout`, `night`, `weak` (the thinnest unwatched piece of the wall), `again` (back to the camp and one more try). Learned from their own campaigns like `tent`. An army whose scout finds the enemy too strong goes home (`judged`).
+- **Death of a ruler of several villages** (`heirs`, `divide`): each village weighs the heir, a claimant or nobody.
+- 8 lands, 3 peoples, 16 years (`gift` additions came after this run): 86 scouts sent, 53 reports, 18 armies went home without fighting, 4 second attacks, 175 alive a land, 85 to 254; no slips.
+- **Open**: the realm divided once in 8 lands. Rulers seldom die in office with villages under them: most are replaced alive, often several times in a year.
