@@ -91,3 +91,8 @@ The page before is `old/e4`. Lands 100-107, year 7, per land:
 | dead of hunger, all 8 lands | 108 | 48 | 31 |
 
 - Supplies hardly matter now: a campaign is too short to starve. If they should, raise `MARCHHUNGER`.
+
+## Paths, weight, bags, carrying horses (stages 33 and 34 of `life/`, 98fce51)
+The page before is `old/e5`. Lands 100-107, year 7: enemies 60 alive (58 before), 34 marched a land in 2.4 marches (about 14 each), 35 dead of hunger over the 8 lands (48); neighbours 71 (71), 34 dead of hunger (31). No slip in a ruler's thinking on 3 lands of 6 years.
+- `KEEPS` was used twice in `C` (the wilds' table and how much longer food keeps at home): the table won, so food at home never rotted. Here the second is `LARDER`.
+- `marched` in the exam is a mean over lands of everyone who marched, not the size of one march.
