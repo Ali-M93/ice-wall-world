@@ -289,3 +289,26 @@
 - `C.APART` (shares of trades, and metres between villages) and `C.GIFT` (pieces laid in the temple, and spread of talents) were each written twice, and the later one won. So `leaves` never held anyone back for having enough of a trade, and a gift by hand to the temple counted .35 instead of 6. Now `LEAVE` and `TALENT`. The rise in sowing by farmers noted in stage 28 came from other changes (fields, `BREAD`, the ruler and the smith's shop), not from this comparison.
 - The rule as first meant (farming left to farmers below .33) starves them: 34.3 against 41.5 people at year 6 on 8 lands (61, 64, 70, 78, 83, 91, 97, 103), 55 deaths by hunger against 25. The enemies page saw no loss on 4 lands; check more there.
 - Now `LEAVE` is 0 for farm, herd and fish: food is open to all; building, smithing, stone and guarding are left to their people. Year 14, same 8 lands: 65.1 against 66.5 people, hunger 55 against 54; building done by builders 48 to 59%, smithing 33 to 38%.
+
+## Stage 32: slower thirst and hunger (the page before is `old/v31`)
+Ali led someone and found no time left between drinking and eating. Measured on 8 lands (61, 64, 70, 78, 83, 91, 97, 103), 8 years, grown people; a walk counts for what it ends in:
+
+| | before | now |
+|---|---|---|
+| `THIRST` / `HUNGER` / `KID_HUNGER` per second | .025 / .0085 / .01 | .009 / .0042 / .005 |
+| share of the day drinking / eating and picking / work | 24.5 / 24.2 / 15.5% | 14.0 / 28.9 / 19.1% |
+| drinks a day | 4.5 | 2.5 |
+| people at year 8 | 47.3 | 52.8 |
+| deaths by hunger, all lands | 41 | 17 |
+| pieces built (all `builds`) / houses | 57 / 10 | 89 / 14 |
+| harvested, sold | 5165, 417 | 6160, 509 |
+| levied / wages paid | 243 / 75 | 139 / 25 |
+
+- Someone led to build house after house for 12 minutes (4 lands): 29 to 47% of the time went to the body, now 15 to 19%; 13 to 21 houses, now 34 to 41.
+- To the temple and back, led, from water .7 and food .6, 70 to 80 m away (12 people, 3 lands): 5 came back, now 12, all with a book. Water still falls to between 0 and .23 on the way. Villagers left to themselves, given the price: 118 set out and 8 died, now 151 and 5 (all by beasts); about half turn back.
+- The mind is the same, so people keep the habit of picking often: they still eat when full. Forbidding that (no eating above .9) halved the harvest, for seeds come from eating, and cost people (43.5 at year 8); a louder call to work (`PULL` 5) cost people too (47.9). Neither is in.
+- The levy fell and varies a lot between lands; watch it when shops and rent come in.
+- `TURNBACK` .014 to .008: less water is needed for the way back.
+- Leading: a tap on the temple is `book`: go there and buy the year's book.
+- **World-stopping bug** in `decide` (`work`): a village founded a moment ago has no `w.calls[c]`. Fixed, here and in `old/v31`.
+- **To carry it to the enemies page:** the numbers above, `TURNBACK`, `N` guarded in `decide`, `case 'book'` in `lead`, and in the page the first line of `command` and the word for `book` in `DOING`/`FDOING`.
