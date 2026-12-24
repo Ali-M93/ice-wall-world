@@ -162,3 +162,17 @@ The page before is `old/e11`. Merged without `byGate`; `w.walls` is now their wa
 - An enemy soldier finds no gate open, makes no door, climbs only after 5 x `OVER`, and looks for a way round only when the army is not breaking a standing piece (`ram` in `solid`): then all go at one piece and through the hole.
 - 8 lands with a ring round both villages, enemies from the start, 420 s, crossings of a standing piece that is no gate: 853 before, 10 now, none of the 10 by an enemy soldier. Armies still break in: villages beaten 7 times now, 2 before; 1.9 ms a step (1.6).
 - Neighbours, lands 200, 201, 202, 206, 10 years: 6 armies marched, 14 before; 143 alive, 106 before. All 6 were met. Four lands, so partly chance.
+
+## Occupation, camps, commanders who learn, and people from the hand (e13)
+The page before is `old/e12`. Ali sent pictures of year 32: 91 of 104 grown called up against a village of 10, 133 refusals, 1863 gold "taken", no peace.
+- **Army size** (`quota`, `WARSHARE`, `ENOUGH`): 1.5 times the enemy's fighters, at most 60% of the grown to attack and 75% to defend, farmers last. Now 5 to 11 of 40 go against a village of 6.
+- **Refusals**: conquered vassals kept the hate of the conquest for good and were asked at every call. Hate cools twice as fast inside a realm, and whoever refused is asked again after a year (`NAY`).
+- **Money taken** was right: the same coins change hands again and again, one rich person carried over 500. A third now goes to the ruler (`BOOTY`), and the page says what it counts.
+- **Peace** was never tried because a visit to an enemy weighed less than any other matter (`matter`). 3 lands of 14 years: one peace, so still rare.
+- **Beasts** eat 7 to 17 people a land in 14 to 20 years without the hand; 271 came from beasts Ali sent.
+- **Small villages**: a ruler who sends people off fills a village of theirs under 10 people before founding a new one (`refill`).
+- **Grief**: whoever lost many calls no war for up to 3 years; armies turn back at 62% of their men. Land 301, year 14: 151 alive, 34 without it.
+- **Occupation**: `over` has no end now, only revolt, a stronger village or the death of the winner's village. The page draws everything of a taken village through `master(c)`; `drawLords` rebuilds what is coloured when it changes.
+- **Camps** (`tents`, `campPlace`): 6 pieces of wood outside the village; health, rest and slower hunger there, and nearer to the enemy, who sees it.
+- **Commanders** (`ARTS`, `artsOf`, `useArts`, `learnWar`): leanings `tent` and `near`, moved by the result of their own campaigns and picked up by grown children and the closest four men. We gave the choices and the rule; which way each people leans is theirs.
+- **Hand**: `drop(w, 'people', x, y, { craft, n })` and `drop(w, 'village', x, y, { under })`; `welcome` in the page gives them names and bodies at once, also while paused. Buttons in four groups.
