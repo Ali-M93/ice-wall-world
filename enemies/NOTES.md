@@ -364,8 +364,17 @@ The page before is `old/e17`.
 - السبب: بـe35 ضفت دالة `answer` (رد الحاكم على اللي يحرّضه) بنفس اسم دالة رد الحاكم على خبر الهجوم، فانمسحت القديمة ومحد چان يدافع من e35 لحد e38. هسه اسمها `hearOut`.
 - فحص أرض 943 من سنة 9 (5800 خطوة، سنتين): e38 5 أخبار و0 دفاع، وe39 2 أخبار و2 دفاع، مطابق لـe34 بالضبط. وأرضين ثانيتين ما صار بيهم هجوم، متطابقات بالثلاثة. السرعة 30× ما إلها علاقة.
 - درس: قبل كل نزول `grep -o "^function [a-zA-Z0-9_]*" sim.js | sort | uniq -d` لازم يطلع فارغ. ومقارنة «بلا لعب مطابق» لازم تكون على أرض بيها حرب.
+<<<<<<< HEAD
 
 ## e40: الزواج الملكي يوحّد مباشرة (25/12، علي: «خلي نسوي الزواج الملي يوحد القره مباشر احسن»)
 - `betroth` يتأكد ماكو جيش طالع، ويوازن اللي راح يصير ثاني (`second`)، و`oneState` توحّد بنفس اليوم: الأقوى يحكم، والثاني على أرضه، والعرسان يم الحاكم وورثته (`named`). ماكو وعد وكسره.
 - المتزوجين بالأراضي المحفوظة يتوحدون أول ما ماكو جيش بينهم، إلا اللي انكسر وعدهم قبل (`r.no`).
 - التجربة: 6 أزواج قديمة من 8 أراضي محفوظة، 5 دول توحدت بأول خطوات وبقت موحدة سنتين. زواج جديد ما صار وحده بهاي السنتين، وبتهيئة الحلف بالإيد صار 4 من 15 وتوحد وبقى. النادر سببه شروط المودة.
+=======
+# Kinds of beasts and what they are worth (25 December, branch claude/beasts-guild)
+Ali: beasts are one simple kind, the villagers gain nothing from killing them; and they should come from any land without a village's border at some distance, not only from the den.
+- Measured before: 1 to 11 beasts slain in 6 years, 1 to 3 coins each lying on the ground, no meat.
+- `BROOD` holds six more kinds (`b.kind`; empty = the ice beast): `wolf` (packs, dusk, flee), `tusk` (forest, charges, gets winded), `crawl` (unseen by the water), `sting` (unseen in dry land, venom), `eagle` (by day, over walls, brings fliers down), `giant` (comes down on a village, breaks walls). `broods` brings them, `haunt` finds the lair (`WILDFAR` 14 from every border), `roam` moves them, `spoils` is the only place where a beast's worth is given out, whoever struck it.
+- New on a person: `tusk` (spear with a tusk on it), `darts` (venom for arrows), `bounty`, `venomT`. New on the land: `nextKin` (made when missing, so kept lands get the kinds too). `b.hid` is not seen by the mind nor by bowmen; `b.z` above 2.5 is out of a spear's reach.
+- 8 lands (91-98), 6 years, before and after: slain 1-11 → 15-27; alive in all 8 together 611 → 625; killed by beasts 32 → 50; coins from kills 144-252 a land; meat 78-181 a land; time per land about the same.
+>>>>>>> origin/claude/beasts-guild
