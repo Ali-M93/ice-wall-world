@@ -392,3 +392,8 @@ Asked by Ali: a neutral village by the main temple with its own guards, a guild 
 - Forced conquest (91, 94, 98): monks barred from the enemy, hatred of the holder .96-1.00, freed again in 94 and 98, still held after 2 years in 91. Several caravans fail or are slow from thirst and hunger: provisions for journeys come next.
 - Rare: hiring happens 0-2 times in 6 years, because rulers' chests are nearly empty in war.
 - A land kept by e41 opens and gets its temple village and guild later on.
+
+# Provisions for journeys (25 December, branch claude/beasts-guild)
+Ali: hunger and thirst get in the way of moving; let them carry water and food and drink and eat walking. Cause found: a third of the time away from home the waterskin was empty (filling it was only a learned act), and soldiers went home hungry.
+- `ROAD`, `bound4` (who counts as on a task), `provision`: near water at home the skin fills in 4 s, two meals from the chest (`p.pack`; a horse carries double water and meals), the rest goes back afterwards. On a task (`p.fit`) they drink below .6 and eat below .5 without stopping; hunger x.65, thirst x.8 (on top of `MARCHHUNGER`).
+- Same 4 lands, 5 years, in peace and with enmity 1, before → after: time thirsty 2.1% → 0.6% and 2.5% → 0; hungry 3.6% → 3.3% and 3.0% → 2.3%; empty skins 32% → 13% and 29% → 13%; soldiers who left the army from hunger or thirst 3 → 3 and 44 → 7; mean people 214 → 217 and 118 → 137. Provisions without the slower hunger left 40 quitting at war, because the chests are empty then. Deaths from hunger did not fall (24 → 26, 28 → 29): those are at home.
