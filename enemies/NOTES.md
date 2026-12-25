@@ -433,3 +433,8 @@ Ali: they build nothing new. Measured first what villages lack: people hurt are 
 - Wheel: what is sown within 24 m grows as if by the river (`watered`). Teaching: a lesson about once a day, the ablest gives the children a step of their skill (`S.class`). Inn: travellers of others rest, fill up and pay a coin (`p.bedT`).
 - `shrinePlace` now keeps away from other such buildings and from the ruler's hall.
 - 9 lands of 6 to 7 years: wheels in 7, a house of teaching in 6, an inn in 5, none in one; lessons 0-11, nights 0-34. People at the end of the 6 lands compared: 487 with and 509 without, deaths of hunger 40 and 48. One run a land, so neither difference is shown to be real.
+
+## e46: الزواج الملكي أسهل والتوحيد يبقى (25/12، من لعب علي)
+- `kindred(w, X, wide)`: عائلة الحاكم كلها. `wide` بس من همسة علي: أصحاب الألقاب والمقربين هم. 36 زوج دول: 2 چانوا يگدرون، هسه 19 (العائلات زغيرة وأولاد الحاكم يتزوجون بعمر 18 فوراً، فتوسيع القرابة وحده ما غيّر شي).
+- السبب إن التوحيد يختفي: `M.boss = K` شخص مو دولة، فأي تبديل حاكم بوحدة من الاثنين چان يفكه (تجربة un2: 99% من الوقت مفكوك بعدها). `unite` يرجع يربط الحاكم الجديد، و`r.broke` بس من ثورة أو حرب أو وراثة لغير العائلة.
+- `greats`: كل قرى الموحدة علم `one`، والحليف قماشة (`pals`). قرية المعبد أحلافها تنمسح بـ`unite` (چانت تنسخ من القرية الأم بـ`newVillage`).
