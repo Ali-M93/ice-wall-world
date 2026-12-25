@@ -498,3 +498,18 @@ Runs, 10 years, 8 lands: 7 founded one or two daughters (first between year 5.1 
 - همستين (`WHISPERS.farm`، `hoard`): `farm` يخلي `T.focus` زراعة سنة (`T.ploughT`، `WHISPER.PLOUGH .3`) وأجر الحصاد +.2. `hoard`: الحصة +.2، الأجر +.25، الشراء +.2، التوزيع -.15. يوزنهن الحاكم بـ`scales`، ويتحاسبن بعد سنة.
 - القياس (أرض 205، نص سنة، 3 قرى، تشغيلة وحدة): الفلاحين 16/15/12 ويا farm مقابل 12/12/9 بلاها (بالبداية 13/11/12)، والمخزن 157/206/56 مقابل 98/184/28. `hoard`: المخزن 155/250/63.
 - العراك بلا جيش ينتهي باستسلام. `MELD` MOST .17 وFIRST 5. خبر العلم ما يتكرر بنفس المكان. النص ما يتحدد فوگ المشهد والأزرار.
+## A fence along every border (Ali, 25 December)
+
+`PALE`, `paleLine`, `pales`, `palers`, `atFence`, `atPale`, `paleStop`; on the page `drawPales`.
+
+- A light system of its own, not the ring wall: one strength for each side of each land square (`w.pale`, 2k right side, 2k + 1 lower side), so a mover asks one array cell. `w.paleGate`, `w.paleOf`, `w.paleIn` (whose fence a square lies behind), `w.paleV` counts changes for the page.
+- The ruler decides (matter `pale`, or the wall whisper), then a crew of up to five fells, splits and sets. First tried as odd jobs of builders: a third of the fence in five years, because the wood went into houses and spears on the way. The crew carries stakes (`p.stakes`), which nothing else uses.
+- Somebody who comes to a panel is walked to a gate (`p.round`, waypoints a metre apart, or `goRound` drops them). Without that they opened gates everywhere.
+- The strong ring is now begun only by a state's capital, after the fence.
+- 4 lands in peace, 7 years, before and after: 130 and 154 people; dead of hunger 52 and 4, by beasts 32 and 32. One run each, so take the hunger with care. In 4 other lands nobody was killed by a beast behind a fence that was at least 95% whole; those who died were killed before it stood, or outside.
+
+## e52: الملاك الحارس، والازدحام
+- `holyKnight(g, colour, grand)` بـpage.js: يلبّس أي جسم من `makeBody` درع أبيض وذهبي وعباية وريشة بلون القرية وسيف. `grand = true` لعلي وحده (أجنحة بمفصلين، هالة، توهج، شرار، شعاع). بلا `grand` للفرسان الباقين. حركة علي `angelic`، والنزلة `descents`، والصعدة `rising`/`skyward`. شكل بس، ماكو قوة.
+- `moveOver` و`HAVEN`: قرية 45+ ما تلگى مكان لقرية جديدة تدز عوائل لقرية بيها مكان وبسلام، والحاكم المضيف يقبل لو يرفض. السبب: بأرض 205 قرية المعبد وصلت 452 نفر من 504 بسنة 25 وجاعت، والباقيات 2 لـ33.
+- قرية المعبد ما تأسس قرى جديدة من نفسها (علي)، الزايد يطلع بـ`moveOver`. الهمسة بعدها تگدر.
+- قياس e50 (قرى تبدي بـ55 لـ60 نفر): 205 وصلت 538 بسنة 26، 943: 514 بسنة 19، 100: 533 بسنة 19، 982: 371 بسنة 16 (نزلت من 373 بسنة 12).
