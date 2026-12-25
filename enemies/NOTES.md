@@ -523,3 +523,12 @@ Runs, 10 years, 8 lands: 7 founded one or two daughters (first between year 5.1 
 - `lane` asks `beside` first. `crowded`, `shrinePlace` and `bestField` keep off the streets.
 - Share of the walking done on ways after 4 years, 3 lands: .34 to .44.
 - 3 lands in peace, 7 years: 134 people (fence only: 154 on 4 lands), hunger 8 grown. Within what one run differs from the next, no gain is claimed.
+
+## Torches (Ali, 25 December)
+
+`TORCH`, `lampsFor`, `torches`, `atLamp`, `lightUp`, `shies`; matter `torch`, `T.lights`, grid `w.glow`; on the page `drawTorches` (posts, flames, a soft disc; no real lights).
+
+- One or two carry wood by day and light them at dusk; whoever passes a dark one lights it too. No wood, no light.
+- Beasts hesitate at the edge of the light for as long as `TORCH.SHY` says for their kind.
+- Costs nothing that shows: 8 lands in peace, 5 years, fence only and with streets and torches: 91 and 87 people, dead of hunger 18 and 25, by beasts 97 and 97.
+- So neither the fence nor the torches lower the count of those killed by beasts in the first five years. In 4 of these lands 32 of 54 died in the first two years, before any fence stood (28 had none), 12 outside theirs, 2 behind a whole one. Giants and ice beasts did 34 of the 54.
