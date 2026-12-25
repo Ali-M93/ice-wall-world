@@ -471,3 +471,9 @@ Built on the temple's rules of e48 (no war, no land from anybody). `branch`, `br
 - Fixed on the way: a wheel, school or inn (`S.use`) sent caravans for a monk of its own.
 
 Runs, 10 years, 8 lands: 7 founded one or two daughters (first between year 5.1 and 6.6). The eighth grew to 60 people and found no place 14 m from others. People in all, six lands each: 152 with, 150 without (noise). No errors. Forced: daughter taken and freed, keeper dead, mother taken and freed. An older saved land opens.
+
+## e49: المعبد يعرض الصلح، والخطبة، وليش العدد ما يكبر (25/12)
+- علي: الأرض بقت 54 لـ69 نفر بين سنة 49 و93. القياس: 55 نفر بسلم (3 أراضي، `sm.js`) يكبرون حوالي 10% بالسنة، وعمر الأرض ما يأثر (نفس الشي من سنة 65). فاللي يوگف العدد الحرب المستمرة والجوع.
+- `suits`/`wooing`/`WOO`: قبلها نص وقت النساء بلا زوج بعد الحرب. الفرق بالقياس القصير زغير، فلا تنسبوله شي چبير.
+- `seePeace`، `peaceSee`، `seeHome`: المعبد يعرض الصلح مرتين بالسنة ويقبله دايماً، وما يختار `leave` من ينحاصر، ويرجع يم المعبد الچبير. نقل العلم Σ لمكان ثاني چان من `cornered` ← `leave`، مو خلل.
+- `manors`: القصر چان ينبني بالصدفة (بيت قريب من النص) وما يبدي بسنة ونص. هسه جماعة النبيل يبنونه، 22 من 24 قطعة بنص سنة.
