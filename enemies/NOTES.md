@@ -541,3 +541,9 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - `HURT` was measured by putting picked iron soldiers in the square at once (`duel`): at .3 even 40 lost, at .7 25 killed all 6. At .38: 10 lose; 15 and 30 lost to 5 or 6 knights; 25 beat 4 knights. So taking the temple stays possible, above all before it is whole.
 - Over 32 people (`SEE.MANY`) a family leaves for a friend about every month and a half. The village still grew to 38 to 55 where no friend had room.
 - Two lands with wars, 5 years: 77 and 61 people before, 84 and 75 after (one run each).
+
+## e54: streets, torches and the city of the temple go live (25/12, Riko)
+- e53 plus `25a43ab` from beasts-guild. The magic tower (`58fa3fa`) is not in it. `toField` from `6ae6933` is left out: it was never tried. `sendOff` now passes over `p.clears`, `p.lights` and `p.holy`.
+- Browser (built page, software GL): a land kept by e53 opens and goes on, the knight Ali comes down, the temple is whole by year 5, a land kept by e54 opens again, no page errors. Not tried on a real iPad.
+- The page is now on Riko's account: slug `09cf6bfb-0e03-4707-b5a0-3a13b4d1b39b`.
+- 6 lands, 6 years (seeds 11 to 14 in peace, 15 and 16 with enmity .6), e53 and e54, one run each: people 577 and 536; by beasts 64 and 70, hunger 7 and 8, enemy 13 and 6. Four lands about even or better, seed 13 worse (99 and 61). Within what one run differs from the next: no gain and no harm is claimed. No slips.
