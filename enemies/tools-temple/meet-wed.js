@@ -1,0 +1,8 @@
+const seed=+process.argv[2],fs=require('fs'),d='/home/user/ice-wall-world/enemies',L=require(d+'/sim.js'),C=L.C;L.sized(true);C.PEOPLES=3;C.ENMITY=0;const K=JSON.parse(fs.readFileSync(d+'/taught_e3.json')).keep,G=L.upgrade(L.unpack(K[Object.keys(K).pop()][0]),L.rng(1)),w=L.makeWorld(700000001+seed*7919);L.founders(G,L.rng(seed+1)).forEach(x=>L.addPerson(w,x));
+let ev=[],calls=0,bad=0;const T=()=>'@'+(w.t/C.YEAR).toFixed(2);
+while(w.t<C.YEAR*4&&!ev.some(e=>/union/.test(e))){L.step(w);for(const e of w.events)if(e.k==='union'||e.k==='council')ev.push(e.k+' '+(e.how||'')+' '+(e.what||'')+(e.shy?' shy':'')+(e.pair?' '+e.pair.map(p=>p.years|0):'')+T());w.events.length=0;
+if(w.t>C.YEAR*2.2){for(const p of w.leads)if(p&&p.alive){p.ways.deal=1;p.ways.war=0;p.ways.open=1;p.nerve=0;p.faith=1}
+if(!w.council&&w.n%100===0){for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(a!==b){w.hate[a][b]=.35;w.pact[a][b]=0;w.calm[a][b]=0}L.sides(w);w.councilT=0;for(const r of L.rivals(w)){for(const z of [r.a,r.b]){const p=w.leads[z];p.health=p.food=p.water=1}const q=L.callCouncil(w,r.a,r.b);calls++;if(q&&q.ok)break;w.councilT=0}}
+const c=w.council;if(c&&c.phase==='meet'&&w.n%40===0){if(!c.got.ally)L.propose(w,'ally');else if(L.barred2(w,c,'wed')){ev.push('barred '+L.barred2(w,c,'wed')+T());L.dismiss(w)}else L.propose(w,'wed')}}}
+const cn=w.count.slice();for(let i=0;i<2000;i++){L.step(w);w.events.length=0;if(i%50===0)for(const p of w.live)if(p.alive&&L.aloftAt(w,p.x,p.y)!==!!p.sky)bad++}
+console.log(seed,'calls',calls,'slips',w.did.slips||0,(w.slip||'').slice(0,300),'bad',bad,'council',!!w.council,'doors',w.live.filter(p=>p.door).length,'realm',w.realm.join(),cn.join(),w.count.join(),'\n ',ev.slice(-9).join('\n  '));
