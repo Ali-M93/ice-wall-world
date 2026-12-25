@@ -364,17 +364,25 @@ The page before is `old/e17`.
 - السبب: بـe35 ضفت دالة `answer` (رد الحاكم على اللي يحرّضه) بنفس اسم دالة رد الحاكم على خبر الهجوم، فانمسحت القديمة ومحد چان يدافع من e35 لحد e38. هسه اسمها `hearOut`.
 - فحص أرض 943 من سنة 9 (5800 خطوة، سنتين): e38 5 أخبار و0 دفاع، وe39 2 أخبار و2 دفاع، مطابق لـe34 بالضبط. وأرضين ثانيتين ما صار بيهم هجوم، متطابقات بالثلاثة. السرعة 30× ما إلها علاقة.
 - درس: قبل كل نزول `grep -o "^function [a-zA-Z0-9_]*" sim.js | sort | uniq -d` لازم يطلع فارغ. ومقارنة «بلا لعب مطابق» لازم تكون على أرض بيها حرب.
-<<<<<<< HEAD
 
 ## e40: الزواج الملكي يوحّد مباشرة (25/12، علي: «خلي نسوي الزواج الملي يوحد القره مباشر احسن»)
 - `betroth` يتأكد ماكو جيش طالع، ويوازن اللي راح يصير ثاني (`second`)، و`oneState` توحّد بنفس اليوم: الأقوى يحكم، والثاني على أرضه، والعرسان يم الحاكم وورثته (`named`). ماكو وعد وكسره.
 - المتزوجين بالأراضي المحفوظة يتوحدون أول ما ماكو جيش بينهم، إلا اللي انكسر وعدهم قبل (`r.no`).
 - التجربة: 6 أزواج قديمة من 8 أراضي محفوظة، 5 دول توحدت بأول خطوات وبقت موحدة سنتين. زواج جديد ما صار وحده بهاي السنتين، وبتهيئة الحلف بالإيد صار 4 من 15 وتوحد وبقى. النادر سببه شروط المودة.
-=======
 # Kinds of beasts and what they are worth (25 December, branch claude/beasts-guild)
 Ali: beasts are one simple kind, the villagers gain nothing from killing them; and they should come from any land without a village's border at some distance, not only from the den.
 - Measured before: 1 to 11 beasts slain in 6 years, 1 to 3 coins each lying on the ground, no meat.
 - `BROOD` holds six more kinds (`b.kind`; empty = the ice beast): `wolf` (packs, dusk, flee), `tusk` (forest, charges, gets winded), `crawl` (unseen by the water), `sting` (unseen in dry land, venom), `eagle` (by day, over walls, brings fliers down), `giant` (comes down on a village, breaks walls). `broods` brings them, `haunt` finds the lair (`WILDFAR` 14 from every border), `roam` moves them, `spoils` is the only place where a beast's worth is given out, whoever struck it.
 - New on a person: `tusk` (spear with a tusk on it), `darts` (venom for arrows), `bounty`, `venomT`. New on the land: `nextKin` (made when missing, so kept lands get the kinds too). `b.hid` is not seen by the mind nor by bowmen; `b.z` above 2.5 is out of a spear's reach.
 - 8 lands (91-98), 6 years, before and after: slain 1-11 → 15-27; alive in all 8 together 611 → 625; killed by beasts 32 → 50; coins from kills 144-252 a land; meat 78-181 a land; time per land about the same.
->>>>>>> origin/claude/beasts-guild
+
+# The temple village, the guild, monks, and beasts that come out (25 December, branch claude/beasts-guild)
+Asked by Ali: a neutral village by the main temple with its own guards, a guild no ruler commands whose fighters are hired out, a monk for each village temple who comes by road or caravan and lives on that village's pay, and a temple village that can be taken so that its holder denies monks to an enemy.
+- `SEE`, `seeLife`, `w.see {c,t,from,sacked,held}`, `w.home[c].see`: people move to the temple after year 1 once 30 are alive. It never marches, settles, annexes, allies by marriage or submits.
+- `GUILD`, `w.guild {S,jobs}` (its house is a shrine object with `S.guild`), `p.merc`, `p.quest`, `p.hired` (the clan is the client's while hired, and goes back). Jobs are paid by whoever feels the danger. Closed while the village is held.
+- `MONK`: `p.monk`, `p.van`, `S.van`, `S.grace`, `p.blest` (armed people x1.12 while their village has a paid monk). Link reason `temple`; a road unfinished after half a year allows a caravan. Ruler matter `holy`: take the temple to deny monks to an enemy that has one. `barred1` answers whether the holder denies a clan.
+- `FORAY`, `foray`: the tusker (fields, morning), crawler (where a village drinks, afternoon) and scorpion (among houses, night) now come to villages as the wolf, giant and eagle already did. Only to villages of more than 8, within 62 m. While out, `b.lx/ly` is the place attacked and `b.ox/oy` the lair.
+- 8 lands (91-98), 6 years, peaceful start: the temple village lived in all (11-69 people); fighters 7-20; jobs won 0-6; raids by the three kinds 28-47 a land; killed by beasts 3-9 a land; no village wiped out.
+- Forced conquest (91, 94, 98): monks barred from the enemy, hatred of the holder .96-1.00, freed again in 94 and 98, still held after 2 years in 91. Several caravans fail or are slow from thirst and hunger: provisions for journeys come next.
+- Rare: hiring happens 0-2 times in 6 years, because rulers' chests are nearly empty in war.
+- A land kept by e41 opens and gets its temple village and guild later on.
