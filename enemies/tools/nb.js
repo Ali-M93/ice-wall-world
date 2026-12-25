@@ -1,0 +1,7 @@
+const {L,load}=require('/tmp/pl.js');const [i,y,s]=process.argv.slice(2,5).map(Number),Y=+process.argv[5]||3;const w=load(i,y,s),t0=w.t;const E={};
+const rep=()=>{const n=w.live.length,V=w.home.map((_,c)=>c).filter(c=>w.count[c]).map(c=>[w.count[c],c]).sort((a,b)=>b[0]-a[0]);let nd=0,hs=w.houses,cr=0;for(const h of hs){let m=1e9,k=0;for(const g of hs)if(g!==h){const d=Math.hypot(g.x-h.x,g.y-h.y);if(d<m)m=d;if(d<12)k++}nd+=m;cr+=k}
+const g=[0,0,0,0];for(const p of w.live)if(p.peer)g[p.peer.g]++;const own=L.lordsOf?w.home.reduce((a,_,c)=>a+(w.count[c]&&L.headOf(w,c)===c?L.lordsOf(w,c).length:0),0):w.live.filter(p=>p.peer&&p.peer.g>1&&w.leads[p.clan]===p).length;
+return `y${(w.t/288).toFixed(1)} n${n} V${V.length} top[${V.slice(0,6).map(v=>v[0])}] share${(V[0][0]/n).toFixed(2)} houses${hs.length} near12 ${(cr/hs.length).toFixed(1)} peers${g.slice(1)} landed${own} realms${V.filter(([,c])=>L.headOf(w,c)===c).length}`};
+console.log(process.env.SIM?'OLD':'NEW',i,y,'|',rep());
+let nx=t0+288;while(w.t-t0<288*Y){L.step(w);for(const e of w.events){const k=['title','strip','coup','found','refill','revolt','noland','fief','want','conquer','vow','nofief','withheld'].includes(e.k)?e.k+(e.k==='title'?e.g:'')+(e.k==='strip'?e.why:''):'';if(k)E[k]=(E[k]||0)+1}w.events=[];if(w.t>nx){nx+=288;console.log(process.env.SIM?'OLD':'NEW',i,y,rep())}}
+console.log(process.env.SIM?'OLD':'NEW',i,y,JSON.stringify(E),'slips',w.did.slips||0,(w.slip||'').slice(0,300),'died',w.deaths.filter(q=>q.diedAt>t0).length)

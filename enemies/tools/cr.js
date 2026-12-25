@@ -1,0 +1,5 @@
+const {L,load}=require('/tmp/pl.js');const [i,y,Y]=process.argv.slice(2).map(Number);const w=load(i,y,3),C=L.C;const n0=w.count.slice();let big=n0.indexOf(Math.max(...n0));
+for(const p of w.live)if(p.alive&&!p.monk&&!p.merc&&p.clan!==big&&w.leads[p.clan]!==p){p.clan=big;p.bed=p.home=null}
+let S={},t0=w.t,stop=Date.now()+(+process.env.SEC||200)*1e3,nx=t0,last=null;const hit=(k)=>S[k]=(S[k]||0)+1;
+while(w.t-t0<288*Y&&Date.now()<stop){L.step(w);for(const e of w.events)if(['settle','refill','sent','move','newvillage','out','branch','fief'].includes(e.k))console.log((w.t-t0|0),e.k,e.n||'',e.clan);w.events=[];const K=w.leads[big];if(K&&K.matter&&K.matter!==last){last=K.matter;hit(last.k)}
+if(w.t>=nx){nx+=72;const P=w.live.filter(p=>p.clan===big);console.log((w.t-t0|0),'N',w.live.length,'V',w.home.map((_,c)=>w.count[c]).join(),'heads',w.home.map((_,c)=>L.headOf(w,c)).join(),'fd',(P.reduce((a,p)=>a+p.food,0)/P.length).toFixed(2),'st',Math.round(w.chest[big].food)+'/'+w.chest[big].cap,'sentT',((w.chest[big].sentT||0)-w.t|0),'led',K&&K.alive?K.name:'-','own',w.area&&w.area[big],JSON.stringify(S),'crops',w.crops.length)}}

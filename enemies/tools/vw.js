@@ -1,0 +1,4 @@
+const {L,load}=require('/tmp/pl.js');const [i,y,yrs]=process.argv.slice(2).map(Number);const w=load(i,y);const t0=w.t,ev={};let n=0;const log=[];const T1=t0+yrs*288;const stop=Date.now()+75e3;const d0={...w.did};
+while(w.t<T1&&Date.now()<stop){w.events=[];L.step(w);for(const e of w.events)if(['vow','nofief','title','strip','demote','mooton','withheld','found','hall','hallbegun'].includes(e.k)){ev[e.k]=(ev[e.k]||0)+1;if(e.k=='vow'||e.land)log.push(((w.t-t0)/288).toFixed(2)+' '+e.k+' '+(e.how||'')+' c'+e.clan+'->'+e.to+' n'+e.n+' '+(e.a.name||''))}}
+console.log(i,'yrs',((w.t-t0)/288).toFixed(2),JSON.stringify(ev),'\n',log.join('\n '));
+for(const p of w.live)if(p.vow||p.peer&&p.peer.g>=2&&L.hasLand(w,p,2)){const k=L.estateOf(w,p),H=w.halls[p.vow?p.vow.k:k];console.log('  now g',p.peer&&p.peer.g,'vow',p.vow&&p.vow.k,'est',k,'clan',p.clan,'n',w.count[p.clan],'leads',w.leads[p.clan]===p,'hall',H&&H.parts,H&&L.whole(H))}
