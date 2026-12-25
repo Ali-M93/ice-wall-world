@@ -382,3 +382,13 @@ Ali: beasts are one simple kind, the villagers gain nothing from killing them; a
 - هسه راحة الحرب اسمها `respite`، والأراضي المحفوظة تتصلح وحدها بأول خطوة (`wings`). وفوگها اللي يطير يم الحافة يلتفت للداخل.
 - انعادت على أرض 100 من سنة 9 (بذرة 5): قبل، واحد طار 35 ثانية ومات على الحائط. بعد، 4 أراضي 1.8 سنة وماكو أحد طلع.
 - درس: قبل ما تضيف حقل على شخص، دور الاسم بـ sim.js كله.
+# The temple village, the guild, monks, and beasts that come out (25 December, branch claude/beasts-guild)
+Asked by Ali: a neutral village by the main temple with its own guards, a guild no ruler commands whose fighters are hired out, a monk for each village temple who comes by road or caravan and lives on that village's pay, and a temple village that can be taken so that its holder denies monks to an enemy.
+- `SEE`, `seeLife`, `w.see {c,t,from,sacked,held}`, `w.home[c].see`: people move to the temple after year 1 once 30 are alive. It never marches, settles, annexes, allies by marriage or submits.
+- `GUILD`, `w.guild {S,jobs}` (its house is a shrine object with `S.guild`), `p.merc`, `p.quest`, `p.hired` (the clan is the client's while hired, and goes back). Jobs are paid by whoever feels the danger. Closed while the village is held.
+- `MONK`: `p.monk`, `p.van`, `S.van`, `S.grace`, `p.blest` (armed people x1.12 while their village has a paid monk). Link reason `temple`; a road unfinished after half a year allows a caravan. Ruler matter `holy`: take the temple to deny monks to an enemy that has one. `barred1` answers whether the holder denies a clan.
+- `FORAY`, `foray`: the tusker (fields, morning), crawler (where a village drinks, afternoon) and scorpion (among houses, night) now come to villages as the wolf, giant and eagle already did. Only to villages of more than 8, within 62 m. While out, `b.lx/ly` is the place attacked and `b.ox/oy` the lair.
+- 8 lands (91-98), 6 years, peaceful start: the temple village lived in all (11-69 people); fighters 7-20; jobs won 0-6; raids by the three kinds 28-47 a land; killed by beasts 3-9 a land; no village wiped out.
+- Forced conquest (91, 94, 98): monks barred from the enemy, hatred of the holder .96-1.00, freed again in 94 and 98, still held after 2 years in 91. Several caravans fail or are slow from thirst and hunger: provisions for journeys come next.
+- Rare: hiring happens 0-2 times in 6 years, because rulers' chests are nearly empty in war.
+- A land kept by e41 opens and gets its temple village and guild later on.
