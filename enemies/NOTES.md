@@ -532,3 +532,12 @@ Runs, 10 years, 8 lands: 7 founded one or two daughters (first between year 5.1 
 - Beasts hesitate at the edge of the light for as long as `TORCH.SHY` says for their kind.
 - Costs nothing that shows: 8 lands in peace, 5 years, fence only and with streets and torches: 91 and 87 people, dead of hunger 18 and 25, by beasts 97 and 97.
 - So neither the fence nor the torches lower the count of those killed by beasts in the first five years. In 4 of these lands 32 of 54 died in the first two years, before any fence stood (28 had none), 12 outside theirs, 2 behind a whole one. Giants and ice beasts did 34 of the 54.
+
+## The city of the temple (Ali, 25 December)
+Ali: a great and imposing temple with a square and seasons of visiting, guarded by knights in the shape of the knight Ali, «علمود محد يندك بيه»; their food comes down at the temple like a fixed wage; the other residents farm and build to a limit, and who is over it joins the guild or moves to friendly villages.
+- `CITY`, `w.great`, `city()`: 24 wood and 72 stone, up to 5 masons, 4 parts (`cityUp`). Begun about year 1.25 to 1.5, finished year 3.3 to 4.9 (4 lands).
+- `FEAST`: spring and autumn. Guests go of themselves. 5 to 8 feasts in 7 years, 13 to 31 guests in total, up to 26 meals sold.
+- `HOLY`: 4 knights, 6 when the temple is whole. Defend only. Their meal a day comes down for them alone (`S.meals`): when they ate from the ring they emptied it.
+- `HURT` was measured by putting picked iron soldiers in the square at once (`duel`): at .3 even 40 lost, at .7 25 killed all 6. At .38: 10 lose; 15 and 30 lost to 5 or 6 knights; 25 beat 4 knights. So taking the temple stays possible, above all before it is whole.
+- Over 32 people (`SEE.MANY`) a family leaves for a friend about every month and a half. The village still grew to 38 to 55 where no friend had room.
+- Two lands with wars, 5 years: 77 and 61 people before, 84 and 75 after (one run each).
