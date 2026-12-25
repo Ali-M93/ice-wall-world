@@ -483,3 +483,18 @@ Runs, 10 years, 8 lands: 7 founded one or two daughters (first between year 5.1 
 - `forage`/`FORAGE`: الجوعان يمشي لأقرب ثمر يعرفوه أهله، مثل العطشان. الجوعانين بسنة 2 نزلوا من 2 لـ11 لحد 0 لـ3 (تشغيل واحد).
 - `SPENT.FULL`: حد إنهاك الحرب يصغر ويا حجم الدولة.
 - قياس من 55 نفر ويا حروبهم الطبيعية، سنة 7: أرض 205 صارت 128 بدل 77. أرض 943 ما بيها فرق (سنة 5: 96 بدل 110). تشغيل واحد لكل وحدة.
+## Children stay home, a nursery (Ali, 25 December)
+
+`YOUNG`, `keeping`, `placeOf`, `nurses`, `minding`; the nursery is `S.use === 'nurse'`, wanted from 3 children under 7.
+
+- From 3 to 12 years: at home; by day, with no storm, raid or siege, in the nursery (under 7, open only while `S.nurse` is there) or in the house of teaching, within 45 m. Water is brought. Food comes from the house's larder, the village store or a parent's bag. When nobody has any they go out for `SEEK` 25 s by day.
+- Classes may be held more often, since the children are there already.
+- A baby killed in its mother's arms was written down as `hunger`; it now gets its real cause. Counted rightly, before this change beasts killed 43 of the 69 children who died.
+- 8 lands, 9 years (4 at war from the start), before and after: dead from 3 to 10 years 27 and 13; babies 17 and 15; 10 to 18 years 25 and 32 (they still go out from 12); people at the end 193 and 190 in peace, 91 and 84 at war (noise). Children under a roof 55% and 69% of the time.
+- Kept in with nothing to eat they starved in lands at war, where stores are empty. That is why they may go out to look for food.
+
+## e51: الحضانة، همستين للزراعة، وتصليحات من صور علي
+- اندمجت الحضانة وبقاء الأطفال بالبيت (4c1a12c من beasts-guild)، و`FORAGE.AGE` صار 12.
+- همستين (`WHISPERS.farm`، `hoard`): `farm` يخلي `T.focus` زراعة سنة (`T.ploughT`، `WHISPER.PLOUGH .3`) وأجر الحصاد +.2. `hoard`: الحصة +.2، الأجر +.25، الشراء +.2، التوزيع -.15. يوزنهن الحاكم بـ`scales`، ويتحاسبن بعد سنة.
+- القياس (أرض 205، نص سنة، 3 قرى، تشغيلة وحدة): الفلاحين 16/15/12 ويا farm مقابل 12/12/9 بلاها (بالبداية 13/11/12)، والمخزن 157/206/56 مقابل 98/184/28. `hoard`: المخزن 155/250/63.
+- العراك بلا جيش ينتهي باستسلام. `MELD` MOST .17 وFIRST 5. خبر العلم ما يتكرر بنفس المكان. النص ما يتحدد فوگ المشهد والأزرار.
