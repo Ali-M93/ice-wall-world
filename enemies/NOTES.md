@@ -558,3 +558,8 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - Fixed in `keep.js`: if the first in `w.people` was somebody dead whose mind had not been kept, every later save failed silently. It was so before e55.
 - The earlier measurements with `tools-temple/art.js` and `kidp.js` (also those noted under e54) ran on the small land; from now on they call `sized(true)`.
 - 3 lands with enmity .6, 6 years: 151, 137, 133 people; hunger 1, 0, 2. Browser: lands kept by e54 at year 2.5 to 3.5 open, move and go on, save and open again; a descent was forced in each. In no run did a ruler insist by himself.
+
+## e56: Ali's floating island, and the examined minds (25/12, Riko)
+- `ISLE`, `makeIsle`, `drawIsle`, `upWay`, `onIsle`, `seeIsle` in `page.js`; the button `#isle`. The great house is drawn up there; in the world everything still happens at `w.great` on the ground, now a round stone where stones and visitors rise. `p.isle > w.t`: seen on the island, and beasts leave them alone. The king stands before the house, except while a grand angel or the led knight is on the ground.
+- `paleLine`: the spring, the ring and the stone lie inside the temple's fence (Ali's picture: the fence ran through the water). Old panels are taken down at the next look, so kept lands mend themselves. 3 lands, 6 years: no panel in the water.
+- Bank `bank_r26_group.json` in place of `bank_r18_near.json`. Exam 51818850648, 72 lands to year 13 on e53, now / page's bank / new: alive 217.9 / 211.3 / 236.4 (new minus now 18.4, error 5.5), early deaths per hundred 25.7 / 28.0 / 22.2, hunger 8.4 / 9.3 / 8.7. The games are now kept under `home_26`.
