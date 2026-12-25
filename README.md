@@ -1,0 +1,1 @@
+نسخ محفوظة من بنك العقول. الشرح: فرع claude/mind-bank، ملف bank/NOTES.md. bank_r26_group = الأحسن. bank_r18_near = اللي بصفحة الشعوب. bank_r14_ali = اللي بصفحة البنك. taken_* = ألعاب علي اللي انحسبت، لـ since.js
