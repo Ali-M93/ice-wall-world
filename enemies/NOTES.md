@@ -632,3 +632,12 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - Lands kept from e61 (`kept.js`, 3 lands): nobody lost, no baby parted from its mother.
 - With tower, school and one ally's temple built by hand at year 1 (`school.js`, 2 lands): 2 knights and a fire mage came down by year 4 on one, none yet on the other; families went to the ally on both.
 - In a normal land nobody goes to an ally yet, as hardly any ally builds a temple. That is e63.
+
+## e63: the temple of an ally and its door (25/12 to 26/12, Riko; Ali's design)
+- `DOOR`, `temples`, `openDoor`, `opened`, `pactOf`, `withdraw`, `reply`. A temple is laid for what the chest can pay (0 to 8), volunteers build. Before, 10 coins were asked, and over 4 lands of 5 years only 2 temples stood; now every founding village of 4 lands built one, most within 1.5 years.
+- As soon as it stands a monk comes down (`S.keeper`, `p.keeps`) and stays in it day and night, with 2 guards (`S.guard`, `holy.keep`) who do not march with the army. If nobody above is free, `templeMonk` makes one of the great house.
+- Governor of a city and above goes up (`p.door`, `w.asks`): alliance, then a covenant of 3 years (`A.pact`), which opens the three protectors and, for kings, griffins. The page shows a card; after 30 s by the wall clock, or a day of theirs, `judgeAsk` answers.
+- Fall of the rule (`S.line` against the present leader): monk and guards withdraw, the eldest child of the fallen ruler goes with them, the temple is half a ruin until the new ruler decides. The grown heir decides alone (`grownHeir`).
+- Kept lands keep what they had for 1.5 years (`E.grace`).
+- Measured (`tools-temple/door.js`, seeds 11 to 14, 4.5 years, peaceful, large, one run each): allied in 424 of 484 samples (88%), covenants 1, 2, 3, 0; rules fallen 1, 1, 0, 1; no slips. Hostile small land (seed 5): one temple in 4.5 years.
+- Page checked with `tools-temple/gate.js`, new land and one kept by e62: save and reopen give the same temples, no errors.
