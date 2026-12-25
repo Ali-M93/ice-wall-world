@@ -513,3 +513,13 @@ Runs, 10 years, 8 lands: 7 founded one or two daughters (first between year 5.1 
 - `moveOver` و`HAVEN`: قرية 45+ ما تلگى مكان لقرية جديدة تدز عوائل لقرية بيها مكان وبسلام، والحاكم المضيف يقبل لو يرفض. السبب: بأرض 205 قرية المعبد وصلت 452 نفر من 504 بسنة 25 وجاعت، والباقيات 2 لـ33.
 - قرية المعبد ما تأسس قرى جديدة من نفسها (علي)، الزايد يطلع بـ`moveOver`. الهمسة بعدها تگدر.
 - قياس e50 (قرى تبدي بـ55 لـ60 نفر): 205 وصلت 538 بسنة 26، 943: 514 بسنة 19، 100: 533 بسنة 19، 982: 371 بسنة 16 (نزلت من 373 بسنة 12).
+
+## Streets, and houses beside them (Ali, 25 December)
+
+`STREET`, `placesOf`, `streets`, `atStreet`, `beside`; matter `net`, `T.net`, grid `w.street` (1 lane, 2 main street).
+
+- The ruler draws: a main street through the middle along the river (`H.turn`) to both ends, then a lane to each shop, well, store, temple house and the water. Ways are found by `routeBetween`, which now takes any two points; ground that is street already is cheap, so lanes join. One way is found in each look (every 2 s), so there is no hitch: the slowest step was 58 ms, the same as before.
+- Up to three clear it by day. Stone goes to the main street first (`ways`).
+- `lane` asks `beside` first. `crowded`, `shrinePlace` and `bestField` keep off the streets.
+- Share of the walking done on ways after 4 years, 3 lands: .34 to .44.
+- 3 lands in peace, 7 years: 134 people (fence only: 154 on 4 lands), hunger 8 grown. Within what one run differs from the next, no gain is claimed.
