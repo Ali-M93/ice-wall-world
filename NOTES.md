@@ -178,3 +178,9 @@
 - 22/12 15:25Z تصليح ثاني (علي لاحظ ذيل عالك بالحائط): الذيل يطلع ~0.7 م ورا الحوض، فجان يتولد داخل الحائط (36 تلامس بأول لحظة). الحائط صار على بعد 1.1 م ورا الحوض (RW+WARM0+1.1)، وصفر تلامس بالولادة. التشغيل انعاد.
 - 22/12 16:00Z تصليح ثالث مهم: فطرة التوازن وخطوة النجاة جانت تقرا الميلان باتجاه ثابت بالعالم (x/y)، فبالعالم الدائري كل واحد وجهه لصوب ثاني جان التوازن يدفعه غلط. هسه الميلان نسبة لوين وجهه (leanHF/leanHS). عقل صفر بالدائري: الوكفة 1.0 ← 2.6 ث. التشغيل انعاد. (CBW «مخيخ المشي» بالكود بس مطفي، بعده يتجرب.)
 - مخيخ المشي CBW: بالتجربة المحلية الجزء المفيد هو «وين يحط رجله» (CBWF 2: الرجل اللي بالهوا تروح لگدام بقدر ما الثقل رايح) ويا خطوة النجاة. تشغيل الإيقاع غصب (drive ثابت) وقّعهم بأقل من ثانية، فالإيقاع يبقى بيد العقل. الفرق بجيل أو جيلين صغير وبيه ضجيج، فتشغيل مقارنة ثاني: evolve2.yml (evo/go2.txt) R4 صفر + CBW، R5 صفر بلا CBW، R6 بذرة الدائري + CBW، كلهم BARET 2. ملاحظة: بذرة الدائري (تعلمت والتوازن غلط) هسه توكف أقل من العقل الصفر (1.1 مقابل 2.2 ث).
+
+## A young wild (calmer first two years)
+
+`C.CALM: [2, .45]`. When a land begins, beasts have 45% of their strength (`w.might`: bite and toughness) and reach all of it at the end of year 2 (`grown2`). Until then no wolf pack, eagle, giant, night raid or foray goes to the homes (`youngWild`); whoever walks into their land is still bitten. Lands made for teaching (`w.taught`) are unchanged, so minds still meet strong beasts. A land that is past two years is not touched.
+The first visits after that are spread over a year: without it all of them came in the same weeks of year 3 (36 killed in years 3 and 4 against 24 before the change).
+Six new lands, seeds 51 to 56, four years each: killed by beasts in years 1 and 2, 34 before and 2 after; in years 3 and 4, 24 before and 18 after. People at year 2: 139 and 144 on average.
