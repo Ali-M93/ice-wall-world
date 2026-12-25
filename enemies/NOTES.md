@@ -563,3 +563,18 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - `ISLE`, `makeIsle`, `drawIsle`, `upWay`, `onIsle`, `seeIsle` in `page.js`; the button `#isle`. The great house is drawn up there; in the world everything still happens at `w.great` on the ground, now a round stone where stones and visitors rise. `p.isle > w.t`: seen on the island, and beasts leave them alone. The king stands before the house, except while a grand angel or the led knight is on the ground.
 - `paleLine`: the spring, the ring and the stone lie inside the temple's fence (Ali's picture: the fence ran through the water). Old panels are taken down at the next look, so kept lands mend themselves. 3 lands, 6 years: no panel in the water.
 - Bank `bank_r26_group.json` in place of `bank_r18_near.json`. Exam 51818850648, 72 lands to year 13 on e53, now / page's bank / new: alive 217.9 / 211.3 / 236.4 (new minus now 18.4, error 5.5), early deaths per hundred 25.7 / 28.0 / 22.2, hunger 8.4 / 9.3 / 8.7. The games are now kept under `home_26`.
+
+## Houses of their own (Riko, 25 December; Ali: «اتمنى البناء يتطور هم من يمهم»)
+
+`DWELL`, `dwellAt`, `dwellVary`, `dwellPick`, `dwellings`, `rework`; on the page `makePlan`, `plansPanel` («بيوت من يمهم»). Off with `C.DWELL = false`: identical to e56 (1 land, 1.5 years). `DWELL.BLIND = true` is the control: they feel nothing and choose by chance.
+
+- **What we wrote.** A plan is a list of rooms `[x, y, floors]` on a 5x5 grid, in the order they are built; the four grades say how many rooms and floors are carried out. From the shape alone: pieces needed, beds, heat lost through outer walls and roofs, dark rooms, a closed yard that keeps food, sway in a storm. How a change to a plan is drawn (add, drop, raise, lower, move, mirror, join two). That a sleeper feels cold, dark and crowding. That there is a taste at all, over five things (high, long, yard, even, stepped).
+- **What is theirs.** Which plans exist, who copies whom, who tears a house open and changes it, who goes back to the old shape, which way a village's taste drifts: taste is inherited from both parents and shifted by the childhood house. No plan is drawn by us and none is marked good.
+- One's own experience of a house weighs more than what was heard (`TRUST`): before that, hearsay won and nothing was learned. Crowded villages lean to roomier plans (`SHORT`), and half of the leaked cold reaches people (`NIP`): before that beds ran short and up to 6 a land died of cold.
+- **Learning alone, no world** (`node tools/dw.js`, 16 runs, seeds from 301, with feeling against by chance): comfort .64 and .57 at year 10, .73 and .68 at year 60; how much one likes one's house .74 and .64 at year 60; villages differ from each other 1.42 times as much as inside themselves, 1.02 by chance.
+- **In the game**, 4 lands (seeds 21 to 24), 12 years, one run each, on e54: with feeling / by chance / the old four shapes.
+  - People: 1099 / 1056 / 1039. No gain claimed.
+  - Comfort of the house lived in .706 / .678, higher on 4 of 4 lands but nearly nothing on two of them (.719 and .714, .690 and .687). How much they like it .719 / .649, higher on 4 of 4.
+  - Beds 588 / 657 / 768. Dead of cold 13 / 4 / 3 (most on one land: 6). This is a price of it, small beside hunger and war, and not solved.
+  - 18 to 48 different plans stand at year 12, on average about 2 changes away from the first. Villages do **not** yet differ from each other more than inside themselves; in the lab that comes after decades.
+- A land kept by e56 opens, goes on with 12 planned houses and opens again with the same plans. Built page with r26: a 12-year land opens, goes on, no page errors, software GL. Not tried on a real iPad.
