@@ -600,6 +600,14 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - The line with the count sits on a pale plate above the name tags. The invented houses are drawn to scale (bdabb8d).
 - Measured for later with `tools-temple/ally.js`: over 4 lands to year 5 the temple's allies were 54 of 390 state samples, always by a blessing that lapses in a year. No monk came at all: hardly any village lays a shrine (247 samples "no shrine").
 
+## e60: the temple's village from the first day, the league, the guild seen from afar (25/12, Riko; Ali's wishes)
+- `firstSee`, `foundSee(w, true)`, `SEE.START` 12: founders of its own within the first seconds, nobody taken from the others. A village founded this way takes no pilgrims unless it falls to `SEE.KEEP`. Kept lands without one still go by the old rule. Fewest people seen in it over 15 runs of 3 to 6 years: 10.
+- `spread`: families above 32 go to allies only (guild pay takes others), up to 1.7 `AFAR` since the oasis lies far out, twice as fast above 45. It still stood at 55 on one land, 19 of them guild.
+- `LEAGUE`, `league`: a ruler weighs an alliance four times a year. Before (e58) an ally was whoever had a blessing, which lapses in a year: 54 of 390 samples (14%). Benefits: `YIELD` on picking and on the growth of crops, mood +.05, blows x1.04, a gift monk who needs no shrine and no pay, and the keeper's word of peace goes first where an ally is attacked. `leagueFelt` is what the ruler notices of it.
+- Measured, 6 lands (seeds 11 to 16), 4 to 6 years each, `node tools-temple/ally.js <dir> seed years enmity large yield`: with 1% allied in 320 of 521 samples (61%), 6 of 27 alliances given up by the ruler; with 5% 400 of 515 (78%), 0 of 22. One run each, so rough. Live: 1%, as Ali said; 5% is his to choose.
+- Ali chose 5% on the card (25/12, 23:00 Baghdad); live since e60.1.
+- The guild: a mast with a red banner that turns to the viewer, a plaque that keeps its size, a red pennon on the back of everybody in it, a button that takes the camera there.
+
 ## Cold only in winter (Riko, 25 December; Ali: «خلي البرد فقط في الشته هي فصول»)
 - The chill of the air already came in winter alone (`warmth` never falls under -.35 in the other seasons). What leaked: a storm begun at the end of winter blew on into spring (up to 16 s); now it ends with the season. One that Ali sends by hand (`w.blown`) still blows, and chills, whenever it is sent. The ice outside the land chills all year (`C.SNOW`), as before.
 - `cold` was also what a death was called when nothing hurt at that instant (venom, a wound a moment earlier). Now `p.ill` keeps what hurt last.
