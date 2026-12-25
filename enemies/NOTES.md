@@ -632,3 +632,12 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - Lands kept from e61 (`kept.js`, 3 lands): nobody lost, no baby parted from its mother.
 - With tower, school and one ally's temple built by hand at year 1 (`school.js`, 2 lands): 2 knights and a fire mage came down by year 4 on one, none yet on the other; families went to the ally on both.
 - In a normal land nobody goes to an ally yet, as hardly any ally builds a temple. That is e63.
+
+## The history book (page only)
+
+Families, people and villages have a written story, under "كتاب تاريخ الأرض". Nothing in it is invented.
+- `annal(t)` keeps every line the page tells (`W.annals`, last 5000) with the ids of the people and villages of the event it came from (`telling`). `noted(e)` puts the private ones on the person (`p.notes`, at most 60; `p.slew` counts beasts).
+- `families()` starts from everybody without a father on record and follows the fathers' line; `lifeLines`, `lifeWords`, `familyWords` and `chapterName` turn that into Arabic. `openBook(how, x)` shows it: tale, kin, family, one, land, village. "اقرا قصته" on a person opens theirs.
+- People who died before the page ever drew them are named when the book first meets them (`callIt`).
+- It is all plain fields, so it is saved with the land. A land from before this has births, deaths and marriages from the start but news only from now on.
+- Checked in the browser: a 12 year old land (365 people, 24 families) and a new one run 3 years (120, 28): no missing name, kept after reopening, no errors.
