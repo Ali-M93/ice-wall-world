@@ -593,9 +593,15 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 ## The invented houses drawn to scale (Riko, 25 December; Ali: «شكلها حلو بس حجمها مو مناسب مع باقي البيوت»)
 - `ROOMY`, `roomy` on the page: a room was 1.12 wide and a storey 1.3 to 1.45 high whatever the house, so on average it covered 4.7 square metres against 16 for the houses drawn before. Now the longest side comes to about 4.7 (rooms 1.24 to 2.1 wide), storeys 1.75 to 2.1, doors 1.6 high. Drawing only: the simulation, the plans and kept lands are untouched, and houses in a kept land grow by themselves when it opens.
 - 274 planned houses on 4 lands of year 12: none reaches a neighbour; 60 touch the edge of a street and 2 a fence, 64 and 2 if the old houses stood there.
-- Found on the way, not changed: in log and stone houses 4 to 8 people count one house as home that has beds for 3 to 5, and whoever finds it full sleeps at the door. Likely the main cause of the cold deaths; not yet tried.
+- The guess that crowded houses cause the deaths of cold was wrong: see «Cold only in winter».
 
 ## e59: the rivers near the spring, readable count, bigger houses (25/12, Riko)
 - `spring` laid level ground over any river within `OASIS.EASE` (429 of 4756 river points over 12 large lands, 445 of 3181 over 12 small). Only the drawing suffered: `w.grid` was right, so people always had water. Now the bank falls off towards rivers too; `digRivers` (in `wake`, once) frees kept lands. Buried points after: 0. Checked with `tools-temple/river.js` on a land kept by e58.
 - The line with the count sits on a pale plate above the name tags. The invented houses are drawn to scale (bdabb8d).
 - Measured for later with `tools-temple/ally.js`: over 4 lands to year 5 the temple's allies were 54 of 390 state samples, always by a blessing that lapses in a year. No monk came at all: hardly any village lays a shrine (247 samples "no shrine").
+
+## Cold only in winter (Riko, 25 December; Ali: «خلي البرد فقط في الشته هي فصول»)
+- The chill of the air already came in winter alone (`warmth` never falls under -.35 in the other seasons). What leaked: a storm begun at the end of winter blew on into spring (up to 16 s); now it ends with the season. One that Ali sends by hand (`w.blown`) still blows, and chills, whenever it is sent. The ice outside the land chills all year (`C.SNOW`), as before.
+- `cold` was also what a death was called when nothing hurt at that instant (venom, a wound a moment earlier). Now `p.ill` keeps what hurt last.
+- 8 lands of year 12 carried on 2 years: health lost to cold is over 99% in winter, the rest on the ice at the edge; no death of cold in another season, before or after. Winter is unchanged, so a warm house is worth what it was.
+- Who dies of cold: people outside at night, mostly far from their bed or without one, some of them soldiers, while beds stand free. Not crowding. On 4 fresh lands (31 to 34, 10 years) 1 died of cold with the invented houses and 5 with the old four shapes, so the 13 against 3 above is not a clear difference between the two.
