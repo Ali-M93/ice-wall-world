@@ -4,7 +4,7 @@ here = os.path.dirname(os.path.abspath(__file__)); bank, out = sys.argv[1:3]; li
 for f in ('people.js', 'worker.js') + (('keep.js',) if os.path.exists(life + 'keep.js') else ()): shutil.copy(life + f, out)
 subprocess.run([sys.executable, here + '/patch.py', life + 'sim.js', out + '/sim.js'], check=True)
 for f in ('mind.js', 'home.js', 'ui.js'): shutil.copy(here + '/' + f, out)
-b = json.load(open(bank)); b['gone'] = b['gone'][-50:]
+b = json.load(open(bank)); b['gone'] = b['gone'][-50:]; b.pop('pool', None)
 for m in b['minds']: m.pop('b', None)
 open(out + '/bank.js', 'w').write('// made by bank/build.py from the bank after round %d\nconst BANK=%s;\n' % (b['round'], json.dumps(b, ensure_ascii=False, separators=(',', ':'))))
 def put(s, a, b):
