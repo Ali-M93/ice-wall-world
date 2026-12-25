@@ -641,3 +641,12 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - Kept lands keep what they had for 1.5 years (`E.grace`).
 - Measured (`tools-temple/door.js`, seeds 11 to 14, 4.5 years, peaceful, large, one run each): allied in 424 of 484 samples (88%), covenants 1, 2, 3, 0; rules fallen 1, 1, 0, 1; no slips. Hostile small land (seed 5): one temple in 4.5 years.
 - Page checked with `tools-temple/gate.js`, new land and one kept by e62: save and reopen give the same temples, no errors.
+
+## The history book (page only)
+
+Families, people and villages have a written story, under "كتاب تاريخ الأرض". Nothing in it is invented.
+- `annal(t)` keeps every line the page tells (`W.annals`, last 5000) with the ids of the people and villages of the event it came from (`telling`). `noted(e)` puts the private ones on the person (`p.notes`, at most 60; `p.slew` counts beasts).
+- `families()` starts from everybody without a father on record and follows the fathers' line; `lifeLines`, `lifeWords`, `familyWords` and `chapterName` turn that into Arabic. `openBook(how, x)` shows it: tale, kin, family, one, land, village. "اقرا قصته" on a person opens theirs.
+- People who died before the page ever drew them are named when the book first meets them (`callIt`).
+- It is all plain fields, so it is saved with the land. A land from before this has births, deaths and marriages from the start but news only from now on.
+- Checked in the browser: a 12 year old land (365 people, 24 families) and a new one run 3 years (120, 28): no missing name, kept after reopening, no errors.
