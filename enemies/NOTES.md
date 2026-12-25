@@ -426,3 +426,10 @@ Ali: the temple "like the Vatican". Influence only, and rulers decide whether to
 
 # The temple's flag (25 December, asked by Ali)
 White with a Σ (`sigma` draws it on both faces, readable from both; dark on light cloth, light on dark). A village with a monk flies a small one under its own flag while the monk lives there (`minor` in `drawUnions`). Who holds the temple's village turns all of them to their own colour, the Σ stays. The eighth people's flag was near white and is yellow now, so that white is the temple's alone; `edge(c)` is the colour for frames on the page, where white would not show.
+
+# Houses with a use: water wheel, house of teaching, inn (25 December, branch claude/beasts-guild)
+Ali: they build nothing new. Measured first what villages lack: people hurt are 1-6% of adults at any time and the chest is almost never full, so a healer's house and a granary have no reason and were left out. Hungry are 2-11%, children are a quarter of the people, and 0.1 to 1.1 travellers are near a village not theirs at any time.
+- `USE`, `wants` (`T.want3`, counted at each village), `wanted`, ruler matter `raise`, `putUp`, `uses`, `visiting`. The building is a shrine object with `S.use` ('wheel', 'teach', 'inn'), put up by the same crew; `shrineOf` leaves these out. `p.visit` is whoever is going to one.
+- Wheel: what is sown within 24 m grows as if by the river (`watered`). Teaching: a lesson about once a day, the ablest gives the children a step of their skill (`S.class`). Inn: travellers of others rest, fill up and pay a coin (`p.bedT`).
+- `shrinePlace` now keeps away from other such buildings and from the ruler's hall.
+- 9 lands of 6 to 7 years: wheels in 7, a house of teaching in 6, an inn in 5, none in one; lessons 0-11, nights 0-34. People at the end of the 6 lands compared: 487 with and 509 without, deaths of hunger 40 and 48. One run a land, so neither difference is shown to be real.
