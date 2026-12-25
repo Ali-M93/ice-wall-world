@@ -1,0 +1,4 @@
+const D='/home/user/ice-wall-world/enemies/',L=require(process.env.SIM||'/tmp/simG.js'),K=require(D+'keep.js'),v8=require('v8'),fs=require('fs');L.sized(true);L.C.PEOPLES=3;
+for(const i of process.argv.slice(2)){const S=v8.deserialize(fs.readFileSync('/tmp/lg/save_'+i)),w=L.wake(K.thaw(S.N,new Map(S.fresh)),L.rng(3)),C=L.C;const o={},t0=w.t;let n=0;const s0=w.sown,pk0=JSON.stringify([w.did.fed,w.picked]);
+let ripeSum=0,eatU=0;while(w.t-t0<288){L.step(w);w.events=[];if(w.n%100===0)for(const p of w.live)if(p.alive&&p.craft==='farm'&&L.adult(p)){n++;const k=p.asleep?'sleep':p.soldier?'soldier':p.trek?'trek':p.build||p.mason||p.paler?'crew':p.food<.35?'hungry':p.water<.35?'thirsty':!(p.seeds>0)?'noseed':p.noField>w.t?'nofield':p.field?'going':'other:'+(p.act||'-');o[k]=(o[k]||0)+1}}
+for(const k in o)o[k]=+(o[k]/n).toFixed(2);console.log(i,'n',w.live.length,'farmers',(n/28.8).toFixed(0),'sown',w.sown-s0,'crops',w.crops.length,JSON.stringify(o))}
