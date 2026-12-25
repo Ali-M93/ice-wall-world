@@ -633,6 +633,40 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - With tower, school and one ally's temple built by hand at year 1 (`school.js`, 2 lands): 2 knights and a fire mage came down by year 4 on one, none yet on the other; families went to the ally on both.
 - In a normal land nobody goes to an ally yet, as hardly any ally builds a temple. That is e63.
 
+## e63: the temple of an ally and its door (25/12 to 26/12, Riko; Ali's design)
+- `DOOR`, `temples`, `openDoor`, `opened`, `pactOf`, `withdraw`, `reply`. A temple is laid for what the chest can pay (0 to 8), volunteers build. Before, 10 coins were asked, and over 4 lands of 5 years only 2 temples stood; now every founding village of 4 lands built one, most within 1.5 years.
+- As soon as it stands a monk comes down (`S.keeper`, `p.keeps`) and stays in it day and night, with 2 guards (`S.guard`, `holy.keep`) who do not march with the army. If nobody above is free, `templeMonk` makes one of the great house.
+- Governor of a city and above goes up (`p.door`, `w.asks`): alliance, then a covenant of 3 years (`A.pact`), which opens the three protectors and, for kings, griffins. The page shows a card; after 30 s by the wall clock, or a day of theirs, `judgeAsk` answers.
+- Fall of the rule (`S.line` against the present leader): monk and guards withdraw, the eldest child of the fallen ruler goes with them, the temple is half a ruin until the new ruler decides. The grown heir decides alone (`grownHeir`).
+- Kept lands keep what they had for 1.5 years (`E.grace`).
+- Measured (`tools-temple/door.js`, seeds 11 to 14, 4.5 years, peaceful, large, one run each): allied in 424 of 484 samples (88%), covenants 1, 2, 3, 0; rules fallen 1, 1, 0, 1; no slips. Hostile small land (seed 5): one temple in 4.5 years.
+- Page checked with `tools-temple/gate.js`, new land and one kept by e62: save and reopen give the same temples, no errors.
+
+## e64: an army above, a year of blessing, 13 dragons (26/12, Riko; Ali's design)
+- `STORM`, `storm`, `w.raid` (phases up, fight, held, return, calm). An army at the main gate with none of the 8 guards left goes up if its leader decides so. Those above carry `p.door = { raid: true }`, so the island's own life does not count them.
+- The gate village used to be conquered, or to give in, while its guards still stood. `gateHeld` stops both until the last guard falls.
+- Won: `heldUp`, `blessed`; +10% harvest for that state for a year, nothing for the allies, no door leads up, up to 6 soldiers stay. Then `hostUp(w, R, true)`: Ali and 13 angels on dragons, which are horses with `h.grif.wyrm`.
+- Nothing about who attacks was changed; no army reached this by itself in the test lands, all were put at the gate by the script (`tools-temple/gate8.js`), with steel spears and skill .6 or more. 14 at the gate: 11 dead, no guard fell. 30, 45 and 50: all 8 fell, 21 to 29 went up. Above, with the guards already gone, seeds 21 to 24, 21 to 24 soldiers: 3 won, 1 lost; repeated on 21 and 24: 1 won, 1 lost.
+- Return: 2 full years in the sim, garrison of 4 and 6, retaken within 12 seconds both times.
+- Page (`tools-temple/up13.js`; there the angels are weakened, to be sure of a win): new land and one kept by e63, saved and opened during the held year, no errors. Frame with 13 dragons 71 ms against 59 without, software drawing; not measured on an iPad.
+
+## e65: the meeting (26/12, Riko; Ali's design)
+- `COUNCIL`, `w.council`, `rivals`, `callCouncil`, `council`, `propose`, `answers`, `barred2`, `dismiss`; page `meetTick`, `councilText`, button `#meetb`, card `#meet`.
+- Ali calls two rulers who are enemies and both have an open temple. Each decides whether to come (`comes`); they walk to their own door and go up. No fighting between the two states meanwhile. He proposes peace, alliance, trade, marriage; both have to agree, each by reasons that are shown (`weighed`). Nothing forces anybody. An agreement takes 5% off the anger.
+- Marriage uses `couple` and `oneState`, as the royal marriage already did, and asks the two who are to marry.
+- A small one in arms goes along (`laps`). `goUp` and `comeDown` used to leave a carried child of another family behind on the wrong side; now it goes too.
+- Whoever stood above at night walked off to a bed in paradise (`homing`); not anymore while called.
+- Seen (`tools-temple/meet.js`, seeds 11 to 15, anger put at .5 by the script, one run each): lands 11, 13, 15 met; peace refused in 3 of 3, alliance agreed in 2 of 3 (a common foe). On 12 and 14 nobody came in the tries made: anger, love of war, busy with an army. Royal marriages came about in two runs, one of them with the rulers' own characters.
+- Page (`tools-temple/meet13.js`, characters made friendly by the script): new land, and one kept by e64 on a phone-sized screen, saved and opened in mid-meeting, no errors. In year 2 many lands have no two rulers who qualify yet.
+- e65.1: `monkText` read the league by village and not by its ruler (`leagueOf`), so the page stopped drawing once a village under an allied ruler with a covenant had its own temple. Found by the building thread; reproduced on two lands before the fix, gone after.
+
+
+## Rulers' own guards (Ali: every ruler, village head to emperor, has guards of their own by rank)
+- `C.OWN` 1, 2, 3, 5, 8 by rank, never more than one adult in `C.OWNOF` (8). `ownGuards` is called from `crown`: fighters, strong and near ones, from the village's own adults, who already follow the ruler or have no boss and do not dislike them. The guard's field is `p.liege` (not `p.keeps`, which is the resident monk's). The temple's three and its village are separate.
+- `attend` keeps them near by day (`KEEPAT`), quicker when the ruler is in danger; `stepIn` puts one between the ruler and a beast. They take no craft or household work while on duty.
+- A hungry village (`T.lean`, .42 in, .5 out) sends all but the first back to work (`spared`), unless there is a raid or the ruler is far from home. Without this, hunger deaths rose (272 vs 216 on 6 lands). A looser limit (.52/.62) left the rulers alone too often (17 killed vs 11 without guards).
+- Final measure, 16 runs of 3 years: four kept lands, two seeds each, with and without guards: rulers who died 20 vs 26, by enemy or beast 9 vs 13; people at the end 2400 vs 2306; hunger 350 vs 345; killed by enemies 260 vs 363. Small numbers and very uneven between lands: in seeds 24, 122 and 123 more rulers fell to enemies or beasts with guards than without, or as many. A guard is within 10 m in 31-49% of samples, day and night, and within reach in 11-20%.
+
 ## The history book (page only)
 
 Families, people and villages have a written story, under "كتاب تاريخ الأرض". Nothing in it is invented.
