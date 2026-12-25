@@ -547,3 +547,14 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - Browser (built page, software GL): a land kept by e53 opens and goes on, the knight Ali comes down, the temple is whole by year 5, a land kept by e54 opens again, no page errors. Not tried on a real iPad.
 - The page is now on Riko's account: slug `09cf6bfb-0e03-4707-b5a0-3a13b4d1b39b`.
 - 6 lands, 6 years (seeds 11 to 14 in peace, 15 and 16 with enmity .6), e53 and e54, one run each: people 577 and 536; by beasts 64 and 70, hunger 7 and 8, enemy 13 and 6. Four lands about even or better, seed 13 worse (99 and 61). Within what one run differs from the next: no gain and no harm is claimed. No slips.
+
+## e55: the oasis, guards reborn, Ali comes down (25/12, Riko; Ali's words the same evening)
+- `OASIS`, `oasisAt`, `spring`, `besideSpring`: past the desert, far from villages, den, cave and rivers, level ground, a shallow spring. `w.grid` holds the spring too, so everything that asks for water sees it; `w.oasis` is for drawing. `farPlace` founds nothing within `SHY`. 12 lands with 3 peoples: 63 to 101 m to the nearest village at the start.
+- `toOasis(w)`: a land kept from before moves once, when the page opens it (`reopen`), before anything is drawn. Houses, wells, shops, shrine and people are carried over in one piece; the old fence and ring are not. Not while the temple is besieged or held.
+- Guards: `w.see.guards`, 4 at the main village and 2 at each daughter; no food; one who falls is born again after `HOLY.AGAIN` (1 year), not while his village is held. At most `SEE.KIDS` (2) daughters, and only a whisper makes one, as before.
+- `wrath`, `descend`, `rise`: the second campaign of the same ruler that reaches the temple, or half a year of holding it, brings `p.holy.grand` and 13 of `p.holy.host`. They are not counted among the people nor in a siege. `hosted`: the same 13 with the Ali the player leads.
+- `reared`: years at the temple make whoever leaves it a little stronger, once (`p.hallow`).
+- `C.CAMPUS` is false: tower and school are in the code and switched off.
+- Fixed in `keep.js`: if the first in `w.people` was somebody dead whose mind had not been kept, every later save failed silently. It was so before e55.
+- The earlier measurements with `tools-temple/art.js` and `kidp.js` (also those noted under e54) ran on the small land; from now on they call `sized(true)`.
+- 3 lands with enmity .6, 6 years: 151, 137, 133 people; hunger 1, 0, 2. Browser: lands kept by e54 at year 2.5 to 3.5 open, move and go on, save and open again; a descent was forced in each. In no run did a ruler insist by himself.

@@ -7,7 +7,7 @@ const kindOf = o => Array.isArray(o) ? 1 : o instanceof Map ? 2 : o instanceof S
 function freeze(w, minds, cut) {
   const at = new Map(), list = [], N = [], fresh = [], need = new Set(), used = new Set(), ref = o => { let i = at.get(o); if (i === undefined) { i = list.length; at.set(o, i); list.push(o); } return [i]; };
   const plain = o => { const p = Object.getPrototypeOf(o); return p === Object.prototype || p === null || kindOf(o) > 0; }, val = v => typeof v === 'function' || typeof v === 'symbol' || mind(v) && !need.has(v) ? undefined : v && typeof v === 'object' ? plain(v) ? ref(v) : undefined : v;
-  for (const p of w.people) if (p.alive) { need.add(p.gene.w); if (p.unborn) need.add(p.unborn.gene.w); } const big = w.people.length ? w.people[0].gene.w.length : -1, mind = v => v instanceof Float32Array && (need.has(v) || v.length === big);
+  for (const p of w.people) if (p.alive) { need.add(p.gene.w); if (p.unborn) need.add(p.unborn.gene.w); } const some = w.people.find(p => p.gene && p.gene.w), big = some ? some.gene.w.length : -1, mind = v => v instanceof Float32Array && (need.has(v) || v.length === big);
   ref(w); for (let i = 0; i < list.length; i++) { const o = list[i], k = kindOf(o);
     if (k === 0) { const c = {}; for (const q of Object.keys(o)) { if (SKIP.has(q) || typeof o[q] === 'function') continue; c[q] = val(o[q]); } N.push([0, c]); }
     else if (k === 1) N.push([1, o.map(val)]); else if (k === 2) { const c = []; for (const [a, b] of o) c.push(val(a), val(b)); N.push([2, c]); } else if (k === 3) N.push([3, [...o].map(val)]);
