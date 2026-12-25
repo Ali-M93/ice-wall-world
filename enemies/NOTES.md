@@ -650,3 +650,16 @@ Families, people and villages have a written story, under "كتاب تاريخ �
 - People who died before the page ever drew them are named when the book first meets them (`callIt`).
 - It is all plain fields, so it is saved with the land. A land from before this has births, deaths and marriages from the start but news only from now on.
 - Checked in the browser: a 12 year old land (365 people, 24 families) and a new one run 3 years (120, 28): no missing name, kept after reopening, no errors.
+
+## A young wild (calmer first two years)
+
+`C.CALM: [2, .45]`. When a land begins, beasts have 45% of their strength (`w.might`: bite and toughness) and reach all of it at the end of year 2 (`grown2`). Until then no wolf pack, eagle, giant, night raid or foray goes to the homes (`youngWild`); whoever walks into their land is still bitten. Lands made for teaching (`w.taught`) are unchanged, so minds still meet strong beasts. A land that is past two years is not touched.
+The first visits after that are spread over a year: without it all of them came in the same weeks of year 3 (36 killed in years 3 and 4 against 24 before the change).
+Six new lands, seeds 51 to 56, four years each: killed by beasts in years 1 and 2, 34 before and 2 after; in years 3 and 4, 24 before and 18 after. People at year 2: 139 and 144 on average.
+
+## Legends (statues of heroes)
+
+`HERO`, `deedsOf`, `greatness`, `legend`, `statues` in sim.js. At a grown person's death what they really did is added up: wars won and captives freed, enemies and beasts brought down (a beast's worth is shared among those who struck it), something nobody in the land knew before them, people fed and taught, and falling at the side of the ruler they guarded. From `HERO.GREAT` up they are a hero of their village (`w.statues`).
+- Whether a figure is raised is up to others: only kin, the widowed and those with a bond above `LOVE` come, at most 3, and each of the 8 stones is a real one from a rock within 60 m. Not finished in `WAIT` years: forgotten.
+- Children of the village from 3 up to grown, awake within 18 m of a finished figure, take after it: over 1.5 years of such time up to +.12 `nerve` (war, beasts, guard) or +.1 `gift` in the hero's trade (discovery, care). `p.idol` is whom they look up to.
+- Page: `makeFigure`, `drawFigures`; the event `hero` (died, begun, up, forgotten) goes to the news and the book.
