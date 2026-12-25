@@ -451,3 +451,15 @@ Ali: they build nothing new. Measured first what villages lack: people hurt are 
 - همسة الصلح تنگبل والجيش طالع (الجيش يرجع أول).
 - `seeLand`: المعبد أرضه بس لازگة وعلى گد ناسه، وما ياخذ دولة.
 - تجربة /tmp/hot.js: كل الدول تكره بعضها .8 من البداية.
+
+## Daughters of the temple's village (Ali, 25 December: "they may make a new village that belongs to them, with a temple that belongs")
+
+Built on the temple's rules of e48 (no war, no land from anybody). `branch`, `branches`, `tieOf`, `apart`, `grow1`, `nearSee`, `occupied` in `sim.js`; numbers in `SEE` (MANY, AGAIN, APART, HALF, SMALL).
+
+- From `SEE.MANY` 32 people the keeper may choose the matter `branch`; crowding and their own ways push for it. The place: nobody's ground, known, by water, `APART` 14 m from any other people's ground and `C.OUTPOST` from any village. No limit to how many, `AGAIN` 1.5 years between two; only the mother founds. It can be whispered (`here`, `found`).
+- `w.home[d].see = true` and `w.home[d].mother = c`. `w.see.c` and `seeOf` stay the mother (guild, keeper's word, books). `isSee` is true for both. `headOf(d)` is the mother (`tieOf`), kept in the realm pass and in `neutral`; `loyal`, `heirs` and `breakFree` leave it alone.
+- Its people build its temple (`grow1`). A monk sets out from the nearest temple village with 6 people, or one a road leads to (`nearSee`, `van.k`, `monk.from`).
+- Taken daughter: `w.home[d].held`, half the scorn, the guild stays open. Taken mother: the daughters are free and white and send no monks. If the mother dies out and is founded anew, the daughters belong to the new one.
+- Fixed on the way: a wheel, school or inn (`S.use`) sent caravans for a monk of its own.
+
+Runs, 10 years, 8 lands: 7 founded one or two daughters (first between year 5.1 and 6.6). The eighth grew to 60 people and found no place 14 m from others. People in all, six lands each: 152 with, 150 without (noise). No errors. Forced: daughter taken and freed, keeper dead, mother taken and freed. An older saved land opens.
