@@ -471,3 +471,13 @@ Built on the temple's rules of e48 (no war, no land from anybody). `branch`, `br
 - Fixed on the way: a wheel, school or inn (`S.use`) sent caravans for a monk of its own.
 
 Runs, 10 years, 8 lands: 7 founded one or two daughters (first between year 5.1 and 6.6). The eighth grew to 60 people and found no place 14 m from others. People in all, six lands each: 152 with, 150 without (noise). No errors. Forced: daughter taken and freed, keeper dead, mother taken and freed. An older saved land opens.
+
+## Children stay home, a nursery (Ali, 25 December)
+
+`YOUNG`, `keeping`, `placeOf`, `nurses`, `minding`; the nursery is `S.use === 'nurse'`, wanted from 3 children under 7.
+
+- From 3 to 12 years: at home; by day, with no storm, raid or siege, in the nursery (under 7, open only while `S.nurse` is there) or in the house of teaching, within 45 m. Water is brought. Food comes from the house's larder, the village store or a parent's bag. When nobody has any they go out for `SEEK` 25 s by day.
+- Classes may be held more often, since the children are there already.
+- A baby killed in its mother's arms was written down as `hunger`; it now gets its real cause. Counted rightly, before this change beasts killed 43 of the 69 children who died.
+- 8 lands, 9 years (4 at war from the start), before and after: dead from 3 to 10 years 27 and 13; babies 17 and 15; 10 to 18 years 25 and 32 (they still go out from 12); people at the end 193 and 190 in peace, 91 and 84 at war (noise). Children under a roof 55% and 69% of the time.
+- Kept in with nothing to eat they starved in lands at war, where stores are empty. That is why they may go out to look for food.
