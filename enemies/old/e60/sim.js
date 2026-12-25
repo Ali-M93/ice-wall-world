@@ -1987,7 +1987,7 @@ const favoured = (w, L, c) => { const k = seeOf(w); return k >= 0 && !w.see.held
 // who counts as an ally of the temple, which signs no treaty: no war and little anger on either side, and something that ties them, a healer or monk of the temple living there, the three beside its ruler, or its blessing
 /* The league. Every ruler who is on terms with the temple may ally with it, and weighs that alone, four times a year: how much they like to deal and to share, their faith, their taste for war, any grudge, an enemy at the door, and once they are in it what it has brought them so far. It costs nothing, and it ends when the ruler wants it to, or turns on the temple.
    What it brings from the first day: whoever gathers or farms gets a little more (LEAGUE.YIELD), the village is more content, its people stand a little firmer in a fight, a monk sets out for it even where there is no shrine, and the keeper sends word of peace first of all where an ally is attacked. */
-const LEAGUE = { EVERY: .25, AGAIN: .75, YES: .46, STAY: .36, YIELD: .01, SENSE: 5, FELT: .25, MONK: .1, FOE: .12, MOOD: .05, BOLD: 1.04, HELP: .35, SEND: .25 };
+const LEAGUE = { EVERY: .25, AGAIN: .75, YES: .46, STAY: .36, YIELD: .05, SENSE: 5, FELT: .25, MONK: .1, FOE: .12, MOOD: .05, BOLD: 1.04, HELP: .35, SEND: .25 };
 const leagueOf = (w, c) => { const S = w.see, k = seeOf(w); return k >= 0 && S.league && !S.held && !w.over[k] ? S.league[headOf(w, c)] : undefined; };
 const allied = (w, c) => !!w.count[c] && !isSee(w, c) && !!leagueOf(w, c);
 const boon = (w, c) => w.see && w.see.allies && w.see.allies[c] ? LEAGUE.YIELD : 0;
