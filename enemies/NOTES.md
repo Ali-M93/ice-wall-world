@@ -397,3 +397,13 @@ Asked by Ali: a neutral village by the main temple with its own guards, a guild 
 Ali: hunger and thirst get in the way of moving; let them carry water and food and drink and eat walking. Cause found: a third of the time away from home the waterskin was empty (filling it was only a learned act), and soldiers went home hungry.
 - `ROAD`, `bound4` (who counts as on a task), `provision`: near water at home the skin fills in 4 s, two meals from the chest (`p.pack`; a horse carries double water and meals), the rest goes back afterwards. On a task (`p.fit`) they drink below .6 and eat below .5 without stopping; hunger x.65, thirst x.8 (on top of `MARCHHUNGER`).
 - Same 4 lands, 5 years, in peace and with enmity 1, before → after: time thirsty 2.1% → 0.6% and 2.5% → 0; hungry 3.6% → 3.3% and 3.0% → 2.3%; empty skins 32% → 13% and 29% → 13%; soldiers who left the army from hunger or thirst 3 → 3 and 44 → 7; mean people 214 → 217 and 118 → 137. Provisions without the slower hunger left 40 quitting at war, because the chests are empty then. Deaths from hunger did not fall (24 → 26, 28 → 29): those are at home.
+
+# Scouts and maps (25 December, branch claude/beasts-guild)
+Ali: a village should not see the whole map; it needs scouts and drawn maps, and villages exchange maps. Ali still sees everything.
+- `MAP`, `w.maps[c] {G (36x36 squares of 6 m), met {clan:t}, scouts, next, out}`, made by `mapOf` when first asked. `knows(w,c,b)` and `knownAt(w,c,x,y)` are the only two questions the rest of the code asks. Now asked before: envoy, want (land), plead, war target, holy, a new village's place.
+- What is known at the start: 30 m round the houses and the main temple. Everybody knows the temple's village; lands that begin as enemies know each other; settlers know what their old village knew; villages under one ruler share.
+- `scouting`, `roaming`, `lookAbout`: `p.roam` is the journey, `p.sawn` what one saw and has not told yet (any traveller has it), `p.trips` how many times they went. It joins the village's map within 14 m of home, and dies with whoever carries it.
+- `swapMaps` at an envoy's visit: shown freely between friends, sold for coins otherwise, kept back by those who think of war. Events `scout` (out/back/lost) and `maps`.
+- A land kept from before: villages know whomever they dealt with, are allied with, hate or have a road to.
+- Page: "خرايط القرى", the map as each village has it (`drawChart`, canvas `seenMap`).
+- 4 lands, 5 years, peaceful and enmity 1: 12-22 scouts went out, 0-1 lost, villages know 26-50% of the land after a year and 60-87% after five, 0-7 exchanges. People at the end of the peaceful ones 286, against 282 without maps.
