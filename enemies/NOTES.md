@@ -620,3 +620,15 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - War, 5 small-kingdom lands (seeds 1, 2, 3, 4, 7, all hostile from the start, 5 years, griffins given at every rank to see the effect, `tools-temple/grif-war.js`): killed 106 with, 134 without; 8 of the 106 by somebody on a griffin; villages fallen 2 against 4. One run each. They do not decide wars.
 - In a normal land they are late: no ruler reached king within 4.5 years on the two lands tried.
 - The guild's plaque is a third of its size from afar, so that it covers no names.
+
+## e62: paradise (25/12, Riko; Ali's design)
+- The temple's people live on Ali's island. `EDEN`, `w.eden = { c, x, y, a, px, py, n }`, `p.sky`. It is ground of its own, 122 m outside the wall, with real coordinates: `aloftAt(w, x, y)` tells it, and riverDist, height, wildAt, crowded, canSow answer for it. The page only lifts it by `ISLE.UP`.
+- `w.count` is 0 for that home (`up: true`), so politics, war, trade and roads pass it by. Number there: `w.eden.n`. No ruler; Ali is the king.
+- Below stays the old see village, now «قرية المغامرين المؤمنين» with the guild and all 8 guards (`HOLY.GATE`), from the first day.
+- `goUp`, `comeDown`, `edenLife`, `foundEden`. The tower and the school teach the people above (`deskAt`). Who finishes goes to the guild with the family; above 24 a family goes to an ally with its own temple; monks for allies come from above too.
+- Up to +10% body and gifts by years lived there (`reared`); births take the raw value, so it does not pile up over generations.
+- King's three now from governor of a city (`SUITE.RANK` 1), as Ali agreed.
+- Measured, one run each (`tools-temple/eden.js`): 4 peaceful large lands 3 years: 12 became 25 to 30, no deaths above; 2 hostile small lands 4 years: 29 and 29, 1 death (thirst). Slips 0, nobody on the wrong side of the wall.
+- Lands kept from e61 (`kept.js`, 3 lands): nobody lost, no baby parted from its mother.
+- With tower, school and one ally's temple built by hand at year 1 (`school.js`, 2 lands): 2 knights and a fire mage came down by year 4 on one, none yet on the other; families went to the ally on both.
+- In a normal land nobody goes to an ally yet, as hardly any ally builds a temple. That is e63.
