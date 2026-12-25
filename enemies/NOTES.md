@@ -407,3 +407,10 @@ Ali: a village should not see the whole map; it needs scouts and drawn maps, and
 - A land kept from before: villages know whomever they dealt with, are allied with, hate or have a road to.
 - Page: "خرايط القرى", the map as each village has it (`drawChart`, canvas `seenMap`).
 - 4 lands, 5 years, peaceful and enmity 1: 12-22 scouts went out, 0-1 lost, villages know 26-50% of the land after a year and 60-87% after five, 0-7 exchanges. People at the end of the peaceful ones 286, against 282 without maps.
+
+## e44: الهمس، والزيارات توصل (25/12، طلب علي: «اي همس مو امر»)
+- `whisper(w, c, k, {to, who, x, y})`: `WHISPERS` يگول شنو تحتاج (قرية، مكان، شخص، لو لا شي). `hindered` شنو يمنع، `scales` كل شي ينوزن وباسمه، `carryOut` التنفيذ بنفس طرق الحاكم العادية (`envoy` ويا `M.wish`، `raiseArmy`، `sendOff` ويا `{at, head}`، `decide`). حتى تضيف همسة: سطر بكل وحدة، ونصها بـ page.js (`TELLS` و`DONE1` و`about` و`EARS`).
+- الثقة `K.voice` من -1 لـ1، والقرية تحفظها بـ `chest.heeds`، واللي يجي بعده يبدي بنصها. `hindsight` يحاسب: الحرب من تخلص، الزيارة من يوصل، القرية بعد نص سنة لو سنة (`fareOf`: رضا وشبع وصحة).
+- `w.counsels` الهمسات، و`W.said` نصوصها بالصفحة. اسم `W.heard` چان مأخوذ بالصفحة.
+- الزيارات: الحاكم اللي عنده `matter` ويا دولة ثانية چان بس عقله يعرف بيها، فيتيه: 3 من 8 يوصلون. `onVisit` يمشيه بـ`toward`، ويوگف للأكل والشرب والنوم والخوف: 8 من 8. الأثر بلا همس، 4 أراضي سنتين: الأحلاف 7 بدل 1، والحرب بعدها تصير (5 نداءات مقابل 6).
+- `headed` بالصفحة: «ملك حليف» چانت تنكتب والحلف خالص. هسه تگول ماكو حلف بينهم بس عدوهم واحد.
