@@ -689,3 +689,10 @@ Six new lands, seeds 51 to 56, four years each: killed by beasts in years 1 and 
 - Whether a figure is raised is up to others: only kin, the widowed and those with a bond above `LOVE` come, at most 3, and each of the 8 stones is a real one from a rock within 60 m. Not finished in `WAIT` years: forgotten.
 - Children of the village from 3 up to grown, awake within 18 m of a finished figure, take after it: over 1.5 years of such time up to +.12 `nerve` (war, beasts, guard) or +.1 `gift` in the hero's trade (discovery, care). `p.idol` is whom they look up to.
 - Page: `makeFigure`, `drawFigures`; the event `hero` (died, begun, up, forgotten) goes to the news and the book.
+
+## Customs of each village
+Nothing is assigned to a village; `customs`, `remember` and `atFete` in sim.js read it out of what its people do.
+- Dish: `tasted` counts what each village brings home (wild, farm, fish, meat, milk), fading 7% a day. `F.dish` is the one it has more of than the others (`share² / (share in all lands + .05)`), and changes only for one that is 25% better.
+- Whoever comes of age takes the village's dish (`p.dish`, `p.raisedIn`), for life and wherever they go, wears its sign (`drawGarbs`, one instanced mesh each) and has a 10% quicker hand for it.
+- Feast: `markDay` keeps up to 8 days of a village (`C.CUSTOMS`, `CUSTOM.W` weights), each fading 15% a year. The greatest is the feast; another takes its place when it is worth 30% more. It is held in the same season, in the morning, not in a storm, siege or raid. Each one decides (`v > .5`), dances round the middle, eats from the chest and grows closer to those near. Three times with fewer than 3 people and it is dropped.
+- A daughter village starts with a copy (`handDown`). A kept land gets its founding day the first time.
