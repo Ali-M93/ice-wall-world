@@ -613,3 +613,10 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - `cold` was also what a death was called when nothing hurt at that instant (venom, a wound a moment earlier). Now `p.ill` keeps what hurt last.
 - 8 lands of year 12 carried on 2 years: health lost to cold is over 99% in winter, the rest on the ice at the edge; no death of cold in another season, before or after. Winter is unchanged, so a warm house is worth what it was.
 - Who dies of cold: people outside at night, mostly far from their bed or without one, some of them soldiers, while beds stand free. Not crowding. On 4 fresh lands (31 to 34, 10 years) 1 died of cold with the invented houses and 5 with the old four shapes, so the 13 against 3 above is not a clear difference between the two.
+
+## e61: griffins (25/12, Riko; Ali's wish)
+- `GRIF`, `griffins`, `grifFly`, `grifBack`; page `makeGrif`. Only the temple gives them, to an allied ruler of rank king or above: 1, 2, 3. First the ruler, then the best fighters of the head village. They are kept in `w.horses` with `h.grif`, so riding, muster and saving are the horses' own. Not foals' parents, not cart horses, not ridden by others.
+- Rider: 30% faster than a horse, over rivers, rock and fences, blocked by castle walls; blow x1.2 on top of a horseman's.
+- War, 5 small-kingdom lands (seeds 1, 2, 3, 4, 7, all hostile from the start, 5 years, griffins given at every rank to see the effect, `tools-temple/grif-war.js`): killed 106 with, 134 without; 8 of the 106 by somebody on a griffin; villages fallen 2 against 4. One run each. They do not decide wars.
+- In a normal land they are late: no ruler reached king within 4.5 years on the two lands tried.
+- The guild's plaque is a third of its size from afar, so that it covers no names.
