@@ -641,3 +641,20 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - Kept lands keep what they had for 1.5 years (`E.grace`).
 - Measured (`tools-temple/door.js`, seeds 11 to 14, 4.5 years, peaceful, large, one run each): allied in 424 of 484 samples (88%), covenants 1, 2, 3, 0; rules fallen 1, 1, 0, 1; no slips. Hostile small land (seed 5): one temple in 4.5 years.
 - Page checked with `tools-temple/gate.js`, new land and one kept by e62: save and reopen give the same temples, no errors.
+
+## e64: an army above, a year of blessing, 13 dragons (26/12, Riko; Ali's design)
+- `STORM`, `storm`, `w.raid` (phases up, fight, held, return, calm). An army at the main gate with none of the 8 guards left goes up if its leader decides so. Those above carry `p.door = { raid: true }`, so the island's own life does not count them.
+- The gate village used to be conquered, or to give in, while its guards still stood. `gateHeld` stops both until the last guard falls.
+- Won: `heldUp`, `blessed`; +10% harvest for that state for a year, nothing for the allies, no door leads up, up to 6 soldiers stay. Then `hostUp(w, R, true)`: Ali and 13 angels on dragons, which are horses with `h.grif.wyrm`.
+- Nothing about who attacks was changed; no army reached this by itself in the test lands, all were put at the gate by the script (`tools-temple/gate8.js`), with steel spears and skill .6 or more. 14 at the gate: 11 dead, no guard fell. 30, 45 and 50: all 8 fell, 21 to 29 went up. Above, with the guards already gone, seeds 21 to 24, 21 to 24 soldiers: 3 won, 1 lost; repeated on 21 and 24: 1 won, 1 lost.
+- Return: 2 full years in the sim, garrison of 4 and 6, retaken within 12 seconds both times.
+- Page (`tools-temple/up13.js`; there the angels are weakened, to be sure of a win): new land and one kept by e63, saved and opened during the held year, no errors. Frame with 13 dragons 71 ms against 59 without, software drawing; not measured on an iPad.
+
+## e65: the meeting (26/12, Riko; Ali's design)
+- `COUNCIL`, `w.council`, `rivals`, `callCouncil`, `council`, `propose`, `answers`, `barred2`, `dismiss`; page `meetTick`, `councilText`, button `#meetb`, card `#meet`.
+- Ali calls two rulers who are enemies and both have an open temple. Each decides whether to come (`comes`); they walk to their own door and go up. No fighting between the two states meanwhile. He proposes peace, alliance, trade, marriage; both have to agree, each by reasons that are shown (`weighed`). Nothing forces anybody. An agreement takes 5% off the anger.
+- Marriage uses `couple` and `oneState`, as the royal marriage already did, and asks the two who are to marry.
+- A small one in arms goes along (`laps`). `goUp` and `comeDown` used to leave a carried child of another family behind on the wrong side; now it goes too.
+- Whoever stood above at night walked off to a bed in paradise (`homing`); not anymore while called.
+- Seen (`tools-temple/meet.js`, seeds 11 to 15, anger put at .5 by the script, one run each): lands 11, 13, 15 met; peace refused in 3 of 3, alliance agreed in 2 of 3 (a common foe). On 12 and 14 nobody came in the tries made: anger, love of war, busy with an army. Royal marriages came about in two runs, one of them with the rulers' own characters.
+- Page (`tools-temple/meet13.js`, characters made friendly by the script): new land, and one kept by e64 on a phone-sized screen, saved and opened in mid-meeting, no errors. In year 2 many lands have no two rulers who qualify yet.
