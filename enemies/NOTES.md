@@ -658,6 +658,15 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - Whoever stood above at night walked off to a bed in paradise (`homing`); not anymore while called.
 - Seen (`tools-temple/meet.js`, seeds 11 to 15, anger put at .5 by the script, one run each): lands 11, 13, 15 met; peace refused in 3 of 3, alliance agreed in 2 of 3 (a common foe). On 12 and 14 nobody came in the tries made: anger, love of war, busy with an army. Royal marriages came about in two runs, one of them with the rulers' own characters.
 - Page (`tools-temple/meet13.js`, characters made friendly by the script): new land, and one kept by e64 on a phone-sized screen, saved and opened in mid-meeting, no errors. In year 2 many lands have no two rulers who qualify yet.
+- e65.1: `monkText` read the league by village and not by its ruler (`leagueOf`), so the page stopped drawing once a village under an allied ruler with a covenant had its own temple. Found by the building thread; reproduced on two lands before the fix, gone after.
+
+
+## Rulers' own guards (Ali: every ruler, village head to emperor, has guards of their own by rank)
+- `C.OWN` 1, 2, 3, 5, 8 by rank, never more than one adult in `C.OWNOF` (8). `ownGuards` is called from `crown`: fighters, strong and near ones, from the village's own adults, who already follow the ruler or have no boss and do not dislike them. The guard's field is `p.liege` (not `p.keeps`, which is the resident monk's). The temple's three and its village are separate.
+- `attend` keeps them near by day (`KEEPAT`), quicker when the ruler is in danger; `stepIn` puts one between the ruler and a beast. They take no craft or household work while on duty.
+- A hungry village (`T.lean`, .42 in, .5 out) sends all but the first back to work (`spared`), unless there is a raid or the ruler is far from home. Without this, hunger deaths rose (272 vs 216 on 6 lands). A looser limit (.52/.62) left the rulers alone too often (17 killed vs 11 without guards).
+- Final measure, 16 runs of 3 years: four kept lands, two seeds each, with and without guards: rulers who died 20 vs 26, by enemy or beast 9 vs 13; people at the end 2400 vs 2306; hunger 350 vs 345; killed by enemies 260 vs 363. Small numbers and very uneven between lands: in seeds 24, 122 and 123 more rulers fell to enemies or beasts with guards than without, or as many. A guard is within 10 m in 31-49% of samples, day and night, and within reach in 11-20%.
+
 
 ## The history book (page only)
 
