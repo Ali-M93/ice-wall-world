@@ -589,3 +589,8 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 
 ## e58: houses of their own go live (25/12, Riko)
 - Branch `claude/project-thread-qpr0ui` (`03b29d4`) merged over e57. A land kept by e57 opens, goes on and opens again; no page errors; two large lands to year 2.7 without slips or dead of cold. The price measured above (cold 13 against 3 over 4 lands in 12 years) stands.
+
+## The invented houses drawn to scale (Riko, 25 December; Ali: «شكلها حلو بس حجمها مو مناسب مع باقي البيوت»)
+- `ROOMY`, `roomy` on the page: a room was 1.12 wide and a storey 1.3 to 1.45 high whatever the house, so on average it covered 4.7 square metres against 16 for the houses drawn before. Now the longest side comes to about 4.7 (rooms 1.24 to 2.1 wide), storeys 1.75 to 2.1, doors 1.6 high. Drawing only: the simulation, the plans and kept lands are untouched, and houses in a kept land grow by themselves when it opens.
+- 274 planned houses on 4 lands of year 12: none reaches a neighbour; 60 touch the edge of a street and 2 a fence, 64 and 2 if the old houses stood there.
+- Found on the way, not changed: in log and stone houses 4 to 8 people count one house as home that has beds for 3 to 5, and whoever finds it full sleeps at the door. Likely the main cause of the cold deaths; not yet tried.
