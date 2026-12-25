@@ -1,0 +1,7 @@
+const [,,seed,Y,pe,foe='0']=process.argv,dir='/home/user/guild/enemies',fs=require('fs'),L=require(dir+'/sim.js'),C=L.C;if(+pe)C.PEOPLES=+pe;if(+foe)C.ENMITY=+foe;const K=JSON.parse(fs.readFileSync(dir+'/taught_e3.json')).keep,G=L.upgrade(L.unpack(K[Object.keys(K).pop()][0]),L.rng(1)),i=+seed,w=L.makeWorld(700000001+i*7919);L.founders(G,L.rng(i+1)).forEach(x=>L.addPerson(w,x));
+const O={},E={};let R=0;const inn=new Map(),add=(o,k)=>o[k]=(o[k]||0)+1;
+const up=c=>{const P=w.chest[c]&&w.chest[c].pale;return P?P.up:-1};
+while(w.t<C.YEAR*Y){const born=new Set(w.beasts);L.step(w);w.events.length=0;
+ if(w.paleN)for(const b of w.beasts){const k=L.sq(w,b.x,b.y),c=k>=0?w.paleIn[k]-1:-1,was=inn.get(b);inn.set(b,c);if(c>=0&&up(c)>=.8&&was!==c){add(E,(born.has(b)?'walk':'spawn')+(up(c)>=.95?'95':'80')+' '+b.kind+(b.man?'M':'')+(b.fly||b.kind==='eagle'?'F':'')+(b.raid?'R':'')+(was===undefined?'?':''))}}
+ for(;R<w.deaths.length;R++){const p=w.deaths[R];if(p.cause!=='beast')continue;const k=L.sq(w,p.x,p.y),c=k>=0&&w.paleIn?w.paleIn[k]-1:-1,mine=p.clan;const st=c===mine?(up(c)>=.95?'in closed':up(c)>.8?'in nearly':'in open'):up(mine)>=.8?'OUT of good fence d'+Math.round(Math.hypot(p.x-w.home[mine].x,p.y-w.home[mine].y)/10)*10:'no fence yet';add(O,st.replace(/ d.*/,''));if(st.startsWith('OUT'))add(O,'out:'+(p.craft||'kid')+(w.dark>.5?' N':'')+(p.sold||p.soldier?' S':''))}}
+console.log(seed,JSON.stringify(O),'\n   entries',JSON.stringify(E));
