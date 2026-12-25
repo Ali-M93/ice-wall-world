@@ -418,3 +418,11 @@ Ali: a village should not see the whole map; it needs scouts and drawn maps, and
 ## e45: تطيّر التنين بإيدك (25/12، طلب علي)
 - `takeDragon(w)` يحط `D.state = 'hand'` و`D.hand {h, v, up, fire, full}`، ونفس `steer` و`swing` و`lift` مال الشخص تسوقه (`flown`). `ridden` يحركه وينفخ: النار نقطة گدامه (`D.gx, D.gy`)، وفوگ نص ارتفاعه ما توصل. `wake` يرجعه للكهف إذا انحفظت الأرض وهو بالهوا.
 - الصفحة: `flyOn` و`wyrmOn/Off/Text`، ونفس الكامرة (`eye`) والعصا واليدة. الناس يتصرفون مثل ما چانوا (`wyrmNear`، `braveIt`).
+# The keeper of the temple (25 December, branch claude/beasts-guild)
+Ali: the temple "like the Vatican". Influence only, and rulers decide whether to listen; nothing of a real religion.
+- `SEAT`, `seat`, `bearing`, `heard1`, `w.see.name` (0 to 1, starts .35), `w.see.word` the message on its way, `p.word` who carries it. `L.favor {v,t,why}` is the last judgement on a ruler; `favorOf` puts it into the village's mood (at most .14 x name, gone in a year).
+- Peace: a messenger walks to the ruler who hates less, then to the other; both have to agree. Refused: not asked again for a year. Blessing or refusal by what is seen: the temple taken, hunger, mood, going out to war. A ruler who listens changes a way of theirs, one who does not may resent the temple.
+- 18 lands of 7 to 9 years (2 rounds): blessings 0-6 and refusals 0-2 a land; peace was refused 5 times of 5 before `YES` went from .62 to .46, then made 1 time of 6. Often the war is over before the messenger is there. No errors.
+
+# The temple's flag (25 December, asked by Ali)
+White with a Σ (`sigma` draws it on both faces, readable from both; dark on light cloth, light on dark). A village with a monk flies a small one under its own flag while the monk lives there (`minor` in `drawUnions`). Who holds the temple's village turns all of them to their own colour, the Σ stays. The eighth people's flag was near white and is yellow now, so that white is the temple's alone; `edge(c)` is the colour for frames on the page, where white would not show.
