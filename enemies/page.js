@@ -606,6 +606,8 @@ let chartOf = -1, chartT = -9; function drawChart() { const S = FELL(W).filter(c
 function templeNews(e, a, b) { const f = a && a.sex, big = t => { cry(t); tell(t + '.'); };
   if (e.k === 'see') big('🏛️ ' + e.people.length + ' نفر من ' + Object.keys(e.from).map(c => CLAN[c]).join(' و') + ' راحوا يعيشون يم المعبد الچبير. صارت قرية المعبد، وما تتبع أحد');
   if (e.k === 'pilgrims') say(e.people.length + ' نفر راحوا يعيشون بقرية المعبد');
+  if (e.k === 'seepeace') (e.yes ? big : note1)(e.yes ? 'المعبد عرض الصلح على ' + CLAN[e.clan] + '، ووافقوا' : 'المعبد عرض الصلح على ' + CLAN[e.clan] + '، و' + e.a.name + (e.a.sex ? ' رفضت' : ' رفض'));
+  if (e.k === 'seehome') big('أهل المعبد رجعوا يسكنون يم المعبد الچبير (' + e.n + ' نفر)');
   if (e.k === 'sacked') big('⚠️ ' + CLAN[e.by] + ' احتلت قرية المعبد' + (e.n ? ' ونهبت منها ' + e.n : '') + '. النقابة سدت، و' + CLAN[e.by] + ' تقرر لمن يروح راهب' + (e.angry.length ? '. زعلوا عليها: ' + e.angry.map(c => CLAN[c]).join('، ') : ''));
   if (e.k === 'seefree') big('قرية المعبد رجعت مستقلة بعد ' + Math.max(1, Math.round(e.years * 4)) * 3 + ' شهر تحت ' + CLAN[e.by]);
   if (e.k === 'holy') big(a.name + (f ? ' قررت تحتل' : ' قرر يحتل') + ' قرية المعبد، حتى ' + (f ? 'تمنع' : 'يمنع') + ' الرهبان عن ' + CLAN[e.foe]);
