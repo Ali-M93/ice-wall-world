@@ -1,10 +1,11 @@
 // node bank/exam.js run <shard> <of> <lands> <years> <bank.json> <first.json> <out.json> : the same unseen lands for four kinds of people
 //   now: the mind on the page, children inherit it; same: everyone the taught mind, nobody differs; first: the bank before any lesson; bank: the bank now
 // node bank/exam.js sum <file ...>
-// EXAM_ARMS (go.json: arms) picks others: plain = the bank without leanings, crafts and ways of former lives; noways = without the ways only
+// EXAM_ARMS (go.json: arms) picks others: plain = the bank without leanings, crafts and ways of former lives; noways = without the ways only; half = everyone half as far from the taught mind; life, lifehalf = the bank that learned in the living world (bank_life.json)
 const ARMS = (process.env.EXAM_ARMS || 'now same first bank').split(' ');
 const fs = require('fs'), { L, M, taught, live } = require('./land.js'), { Worker, isMainThread, parentPort, workerData } = require('worker_threads'), read = f => JSON.parse(fs.readFileSync(f));
 if (!isMainThread) { const banks = { now: null, first: read(workerData.first), bank: read(workerData.bank) }; banks.same = { ...banks.first, minds: banks.first.minds.map(m => ({ ...m, d: M.packD(new Float32Array(M.ND)) })) };
+  const half = b => ({ ...b, B: undefined, at: undefined, minds: b.minds.map(m => ({ ...m, d: M.packD(M.unpackD(m.d).map((x, i) => i < M.ND ? x / 2 : x)) })) }); banks.half = half(banks.bank); if (ARMS.some(a => a.startsWith('life'))) { banks.life = read('bank_life.json'); banks.lifehalf = half(banks.life); }
   const own = (m, craft) => { const { ways, c, ...o } = m, d = M.unpackD(m.d); if (!craft) d.fill(0, M.ND); return craft ? { ...o, ...(c ? { c } : {}) } : { ...o, d: M.packD(d) }; }; banks.plain = { ...banks.bank, minds: banks.bank.minds.map(m => own(m, false)) }; banks.noways = { ...banks.bank, minds: banks.bank.minds.map(m => own(m, true)) };
   parentPort.on('message', j => { let o; try { o = live({ base: taught(), bank: banks[j.arm], seed: 700000001 + j.i * 7919, years: j.years, diary: false }); } catch (e) { L.hook.mind = L.hook.born = null; console.error('a land stopped:', j.arm, j.i, e.stack); parentPort.postMessage({ ...j, broke: 1 }); return; } parentPort.postMessage({ ...j, ...o.sum }); });
 } else if (process.argv[2] === 'run') { const [, , , shard, of, lands, years, bank, first, out] = process.argv, jobs = []; for (let i = 0; i < +lands; i++) for (const arm of ARMS) jobs.push({ i, arm, years: +years }); const mine = jobs.filter((_, k) => k % of == shard), res = []; let open = 4;
