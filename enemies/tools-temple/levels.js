@@ -1,9 +1,9 @@
-// capital, vassals, dues on the page: node levels.js new|old years PORT NEWDIR OLDDIR ; pictures in /tmp/shots
+// capital, vassals, dues on the page: node levels.js new|old years PORT NEWDIR OLDDIR [phone] ; pictures in /tmp/shots
 const { chromium } = require('playwright'), fs = require('fs'), http = require('http'), T = '/tmp/three/package/';
 const [,, MODE, YY = '3', PORT = '8140', NEW = '/home/user/ice-wall-world/enemies/', OLD = '/tmp/t/oldpage/enemies/'] = process.argv; let DD = MODE === 'old' ? OLD : NEW;
 (async () => {
   const sv = http.createServer((q, r) => { const f = DD + (q.url === '/' ? 'index.html' : q.url.slice(1).split('?')[0]); try { const b = fs.readFileSync(f); r.setHeader('content-type', f.endsWith('js') ? 'text/javascript' : 'text/html'); r.end(b); } catch (e) { r.statusCode = 404; r.end(); } }).listen(+PORT);
-  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 1000, height: 760 }, deviceScaleFactor: 1 }); p.setDefaultTimeout(400000);
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: process.argv[7] === 'phone' ? { width: 390, height: 780 } : { width: 1000, height: 760 }, deviceScaleFactor: 1 }); p.setDefaultTimeout(400000);
   const errs = []; p.on('pageerror', e => errs.push(e.message + (e.stack || '').slice(0, 300)));
   await p.route(/cdnjs|jsdelivr|googleapis|gstatic/, r => { const u = r.request().url(), f = u.includes('three.min.js') ? 'build/three.min.js' : u.includes('OrbitControls') ? 'examples/js/controls/OrbitControls.js' : null; return f ? r.fulfill({ body: fs.readFileSync(T + f), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }) : r.abort(); });
   await p.addInitScript(() => { window.requestAnimationFrame = () => 1; });
