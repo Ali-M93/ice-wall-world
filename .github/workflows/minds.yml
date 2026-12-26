@@ -99,8 +99,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {pattern: 'log-*', path: l}
         continue-on-error: true
+      - uses: actions/download-artifact@v4
+        with: {name: world, path: w}
       - run: |
-          mkdir -p bank/out; EXAM_ARMS="$(jq -r .arms bank/go.json)" node bank/exam.js sum e/*/exam.json | tee bank/out/exam.txt | tee -a $GITHUB_STEP_SUMMARY
+          cp w/world.js bank/world/sim.js; mkdir -p bank/out; EXAM_ARMS="$(jq -r .arms bank/go.json)" node bank/exam.js sum e/*/exam.json | tee bank/out/exam.txt | tee -a $GITHUB_STEP_SUMMARY
           LAST=$(ls -d b/bank-* | sort -t- -k2 -n | tail -1); cp $LAST/bank.json bank/out/bank.json; cat $(ls l/*/log.txt | sort -V) > bank/out/rounds.txt || true
           git config user.name bank-bot; git config user.email actions@github.com; git add bank/out; git commit -qm "minds: bank and exam of run $GITHUB_RUN_NUMBER"
           for i in 1 2 3 4; do git pull -q --rebase && git push -q && exit 0; sleep 9; done; exit 1
