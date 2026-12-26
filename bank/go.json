@@ -1,0 +1,12 @@
+{
+ "note": "a push that changes this file on claude/project-thread-qpr0ui starts one run (minds.yml). It ends by itself after `rounds` rounds and an exam; the new bank is put in bank/out on this branch.",
+ "world": "enemies/sim.js of this branch, patched by bank/patch.py",
+ "size": 1000,
+ "rounds": 1,
+ "minutes": 6,
+ "years": 3,
+ "usual": 300,
+ "examLands": 4,
+ "examYears": 3,
+ "arms": "now life bank"
+}

@@ -1,0 +1,106 @@
+name: minds
+# بنك العقول على عالم الشعوب. يشتغل بس من يتغير bank/go.json، ويخلص وحده. للتوقيف: Actions > minds > Cancel run
+on:
+  push:
+    branches: ['claude/project-thread-qpr0ui']
+    paths: ['bank/go.json']
+permissions:
+  contents: write
+concurrency:
+  group: minds
+  cancel-in-progress: false
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs: {rounds: '${{ steps.g.outputs.rounds }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - id: g
+        run: |
+          echo "rounds=$(jq .rounds bank/go.json)" >> $GITHUB_OUTPUT
+          python3 bank/patch.py enemies/sim.js world.js; cp bank/start.json bank.json
+      - uses: actions/upload-artifact@v4
+        with: {name: world, path: world.js, retention-days: 7}
+      - uses: actions/upload-artifact@v4
+        with: {name: bank-1, path: bank.json, retention-days: 7}
+  r1:
+    needs: start
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 1 }}
+    uses: ./.github/workflows/minds-round.yml
+    with: {round: 1, next: 2}
+  r2:
+    needs: [start, r1]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 2 }}
+    uses: ./.github/workflows/minds-round.yml
+    with: {round: 2, next: 3}
+  r3:
+    needs: [start, r2]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 3 }}
+    uses: ./.github/workflows/minds-round.yml
+    with: {round: 3, next: 4}
+  r4:
+    needs: [start, r3]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 4 }}
+    uses: ./.github/workflows/minds-round.yml
+    with: {round: 4, next: 5}
+  r5:
+    needs: [start, r4]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 5 }}
+    uses: ./.github/workflows/minds-round.yml
+    with: {round: 5, next: 6}
+  r6:
+    needs: [start, r5]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 6 }}
+    uses: ./.github/workflows/minds-round.yml
+    with: {round: 6, next: 7}
+  r7:
+    needs: [start, r6]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 7 }}
+    uses: ./.github/workflows/minds-round.yml
+    with: {round: 7, next: 8}
+  r8:
+    needs: [start, r7]
+    if: ${{ fromJSON(needs.start.outputs.rounds) >= 8 }}
+    uses: ./.github/workflows/minds-round.yml
+    with: {round: 8, next: 9}
+  exam:
+    needs: [start, r1, r2, r3, r4, r5, r6, r7, r8]
+    if: ${{ !cancelled() && (needs.r1.result == 'success' || needs.start.outputs.rounds == '0') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with: {name: world, path: w}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'bank-*', path: b}
+      - run: |
+          cp w/world.js bank/world/sim.js; cp bank/before.json bank_life.json; LAST=$(ls -d b/bank-* | sort -t- -k2 -n | tail -1); echo $LAST
+          EXAM_ARMS="$(jq -r .arms bank/go.json)" node bank/exam.js run ${{ matrix.part }} 18 $(jq .examLands bank/go.json) $(jq .examYears bank/go.json) $LAST/bank.json bank/start.json exam.json
+      - uses: actions/upload-artifact@v4
+        with: {name: 'exam-${{ matrix.part }}', path: exam.json, retention-days: 30}
+  result:
+    needs: exam
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'exam-*', path: e}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'bank-*', path: b}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'log-*', path: l}
+        continue-on-error: true
+      - run: |
+          mkdir -p bank/out; EXAM_ARMS="$(jq -r .arms bank/go.json)" node bank/exam.js sum e/*/exam.json | tee bank/out/exam.txt | tee -a $GITHUB_STEP_SUMMARY
+          LAST=$(ls -d b/bank-* | sort -t- -k2 -n | tail -1); cp $LAST/bank.json bank/out/bank.json; cat $(ls l/*/log.txt | sort -V) > bank/out/rounds.txt || true
+          git config user.name bank-bot; git config user.email actions@github.com; git add bank/out; git commit -qm "minds: bank and exam of run $GITHUB_RUN_NUMBER"
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && exit 0; sleep 9; done; exit 1
