@@ -660,12 +660,20 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - Page (`tools-temple/meet13.js`, characters made friendly by the script): new land, and one kept by e64 on a phone-sized screen, saved and opened in mid-meeting, no errors. In year 2 many lands have no two rulers who qualify yet.
 - e65.1: `monkText` read the league by village and not by its ruler (`leagueOf`), so the page stopped drawing once a village under an allied ruler with a covenant had its own temple. Found by the building thread; reproduced on two lands before the fix, gone after.
 
+## e66: the temple's places keep to a number (26/12, Riko; Ali's wish)
+- On Ali's land in year 11 the adventurers' village held 230 of 420: guarded by 8 angels, out of every war, with nothing to stop it. `FLOW`, `flow`: 40 people besides the angels (its daughters too), paradise 30 (`EDEN.FULL`). Births ease above the number.
+- Who is over it leaves, whole families, never the leader, the guild, guards or anybody on an errand: to an ally with a finished temple (`allyRoom`), else a free village of their own (`settleNew`, place by `farPlace`), else a peaceful village whose ruler agrees (`havenRoom`), else they wait. Over 30 too many: both of the first two at once. `roomFor` keeps a village from taking more than 40% of its number a year, or when hungry, cramped or at war.
+- `tools-temple/grow.js` grows a land and keeps it, `on.js` carries a kept land on with another sim.
+- One run each. Land 11 grown by e65 to year 11 (131 there, 352 in all): 63 after 1.5 years. Its first year: 48 starved and 21 fell to enemies, against 36 and 6 with the old code; 297 alive after a year against 338, and 322 half a year later. Land 12 (94 there): 50 after 1.5 years. Grown from new with e66: land 11 held 41 to 51 (angels counted) from year 7 to 11, where e65 had 139; land 12 43 to 48 from year 6 to 9.
+- A small land may have no place for a new village by year 2; then they wait.
+- Page: a ruler with `raise`, `annex` or `title` in mind showed «هسه: .»; a shut temple was called both being built and a ruin.
 
 ## Rulers' own guards (Ali: every ruler, village head to emperor, has guards of their own by rank)
 - `C.OWN` 1, 2, 3, 5, 8 by rank, never more than one adult in `C.OWNOF` (8). `ownGuards` is called from `crown`: fighters, strong and near ones, from the village's own adults, who already follow the ruler or have no boss and do not dislike them. The guard's field is `p.liege` (not `p.keeps`, which is the resident monk's). The temple's three and its village are separate.
 - `attend` keeps them near by day (`KEEPAT`), quicker when the ruler is in danger; `stepIn` puts one between the ruler and a beast. They take no craft or household work while on duty.
 - A hungry village (`T.lean`, .42 in, .5 out) sends all but the first back to work (`spared`), unless there is a raid or the ruler is far from home. Without this, hunger deaths rose (272 vs 216 on 6 lands). A looser limit (.52/.62) left the rulers alone too often (17 killed vs 11 without guards).
 - Final measure, 16 runs of 3 years: four kept lands, two seeds each, with and without guards: rulers who died 20 vs 26, by enemy or beast 9 vs 13; people at the end 2400 vs 2306; hunger 350 vs 345; killed by enemies 260 vs 363. Small numbers and very uneven between lands: in seeds 24, 122 and 123 more rulers fell to enemies or beasts with guards than without, or as many. A guard is within 10 m in 31-49% of samples, day and night, and within reach in 11-20%.
+
 
 
 ## The history book (page only)
@@ -683,6 +691,8 @@ Families, people and villages have a written story, under "كتاب تاريخ �
 The first visits after that are spread over a year: without it all of them came in the same weeks of year 3 (36 killed in years 3 and 4 against 24 before the change).
 Six new lands, seeds 51 to 56, four years each: killed by beasts in years 1 and 2, 34 before and 2 after; in years 3 and 4, 24 before and 18 after. People at year 2: 139 and 144 on average.
 
+e67 = the three sections above (rulers' guards, the book, a young wild), merged onto e66 and released together. Checked in the page with `tools-temple/book13.js`: a new land on a phone-sized screen and one kept by e66, opened again, no errors. A ruler's guard is never among those `flow` sends away.
+
 ## Legends (statues of heroes)
 
 `HERO`, `deedsOf`, `greatness`, `legend`, `statues` in sim.js. At a grown person's death what they really did is added up: wars won and captives freed, enemies and beasts brought down (a beast's worth is shared among those who struck it), something nobody in the land knew before them, people fed and taught, and falling at the side of the ruler they guarded. From `HERO.GREAT` up they are a hero of their village (`w.statues`).
@@ -696,3 +706,9 @@ Nothing is assigned to a village; `customs`, `remember` and `atFete` in sim.js r
 - Whoever comes of age takes the village's dish (`p.dish`, `p.raisedIn`), for life and wherever they go, wears its sign (`drawGarbs`, one instanced mesh each) and has a 10% quicker hand for it.
 - Feast: `markDay` keeps up to 8 days of a village (`C.CUSTOMS`, `CUSTOM.W` weights), each fading 15% a year. The greatest is the feast; another takes its place when it is worth 30% more. It is held in the same season, in the morning, not in a storm, siege or raid. Each one decides (`v > .5`), dances round the middle, eats from the chest and grows closer to those near. Three times with fewer than 3 people and it is dropped.
 - A daughter village starts with a copy (`handDown`). A kept land gets its founding day the first time.
+
+## Prayers (Ali: last of the five, real needs reach Ali, who decides)
+- `pleas` (every second of the land) looks in each village with a temple and its monk (`templeAt`), and in villages of the same state within 130 m, for whoever is worst off (`needOf`: child, spouse or parent sick, child hungry, themselves sick, siege, a recent death, a hungry village) and wants it enough: need + strength of belief of either kind + chance > `PLEA.WANT`.
+- They walk to the monk (`atPlea`), and it goes into `w.prayers`. At most 6 open, each person once in 1.25 years.
+- `heed(w, Q)` is Ali's answer, from the page only. Nothing answers in Ali's place. Food comes from `w.eden.grain`, one a day for each who lives above, at most 40. A day without an answer: faith goes down by .1 if it is still as bad, up by .06 if it passed by itself.
+- The first version asked for love of the temple (`faith >= 0`): nobody prayed in 2 years, as nearly everyone's is a little below 0. Now 1 to 2 prayers in .6 to .9 year on three kept lands, and none on one whose temples had no monk.
