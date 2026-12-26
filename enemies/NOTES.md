@@ -667,3 +667,26 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - One run each. Land 11 grown by e65 to year 11 (131 there, 352 in all): 63 after 1.5 years. Its first year: 48 starved and 21 fell to enemies, against 36 and 6 with the old code; 297 alive after a year against 338, and 322 half a year later. Land 12 (94 there): 50 after 1.5 years. Grown from new with e66: land 11 held 41 to 51 (angels counted) from year 7 to 11, where e65 had 139; land 12 43 to 48 from year 6 to 9.
 - A small land may have no place for a new village by year 2; then they wait.
 - Page: a ruler with `raise`, `annex` or `title` in mind showed «هسه: .»; a shut temple was called both being built and a ruin.
+
+## Rulers' own guards (Ali: every ruler, village head to emperor, has guards of their own by rank)
+- `C.OWN` 1, 2, 3, 5, 8 by rank, never more than one adult in `C.OWNOF` (8). `ownGuards` is called from `crown`: fighters, strong and near ones, from the village's own adults, who already follow the ruler or have no boss and do not dislike them. The guard's field is `p.liege` (not `p.keeps`, which is the resident monk's). The temple's three and its village are separate.
+- `attend` keeps them near by day (`KEEPAT`), quicker when the ruler is in danger; `stepIn` puts one between the ruler and a beast. They take no craft or household work while on duty.
+- A hungry village (`T.lean`, .42 in, .5 out) sends all but the first back to work (`spared`), unless there is a raid or the ruler is far from home. Without this, hunger deaths rose (272 vs 216 on 6 lands). A looser limit (.52/.62) left the rulers alone too often (17 killed vs 11 without guards).
+- Final measure, 16 runs of 3 years: four kept lands, two seeds each, with and without guards: rulers who died 20 vs 26, by enemy or beast 9 vs 13; people at the end 2400 vs 2306; hunger 350 vs 345; killed by enemies 260 vs 363. Small numbers and very uneven between lands: in seeds 24, 122 and 123 more rulers fell to enemies or beasts with guards than without, or as many. A guard is within 10 m in 31-49% of samples, day and night, and within reach in 11-20%.
+
+## The history book (page only)
+
+Families, people and villages have a written story, under "كتاب تاريخ الأرض". Nothing in it is invented.
+- `annal(t)` keeps every line the page tells (`W.annals`, last 5000) with the ids of the people and villages of the event it came from (`telling`). `noted(e)` puts the private ones on the person (`p.notes`, at most 60; `p.slew` counts beasts).
+- `families()` starts from everybody without a father on record and follows the fathers' line; `lifeLines`, `lifeWords`, `familyWords` and `chapterName` turn that into Arabic. `openBook(how, x)` shows it: tale, kin, family, one, land, village. "اقرا قصته" on a person opens theirs.
+- People who died before the page ever drew them are named when the book first meets them (`callIt`).
+- It is all plain fields, so it is saved with the land. A land from before this has births, deaths and marriages from the start but news only from now on.
+- Checked in the browser: a 12 year old land (365 people, 24 families) and a new one run 3 years (120, 28): no missing name, kept after reopening, no errors.
+
+## A young wild (calmer first two years)
+
+`C.CALM: [2, .45]`. When a land begins, beasts have 45% of their strength (`w.might`: bite and toughness) and reach all of it at the end of year 2 (`grown2`). Until then no wolf pack, eagle, giant, night raid or foray goes to the homes (`youngWild`); whoever walks into their land is still bitten. Lands made for teaching (`w.taught`) are unchanged, so minds still meet strong beasts. A land that is past two years is not touched.
+The first visits after that are spread over a year: without it all of them came in the same weeks of year 3 (36 killed in years 3 and 4 against 24 before the change).
+Six new lands, seeds 51 to 56, four years each: killed by beasts in years 1 and 2, 34 before and 2 after; in years 3 and 4, 24 before and 18 after. People at year 2: 139 and 144 on average.
+
+e67 = the three sections above (rulers' guards, the book, a young wild), merged onto e66 and released together. Checked in the page with `tools-temple/book13.js`: a new land on a phone-sized screen and one kept by e66, opened again, no errors. A ruler's guard is never among those `flow` sends away.
