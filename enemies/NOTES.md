@@ -766,3 +766,5 @@ e72 (nobles' marriages, released): `noble-node.js` on four kept lands: couples f
 - Dues go by the goods cart where the stone road is whole and a cart stands idle.
 - Measured with `tools-temple/king.js`, four large lands (11 to 14) up to year 12, e70.1 and this: villages that fell away from their realm 61 and 16, coups 77 and 46, barons made 12 and 23, people 1293 and 1249. At year 12 no land had a king before; now each has one, with 5 to 7 villages. That was with 4 villages needed for a king and `FALL.ASK` .42; after it they became 3 and .6 (in the only fall seen all 14 went back), checked on the page only.
 - Page: new land of 6 years and a land kept by e72 at 5 years, saved and opened again, no errors. Not seen: dues by cart, small land, an iPad.
+
+e73 (kingdoms, released): with the final numbers (king 3 villages, `FALL.ASK` .6) `king.js` on two large lands (11, 12) of 9 years: a king on each, with 4 and 5 villages; two kept lands carried on for 3 years, no slips. Page: `levels.js` new land of 5 years, `call13.js` new and a land kept by e72 on a phone (meeting, noble's marriage, the thirteen), `keep13.js`: no errors. Not tried on an iPad.
