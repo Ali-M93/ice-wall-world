@@ -674,6 +674,8 @@ Ali: a great and imposing temple with a square and seasons of visiting, guarded 
 - A hungry village (`T.lean`, .42 in, .5 out) sends all but the first back to work (`spared`), unless there is a raid or the ruler is far from home. Without this, hunger deaths rose (272 vs 216 on 6 lands). A looser limit (.52/.62) left the rulers alone too often (17 killed vs 11 without guards).
 - Final measure, 16 runs of 3 years: four kept lands, two seeds each, with and without guards: rulers who died 20 vs 26, by enemy or beast 9 vs 13; people at the end 2400 vs 2306; hunger 350 vs 345; killed by enemies 260 vs 363. Small numbers and very uneven between lands: in seeds 24, 122 and 123 more rulers fell to enemies or beasts with guards than without, or as many. A guard is within 10 m in 31-49% of samples, day and night, and within reach in 11-20%.
 
+
+
 ## The history book (page only)
 
 Families, people and villages have a written story, under "كتاب تاريخ الأرض". Nothing in it is invented.
@@ -690,3 +692,31 @@ The first visits after that are spread over a year: without it all of them came 
 Six new lands, seeds 51 to 56, four years each: killed by beasts in years 1 and 2, 34 before and 2 after; in years 3 and 4, 24 before and 18 after. People at year 2: 139 and 144 on average.
 
 e67 = the three sections above (rulers' guards, the book, a young wild), merged onto e66 and released together. Checked in the page with `tools-temple/book13.js`: a new land on a phone-sized screen and one kept by e66, opened again, no errors. A ruler's guard is never among those `flow` sends away.
+
+## Legends (statues of heroes)
+
+`HERO`, `deedsOf`, `greatness`, `legend`, `statues` in sim.js. At a grown person's death what they really did is added up: wars won and captives freed, enemies and beasts brought down (a beast's worth is shared among those who struck it), something nobody in the land knew before them, people fed and taught, and falling at the side of the ruler they guarded. From `HERO.GREAT` up they are a hero of their village (`w.statues`).
+- Whether a figure is raised is up to others: only kin, the widowed and those with a bond above `LOVE` come, at most 4, and each of the 8 stones is a real one from a rock within 60 m. Not finished in `WAIT` years: forgotten.
+- Children of the village from 3 up to grown, awake within 18 m of a finished figure, take after it: over 1.5 years of such time up to +.12 `nerve` (war, beasts, guard) or +.1 `gift` in the hero's trade (discovery, care). `p.idol` is whom they look up to.
+- Who loved the dead is written down on the day of death (`S.mourn`), since bonds to the dead are dropped at once. The beasts brought down are in `p.bested`; an earlier try used `p.beat`, which is the place a guard patrols, and spoilt both. Several of one kind of beast count as the square root of their number.
+- Measured, three kept lands (21 to 23) of 3.2 to 3.5 years with `GREAT` 2: heroes 7, 2 and 9, one finished figure in each, children who took after one 35, 5 and 7. With 4 there was no hero at all in 3 years on three lands. New lands have none in the first 5 years, as hardly anybody dies.
+- Page: `makeFigure`, `drawFigures`; the event `hero` (died, begun, up, forgotten) goes to the news and the book.
+- e68 = legends. Page checked with `tools-temple/hero13.js` (the deeds and deaths set by the script): kin finished 3 of 4 figures by themselves within a year; new land and one kept by e67 on a phone-sized screen, saved and opened with finished figures, no errors.
+
+
+## Customs of each village
+Nothing is assigned to a village; `customs`, `remember` and `atFete` in sim.js read it out of what its people do.
+- Dish: `tasted` counts what each village brings home (wild, farm, fish, meat, milk), fading 7% a day. `F.dish` is the one it has more of than the others (`share² / (share in all lands + .05)`), and changes only for one that is 25% better.
+- Whoever comes of age takes the village's dish (`p.dish`, `p.raisedIn`), for life and wherever they go, wears its sign (`drawGarbs`, one instanced mesh each) and has a 10% quicker hand for it.
+- Feast: `markDay` keeps up to 8 days of a village (`C.CUSTOMS`, `CUSTOM.W` weights), each fading 15% a year. The greatest is the feast; another takes its place when it is worth 30% more. It is held in the same season, in the morning, not in a storm, siege or raid. Each one decides (`v > .5`), dances round the middle, eats from the chest and grows closer to those near. Three times with fewer than 3 people and it is dropped.
+- A daughter village starts with a copy (`handDown`). A kept land gets its founding day the first time.
+
+## Prayers (Ali: last of the five, real needs reach Ali, who decides)
+- `pleas` (every second of the land) looks in each village with a temple and its monk (`templeAt`), and in villages of the same state within 130 m, for whoever is worst off (`needOf`: child, spouse or parent sick, child hungry, themselves sick, siege, a recent death, a hungry village) and wants it enough: need + strength of belief of either kind + chance > `PLEA.WANT`.
+- They walk to the monk (`atPlea`), and it goes into `w.prayers`. At most 6 open, each person once in 1.25 years.
+- `heed(w, Q)` is Ali's answer, from the page only. Nothing answers in Ali's place. Food comes from `w.eden.grain`, one a day for each who lives above, at most 40. A day without an answer: faith goes down by .1 if it is still as bad, up by .06 if it passed by itself.
+- The first version asked for love of the temple (`faith >= 0`): nobody prayed in 2 years, as nearly everyone's is a little below 0. Now 1 to 2 prayers in .6 to .9 year on three kept lands, and none on one whose temples had no monk.
+
+Customs and prayers together, with and without, four kept lands of 2 years (seeds 321 to 324, one run each): people at the end 1102 and 1100, deaths 347 and 349, of hunger 145 and 141, no slips. So they cost nothing that shows, and the closeness a feast gives is not visible in the average bond either (1.67 and 1.72). 11 to 13 feasts and 1 to 7 prayers a land. Two new lands of 3 years (62, 63): 8 and 9 feasts, 5 to 13 of 24 to 33 people at each in the first, none dropped. Dishes come out mostly as wild fruit or crops, seldom fish or meat, and not once milk.
+
+e69 (customs and prayers, released): seven of the eight kinds of prayer (all but a sick parent, which takes the same path as a sick spouse) were put on the page and answered (`tools-temple/pray13.js`), on a new land and a kept one on a phone, and a prayer that came by itself showed too. The panel's last buttons were cut off on a phone, so `#pray` and `#meet` now end inside the scene. The page says «الجنة» everywhere, not «الفردوس».
