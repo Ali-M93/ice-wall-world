@@ -696,8 +696,10 @@ e67 = the three sections above (rulers' guards, the book, a young wild), merged 
 ## Legends (statues of heroes)
 
 `HERO`, `deedsOf`, `greatness`, `legend`, `statues` in sim.js. At a grown person's death what they really did is added up: wars won and captives freed, enemies and beasts brought down (a beast's worth is shared among those who struck it), something nobody in the land knew before them, people fed and taught, and falling at the side of the ruler they guarded. From `HERO.GREAT` up they are a hero of their village (`w.statues`).
-- Whether a figure is raised is up to others: only kin, the widowed and those with a bond above `LOVE` come, at most 3, and each of the 8 stones is a real one from a rock within 60 m. Not finished in `WAIT` years: forgotten.
+- Whether a figure is raised is up to others: only kin, the widowed and those with a bond above `LOVE` come, at most 4, and each of the 8 stones is a real one from a rock within 60 m. Not finished in `WAIT` years: forgotten.
 - Children of the village from 3 up to grown, awake within 18 m of a finished figure, take after it: over 1.5 years of such time up to +.12 `nerve` (war, beasts, guard) or +.1 `gift` in the hero's trade (discovery, care). `p.idol` is whom they look up to.
+- Who loved the dead is written down on the day of death (`S.mourn`), since bonds to the dead are dropped at once. The beasts brought down are in `p.bested`; an earlier try used `p.beat`, which is the place a guard patrols, and spoilt both. Several of one kind of beast count as the square root of their number.
+- Measured, three kept lands (21 to 23) of 3.2 to 3.5 years with `GREAT` 2: heroes 7, 2 and 9, one finished figure in each, children who took after one 35, 5 and 7. With 4 there was no hero at all in 3 years on three lands. New lands have none in the first 5 years, as hardly anybody dies.
 - Page: `makeFigure`, `drawFigures`; the event `hero` (died, begun, up, forgotten) goes to the news and the book.
 
 ## Customs of each village
