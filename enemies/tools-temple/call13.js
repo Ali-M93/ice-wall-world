@@ -1,6 +1,6 @@
 // rulers called up alone and together, and the thirteen, on the page: node call13.js new|old years PORT out/ [phone]
 const { chromium } = require('playwright'), fs = require('fs'), http = require('http'), T = '/tmp/three/package/';
-const [,,MODE,YY='3',PORT='8130',NEW='/home/user/out-e65/']=process.argv;let DD=MODE==='old'?'/home/user/out-e72/':NEW;
+const [,,MODE,YY='3',PORT='8130',NEW='/home/user/out-e65/']=process.argv;let DD=MODE==='old'?'/home/user/out-e73/':NEW;
 (async () => {
 const sv = http.createServer((q, r) => { const f = DD + (q.url === '/' ? 'index.html' : q.url.slice(1).split('?')[0]); try { const b = fs.readFileSync(f); r.setHeader('content-type', f.endsWith('js') ? 'text/javascript' : 'text/html'); r.end(b) } catch (e) { r.statusCode = 404; r.end() } }).listen(+PORT);
 const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: process.argv[6] === 'phone' ? { width: 390, height: 780 } : { width: 1000, height: 820 }, deviceScaleFactor: 1 }); p.setDefaultTimeout(400000);

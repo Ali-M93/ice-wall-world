@@ -778,3 +778,5 @@ e73 (kingdoms, released): with the final numbers (king 3 villages, `FALL.ASK` .6
 - With the feeling tied off (`SITE.BLIND`, lands 95 to 98) it is as tidy: 10.0 against 13.1. So the order comes from repeating a way and from the builder's eye, not from people finding out in two years which way is better to live in. What their feeling does over decades is not measured.
 - Most villages do not hold to one way: 10 to 20 ways stand in a land of 40 houses, and about two in three houses have one of their own kind within 20 m.
 - Also fixed: a merge had doubled the history book's tabs, the "read their story" button and two rules in index.html.
+
+e74 (where a house stands, released): the page on a new land and on lands kept by e73 (meeting, noble's marriage, the thirteen, saving), no errors. Kept lands carried on for 2 years with e73 and with this, six pairs (new12 three times, old11, keep11, keep12): people at the end 2014 and 1932, killed by enemies 207 and 262, hunger 296 and 311, no slips. One land alone went from 405 to 261 and another from 307 to 374, so the wars decide it; no harm is shown, and none is ruled out. Not tried on an iPad.
