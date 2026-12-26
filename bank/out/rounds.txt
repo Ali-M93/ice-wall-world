@@ -1,0 +1,2 @@
+{"round":27,"minds":1000,"lands":172,"lives":20891,"alive":134.2,"hunger":0.32,"beast":2.34,"houses":31.9,"apart":0.975,"ways":0.17,"mixed":133.3,"folk":[134.7,134.4,136.7,134.1,133.4,136.3,142,137],"fit":0.046,"born":144}
+strange #3810 row 0.166 (usual 0.003); #4045 row 0.162 (usual 0.003); #3770 ride 0.299 (usual 0.009); #3728 ride 0.296 (usual 0.009); #2761 alone 0.508 (usual 0.046); #2288 alone 0.425 (usual 0.046)
