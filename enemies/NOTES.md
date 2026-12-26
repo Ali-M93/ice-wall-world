@@ -792,3 +792,5 @@ e74 (where a house stands, released): the page on a new land and on lands kept b
 - The mind has no new inputs or outputs. `C.VAULTS = false` switches all of it off.
 - Measured with `store-node.js`, four large lands (11 to 14), year 7, with and without: people 1054 and 941, hunger 38 and 60, killed by enemies 82 and 187. Four lands are few, so this only shows it does no harm. No slips. Before the final numbers it also seized chests in war and carried them home.
 - Page (`store.js`): a new land of 4 years and one kept by e73, saved and opened again, no errors. For the pictures the test put up the houses. Not seen: an iPad, the land after year 7.
+
+e75 (stores, wages, moving, released on top of e74): kept lands carried on for 2 years, six runs (new12 three times, old11, keep11, keep12), against the same six with e74: people at the end 2111 and 1932, killed by enemies 146 and 262, hunger 261 and 311, no slips. Page: `store.js` new and a land kept by e74, a noble's marriage on a phone, `keep13.js`, no errors. The wars differ much from run to run, so this shows no harm rather than a gain. Not tried on an iPad.
