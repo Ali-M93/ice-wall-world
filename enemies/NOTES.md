@@ -754,3 +754,15 @@ e71 (rulers, the thirteen, prayers by themselves, released): `call-node.js` on t
 - Titles from baron up only gave no couple at all on four kept lands, since nobody there had one and the governors of vassal villages had none either; so knights and governors count.
 
 e72 (nobles' marriages, released): `noble-node.js` on four kept lands: couples found on three at the start and on all four 3 years later; in 3 years by themselves one marriage, on one land. On the page `call13.js` with NOBLE=1 (rulers and titles set up by the test), a new land and a kept one on a phone: picked, married, allied, no errors, no slips. Not tried on an iPad.
+
+## Why there were no kingdoms (Ali, 26 December: many people, no kings; he guessed loyalty)
+- Main cause, a fault: when the head of a vassal village died, the next one followed nobody, so the village was independent; and a head who was hungry could stop following like anybody, with the same result. Now it stays (`adrift`, in `villages`, and `kept` where `w.realm` is counted) until it decides to leave (`loyal`, `divide`), which clears `home.under`.
+- Titles go with the land (`fiefs`, `home.fief`): who takes over a noble's place swears and holds it, unless they hate the ruler. A governor of 1.5 years (`p.held1`) whom the ruler likes becomes a baron. 14 people with 5 buildings count where the hall is not up yet.
+- A city is 32 people, or 14 with a village under it. A village founded from a vassal place answers to that place (before, always to the capital, so cities hardly arose).
+- `OATH`: a noble turns less easily on who raised them, no second upheaval soon after one, villages stay with the city they came from when its ruler changes.
+- `C.RANKS`: king 3 villages, great king 5, emperor 7, and fewer buildings.
+- All of the realm is asked to defend an attacked village, sister villages too (`helpers`), and its head counts on them when choosing whether to give in (`answer`). Each still decides.
+- A vassal village that falls (`parting2`, `FALL`): each household chooses to go back to its city or change sides; the head and nobles lean to going back. Event `parted`.
+- Dues go by the goods cart where the stone road is whole and a cart stands idle.
+- Measured with `tools-temple/king.js`, four large lands (11 to 14) up to year 12, e70.1 and this: villages that fell away from their realm 61 and 16, coups 77 and 46, barons made 12 and 23, people 1293 and 1249. At year 12 no land had a king before; now each has one, with 5 to 7 villages. That was with 4 villages needed for a king and `FALL.ASK` .42; after it they became 3 and .6 (in the only fall seen all 14 went back), checked on the page only.
+- Page: new land of 6 years and a land kept by e72 at 5 years, saved and opened again, no errors. Not seen: dues by cart, small land, an iPad.
