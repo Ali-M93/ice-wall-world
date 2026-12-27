@@ -819,7 +819,7 @@ e76 (new minds, winter nights learned, relief fixed, released): built with `bank
 
 e77.1 (released): Ali's land stood still in years 9 and 10, whenever armies fought. `SKILL` on the page had no word for a mage or a monk, so the line about one of them killed threw; looking at one threw as well. three.js does not ask for the next picture after a throw, so everything stopped for good. Reproduced on e77 (`tools-temple/fault.js`), gone on e77.1. From now on no single mistake stops the land: `step` guards each person (`slipped`, counted in `w.did.slips`, text in `w.slip`), the page guards each event and each picture (`stumble`, a small line under the land). Same seed, 30 seconds of a kept land: identical with and without the guards. `tools-temple/long.js` runs the page itself on kept lands of 280 to 340 people; use it before a release that adds a trade, an event or a word list.
 
-## e78: whoever studied belongs to their village, and the three crafts have moves of their own (Ali, 27 December)
+## e78 (released): whoever studied belongs to their village, and the three crafts have moves of their own (Ali, 27 December)
 - Looks (`kitOf` 'V', page): the village's colour and mark (`mark`, `markOf`, also on its flags), wood, wool and steel, nothing of the temple's. The staff turns in the hand (`b.staff`). `deed` moves the arms, `drawSpells` draws bolts, bursts, mending and gifts.
 - `moves`: mage and monk throw back whoever is within `SPELL.NEAR` (the mage with harm, the monk with a daze), a knight who strikes turns the sword on all within `REACH`. All cost `p.mana`. `noFist`: no hand blows while strength is left; then the staff.
 - `spells`: a monk mends up to `BAND` at once, and those being mended take `KEEP` of the harm (`p.wardT`, in `struck`).
