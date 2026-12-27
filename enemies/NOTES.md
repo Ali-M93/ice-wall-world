@@ -885,3 +885,9 @@ Ali: villages of goblins that multiply, spread, do not farm, raid and steal; the
 - With the family law a ruler may have three wives: all of them are of the ruling family for mana and gifts (`royal1` saw only the first). A goblin brought down is worth 5 (`BEAST.gob`).
 - Not done: an iPad; the minds' exam does not cover this world; a gift renewed or used on a real long land.
 
+
+## e79 released (27 December): guild and blessing, laws of war, goblins, levels, together
+- Tools: `all.js` (everything on a land, with slips and their place), `guild-page.js` (the guild's news on the page).
+- Four kept lands .7 year against e78: hunger 36/28/25 against 36/39/25, enemies 7/4/11 against 26/2/36. Two of them two years: 276 to 343 and 352 to 316 people. No slips. One run each: no harm seen, no gain proven.
+- On the page: a land kept by e78 opens and goes on, a year on two large lands with nothing thrown, phone size with goblins. A paid knife was put in by hand to see it work (one done, one caught); not seen by itself yet.
+- Not tried: iPad. Still to come: prisoners, truce, the families of the fallen, each village's own laws; then the minds again.
