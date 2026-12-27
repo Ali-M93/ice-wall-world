@@ -815,4 +815,4 @@ e76 (new minds, winter nights learned, relief fixed, released): built with `bank
 - `p.art` is for life: `choose` never gives another trade, `p.craft` is 'fight', 'mage' or 'monk', the ruler pays them like guards. `p.art.own` marks one who is not the guild's.
 - Every child of paradise learns one of the three and goes down to the guild at 15 while more than 20 live above. This replaces the families that went to allies.
 - `tools-temple/school.js` (node) and `school-page.js` (page).
-- Three kept lands of 3 years and a new one of 6: 91 children set out, 57 came home with an art, 10 without, 13 did not reach the door in time, the rest still above; nobody with an art was seen in another trade; no slips. The bank was trained with adulthood at 18, so its exam does not cover this. Not tried on an iPad.
+- Three kept lands of 3 years and a new one of 6: 91 children set out, 61 came home with an art, 10 without, 13 did not reach the door in time, the rest still above; nobody with an art was seen in another trade; no slips. The bank was trained with adulthood at 18, so its exam does not cover this. Not tried on an iPad.
