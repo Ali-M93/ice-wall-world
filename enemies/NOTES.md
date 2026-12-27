@@ -817,6 +817,7 @@ e76 (new minds, winter nights learned, relief fixed, released): built with `bank
 - `tools-temple/school.js` (node) and `school-page.js` (page).
 - Three kept lands of 3 years and a new one of 6: 91 children set out, 61 came home with an art, 10 without, 13 did not reach the door in time, the rest still above; nobody with an art was seen in another trade; no slips. The bank was trained with adulthood at 18, so its exam does not cover this. Not tried on an iPad.
 
+
 e77.1 (released): Ali's land stood still in years 9 and 10, whenever armies fought. `SKILL` on the page had no word for a mage or a monk, so the line about one of them killed threw; looking at one threw as well. three.js does not ask for the next picture after a throw, so everything stopped for good. Reproduced on e77 (`tools-temple/fault.js`), gone on e77.1. From now on no single mistake stops the land: `step` guards each person (`slipped`, counted in `w.did.slips`, text in `w.slip`), the page guards each event and each picture (`stumble`, a small line under the land). Same seed, 30 seconds of a kept land: identical with and without the guards. `tools-temple/long.js` runs the page itself on kept lands of 280 to 340 people; use it before a release that adds a trade, an event or a word list.
 
 ## e78 (released): whoever studied belongs to their village, and the three crafts have moves of their own (Ali, 27 December)
@@ -825,6 +826,15 @@ e77.1 (released): Ali's land stood still in years 9 and 10, whenever armies foug
 - `spells`: a monk mends up to `BAND` at once, and those being mended take `KEEP` of the harm (`p.wardT`, in `struck`).
 - `goMeet`: a knight or mage at home weighs whether to go out to a beast that comes at the village; `p.heart` learns from how it went. `graces`: fire warms, ice waters the crops, a knight drills grown-ups.
 - `tools-temple/arts.js` (node) and `crafts.js` (pictures). Three kept lands, 2 years, with e77 beside it: casts 0/55/1 before and 0/35/20 after, moves 0 before and 7/21/30 after, people 300/311/310 before and 328/346/261 after: the wars differ too much from run to run to say more. No slips.
+
+
+
+## e79, part one: the guild without a village, and the sacred blessing (Ali, 27 December)
+- The guild has no farmers and no births. Founders are 12 fighters; it grows from paradise's schools and from people who join. `blessing`: food above `GUILD.EAT`, a spear, a coin a day under `PURSE`, and the guild's house built and rebuilt (`REBUILD`) with no crew; `clearing` makes room for it where the oasis is full (on 2 of 7 new lands it had never found a place). Nothing of it can be looted or seized, and whoever holds the island gets no yield (`boon`).
+- Ordinary people left on old lands go in small groups (`homefolk`, `flow`); a married hireling may settle elsewhere (`p.settle`), singles may join, orphans go up.
+- `threeWays`: at 15, when the village fell or lost its temple, the pupil weighs winning it back (`p.regain`, `goingHome`, a rising there), founding one, or staying a mercenary. The village begins as the temple's ally.
+- `errands`: spears that guard a village (`p.hired.guard`), two beside its cart (`besideCart`), and a paid knife by night (`knifing`), never against the temple or its allies.
+- `tools-temple/guildlife.js`: kept lands of 3 years with falls put in: guards hired 14 to 16, ways back 3 (1 won, 2 lost), found and stay seen; the knife has not been seen in a run by itself.
 
 ## The laws of war, the flag, and the family (Ali, 27 December)
 - Ali: war does not take everybody; pregnant women and children never go; a woman goes only as a mage, knight or nun; one of every household stays, and an only child; a village whose army is out leaves guards and somebody in the ruler's place; every village has a ruler's house and a square with its main flag, and whoever pulls that down has the village; swords on the flag for an attack, a shield for defence; an army whose village fell behind it goes back, gives in, joins others or starves. A man may have up to three wives, a woman one husband, a family is a house and a field with the ruler's consent. All else is left to them.
@@ -851,3 +861,41 @@ e77.1 (released): Ali's land stood still in years 9 and 10, whenever armies foug
 - `rulesOf(w, c)` is `T.rules`: `thief` fine, jail or exile; `winter` even or by work (`p.brought`). `rulings` looks back once a year at thefts, hunger and mood, keeps, changes, or copies a neighbour it knows and is not at war with. `sentence` applies it in the store and, from the second time, in a field. Nobody with small children is sent away. Thieves know the law and weigh it (`RULE.FEAR`).
 - Small lands 21, 24, 31, 33, 8 years, with and without: people 943 and 934, killed by enemies 213 and 167, hunger 77 and 91. The runs differ too much to call any of it a gain or a harm. With: 50 taken, 34 went home for a ransom, 6 let go, 4 white flags accepted and 9 refused. Thieves are rare in these lands (6 caught at a store), so the laws on thieves are hardly tried yet.
 - `tools-temple/holdings.js` (node, also checks for broken numbers) and `holdings-page.js`.
+
+## Goblin nests in the desert (Ali, 27 December)
+
+Ali: villages of goblins that multiply, spread, do not farm, raid and steal; they live in the desert where nobody builds; ordinary food makes them grow slowly and little, eating people faster and more; "above all do not kill its soul, freedom and learning". Any adult is caught, man or woman, never a child, a pregnant woman or one with a baby; no gore.
+
+- `C.GOBLINS` switches it all off. World: `w.gob = { nests, next, ate, stolen, fell }`; goblins are `w.beasts` with `kind 'gob'` and `b.nest`. Numbers in `GOB`.
+- We wrote: body, hunger, nests (`gobs`, `gobPlace`, `layNest`, `endNest`). First nest after the calm years, from 30 people on, never by a village (30 or 42 m) nor by the oasis (46 m). At most 14 in a nest, 22 or 36 in a land, 2 or 4 nests.
+- They decide: `raiding` (which village, how many, whether at all: weights over what the nest sees, corrected after every raid), `gobThink` (each goblin: crop, store, catch, fight, home; learns from what came of it by an eligibility trace, `lesson`), and the young take after the two who brought most.
+- `GOB.BORN` is an instinct written by hand. Training before release (`tools-temple/gob-learn.sh`, eight rounds, eight lands) was not better: 100 and 90 raids, food .64 and .73, caught .25 and .29, lost 1.70 and 1.93 a raid. So it was left out.
+- They ambush whoever is out alone on the way; one goblin can carry off somebody below half health, sooner with others holding on (`GANG`). A captive sits in the pen `KEEP` 1.3 days, then is eaten: 3 young, and everybody in the nest a little stronger.
+- Answers are the people's: `rescue` (own ruler sends or not, each one goes or not), `purge` when a nest keeps robbing, or the guild (`J.nest`); what worked is kept in `T.gobs`. Whoever breaks a nest brings half its food home. The calls for savages and nests share `capt`, `holder`, `inCage`, `saving`.
+- Eight kept lands from year 3.3, three years, first nest at once, seed 5: 1858 people with goblins, 1878 without (1383 at the start); single lands differ by up to 55 either way. Same speed (186 to 284 s against 200 to 291). No slips. Killed by goblins 7, eaten 2 (one land), nests spread on 2 lands. Most nests are down or dwindling after two to three years. Counted before the merge with e77.1 and before small nests were let recover a little (`M.length + 1`); after both, four lands for two years, no slips.
+- Page (`tools-temple/gob13.js`): new land, land kept by e77.1, phone size: no errors, same land after reopening. In a young land with a nest put down by hand at year .4, 4 people were eaten in under a year and it still grew from 64 to 91.
+- Not tried: iPad; longer than three years; the guild without its village; the new war laws.
+
+
+## Levels, mana, the mage of the dark, Ali's gifts (Ali, 27 December: «حركات مميزة وقوة تخلي وجودهم مهم بالأرض»)
+- `LVL`, `earn`, `levels`: 1 to 100 for whoever has an art, 1 to 30 (`PLAIN`) for everybody else. It comes from wounds given in war, kills, defending one's own village, hunting by the size of the beast, and healing. `levelNeed(n)` = .25 (n - 1)^1.75. At 100 a blow and what the body bears are 2.5 times those of level 1 (`vigor`, `stout`). Levels die with the person.
+- `MOVES`: ten for each road (fire, ice, monk, knight, dark), one each 10 levels. Ordinary people have none and no mana for any. `tap` takes mana from `p.mana`; it comes back fast at rest, slowly in a fight.
+- Nothing says when to use a move. `useMoves` weighs the moves a person knows and also waiting, by `p.worth5` (move + how many foes); `weigh5` looks 4 s later at what it did to foes and one's own and corrects it. A beginner asks what the known ones near them think. What we gave: the first guess of .5, and for the gifts .2, .45 or .75 by the number of foes, so that they are not wasted.
+- The dark road (`darkRoad`) is a mage's own choice from 18 and level 10, for life: boldness, little belief, somebody lost to an enemy, beasts brought down, a ruler who loves war. The pull is drawn once per person (`p.pull5`); drawn anew each half year it made 5 of 8 mages dark on one land. The village is proud or afraid.
+- `callShade`: only kinds that mage hunted (`p.bested`), from scorpion to a medium dragon (level 80, one at a time). The dragon needs a wound given to the dragon or a share in felling a giant. A called beast costs mana, has a time, stays near, and goes when the mage dies.
+- Guild: the wage of a hired one is (3 with an art, else 1) + level / 20; hard jobs are taken by those whose level fits, and lower ones shy away.
+- `BOONS`, `bless`, «هبة علي»: a ruler, spouse and their children have mana without moves; Ali may give one of them one gift at a time: king's shield 3, war cry 3, healing light 2, phoenix wing 1, sky's wrath 1. The holder decides when; not inherited; Ali alone renews it. It is not aimed at the temple's people, a shield from it does not soften their blows, and the wing does not lift whoever they felled.
+- Tools: `tools-temple/lvl.js` (land), `fight5.js` (forced fights), `boon.js` (gifts), `lvl-page.js` (page).
+- Forced fights against armed ordinary soldiers, 4 each: knight level 1 beats 3 and loses to 5, level 100 beats 5 and 3 of 4 times 8; fire 60 beats 2; dark 30 beats 2, dark 90 beats 4; monk 100 beats 3; an ordinary level 30 beats 1 and loses to 2.
+- Are wars bloodier with levels? Nine new lands of 9 years (11 to 13 before the gifts, 21 to 26 with everything), each with the same seed without all this: killed by enemies 531 and 650, people at the end 2601 and 2549, hunger 256 and 213, no slips. The first three alone said 188 and 128, the next six 343 and 522 (fewer on five of the six). So levels do not raise the deaths, and `STRONG` stays. Whether they lower them is not shown either; the wars differ too much.
+- Is level 80 reached? Four of them (21 to 24) went on to year 14: the highest passed 80 in year 9, 11, 12 and 12, and by year 14 the four best stood at 91, 100, 100 and 100. Mostly monks and mages. A dragon was called without our hand on two of the four, in years 12 and 14.
+- All five gifts were used by the ruler's own choice in a forced fight. The page (new land, desktop and phone size): called beasts, moves, list of the highest, gift row, saved and opened again, no errors.
+- With the family law a ruler may have three wives: all of them are of the ruling family for mana and gifts (`royal1` saw only the first). A goblin brought down is worth 5 (`BEAST.gob`).
+- Not done: an iPad; the minds' exam does not cover this world; a gift renewed or used on a real long land.
+
+
+## e79 released (27 December): guild and blessing, laws of war, goblins, levels, together
+- Tools: `all.js` (everything on a land, with slips and their place), `guild-page.js` (the guild's news on the page).
+- Four kept lands .7 year against e78: hunger 36/28/25 against 36/39/25, enemies 7/4/11 against 26/2/36. Two of them two years: 276 to 343 and 352 to 316 people. No slips. One run each: no harm seen, no gain proven.
+- On the page: a land kept by e78 opens and goes on, a year on two large lands with nothing thrown, phone size with goblins. A paid knife was put in by hand to see it work (one done, one caught); not seen by itself yet.
+- Not tried: iPad. Still to come: prisoners, truce, the families of the fallen, each village's own laws; then the minds again.
