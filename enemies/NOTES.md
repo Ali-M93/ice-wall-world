@@ -907,3 +907,19 @@ Ali: villages of goblins that multiply, spread, do not farm, raid and steal; the
 ## e81 released (27 December): the monk of a village's temple is alone (Ali)
 - The two guards who came down with the monk are gone, on kept lands too (`temples` sends them up). The 8 of the gate stay. Because guards no longer stop it, enemy soldiers pull a temple down only when there are more of them within 7 m than armed, waking people of the village.
 - Three large kept lands, a year each after 6 to 8 such guards went up: no slips, no temple pulled down. Not tried: iPad.
+
+## The goblins live by themselves (Ali, 27 December, after his first try)
+
+Ali: they were as weak as the savages; one campaign and they were dead, because they had no food but the winged. Their village should come with the others from the start, grow desert plants such as thorn and cactus, and eat animals; the winged are only a way to multiply faster, and they love war. He also saw captives getting away by themselves. This replaces «do not farm» and «first nest after the calm years» above.
+
+- The first nest is there from the first day (`GOB.START` 12). Raids and catching still wait for the end of the two calm years.
+- `toils`: by day each goblin tries the plots (`N.plots`, planted and picked), hunting (`GOB.HUNT` 48 m, wild animals only) or drill, sees what came of the time (`b.work`) and does more of what paid; the young take after their parents. A full store leaves time for drill, which makes the body a little stronger (up to `STRONG`).
+- War for its own sake: `N.war`, different in each nest, passed on to daughters, moved by how raids went; the longer since the last one, the more it pulls. Hunger counts less than before. Wounds given count as a gain.
+- `N.stand`: once a nest has lost that share of its own at home (or its pen is broken), the rest run and begin again elsewhere in the desert with less than a third of the food; those who broke it get half. When none is left at all others come after half a year to a year.
+- Growth: `SLOW` 2.2 births a year at most twice that, only with a good store; a person eaten still brings three at once. At most 18 in a nest, 32 or 48 in a land for births from food and people alike; splitting starts at 14.
+- Captives: each had a chance to slip away about every second, whoever stood by, so many did. Now only when no waking goblin is within 12 m of the nest's middle. A monk who lives in a temple (`p.keeps`) is never carried off.
+- New large lands 31 to 34, five years, with and without: people 776 and 760; goblins at the end 18, 35, 0 (others were due) and 36; captives slipped 1 of 25; eaten 18, 13 of them on land 32. Small lands 35 and 36, seven years: 398 with, 459 without, more of it wars between villages. No slips, same speed. One run each: no more than that is shown.
+- Page (`gob13.js`): a new land, a land kept by e81 with its nests stripped of the new fields, phone size: no errors, same land after reopening. `gob-new.js` runs a land from its first day. Not tried: iPad.
+
+## e82 released (27 December): the goblins live by themselves
+- `all.js`, 1.5 years on two large kept lands: 276 to 337 and 352 to 343 people; `long.js` most of a year on a third; `fault.js`: no slips, nothing thrown. Not tried: iPad.
