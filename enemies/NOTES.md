@@ -825,3 +825,10 @@ e77.1 (released): Ali's land stood still in years 9 and 10, whenever armies foug
 - `spells`: a monk mends up to `BAND` at once, and those being mended take `KEEP` of the harm (`p.wardT`, in `struck`).
 - `goMeet`: a knight or mage at home weighs whether to go out to a beast that comes at the village; `p.heart` learns from how it went. `graces`: fire warms, ice waters the crops, a knight drills grown-ups.
 - `tools-temple/arts.js` (node) and `crafts.js` (pictures). Three kept lands, 2 years, with e77 beside it: casts 0/55/1 before and 0/35/20 after, moves 0 before and 7/21/30 after, people 300/311/310 before and 328/346/261 after: the wars differ too much from run to run to say more. No slips.
+
+## e79, part one: the guild without a village, and the sacred blessing (Ali, 27 December)
+- The guild has no farmers and no births. Founders are 12 fighters; it grows from paradise's schools and from people who join. `blessing`: food above `GUILD.EAT`, a spear, a coin a day under `PURSE`, and the guild's house built and rebuilt (`REBUILD`) with no crew; `clearing` makes room for it where the oasis is full (on 2 of 7 new lands it had never found a place). Nothing of it can be looted or seized, and whoever holds the island gets no yield (`boon`).
+- Ordinary people left on old lands go in small groups (`homefolk`, `flow`); a married hireling may settle elsewhere (`p.settle`), singles may join, orphans go up.
+- `threeWays`: at 15, when the village fell or lost its temple, the pupil weighs winning it back (`p.regain`, `goingHome`, a rising there), founding one, or staying a mercenary. The village begins as the temple's ally.
+- `errands`: spears that guard a village (`p.hired.guard`), two beside its cart (`besideCart`), and a paid knife by night (`knifing`), never against the temple or its allies.
+- `tools-temple/guildlife.js`: kept lands of 3 years with falls put in: guards hired 14 to 16, ways back 3 (1 won, 2 lost), found and stay seen; the knife has not been seen in a run by itself.
