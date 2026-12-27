@@ -1,0 +1,27 @@
+// families on the page: node family-page.js new|old years PORT NEWDIR OLDDIR
+const { chromium } = require('playwright'), fs = require('fs'), http = require('http'), T = '/tmp/three/package/';
+const [,, MODE, YY = '4', PORT = '8150', NEW, OLD] = process.argv; let DD = MODE === 'old' ? OLD : NEW;
+(async () => {
+  const sv = http.createServer((q, r) => { const f = DD + (q.url === '/' ? 'index.html' : q.url.slice(1).split('?')[0]); try { const b = fs.readFileSync(f); r.setHeader('content-type', f.endsWith('js') ? 'text/javascript' : 'text/html'); r.end(b); } catch (e) { r.statusCode = 404; r.end(); } }).listen(+PORT);
+  const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), p = await b.newPage({ viewport: { width: 1000, height: 760 }, deviceScaleFactor: 1 }); p.setDefaultTimeout(400000);
+  const errs = []; p.on('pageerror', e => errs.push(e.message + (e.stack || '').slice(0, 300)));
+  await p.route(/cdnjs|jsdelivr|googleapis|gstatic/, r => { const u = r.request().url(), f = u.includes('three.min.js') ? 'build/three.min.js' : u.includes('OrbitControls') ? 'examples/js/controls/OrbitControls.js' : null; return f ? r.fulfill({ body: fs.readFileSync(T + f), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }) : r.abort(); });
+  await p.addInitScript(() => { window.requestAnimationFrame = () => 1; });
+  const boot = async () => { await p.goto('http://localhost:' + PORT + '/'); await p.waitForFunction(() => window.__life && !__life.opening, null, { polling: 200 }); };
+  const run = async y => { for (let i = 0; i < y * 8; i++) await p.evaluate(() => { const W = __life.W, t = W.t + 36; while (W.t < t) __life.tick(); __life.frame(window.__c = (window.__c || 1e4) + 130); }); };
+  const st = () => p.evaluate(() => { const W = __life.W; return JSON.stringify({ y: +(W.t / 288).toFixed(2), n: W.live.length, slip: (W.did.slips || 0) + (W.slip || '').slice(0, 200), stores: (W.vaults || []).map(v => v.c + v.kind + (Life.vaultUp(v) ? '+' : '-')).join(' '), chests: W.home.map((_, c) => W.count[c] ? c + ':' + ['food', 'coins', 'wood', 'stone', 'iron', 'spear'].map(k => (W.chest[c] || {})[k]).join('/') : 0).filter(Boolean).join(' ') }); });
+  const pic = async (n, x, y, dx, h, dz) => { await p.evaluate(([x, y, dx, h, dz]) => { let i = 0; while (__life.W.dark > .05 && i++ < 3000) __life.tick(); __life.ctl.target.set(x, 7, y); __life.cam.position.set(x + dx, h, y + dz); __life.ctl.update(); for (let i = 0; i < 4; i++) __life.frame(window.__c += 130); scrollTo(0, 0); }, [x, y, dx, h, dz]); await p.screenshot({ path: '/tmp/shots/laws-' + MODE + '-' + n + '.png' }); };
+  await boot(); await run(+YY); console.log('start', await st());
+  if (MODE === "old") { await p.evaluate(async () => { for (let i = 0; i < 3; i++) { await __life.keepLand(); await new Promise(r => setTimeout(r, 1500)); } }); DD = NEW; await boot(); console.log('opened', await st()); await run(2); console.log('after', await st()); }
+  await p.addStyleTag({ content: 'canvas ~ *, .tag, #tags { visibility: hidden !important }' });
+  const M = await p.evaluate(() => { const W = __life.W, V = W.home.map((_, c) => c).filter(c => W.count[c] > 12 && Life.headOf(W, c) === c && !Life.isSee(W, c)), c = V.find(c => W.halls[c] && Life.whole(W.halls[c])) ?? V[0]; window.__v = [c, ...V.filter(x => x !== c)]; const m = Life.mastOf(W, c); return { ...m, c, V, halls: W.halls.map(h => h ? Math.floor(h.parts) : 0).join() }; }); console.log('mast', JSON.stringify(M));
+  const look = async n => pic(n, M.x, M.y, 26 * Math.cos(M.h + .9), 17, 26 * Math.sin(M.h + .9)); await look('peace');
+  const force = (a, b) => p.evaluate(([a, b]) => { const W = __life.W, V = window.__v; a = V[a]; b = V[b]; W.hate[a][b] = W.hate[b][a] = .9; W.calm[a][b] = W.calm[b][a] = 0; W.pact[a][b] = W.pact[b][a] = 0; Life.sides(W); W.camp[a] = null; const m = Life.raiseArmy(W, a, W.leads[a], b); if (m) m.aim = 'king'; return !!m; }, [a, b]);
+  console.log(await p.evaluate(() => { // families: a ruler with three wives, their panel, the news of a wedding and of asking for a house
+    const W = __life.W, out = []; const men = W.live.filter(q => !q.sex && Life.canWed(q)), L = W.leads.find(q => q && !q.sex && Life.lives(q)) || men[0];
+    for (const g of W.live) if (Life.matesOf(L).length < 3 && g.sex && Life.canWed(g) && g.dad !== L && g !== L.mom) Life.joinTwo(L, g);
+    const V = Life.matesOf(L); out.push('wives ' + V.length + ' each has him ' + V.every(q => Life.matesOf(q).length === 1 && Life.matesOf(q)[0] === L));
+    if (V[1]) W.events.push({ k: 'wed', a: V[1], b: L, nth: 2 }); W.events.push({ k: 'homeask', ok: true, given: true, a: L, b: L, clan: L.clan, n: 1 }, { k: 'homeask', ok: false, a: V[0], b: L, clan: L.clan, n: 2 }); __life.tick(); __life.frame(window.__c += 130);
+    __life.pick ? __life.pick(L) : 0; __life.frame(window.__c += 400); const t = document.body.innerText; for (const l of t.split('\n')) if (/زوجات|بيت لعائلته|بيت عائلة|زوجته الثانية/.test(l)) out.push(l.slice(0, 260)); if (/undefined|NaN|\[object/.test(t)) out.push('BAD WORDS'); return out.join('\n'); }));
+  await p.evaluate(() => __life.keepLand()); const s1 = await st(); await boot(); const s2 = await st(); console.log('same after opening again', s1 === s2, 'errs', errs); await b.close(); sv.close(); process.exit();
+})().catch(e => { console.log('F', e); process.exit(1); });
