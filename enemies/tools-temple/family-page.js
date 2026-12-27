@@ -18,10 +18,10 @@ const [,, MODE, YY = '4', PORT = '8150', NEW, OLD] = process.argv; let DD = MODE
   const look = async n => pic(n, M.x, M.y, 26 * Math.cos(M.h + .9), 17, 26 * Math.sin(M.h + .9)); await look('peace');
   const force = (a, b) => p.evaluate(([a, b]) => { const W = __life.W, V = window.__v; a = V[a]; b = V[b]; W.hate[a][b] = W.hate[b][a] = .9; W.calm[a][b] = W.calm[b][a] = 0; W.pact[a][b] = W.pact[b][a] = 0; Life.sides(W); W.camp[a] = null; const m = Life.raiseArmy(W, a, W.leads[a], b); if (m) m.aim = 'king'; return !!m; }, [a, b]);
   console.log(await p.evaluate(() => { // families: a ruler with three wives, their panel, the news of a wedding and of asking for a house
-    const W = __life.W, out = []; const men = W.live.filter(q => !q.sex && Life.canWed(q)), L = W.leads.find(q => q && !q.sex && Life.lives(q)) || men[0];
+    const W = __life.W, out = []; const men = W.live.filter(q => !q.sex && Life.canWed(q)), L = W.leads.find(q => q && !q.sex) || men[0];
     for (const g of W.live) if (Life.matesOf(L).length < 3 && g.sex && Life.canWed(g) && g.dad !== L && g !== L.mom) Life.joinTwo(L, g);
     const V = Life.matesOf(L); out.push('wives ' + V.length + ' each has him ' + V.every(q => Life.matesOf(q).length === 1 && Life.matesOf(q)[0] === L));
-    if (V[1]) W.events.push({ k: 'wed', a: V[1], b: L, nth: 2 }); W.events.push({ k: 'homeask', ok: true, given: true, a: L, b: L, clan: L.clan, n: 1 }, { k: 'homeask', ok: false, a: V[0], b: L, clan: L.clan, n: 2 }); __life.tick(); __life.frame(window.__c += 130);
+    if (V[1]) W.events.push({ k: 'wed', a: V[1], b: L, nth: 2 }); W.events.push({ k: 'homeask', ok: true, given: true, a: L, b: L, clan: L.clan, n: 1 }, { k: 'homeask', ok: false, a: V[0] || L, b: L, clan: L.clan, n: 2 }); __life.tick(); __life.frame(window.__c += 130);
     __life.pick ? __life.pick(L) : 0; __life.frame(window.__c += 400); const t = document.body.innerText; for (const l of t.split('\n')) if (/زوجات|بيت لعائلته|بيت عائلة|زوجته الثانية/.test(l)) out.push(l.slice(0, 260)); if (/undefined|NaN|\[object/.test(t)) out.push('BAD WORDS'); return out.join('\n'); }));
   await p.evaluate(() => __life.keepLand()); const s1 = await st(); await boot(); const s2 = await st(); console.log('same after opening again', s1 === s2, 'errs', errs); await b.close(); sv.close(); process.exit();
 })().catch(e => { console.log('F', e); process.exit(1); });
