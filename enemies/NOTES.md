@@ -827,6 +827,7 @@ e77.1 (released): Ali's land stood still in years 9 and 10, whenever armies foug
 - `tools-temple/arts.js` (node) and `crafts.js` (pictures). Three kept lands, 2 years, with e77 beside it: casts 0/55/1 before and 0/35/20 after, moves 0 before and 7/21/30 after, people 300/311/310 before and 328/346/261 after: the wars differ too much from run to run to say more. No slips.
 
 
+
 ## e79, part one: the guild without a village, and the sacred blessing (Ali, 27 December)
 - The guild has no farmers and no births. Founders are 12 fighters; it grows from paradise's schools and from people who join. `blessing`: food above `GUILD.EAT`, a spear, a coin a day under `PURSE`, and the guild's house built and rebuilt (`REBUILD`) with no crew; `clearing` makes room for it where the oasis is full (on 2 of 7 new lands it had never found a place). Nothing of it can be looted or seized, and whoever holds the island gets no yield (`boon`).
 - Ordinary people left on old lands go in small groups (`homefolk`, `flow`); a married hireling may settle elsewhere (`p.settle`), singles may join, orphans go up.
@@ -850,4 +851,19 @@ e77.1 (released): Ali's land stood still in years 9 and 10, whenever armies foug
 - Found on the way: `consent` was the name of the parents' answer to a school too, so the house question is `houseYes`. The king's three and the ruler's own guards had their own way into the army, past the law; closed, as were hired mercenaries under 18 and a ruler under 18 leading abroad.
 - Lands 21 to 24 again after that, merged with fb1b2b8: people 934, enemies 172, hunger 93, cold 16, villages that changed hands 7, nobody with child in a marching army, no slips. These few lands show no harm; they do not prove a gain.
 - The ruler's guards under 18 defend at home only. Lands 22 to 25 with the final code: people 810, enemies 260, cold 22, nobody under 18 or with child in a marching army, no slips. So from one run to the next the totals move between 810 and 934 (without the laws 831): no difference shown either way.
+
+
+## Goblin nests in the desert (Ali, 27 December)
+
+Ali: villages of goblins that multiply, spread, do not farm, raid and steal; they live in the desert where nobody builds; ordinary food makes them grow slowly and little, eating people faster and more; "above all do not kill its soul, freedom and learning". Any adult is caught, man or woman, never a child, a pregnant woman or one with a baby; no gore.
+
+- `C.GOBLINS` switches it all off. World: `w.gob = { nests, next, ate, stolen, fell }`; goblins are `w.beasts` with `kind 'gob'` and `b.nest`. Numbers in `GOB`.
+- We wrote: body, hunger, nests (`gobs`, `gobPlace`, `layNest`, `endNest`). First nest after the calm years, from 30 people on, never by a village (30 or 42 m) nor by the oasis (46 m). At most 14 in a nest, 22 or 36 in a land, 2 or 4 nests.
+- They decide: `raiding` (which village, how many, whether at all: weights over what the nest sees, corrected after every raid), `gobThink` (each goblin: crop, store, catch, fight, home; learns from what came of it by an eligibility trace, `lesson`), and the young take after the two who brought most.
+- `GOB.BORN` is an instinct written by hand. Training before release (`tools-temple/gob-learn.sh`, eight rounds, eight lands) was not better: 100 and 90 raids, food .64 and .73, caught .25 and .29, lost 1.70 and 1.93 a raid. So it was left out.
+- They ambush whoever is out alone on the way; one goblin can carry off somebody below half health, sooner with others holding on (`GANG`). A captive sits in the pen `KEEP` 1.3 days, then is eaten: 3 young, and everybody in the nest a little stronger.
+- Answers are the people's: `rescue` (own ruler sends or not, each one goes or not), `purge` when a nest keeps robbing, or the guild (`J.nest`); what worked is kept in `T.gobs`. Whoever breaks a nest brings half its food home. The calls for savages and nests share `capt`, `holder`, `inCage`, `saving`.
+- Eight kept lands from year 3.3, three years, first nest at once, seed 5: 1858 people with goblins, 1878 without (1383 at the start); single lands differ by up to 55 either way. Same speed (186 to 284 s against 200 to 291). No slips. Killed by goblins 7, eaten 2 (one land), nests spread on 2 lands. Most nests are down or dwindling after two to three years. Counted before the merge with e77.1 and before small nests were let recover a little (`M.length + 1`); after both, four lands for two years, no slips.
+- Page (`tools-temple/gob13.js`): new land, land kept by e77.1, phone size: no errors, same land after reopening. In a young land with a nest put down by hand at year .4, 4 people were eaten in under a year and it still grew from 64 to 91.
+- Not tried: iPad; longer than three years; the guild without its village; the new war laws.
 
