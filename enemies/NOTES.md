@@ -903,3 +903,7 @@ Ali: villages of goblins that multiply, spread, do not farm, raid and steal; the
 
 ## e80 released (27 December): prisoners, truce, families of the fallen, village laws
 - `all.js`, 1.5 years on two large kept lands: 276 to 324 and 352 to 348 people, no slips. `long.js` most of a year on a third, `fault.js`, and a land kept by e79 opened and went on (`holdings-page.js old`): nothing thrown. Not tried: iPad.
+
+## e81 released (27 December): the monk of a village's temple is alone (Ali)
+- The two guards who came down with the monk are gone, on kept lands too (`temples` sends them up). The 8 of the gate stay. Because guards no longer stop it, enemy soldiers pull a temple down only when there are more of them within 7 m than armed, waking people of the village.
+- Three large kept lands, a year each after 6 to 8 such guards went up: no slips, no temple pulled down. Not tried: iPad.
