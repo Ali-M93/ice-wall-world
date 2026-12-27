@@ -900,3 +900,6 @@ Ali: villages of goblins that multiply, spread, do not farm, raid and steal; the
 - On the page: a land kept by e78 opens and goes on, a year on two large lands with nothing thrown, phone size with goblins. A paid knife was put in by hand to see it work (one done, one caught); not seen by itself yet.
 - Not tried: iPad. Still to come: prisoners, truce, the families of the fallen, each village's own laws; then the minds again.
 - Merged with e79: large land 41 for 5 years (`all.js`), small lands 21 and 33 for 7 years, a new and a kept land on the page: no slips, no broken numbers. Hired people of the guild are still never taken prisoner. Not tested: iPad.
+
+## e80 released (27 December): prisoners, truce, families of the fallen, village laws
+- `all.js`, 1.5 years on two large kept lands: 276 to 324 and 352 to 348 people, no slips. `long.js` most of a year on a third, `fault.js`, and a land kept by e79 opened and went on (`holdings-page.js old`): nothing thrown. Not tried: iPad.
