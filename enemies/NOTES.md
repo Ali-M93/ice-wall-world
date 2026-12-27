@@ -825,3 +825,17 @@ e77.1 (released): Ali's land stood still in years 9 and 10, whenever armies foug
 - `spells`: a monk mends up to `BAND` at once, and those being mended take `KEEP` of the harm (`p.wardT`, in `struck`).
 - `goMeet`: a knight or mage at home weighs whether to go out to a beast that comes at the village; `p.heart` learns from how it went. `graces`: fire warms, ice waters the crops, a knight drills grown-ups.
 - `tools-temple/arts.js` (node) and `crafts.js` (pictures). Three kept lands, 2 years, with e77 beside it: casts 0/55/1 before and 0/35/20 after, moves 0 before and 7/21/30 after, people 300/311/310 before and 328/346/261 after: the wars differ too much from run to run to say more. No slips.
+
+## Goblin nests in the desert (Ali, 27 December)
+
+Ali: villages of goblins that multiply, spread, do not farm, raid and steal; they live in the desert where nobody builds; ordinary food makes them grow slowly and little, eating people faster and more; "above all do not kill its soul, freedom and learning". Any adult is caught, man or woman, never a child, a pregnant woman or one with a baby; no gore.
+
+- `C.GOBLINS` switches it all off. World: `w.gob = { nests, next, ate, stolen, fell }`; goblins are `w.beasts` with `kind 'gob'` and `b.nest`. Numbers in `GOB`.
+- We wrote: body, hunger, nests (`gobs`, `gobPlace`, `layNest`, `endNest`). First nest after the calm years, from 30 people on, never by a village (30 or 42 m) nor by the oasis (46 m). At most 14 in a nest, 22 or 36 in a land, 2 or 4 nests.
+- They decide: `raiding` (which village, how many, whether at all: weights over what the nest sees, corrected after every raid), `gobThink` (each goblin: crop, store, catch, fight, home; learns from what came of it by an eligibility trace, `lesson`), and the young take after the two who brought most.
+- `GOB.BORN` is an instinct written by hand. Training before release (`tools-temple/gob-learn.sh`, eight rounds, eight lands) was not better: 100 and 90 raids, food .64 and .73, caught .25 and .29, lost 1.70 and 1.93 a raid. So it was left out.
+- They ambush whoever is out alone on the way; one goblin can carry off somebody below half health, sooner with others holding on (`GANG`). A captive sits in the pen `KEEP` 1.3 days, then is eaten: 3 young, and everybody in the nest a little stronger.
+- Answers are the people's: `rescue` (own ruler sends or not, each one goes or not), `purge` when a nest keeps robbing, or the guild (`J.nest`); what worked is kept in `T.gobs`. Whoever breaks a nest brings half its food home. The calls for savages and nests share `capt`, `holder`, `inCage`, `saving`.
+- Eight kept lands from year 3.3, three years, first nest at once, seed 5: 1858 people with goblins, 1878 without (1383 at the start); single lands differ by up to 55 either way. Same speed (217 to 284 s against 200 to 291). No slips. Killed by goblins 7, eaten 2 (one land), nests spread on 2 lands. Most nests are down or dwindling after two to three years. Counted before the merge with e77.1 and before small nests were let recover a little (`M.length + 1`); after both, four lands for two years, no slips.
+- Page (`tools-temple/gob13.js`): new land, land kept by e77.1, phone size: no errors, same land after reopening. In a young land with a nest put down by hand at year .4, 4 people were eaten in under a year and it still grew from 64 to 91.
+- Not tried: iPad; longer than three years; the guild without its village; the new war laws.
