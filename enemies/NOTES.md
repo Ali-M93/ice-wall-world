@@ -899,3 +899,4 @@ Ali: villages of goblins that multiply, spread, do not farm, raid and steal; the
 - Four kept lands .7 year against e78: hunger 36/28/25 against 36/39/25, enemies 7/4/11 against 26/2/36. Two of them two years: 276 to 343 and 352 to 316 people. No slips. One run each: no harm seen, no gain proven.
 - On the page: a land kept by e78 opens and goes on, a year on two large lands with nothing thrown, phone size with goblins. A paid knife was put in by hand to see it work (one done, one caught); not seen by itself yet.
 - Not tried: iPad. Still to come: prisoners, truce, the families of the fallen, each village's own laws; then the minds again.
+- Merged with e79: large land 41 for 5 years (`all.js`), small lands 21 and 33 for 7 years, a new and a kept land on the page: no slips, no broken numbers. Hired people of the guild are still never taken prisoner. Not tested: iPad.
