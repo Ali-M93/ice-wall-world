@@ -920,3 +920,6 @@ Ali: they were as weak as the savages; one campaign and they were dead, because 
 - Captives: each had a chance to slip away about every second, whoever stood by, so many did. Now only when no waking goblin is within 12 m of the nest's middle. A monk who lives in a temple (`p.keeps`) is never carried off.
 - New large lands 31 to 34, five years, with and without: people 776 and 760; goblins at the end 18, 35, 0 (others were due) and 36; captives slipped 1 of 25; eaten 18, 13 of them on land 32. Small lands 35 and 36, seven years: 398 with, 459 without, more of it wars between villages. No slips, same speed. One run each: no more than that is shown.
 - Page (`gob13.js`): a new land, a land kept by e81 with its nests stripped of the new fields, phone size: no errors, same land after reopening. `gob-new.js` runs a land from its first day. Not tried: iPad.
+
+## e82 released (27 December): the goblins live by themselves
+- `all.js`, 1.5 years on two large kept lands: 276 to 337 and 352 to 343 people; `long.js` most of a year on a third; `fault.js`: no slips, nothing thrown. Not tried: iPad.
