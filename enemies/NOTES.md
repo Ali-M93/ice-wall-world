@@ -924,7 +924,7 @@ Ali: they were as weak as the savages; one campaign and they were dead, because 
 ## e82 released (27 December): the goblins live by themselves
 - `all.js`, 1.5 years on two large kept lands: 276 to 337 and 352 to 343 people; `long.js` most of a year on a third; `fault.js`: no slips, nothing thrown. Not tried: iPad.
 
-## Hunger in late years (27 December, on e82, not released yet when this was written)
+## Hunger in late years (27 December, released as e83)
 Ali: many starved, and the villages were not farming. Looked for the cause before changing anything, on large lands grown with the page's minds to years 9 to 13 (`starve.js`, `food.js`).
 - The war laws do hold: 7 to 14% of the grown are away in a village at war, 14 to 24% before the laws. But a raided village kept up to a third of its grown standing with a spear, farmers too.
 - Hunger comes in peace as well, from about year 7 to 9, and grows with the people: stores empty all year, 15 to 20% hungry, farmers under a fifth to a quarter of the grown and about as many or more fighters. Short tests and small lands do not show it.
@@ -935,3 +935,6 @@ Ali: many starved, and the villages were not farming. Looked for the cause befor
 - A land kept by e78 at year 6, three years on: dead of hunger 37 and 16, hungry 24.6% and 12.5%, people 264 and 321.
 - Page: `long.js` on a new land, a land of year 11 and the one from e78, `fault.js`: nothing thrown. Not tried: iPad.
 Still open: hunger is less by about a third, not gone. Farmers spend much of the day looking for their own food (`fruitAt`) and walking to prayer and feasts; one to two fruits a head rot each year on the plant while stores stay empty, so bringing ripe crops to the store is the next thing to look at. Of all grown, a quarter are still fighters. Training the minds on this world may help the walk to the field too.
+
+## e83 released (27 December): farmers get to their fields
+- `all.js`, 1.5 years on two large kept lands, e82 and e83: hunger 67 and 34, people 360 and 408 (new12); hunger 40 and 44, people 343 and 327 (old11). No slips. A land kept by e82 opens and goes on. Not tried: iPad.
