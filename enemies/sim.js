@@ -2351,7 +2351,7 @@ function moves(w, p) { if (p.asleep || p.inside || p.baby || p.moveT > w.t || p.
   for (const q of M) { const n = (knight ? SPELL.SWEEP : K === 'mage' ? SPELL.THRUST : 0) * stands(q) * (q.soldier ? q.ranks >= 3 ? C.WALLOFMEN : C.SHIELD : 1) * ((w.leads[q.clan] === q || w.camp[q.clan] && w.camp[q.clan].king === q) && guarded(w, q) ? C.KINGSAFE : 1); if (n) { const k = struck(w, q, n); q.health -= k; q.struck = .5; q.slayer = p; if (!knight) q.magicT = w.t; p.harm += k; w.did.moveHurt = (w.did.moveHurt || 0) + k; } p.foulT = w.t; p.foulC = q.clan; if (!knight) back(q); }
   const D = w.did.moves = w.did.moves || {}; D[K] = (D[K] || 0) + 1; (w.bursts = w.bursts || []).push({ x: p.x, y: p.y, h: p.h, t: w.t, k: K, of: p.art.of, by: p.id }); if (w.bursts.length > 20) w.bursts.shift(); }
 /* A knight or a mage at home sees a beast come at the village. Whether to go out to it is weighed by that one person: nerve, health, strength left, and how it went the times before. */
-function goMeet(w, p, a) { if (p.asleep || p.inside || p.baby || p.preg > 0 || p.parched || p.food < .15 || p.water < .15 || p.soldier && w.atwar) return; const H = w.home[p.clan], mage = p.art.k === 'mage'; let R = p.rally; if (R && (R.b.hp <= 0 || R.b.hid || w.t > R.till || !w.beasts.includes(R.b) || (R.b.x - H.x) ** 2 + (R.b.y - H.y) ** 2 > (SPELL.SEE + 14) ** 2)) { p.heart = clamp((p.heart || 0) + (R.b.hp <= 0 ? .12 : 0) - (p.health < R.hp - .3 ? .15 : 0), -.5, .5); if (R.b.hp <= 0) w.did.rallyWon = (w.did.rallyWon || 0) + 1; R = p.rally = null; } if (R && p.health < .3) { p.heart = clamp((p.heart || 0) - .2, -.5, .5); p.rally = null; p.noRally = w.t + 30; return; }
+function goMeet(w, p, a) { if (p.asleep || p.inside || p.baby || p.preg > 0 || p.parched || p.food < .15 || p.water < .15 || p.soldier && w.atwar) return; const H = w.home[p.clan], mage = p.art.k === 'mage'; let R = p.rally; if (R && (R.b.hp <= 0 || R.b.hid || w.t > R.till || !w.beasts.includes(R.b) || (R.b.x - H.x) ** 2 + (R.b.y - H.y) ** 2 > (SPELL.SEE + 14) ** 2)) { p.heart = clamp((p.heart || 0) + (R.b.hp <= 0 ? .12 : 0) - (p.health < R.hp - .3 ? .15 : 0), -.5, .5); if (R.b.hp <= 0) { w.did.rallyWon = (w.did.rallyWon || 0) + 1; if (p.hitB === R.b.id) w.events.push({ k: 'champ', a: p, b: R.b }); } R = p.rally = null; } if (R && p.health < .3) { p.heart = clamp((p.heart || 0) - .2, -.5, .5); p.rally = null; p.noRally = w.t + 30; return; }
   if (!R) { if (w.t < (p.noRally || 0)) return; p.noRally = w.t + 2; let b = null, m = SPELL.SEE ** 2; for (const q of w.beasts) if (q.hp > 0 && !q.hid && !q.doze && (q.raid || q.prey || q.bite) && !(q.z > 2.5) && (q.x - H.x) ** 2 + (q.y - H.y) ** 2 < SPELL.SEE ** 2) { const d = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (d < m) { m = d; b = q; } } if (!b) return; if (.5 * p.nerve + .4 * p.health + .3 * p.mana + (p.heart || 0) + .3 * w.r() < .65) { p.noRally = w.t + 25; w.did.rallyNo = (w.did.rallyNo || 0) + 1; return; } R = p.rally = { b, till: w.t + 60, hp: p.health }; w.did.rally = (w.did.rally || 0) + 1; }
   const b = R.b, d = Math.hypot(b.x - p.x, b.y - p.y); p.scared = false; p.workT = p.sowT = 0; a.build = a.gather = a.pick = a.plant = a.dig = a.lay = a.fish = a.court = a.hunt = false; const to = Math.atan2(b.y - p.y, b.x - p.x); if (mage && d < SPELL.FAR * .8) { if (d < 6 && p.mana < SPELL.COST) { a.turn = clamp(wrap(to + Math.PI - p.h) * 1.5, -1, 1); a.speed = 1; } else { a.turn = clamp(wrap(to - p.h) * 1.5, -1, 1); a.speed = 0; } return; } const z = toward(w, p, b.x, b.y, mage ? SPELL.FAR * .7 : 1.4); a.turn = z.there ? clamp(wrap(to - p.h) * 1.5, -1, 1) : z.turn; a.speed = z.there ? 0 : z.speed; if (!mage) a.hit = true; }
 // what each gives those around in quiet times, only out of strength above SPELL.IDLE: fire keeps people warm, ice waters what is growing, a knight's drill teaches grown-ups to fight
@@ -2701,8 +2701,10 @@ function carried(w, p, dt) {
   if (!q) return false; q.baby = p; p.x = q.x; p.y = q.y; p.h = q.h; p.v = 0; p.rd = q.rd; p.inside = q.inside; p.act = 'carried'; const f = C.KID_HUNGER * .5 * dt, u = C.THIRST * .5 * dt;
   if (q.food > .02) { q.food -= f; p.food = Math.min(1, p.food + f); } else p.food -= f; if (q.water > .02) { q.water -= u; p.water = Math.min(1, p.water + u); } else p.water -= u; return true;
 }
-function step(w) { if (w.led && !w.led.p.alive) w.led = null;
-  const dt = C.DT; w.t += dt; clock(w); w.live = w.people.filter(p => p.alive); sides(w); w.ramps = w.atwar ? w.builds.filter(q => q.kind === 'wall' && q.parts >= C.PLACES.wall.need) : []; for (const p of w.live) p.baby = null; for (const p of w.live) if (p.carer && p.carer.alive && p.years < C.NURSE) p.carer.baby = p;
+/* One mistake in the code must never stop the whole land: whoever it happened to loses that tenth of a second, everyone else goes on, and it is counted and kept so that it can be read (w.did.slips, w.slip). */
+function slipped(w, e, p) { w.did.slips = (w.did.slips || 0) + 1; w.slip = (p && p.name ? p.name + ' ' : '') + (e && e.stack || e); }
+function world1(w, dt) { if (w.led && !w.led.p.alive) w.led = null;
+  w.t += dt; clock(w); w.live = w.people.filter(p => p.alive); sides(w); w.ramps = w.atwar ? w.builds.filter(q => q.kind === 'wall' && q.parts >= C.PLACES.wall.need) : []; for (const p of w.live) p.baby = null; for (const p of w.live) if (p.carer && p.carer.alive && p.years < C.NURSE) p.carer.baby = p;
   for (const q of w.rocks) if (q.quarry && q.stone < C.QUARRYSTONE && (q.seep += dt) >= C.SEEP) { q.seep = 0; q.stone++; }
   if (w.rocks.length < C.ROCKS + C.QUARRY && (w.frost += dt) >= C.NEWROCK) { w.frost = 0; addRock(w, w.r); }
   for (const h of w.houses) h.n = 0; for (const p of w.live) if (p.inside) p.inside.n = (p.inside.n || 0) + 1;
@@ -2716,8 +2718,10 @@ function step(w) { if (w.led && !w.led.p.alive) w.led = null;
   for (let i = w.houses.length; i--;) { const h = w.houses[i], done = whole(h); if (done) h.stood = true; h.wear = h.wear || .7 + w.r() * .9; if ((h.keep && h.keep.carry > 0 && (h.rot = (h.rot || 0) + dt * h.keep.carry) > C.ROTS * C.LARDER && (h.rot = 0, h.keep.carry--, 0), h.age += dt) < (h.stood ? lasts(h) * .5 : h.hall !== undefined ? 400 : 60)) continue; // a house that is let go loses a piece at a time and can be mended
     if (!h.stood) { w.houses.splice(i, 1); continue; } h.age = lasts(h) * .5 - 25; if (--h.parts <= 0) w.houses.splice(i, 1); }
   for (let i = w.crops.length; i--;) { const c = w.crops[i]; if (c.ripe) { if (c.fruit <= 0 || (c.age += dt) > C.ROT) w.crops.splice(i, 1); } else if ((w.season < 3 || c.sky) && (c.grow += dt * c.rate) >= 1) { c.ripe = true; c.age = 0; c.fruit = c.full; } }
+}
+function step(w) { const dt = C.DT; try { world1(w, dt); } catch (e) { slipped(w, e); }
   for (const p of w.live.slice()) {
-    if (!p.alive) continue;
+    if (!p.alive) continue; try {
     if (p.years < C.NURSE && carried(w, p, dt)) { p.age += dt; p.years += dt / C.YEAR * aging(p); p.food = clamp(p.food, 0, 1); p.water = clamp(p.water, 0, 1); p.health += (p.food <= 0 || p.water <= 0 ? -.03 : C.HEAL) * dt; if (p.health > 1) p.health = 1; if (p.health > 0) continue; p.alive = false; p.act = 'dead'; p.cause = p.water <= 0 ? 'thirst' : p.food <= 0 ? 'hunger' : p.bit > 0 ? (p.wildT > w.t - 3 ? 'savage' : 'beast') : p.struck > 0 ? 'enemy' : 'cold'; p.diedAt = w.t; w.deaths.push(p); continue; }
     if (p.snared && held(w, p, dt)) continue;
     if (p.carry > 0) { if ((p.rot = (p.rot || 0) + dt) > C.ROTS) { p.rot = 0; p.carry--; w.did.rotted++; } } else p.rot = 0;
@@ -2773,9 +2777,10 @@ function step(w) { if (w.led && !w.led.p.alive) w.led = null;
           const list = Object.keys(got); if (list.length) { w.did.left++; heirs[0].from = heirs[0].from || []; heirs[0].from.push({ who: p, what: list }); w.events.push({ k: 'left', a: p, b: heirs[0], what: list }); } } }
       for (const k of ['spear', 'hoe']) if (p[k] > 0) { const h = [p.widowOf, ...p.kids].find(q => q && q.alive && q.years >= C.REACHES && !q[k]); if (h) { h[k] = p[k]; w.events.push({ k: 'heir', a: p, b: h, what: k }); } } }
     else if (p.health > 1) p.health = 1;
+    } catch (e) { slipped(w, e, p); }
   }
-  if (C.ROADS && w.links) carts(w, dt);
-  if (C.CUSTOMS && w.home && w.events.length) remember(w);
+  try { if (C.ROADS && w.links) carts(w, dt);
+  if (C.CUSTOMS && w.home && w.events.length) remember(w); } catch (e) { slipped(w, e); }
 }
 /* The device can carry only so many (C.MAXP, written on the page). Births used to stop dead there, and a whole people grew old together. Now they thin out from two thirds of it on, and never stop while there are few children: a generation is always coming up. */
 function roomy(w) { const n = w.live.length, M = C.MAXP; if (n < M * .65) return 1; let k = 0; for (const p of w.live) if (p.years < C.ADULT || p.preg > 0) k++; const few = clamp(1 - k / n / C.YOUNG, 0, 1); return n >= M * 1.12 ? 0 : Math.max(clamp((M - n) / (M * .35), 0, 1) ** 1.5, .8 * few); }
