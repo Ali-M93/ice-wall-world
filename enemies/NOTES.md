@@ -805,3 +805,14 @@ e75.1 (released): `lifeIn` read the chest of a village that had none yet, and th
 - Relief to a hungry vassal village called `carry`, which no longer exists (it is `haul5`): the step of the land threw every time a ruler wanted to send food. Forced on kept lands: 3 and 4 throws before, none after; the food leaves, and one load was seen to arrive and one to turn back. It had never worked before this.
 
 e76 (new minds, winter nights learned, relief fixed, released): built with `bank/r34_ali.json`. On the page a new land and lands kept by e75.1, a noble's marriage on a phone and `keep13.js`, no errors. The final bank, with Ali's newer lives in it, against r26 on four new lands of 6 years: 826 and 839 people, no slips; so level, as in the exam. Not tried on an iPad.
+
+## e77: the island's three schools are for children, and one is of age at 15
+
+- `C.ADULT` is 15 (work, a say, leading, home from school). Courting, marriage and children stay at 18: `C.WED`, `ripe(p)`.
+- The great house, the tower and the school stand on the island from the first day (`island3`). Before, on two of three kept lands nobody had ever built them, so nobody learned.
+- `lessons`, `sending`, `enrol`, `graduate`: a village with an open temple door weighs four times a day whether to send a child of 11.5 to 13, whom, and to learn what (`wish2`, by the ruler's ways, war, the sick, what the specialists before them were worth); the parents may refuse (`consent`). What the temple grants (`standing2`, `granted`) is half how true the ruler is to it, half how content the people are: 1 to 4 a year, magic only from 50%. Magic needs the gift, the other two do not. A child who hears 14 seconds of lessons is a specialist at 15.
+- A pupil is `p.sky` with `p.pupil = { of, at, got, young, home }`; `lives(p)` counts who is of paradise, pupils from villages are not.
+- `p.art` is for life: `choose` never gives another trade, `p.craft` is 'fight', 'mage' or 'monk', the ruler pays them like guards. `p.art.own` marks one who is not the guild's.
+- Every child of paradise learns one of the three and goes down to the guild at 15 while more than 20 live above. This replaces the families that went to allies.
+- `tools-temple/school.js` (node) and `school-page.js` (page).
+- Three kept lands of 3 years and a new one of 6: 91 children set out, 57 came home with an art, 10 without, 13 did not reach the door in time, the rest still above; nobody with an art was seen in another trade; no slips. The bank was trained with adulthood at 18, so its exam does not cover this. Not tried on an iPad.
