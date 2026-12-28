@@ -938,3 +938,7 @@ Still open: hunger is less by about a third, not gone. Farmers spend much of the
 
 ## e83 released (27 December): farmers get to their fields
 - `all.js`, 1.5 years on two large kept lands, e82 and e83: hunger 67 and 34, people 360 and 408 (new12); hunger 40 and 44, people 343 and 327 (old11). No slips. A land kept by e82 opens and goes on. Not tried: iPad.
+
+## e84 released (28 December): new minds, bank/r42_ali.json
+- Same world as e83, only the bank changed. Exam on e83, 96 lands, year 13: people alive 317.9, with r34_ali 300.2 (difference 17.8, standard error 6.4, higher on 58 lands); killed by enemies 13.0 and 16.9 of 100, hunger 2.0 and 2.8. It ties with the taught mind alone (316.5). Build: `python3 bank/build.py bank/r42_ali.json <out> enemies`.
+- A land kept by e83 opens and goes on, `long.js` on a large kept land: nothing thrown. Not tried: iPad. Ali's games now collect in home_42.
