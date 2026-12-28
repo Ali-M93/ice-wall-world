@@ -1,1 +1,1 @@
-{"mode":"ab","lands":"52298595996","base":"e84","bank":"bank/r42_ali.json","years":1.5,"seeds":[41,42,45,47,48,49,50,52,53,54,56]}
+{"mode": "ab", "lands": "52298595996", "base": "e84", "bank": "bank/r42_ali.json", "years": 1.5, "seeds": [41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56], "arms": [{"sim": "base", "reap": {}}, {"sim": "new", "reap": {}}, {"sim": "new", "reap": {"BY": 0}}, {"sim": "new", "reap": {"BY": 8, "LATE": 0.7}}]}
