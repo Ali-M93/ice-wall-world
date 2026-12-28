@@ -942,3 +942,13 @@ Still open: hunger is less by about a third, not gone. Farmers spend much of the
 ## e84 released (28 December): new minds, bank/r42_ali.json
 - Same world as e83, only the bank changed. Exam on e83, 96 lands, year 13: people alive 317.9, with r34_ali 300.2 (difference 17.8, standard error 6.4, higher on 58 lands); killed by enemies 13.0 and 16.9 of 100, hunger 2.0 and 2.8. It ties with the taught mind alone (316.5). Build: `python3 bank/build.py bank/r42_ali.json <out> enemies`.
 - A land kept by e83 opens and goes on, `long.js` on a large kept land: nothing thrown. Not tried: iPad. Ali's games now collect in home_42.
+
+
+## e85 released (28 December, Ziko): the harvest reaches the store
+- `REAP` in sim.js: anyone fed and of age who is no fighter, with ripe fruit within 16 m, may bring it to the store for the same kind of offer as wood and stone (`inPay`, `gleans`, `toBarn`); whoever carries a harvest walks straight. Farmers still sow first. No new inputs or outputs of the mind.
+- `rot.js` says whose crops rot and what farmers do with their day; much of all that rots stands in the temple's village, which is not hungry.
+- Six arms on 16 large lands grown by the page's minds to year 11, a year and a half, two runs each (`hunger-ab.js`, workflow `lab.yml`, runs 52302292267 and 52304856877), against e84: into the store .60 and 1.13 fruits a head each year; hungry 6.71% and 6.05% (difference -.65, standard error .22); dead of hunger 5.3 and 4.4 a land (-.9, error .5, not proven); people the same; rotted 1.76 and 1.63. It was chosen as the best of six on the same lands, so the true gain may be smaller.
+- What did not help: farmers leaving the seed for ripe fruit (store 1.20, rotted 1.25, but a tenth less grown and hunger the same); looking farther (28 m) or a lower offer.
+- Still open: hunger is less, not gone, and rot went down little.
+- `long.js` on a new land and a large kept one, `fault.js`: nothing thrown. Not tried: iPad, `all.js`, a land kept by e84 opened and saved again.
+- Page: a new one on Ziko's account (Ali, 28 December), since Riko's cannot be opened from there.
