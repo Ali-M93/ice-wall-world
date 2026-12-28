@@ -2,7 +2,7 @@ name: minds
 # بنك العقول على عالم الشعوب. يشتغل بس من يتغير bank/go.json، ويخلص وحده. للتوقيف: Actions > minds > Cancel run
 on:
   push:
-    branches: ['claude/project-thread-qpr0ui']
+    branches: ['claude/ziko-harvest']
     paths: ['bank/go.json']
 permissions:
   contents: write

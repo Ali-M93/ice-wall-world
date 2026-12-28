@@ -1,13 +1,13 @@
 {
- "note": "a push that changes this file on claude/project-thread-qpr0ui starts one run (minds.yml). It ends by itself after `rounds` rounds and an exam; the new bank is put in bank/out on this branch.",
+ "note": "a push that changes this file on claude/ziko-harvest starts one run (minds.yml). It ends by itself after `rounds` rounds and an exam; the new bank is put in bank/out on this branch.",
  "world": "enemies/sim.js of this branch, patched by bank/patch.py",
  "size": 1000,
- "rounds": 0,
+ "rounds": 4,
  "minutes": 50,
  "years": 12,
  "usual": 250,
  "examLands": 96,
  "examYears": 13,
  "arms": "now life bank",
- "run": 5
+ "run": 6
 }
