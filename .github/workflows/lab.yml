@@ -1,0 +1,50 @@
+name: lab
+# large lands grown to late years, and two worlds compared on them. Runs only when enemies/lab.json changes on this branch, and ends by itself.
+# {"mode":"grow"}: grows the seeds with the page's bank and keeps them as artifacts. {"mode":"ab","lands":RUN}: the kept lands of that run go on in the old world (enemies/old/<base>) and in this one.
+on:
+  push:
+    branches: ['claude/ziko-harvest']
+    paths: ['enemies/lab.json']
+permissions: {contents: read, actions: read}
+concurrency: {group: lab, cancel-in-progress: true}
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    outputs: {mode: '${{ steps.g.outputs.mode }}', lands: '${{ steps.g.outputs.lands }}', seeds: '${{ steps.g.outputs.seeds }}', base: '${{ steps.g.outputs.base }}', bank: '${{ steps.g.outputs.bank }}', years: '${{ steps.g.outputs.years }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - id: g
+        run: for k in mode lands base bank years; do echo "$k=$(jq -r .$k enemies/lab.json)" >> $GITHUB_OUTPUT; done; echo "seeds=$(jq -c .seeds enemies/lab.json)" >> $GITHUB_OUTPUT
+  grow:
+    needs: read
+    if: needs.read.outputs.mode == 'grow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy: {fail-fast: false, matrix: {seed: '${{ fromJSON(needs.read.outputs.seeds) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: mkdir -p lands; BANK=../../${{ needs.read.outputs.bank }} SAVE=$PWD/lands AT=8,11 node enemies/tools-temple/starve.js enemies/old/${{ needs.read.outputs.base }} ${{ matrix.seed }} 11.02 1 0 | tee lands/grow${{ matrix.seed }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'land-${{ matrix.seed }}', path: lands, retention-days: 14}
+  ab:
+    needs: read
+    if: needs.read.outputs.mode == 'ab'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy: {fail-fast: false, matrix: {seed: '${{ fromJSON(needs.read.outputs.seeds) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with: {name: 'land-${{ matrix.seed }}', path: lands, run-id: '${{ needs.read.outputs.lands }}', github-token: '${{ github.token }}'}
+      - run: |
+          mkdir -p new out; cp enemies/sim.js enemies/keep.js new/; cp -r enemies/old/${{ needs.read.outputs.base }} base; ls -la lands
+          for f in lands/s*_11.bin; do for r in 1 2; do for d in base new; do echo "R=$r node enemies/tools-temple/hunger-ab.js $d $f ${{ needs.read.outputs.years }}; R=$r node enemies/tools-temple/rot.js $d $f ${{ needs.read.outputs.years }}"; done; done; done > jobs.txt
+          i=0; while read -r l; do i=$((i+1)); echo "$l" > j$i.sh; done < jobs.txt; ls j*.sh | xargs -P 4 -I{} sh -c 'sh {} > out/{}.txt 2>&1'; cat out/*.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'ab-${{ matrix.seed }}', path: out, retention-days: 14}
