@@ -6,7 +6,7 @@ on:
     branches: ['claude/ziko-harvest']
     paths: ['enemies/lab.json']
 permissions: {contents: read, actions: read}
-concurrency: {group: lab, cancel-in-progress: true}
+concurrency: {group: "lab-${{ github.run_id }}", cancel-in-progress: false}
 jobs:
   read:
     runs-on: ubuntu-latest
