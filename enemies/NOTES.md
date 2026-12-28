@@ -903,3 +903,38 @@ Ali: villages of goblins that multiply, spread, do not farm, raid and steal; the
 
 ## e80 released (27 December): prisoners, truce, families of the fallen, village laws
 - `all.js`, 1.5 years on two large kept lands: 276 to 324 and 352 to 348 people, no slips. `long.js` most of a year on a third, `fault.js`, and a land kept by e79 opened and went on (`holdings-page.js old`): nothing thrown. Not tried: iPad.
+
+## e81 released (27 December): the monk of a village's temple is alone (Ali)
+- The two guards who came down with the monk are gone, on kept lands too (`temples` sends them up). The 8 of the gate stay. Because guards no longer stop it, enemy soldiers pull a temple down only when there are more of them within 7 m than armed, waking people of the village.
+- Three large kept lands, a year each after 6 to 8 such guards went up: no slips, no temple pulled down. Not tried: iPad.
+
+## The goblins live by themselves (Ali, 27 December, after his first try)
+
+Ali: they were as weak as the savages; one campaign and they were dead, because they had no food but the winged. Their village should come with the others from the start, grow desert plants such as thorn and cactus, and eat animals; the winged are only a way to multiply faster, and they love war. He also saw captives getting away by themselves. This replaces «do not farm» and «first nest after the calm years» above.
+
+- The first nest is there from the first day (`GOB.START` 12). Raids and catching still wait for the end of the two calm years.
+- `toils`: by day each goblin tries the plots (`N.plots`, planted and picked), hunting (`GOB.HUNT` 48 m, wild animals only) or drill, sees what came of the time (`b.work`) and does more of what paid; the young take after their parents. A full store leaves time for drill, which makes the body a little stronger (up to `STRONG`).
+- War for its own sake: `N.war`, different in each nest, passed on to daughters, moved by how raids went; the longer since the last one, the more it pulls. Hunger counts less than before. Wounds given count as a gain.
+- `N.stand`: once a nest has lost that share of its own at home (or its pen is broken), the rest run and begin again elsewhere in the desert with less than a third of the food; those who broke it get half. When none is left at all others come after half a year to a year.
+- Growth: `SLOW` 2.2 births a year at most twice that, only with a good store; a person eaten still brings three at once. At most 18 in a nest, 32 or 48 in a land for births from food and people alike; splitting starts at 14.
+- Captives: each had a chance to slip away about every second, whoever stood by, so many did. Now only when no waking goblin is within 12 m of the nest's middle. A monk who lives in a temple (`p.keeps`) is never carried off.
+- New large lands 31 to 34, five years, with and without: people 776 and 760; goblins at the end 18, 35, 0 (others were due) and 36; captives slipped 1 of 25; eaten 18, 13 of them on land 32. Small lands 35 and 36, seven years: 398 with, 459 without, more of it wars between villages. No slips, same speed. One run each: no more than that is shown.
+- Page (`gob13.js`): a new land, a land kept by e81 with its nests stripped of the new fields, phone size: no errors, same land after reopening. `gob-new.js` runs a land from its first day. Not tried: iPad.
+
+## e82 released (27 December): the goblins live by themselves
+- `all.js`, 1.5 years on two large kept lands: 276 to 337 and 352 to 343 people; `long.js` most of a year on a third; `fault.js`: no slips, nothing thrown. Not tried: iPad.
+
+## Hunger in late years (27 December, released as e83)
+Ali: many starved, and the villages were not farming. Looked for the cause before changing anything, on large lands grown with the page's minds to years 9 to 13 (`starve.js`, `food.js`).
+- The war laws do hold: 7 to 14% of the grown are away in a village at war, 14 to 24% before the laws. But a raided village kept up to a third of its grown standing with a spear, farmers too.
+- Hunger comes in peace as well, from about year 7 to 9, and grows with the people: stores empty all year, 15 to 20% hungry, farmers under a fifth to a quarter of the grown and about as many or more fighters. Short tests and small lands do not show it.
+- Why nobody went back to the fields: a trade is weighed again once a year, and the call of the fields was weaker than the skill in the old trade.
+- Why more farmers alone did not help (tried first: a half more farmers, the same number of plants): a farmer sowed about one and a half times a year. Ripe fruit up to 34 m away came before sowing; three seeds at most; and on the way to the field they turned about without getting nearer. Minds fresh from the bank do the same, so it is not a mind that wears out over generations.
+`DEARTH` in sim.js: `dearth` measures want per village (how low its people have run, less the store); it calls louder to the fields and has the hungry weigh their trade sooner; farmers are not taken for walls, streets and statues meanwhile (`tills`); a farmer who defends the home works on while no enemy is within `SEES` (`tillsArmed`); with fewer than `FIELD` plants a head they sow before they pick (`sowsFirst`); a `pouch` of nine seeds and one kept from each fruit picked; `toField` walks them there and stops to sow, as `onErrand` and `forage` do for others. Nobody is told what to be: skill, gift, the lord and an art still weigh. No new inputs or outputs of the mind.
+- `hunger-ab.js`, four large lands from year 11 or 13, a year and a half, two runs each, without and with: dead of hunger 161 and 105; hungry fewer in all eight (18.4% and 15.6% on average); people at the end 2640 and 2739. One run had more dead of hunger (1 and 7, in a land at war).
+- A land kept by e78 at year 6, three years on: dead of hunger 37 and 16, hungry 24.6% and 12.5%, people 264 and 321.
+- Page: `long.js` on a new land, a land of year 11 and the one from e78, `fault.js`: nothing thrown. Not tried: iPad.
+Still open: hunger is less by about a third, not gone. Farmers spend much of the day looking for their own food (`fruitAt`) and walking to prayer and feasts; one to two fruits a head rot each year on the plant while stores stay empty, so bringing ripe crops to the store is the next thing to look at. Of all grown, a quarter are still fighters. Training the minds on this world may help the walk to the field too.
+
+## e83 released (27 December): farmers get to their fields
+- `all.js`, 1.5 years on two large kept lands, e82 and e83: hunger 67 and 34, people 360 and 408 (new12); hunger 40 and 44, people 343 and 327 (old11). No slips. A land kept by e82 opens and goes on. Not tried: iPad.
