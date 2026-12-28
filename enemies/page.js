@@ -73,7 +73,7 @@ function grove(w) { // trees get cut and grow back, rocks get smaller: this draw
   scene.add(wood); drawFruit(w);
 }
 /* On a land with its own weather in every part the snow of winter lies in the north and thins out to nothing in the south, and the tops of the mountains keep theirs all year. */
-const SNOWY = { value: 0 }; function snowy(m) { if (!C.IRAQ) return m; m.onBeforeCompile = s => { s.uniforms.uSnow = SNOWY; s.vertexShader = 'varying vec3 vAt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;'); s.fragmentShader = 'uniform float uSnow; varying vec3 vAt;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat cover = max(uSnow * (1.0 - smoothstep(-85.0, -22.0, vAt.z + 5.0 * sin(vAt.x * .13))) * .85, smoothstep(9.5, 12.5, vAt.y) * .9);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .92, .97), cover);'); }; return m; }
+const SNOWY = { value: 0 }; function snowy(m) { if (!C.IRAQ) return m; m.onBeforeCompile = s => { s.uniforms.uSnow = SNOWY; s.vertexShader = 'varying vec3 vAt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;'); s.fragmentShader = 'uniform float uSnow; varying vec3 vAt;\n' + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat cover = max(uSnow * (1.0 - smoothstep(-85.0, -22.0, vAt.z + 5.0 * sin(vAt.x * .13))) * .85, smoothstep(13.5, 16.5, vAt.y + 1.3 * sin(vAt.x * .7 + vAt.z * .4) + .8 * sin(vAt.z * 1.1)) * .92);\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(.86, .92, .97), cover);'); }; return m; }
 function drawLand(w) {
   if (land) { scene.remove(land); land.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); if (o.material !== white) o.material.dispose(); } }); }
   land = new T.Group(); const r = Life.rng(w.seed ^ 9), S = 2 * C.WALL + 8;
@@ -625,7 +625,7 @@ function enter(p) {
 }
 function reflag(P) { for (const p of P) if (p.body) { dropBody(p.body); p.body = makeBody(p); scene.add(p.body); p.tag.firstChild.style.borderBottom = '3px solid ' + flag(p.clan); } for (const [h, g] of homes) if (P.includes(h.by)) { dropBody(g); homes.delete(h); } } // new flags on people and on the houses they built
 function leave(p) { if (p.body) { dropBody(p.body); p.tag.remove(); p.body = null; } }
-let wideLand = 2, foes = 0, folk = 2; // foes 0: neighbours who know nothing of each other, 1: enemies from the first day, 2: only the red ones hate; folk: how many peoples
+let wideLand = 2, foes = 0, folk = 3; // foes 0: neighbours who know nothing of each other, 1: enemies from the first day, 2: only the red ones hate; folk: how many peoples
 const FOLK = ['الحمر', 'الزرگ', 'الخضر'];
 $('foes').onclick = e => { if (e.target.dataset.n === undefined) return; const n = +e.target.dataset.n; foes = n; for (const b of $('foes').children) b.setAttribute('aria-pressed', +b.dataset.n === n); again(); };
 $('folk').onclick = e => { const n = +e.target.dataset.n; if (!n) return; folk = n; for (const b of $('folk').children) b.setAttribute('aria-pressed', +b.dataset.n === n); again(); };

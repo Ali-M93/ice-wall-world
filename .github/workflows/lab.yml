@@ -3,18 +3,18 @@ name: lab
 # {"mode":"grow"}: grows the seeds with the page's bank and keeps them as artifacts. {"mode":"ab","lands":RUN}: the kept lands of that run go on in the old world (enemies/old/<base>) and in this one.
 on:
   push:
-    branches: ['claude/ziko-harvest']
+    branches: ['claude/ziko-harvest', 'claude/ziko-iraq']
     paths: ['enemies/lab.json']
 permissions: {contents: read, actions: read}
 concurrency: {group: "lab-${{ github.run_id }}", cancel-in-progress: false}
 jobs:
   read:
     runs-on: ubuntu-latest
-    outputs: {mode: '${{ steps.g.outputs.mode }}', lands: '${{ steps.g.outputs.lands }}', seeds: '${{ steps.g.outputs.seeds }}', base: '${{ steps.g.outputs.base }}', bank: '${{ steps.g.outputs.bank }}', years: '${{ steps.g.outputs.years }}'}
+    outputs: {mode: '${{ steps.g.outputs.mode }}', lands: '${{ steps.g.outputs.lands }}', seeds: '${{ steps.g.outputs.seeds }}', base: '${{ steps.g.outputs.base }}', bank: '${{ steps.g.outputs.bank }}', years: '${{ steps.g.outputs.years }}', size: '${{ steps.g.outputs.size }}'}
     steps:
       - uses: actions/checkout@v4
       - id: g
-        run: for k in mode lands base bank years; do echo "$k=$(jq -r .$k enemies/lab.json)" >> $GITHUB_OUTPUT; done; echo "seeds=$(jq -c .seeds enemies/lab.json)" >> $GITHUB_OUTPUT
+        run: for k in mode lands base bank years size; do echo "$k=$(jq -r .$k enemies/lab.json)" >> $GITHUB_OUTPUT; done; echo "seeds=$(jq -c .seeds enemies/lab.json)" >> $GITHUB_OUTPUT
   grow:
     needs: read
     if: needs.read.outputs.mode == 'grow'
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: 22}
-      - run: mkdir -p lands; BANK=../../${{ needs.read.outputs.bank }} SAVE=$PWD/lands AT=8,11 node enemies/tools-temple/starve.js enemies/old/${{ needs.read.outputs.base }} ${{ matrix.seed }} 11.02 1 0 | tee lands/grow${{ matrix.seed }}.txt
+      - run: mkdir -p lands; BANK=../../${{ needs.read.outputs.bank }} SAVE=$PWD/lands AT=8,11 node enemies/tools-temple/starve.js ${{ needs.read.outputs.base == 'now' && 'enemies' || format('enemies/old/{0}', needs.read.outputs.base) }} ${{ matrix.seed }} 11.02 ${{ needs.read.outputs.size }} 0 | tee lands/grow${{ matrix.seed }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'land-${{ matrix.seed }}', path: lands, retention-days: 14}

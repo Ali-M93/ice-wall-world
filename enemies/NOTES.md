@@ -952,3 +952,13 @@ Still open: hunger is less by about a third, not gone. Farmers spend much of the
 - Still open: hunger is less, not gone, and rot went down little.
 - `long.js` on a new land and a large kept one, `fault.js`: nothing thrown. Not tried: iPad, `all.js`, a land kept by e84 opened and saved again.
 - Page: a new one on Ziko's account (Ali, 28 December), since Riko's cannot be opened from there.
+
+## e86 released (28 December, Ziko): the land of the two rivers (Ali: «ارض اكبر مثل ارض العراق»)
+Ali's whole wish and the order of the work: `projects/peoples-iraq-land.md` in the home repository. His condition: the freedom to think, build and learn stays, «او راح تموت العبه». So the land, the materials, the costs and the needs are ours, what they do with them is theirs.
+- A third size, `IRAQ` in sim.js, `Life.sized(2)`: radius 150 m (108 before, 1.9 times the ground). `wideLand` on the page is now 0, 1 or 2; a kept land keeps the size it was made with (`true` counts as 1). `C.IRAQ` marks everything that holds only there.
+- North is -y. `twoRivers`: the western river comes through the western desert, the eastern one from the mountains, near each other in the middle, joined in the south. `groundAt` says what kind of ground a place is; new kinds `highland`, `heart`, `plain` (`KEEPS`: trees, rocks, soil, animals). Little stone in the middle and south, on purpose: the next stage is materials.
+- `warmAt(w, q)` is the weather of a place, `CLIME` its numbers; everything that asked `w.warmth` about a person or a house now asks this. Crops grow in winter in the south (`southness`), at half speed. `stormAt`: snow storms hardly hurt there.
+- First homes: one people in the north, one in the middle, one in the south, which is which differs. Villages farther apart: `OUTPOST` 58, `NEAREST` [44, 58] for places of the same realm and for everybody else's (27 and 36 on the older sizes). `farPlace` weighs the soil; no rule puts a capital in the middle.
+- Measured (`rivers.js`): six lands with the page's bank, two to three years: about 134 people after two years and 154 after three, 129 and 146 on the one land of the older size run beside them; nobody dead of cold. A step takes about 14% longer at the same number of people.
+- `long.js` on a new land and one kept from e85, `fault.js`, and the new `oldsave.js` (a land kept by the e85 page opens in this one with the same people, homes and hour, goes on and is kept again): nothing thrown. The tools need `CHROME=/path/to/chrome` where playwright has none of its own.
+- Not tried: iPad, and the years after the third on this land.
