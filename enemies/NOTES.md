@@ -977,3 +977,14 @@ Page version `1798491263-d496`, bank `r46`. Everything new holds only on `C.IRAQ
 - **Minds**: r46 against r42_ali on this land, seeds 61 to 76, year 11: 480.0 and 478.6 alive (+1.4, standard error 12.5), no slips. On the older sizes +16.2. So r46 is on the page.
 - Checks: `long.js` on a new land and on one of 530 people with a palace, `fault.js`, `oldsave.js` with lands of the e85 and the e86 page: nothing thrown. `long.js` opened lab lands with the wrong size (108), people outside it froze; fixed (`wideLand: 2`), it prints deaths now.
 - Not tried: iPad.
+
+## e88 released (29 December, 1:15 at night, Ziko): carts, camps, the ram, wet ditches, a mind for the village's layout
+Page version `1798496152-018c`, bank `r46`. Everything holds only on `C.IRAQ` lands.
+- **Wains** (`WAIN`, `w.wains`): two or more who go over 40 m need a cart (4 wood and work), pulled by hand; one alone may walk. An army that goes far needs a camp and a loaded cart before it marches (`needWains`, `fedArmy`); lost carts are taken with their food. Campaigns last longer over long ways (`farther`).
+- **Ram** (`RAM`): not known at first. Who tears at ring walls, or sees an attack fail, ponders (`p.wit`, `ponder`) and may think of it; log and roof are their own choice, children and people nearby pass it on (`passOn`). Built at the camp (`makeRam`), goes for one piece till it falls (`ramAt`), walks round rivers and ranges by `toward`, fills ditch cells in its way. Ring walls are much harder by hand than before.
+- **Ditch** (`MOAT`, `moatWish`, `digMoat`): a ruler's wish; dug cell by cell for pay, water comes from the river and, once finished, under the gate ways (`underGates`).
+- **Layout** (`PLAN9`, `planOf`, `lookAtPlans`): each ruler has a picture (spokes, ring lane, where fields and houses go), compares the village with the others every two years, keeps it, changes it or copies. Road crews work in gangs (`gangWay`).
+- **Measured** (lab run 52392111200, 16 lands, year 11): 482.9 alive, 480.0 with the piece-2 world (run 52377608200); no slips. 27 calls to war and 3 marches; e87 as released, on four of the seeds grown here: 281 alive, 6 marches (the four in e88: 439, 3 marches). In those 16 lands nobody thought of the ram, one ditch was finished and no palace. Layouts: 229 kept, 189 changed.
+- The ram breaks a wall in `siege.js` (KNOW=1 gives the knowledge, NEAR puts the army before the wall, EASY keeps it alive): 5 to 10 blows, one to three pieces down. A whole campaign from thought to broken wall has not been seen by itself yet.
+- Checks: `fault.js`, `oldsave.js` with e85, e86 and e87 lands, `long.js` on a new land and two lands at war: nothing thrown. Not tried: iPad.
+- To watch: do armies march often enough now; does the ram come up by itself in later years (wars are rare here before year 11); palaces are slow.
