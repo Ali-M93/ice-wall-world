@@ -1026,3 +1026,27 @@ Ali tried e89 on the iPad, sent three pictures, said «كله تمام / وسو�
   Runs 52534307052, 52538555318, 52543296374. The cost: about 30 fewer alive than e89 at year 15 (within what lands differ by, not proven), two thirds of it war dead; and fewer houses.
 - **Error found by that run** (land 72, 352 slips, older than e90, rare without wars): a summoned wyrm or giant biting a beast in wartime asked for the beast's enemies and stopped that tenth of a second. `foesNear` takes the place apart from the person now; `shade.js` repeats it (150 slips before, 0 after). The 16 lands were not grown again after this two-line change.
 - Checks: `fault.js`, `oldsave.js` with e85 and e89 lands, `long.js` (a new land for 6 years, an 11-year land for 1.7), `hands89.js` with the new news. Not tried: iPad. Distances hold for new building; houses already standing in a saved land stay.
+
+## e91 (29 December, night, Ziko): terms of peace, refugees, stone roads
+Ali sent seven pictures of e90 without a word (years 10 to 17) and then: «سوي الي تريده وخلي الأفكار الي تحب وحافظ علي روح العبه». In them the blue village had lost about 137 people to war and was taken, and never asked for peace. Bank `r46`. Page version `1798580957-5dde`. Holds on every land, not only `C.IRAQ`.
+- **Why nobody asked:** `whiteFlag` needs `afield` (an army on the march between the two). In lands 61, 70 and 72, continued from year 11, all 37 people killed by enemies fell with no army past its muster, most with none at all, so the ruler was never asked. `whydie.js` counts it.
+- **Terms** (`TERMS`, `parleys`): `cost9` remembers what each realm lost to each other one (fades over 2.5 years; a saved land fills it from its last dead). Once a season a ruler at war weighs peace (`peaceWish`: ways, nerve, dead, strength, hunger, number of enemies, hate, what was learned), sends word (`sendWord`, takes as long as the way), offering `pay`, `tribute`, `wed`, `land` or nothing. The other weighs it (`hearWord`), may ask one thing more, either may refuse. Peace is 2 to 3 years, 3 to 4 with a wedding. A tribute (`dues9`) is paid yearly or refused by whoever rules then; a village handed over may stand alone. `peace9` on the ruler and the village's store is what was learned (held, broken, regretted), 60% passes to the next ruler. The white flag stays as it was for armies in the field; both use `standDown`.
+- **Refugees** (`REFUGE`, `refugees9`, `p.fled9`): from a village that bled or was taken; the host's ruler decides (openness, store, a craft that is missing); they teach the young their craft (`refugeTaught`), some go home when it is quiet.
+- **Page:** the grey patches on roads were paved cells whose stones lay under the ground picture; stones lie on top now and there are enough for 12000. Trodden ground shows its most walked line. «ولا ولا» was a missing name for mage and monk (`LACK`). Bar buttons are smaller and fit one line with twelve. News, war list, counters and help text for peace and refugees.
+- **Huts and wells along the temple road** in the pictures: not found in the lab's lands; most likely set down by hand. Not touched.
+- **Tools:** `whydie.js` (who dies to enemies and why; `TERMS=0` for without), `parley.js` (every pair of realms weighs peace with 2, 6, 14, 28 dead), `peace-page.js` (news, roads, bar on a kept land).
+- **Same land from year 15, two years, with terms and without** (one run each): with the first settings land 70 0 killed by enemies against 17, 619 alive against 590; land 72 41 against 50 (25 with the released weights). Land 73, released weights: 28 against 9, a war that began there and ended when the loser handed over a village; single lands differ a lot.
+- **Measured** (the same 16 seeds, year 15, per land; runs 52543296374, 52610606261, 52616363387):
+
+| | e90 | e91, first weights | e91 as released |
+|---|---|---|---|
+| alive | 616.5 | 600.6 | 622.7 |
+| killed by enemies | 45.4 | 42.7 | 25.8 |
+| dead of hunger | 4.8 | 7.8 | 4.3 |
+| calls / marches / feuds now | 6.8 / 1.0 / 1.4 | 7.6 / .6 / 3.3 | 5.1 / .6 / 1.4 |
+| words sent / agreed | - | 1.0 / .5 | 2.5 / 1.4 |
+| refugees | - | 24 | 5.8 |
+
+  The first weights changed nothing: a big realm hardly felt its dead and hate held rulers back. Now the dead count by the root of their share, a war without end counts (`feud9`), hate counts less, and fewer families leave at once (they take food for the way). No slips. The worst land (74) still had 77 killed.
+- Checks: `fault.js`, `oldsave.js` with an e90 land, `long.js` on a new land (1.3 years) and on land 70 at year 15 (.3 years), land 73 (.3 years), and land 72 (.4 years, before the last weights): nothing thrown. Not tried: iPad.
+- To watch: do rulers still fight enough; does one village lose too many refugees; do tributes get refused and wars start again. Open from before: nobody robs a cart in peace, no ram or finished palace by themselves.
