@@ -26,6 +26,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: mkdir -p lands; BANK=../../${{ needs.read.outputs.bank }} SAVE=$PWD/lands AT=8,11 node enemies/tools-temple/starve.js ${{ needs.read.outputs.base == 'now' && 'enemies' || format('enemies/old/{0}', needs.read.outputs.base) }} ${{ matrix.seed }} 11.02 ${{ needs.read.outputs.size }} 0 | tee lands/grow${{ matrix.seed }}.txt
+      - run: for f in lands/*.bin; do node enemies/tools-temple/shape.js ${{ needs.read.outputs.base == 'now' && 'enemies' || format('enemies/old/{0}', needs.read.outputs.base) }} $f; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'land-${{ matrix.seed }}', path: lands, retention-days: 14}
