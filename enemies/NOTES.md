@@ -1001,3 +1001,28 @@ Ali tried e88, sent nine pictures («بعد تحتاج شغل»), asked for the 
 - **Story:** `epic()` in page.js, the book's tab «القصة».
 - **Measured** (lab run 52523547220, 16 lands, year 11): 506.9 alive (e88: 482.9), 161 houses at the end, no slips. War stays rare: 25 killed by enemies in all 16 lands. Seen in the sim: two stone loads sold on land 61, two carts robbed on land 70; some sellers still wander without finding rock and give up.
 - Checks: `long.js` (a new land, and one at war from year 11), `fault.js`, `oldsave.js` with e85, e86, e87 and e88 lands, `hands89.js` (every new button, the news, the story, flood, night). Not tried: iPad.
+
+## e90 (29 December, Ziko): room between villages, reasons for war, a mountain is its own wall
+Ali tried e89 on the iPad, sent three pictures, said «كله تمام / وسوي اي فكره تعجبك بس حافط على روح العبه». Only on `C.IRAQ` lands; bank `r46`. Page version `1798557509-7ec9`.
+- **Room** (`ELBOW`): no house nearer than 24 m to another village's house (`tooNear9`); first villages at least 76 m apart; settlers may live up to 38 m further from water. A village short of house ground (`fullness`, `full9`) looks kindlier on high houses, masters may raise a third floor, and its ruler sends families off to found a village.
+- **Reasons for war** (`CLAIM`, `wrongs`, `claimWish`, `sayClaim`): a ruler may ask another for stone, for water in a drought (from whoever lives upstream, `above9`), or pay for a robbed cart. The other agrees at a cost or refuses; refusals grow hate up to a feud. Nothing is forced. Step 5: `want` and `claim` stood behind daily work (a ruler takes the best of all wishes) and never came up; their weight is raised so a ruler gets round to them.
+- **Cart robbery in peace** (`waylaid`) exists but nobody did it in any measured land.
+- **Stone sellers**: good rocks were marked bad each night; only time spent trying counts now (`Q.tried`).
+- **Mountains**: fences, borders and fields stop where the ground rises over 4.6 m.
+- **Page**: news of asking, agreeing and refusing (`claimNews`), help text.
+- **Tools**: `tally.js` counts wars, claims and trade on a land; `claims.js` forces every claim; `lab.yml` honours `years` (12 or more: also year `years`).
+- **Measured** (same 16 seeds, year 15, per land):
+
+| | e89 | e90, step 3 (before the weight) | e90 as released |
+|---|---|---|---|
+| alive | 645.6 | 664.3 | 616.5 |
+| houses | 221 | 193 | 183 |
+| villages with a house under 14 m from another village's | 4.2 | 1.3 | 1.7 |
+| typical nearest foreign house, m | 11.4 | 23.8 | 21.1 |
+| feuds / calls / marches | 1.2 / 1.9 / .5 | .7 / 1.1 / .2 | 2.4 / 6.8 / 1.0 |
+| killed by enemies | 23.9 | 9.7 | 45.4 |
+| claims (agreed / refused) | - | 1.0 (.4 / .6) | 3.2 (1.9 / 1.4) |
+
+  Runs 52534307052, 52538555318, 52543296374. The cost: about 30 fewer alive than e89 at year 15 (within what lands differ by, not proven), two thirds of it war dead; and fewer houses.
+- **Error found by that run** (land 72, 352 slips, older than e90, rare without wars): a summoned wyrm or giant biting a beast in wartime asked for the beast's enemies and stopped that tenth of a second. `foesNear` takes the place apart from the person now; `shade.js` repeats it (150 slips before, 0 after). The 16 lands were not grown again after this two-line change.
+- Checks: `fault.js`, `oldsave.js` with e85 and e89 lands, `long.js` (a new land for 6 years, an 11-year land for 1.7), `hands89.js` with the new news. Not tried: iPad. Distances hold for new building; houses already standing in a saved land stay.
