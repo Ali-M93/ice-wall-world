@@ -988,3 +988,16 @@ Page version `1798496152-018c`, bank `r46`. Everything holds only on `C.IRAQ` la
 - The ram breaks a wall in `siege.js` (KNOW=1 gives the knowledge, NEAR puts the army before the wall, EASY keeps it alive): 5 to 10 blows, one to three pieces down. A whole campaign from thought to broken wall has not been seen by itself yet.
 - Checks: `fault.js`, `oldsave.js` with e85, e86 and e87 lands, `long.js` on a new land and two lands at war: nothing thrown. Not tried: iPad.
 - To watch: do armies march often enough now; does the ram come up by itself in later years (wars are rare here before year 11); palaces are slow.
+
+## e89 released (29 December, Ziko): names, the temple's gifts, masters, stone trade, weary realms, river years, the story
+Ali tried e88, sent nine pictures («بعد تحتاج شغل»), asked for the first two groups below and left the rest to us: «انت رتب الباقي بأفكارك المهم تحافط على روح العبه / واريد طريقه يصيرون اذكى بالبناء». Only on `C.IRAQ` lands unless said. Page version `1798549302-58de`, bank `r46`.
+- **Pictures:** villages farther apart (62 to 98 m, was about 47), smooth fences and borders, the header readable at night, the reported error guarded (`L.roseBy`).
+- **Names:** غيث and ميس are gone from the lists and the bank; `renameAll` renames a saved land once (`w.renamed`).
+- **Gifts** (`AEGIS`, panel «نادي الحكام», `kingSheet`): 13 royal horsemen for a year (`royalGuard`, two kings at most, they protect and never conquer); the holy alliance (`w.vows`, three years: a frightened ruler may ask, Ali may offer and be refused, nothing holds without Ali; six temple guards go when two or more enemies attack; marching on the temple or an ally breaks it); `templeGift` food, coins, wood, stone, iron into the village's store. `oath.js` checks them.
+- **Masters** (`MASTER`): the old cap of 120 houses for the whole land (`MAXH`) was why new villages stayed at 3 to 8 houses; it is 300 now. Masters raise a house with a crew, learn from how full the houses they built are (near, out, better), teach pupils, and pupils go to help other villages.
+- **Stone trade** (`MART`): a village that has stone and wants coin may sell to one that wants walls and has none; the sellers must know rocks one can walk to (`openWay`). A village that cannot fill a cart stops trying for half a year.
+- **Weary realms** (`TIRED`): far villages of a big realm lose loyalty and may leave; a melted village never does.
+- **River years** (`NILE`, `tides`, `w.tide`): droughts and floods; canals and levees are thought of (`ponder`), wished by a ruler, dug by the wall crew.
+- **Story:** `epic()` in page.js, the book's tab «القصة».
+- **Measured** (lab run 52523547220, 16 lands, year 11): 506.9 alive (e88: 482.9), 161 houses at the end, no slips. War stays rare: 25 killed by enemies in all 16 lands. Seen in the sim: two stone loads sold on land 61, two carts robbed on land 70; some sellers still wander without finding rock and give up.
+- Checks: `long.js` (a new land, and one at war from year 11), `fault.js`, `oldsave.js` with e85, e86, e87 and e88 lands, `hands89.js` (every new button, the news, the story, flood, night). Not tried: iPad.
