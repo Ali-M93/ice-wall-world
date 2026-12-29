@@ -1,0 +1,11 @@
+// node oath.js SIMDIR land.bin : what Ali alone gives, tried on a kept land: gift, royal guard, holy alliance, an attack on the allied, and the end of each
+const [,,dir,f]=process.argv,fs=require('fs'),P=require('path').resolve(dir),L=require(P+'/sim.js'),K=require(P+'/keep.js'),C=L.C;C.PEOPLES=3;L.sized(2);
+const o=require('v8').deserialize(fs.readFileSync(f));let w=L.wake(K.thaw(o.N,new Map(o.fresh)),L.rng(5));w.events=[];const seen=[],run=(s)=>{for(let i=0;i<s/C.DT;i++){L.step(w,C.DT);for(const e of w.events)if(e.k==='oath')seen.push(Math.round(w.t)+':'+e.how+(e.why||'')+(e.n??''));w.events=[];}},holy=k=>w.live.filter(p=>p.alive&&p.holy&&p.holy[k]);
+const A=[...w.home.keys()].filter(c=>L.crowned2(w,c)),c=A[0];console.log('pop',w.live.length,'heads',A.join(),'eden',!!w.eden);
+const T=()=>JSON.stringify(Object.fromEntries(['food','coins','wood','stone','iron'].map(k=>[k,Math.floor(w.chest[c][k]||0)])));console.log(T());for(const k in L.AEGIS.GIFT)L.templeGift(w,c,k);console.log(T());
+console.log('guard',L.royalGuard(w,c),L.royalGuard(w,c),'riders',holy('royal').length,'horses',w.horses.length,'count',w.count[c]);run(60);const R=w.leads[c],ds=()=>holy('royal').map(p=>Math.round(Math.hypot(p.x-R.x,p.y-R.y))).join();console.log('mounted',holy('royal').filter(p=>p.mount).length,'dist',ds(),'king sky',!!R.sky);
+for(const x of A)console.log('offer',x,L.offerVow(w,x));let v=A.find(x=>L.vowOf(w,x));if(v===undefined){w.leads[c].vowAsk=w.t;console.log('ask',L.vowAsks(w).length,L.answerVow(w,c,true));v=c;}
+const e=A.find(x=>x!==v&&!L.vowOf(w,x))??[...w.home.keys()].find(x=>w.count[x]&&!L.isSee(w,x)&&L.headOf(w,x)!==v);w.hate[e][v]=w.hate[v][e]=1;w.foes[e][v]=w.foes[v][e]=true;const M=w.live.filter(p=>p.alive&&p.clan===e&&p.years>16&&!p.holy).slice(0,6);for(const p of M){p.soldier=true;p.spear=1;p.x=w.home[v].x+12;p.y=w.home[v].y+8;p.inside=null;}
+for(let i=0;i<30;i++){run(4);for(const p of M)p.soldier=p.alive&&i<12;if(i%5===0)console.log('t',i*4,'oath',holy('oath').length,'attackers alive',M.filter(p=>p.alive).length);}
+run(L.AEGIS.GUARD*C.YEAR);console.log('after a year riders',holy('royal').length,'horses',w.horses.length,'left horses',w.horses.filter(h=>h.holy).length,'oath',holy('oath').length,'slips',w.did.slips||0,w.slip||'');console.log(seen.join(' '));
+const S=K.freeze(w,new Map(),1);console.log('kept',S.N.length);
