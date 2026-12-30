@@ -46,7 +46,7 @@ jobs:
         with: {name: 'land-${{ matrix.seed }}', path: lands, run-id: '${{ needs.read.outputs.lands }}', github-token: '${{ github.token }}'}
       - run: |
           mkdir -p new out; cp enemies/sim.js enemies/keep.js new/; cp -r enemies/old/${{ needs.read.outputs.base }} base; ls -la lands
-          for f in lands/s*_11.bin; do for r in 1 2; do jq -r '.arms[]|[.sim,(.reap|tojson)]|@tsv' enemies/lab.json | while IFS="$(printf '\t')" read -r d q; do echo "R=$r REAP='$q' node enemies/tools-temple/hunger-ab.js $d $f ${{ needs.read.outputs.years }}"; done; done; done > jobs.txt
+          for f in lands/s*_11.bin; do for r in 1 2; do jq -r '.arms[]|[.sim,(.reap|tojson)]|@tsv' enemies/lab.json | while IFS="$(printf '\t')" read -r d q; do echo "SIZE=${{ needs.read.outputs.size }} R=$r REAP='$q' node enemies/tools-temple/hunger-ab.js $d $f ${{ needs.read.outputs.years }}"; done; done; done > jobs.txt
           i=0; while read -r l; do i=$((i+1)); echo "$l" > j$i.sh; done < jobs.txt; ls j*.sh | xargs -P 4 -I{} sh -c 'sh {} > out/{}.txt 2>&1'; cat out/*.txt
       - uses: actions/upload-artifact@v4
         if: always()
