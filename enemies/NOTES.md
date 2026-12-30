@@ -1108,3 +1108,12 @@ e94b: Robin's `hostile` slip (`S.c` -1), the ring stands from the first day. Ali
 - **Checks:** cups, duels (kept, broken) on four lands, 0 slips; everybody back on their spot; an e94b land in the middle of a cup opens, statues moved, coins equal; kept and opened in the middle of a bout and of the crowning. New lands: 4 seeds, first cup at 2.00 (year 3): two held, two fell out because rulers would not come, so `WISH` went from .3 to .12 (not run again on new lands).
 - Page version `1798661460-ebe7`. Released from the e94 line: the working tree also holds Robin's first batch (e95) and `FIEND` (off). Not tried: iPad.
 - **Next:** e95 Robin (leap, wings, bow, sleep arrow, smoke, he makes his tools without limit), e96 horse and eagle, then the demon king, their language, the older list.
+
+## e95: Robin moves and has tools (30/12, 23:31 Baghdad)
+Ali: «ممكن يطفر ممكن يطير عنده أسهم ... مثل القناص ... أسهم منومه قنابل دخان», and of the tools: «ليس محدود خلي يكدر يصنعه».
+- **Moves:** `robLeap` from the ground to a roof and from roof to roof; again in the air opens short wings (`robAir`). Keys: F leap, B bow, X smoke, R tools; pad: A leap/wing, B low, RB target or arrow, D-pad up tools, down smoke.
+- **Bow:** `robAim`, `robOdds`, `robShoot`; the page's scope (`scopeOn`, `scopeCam`) stands at his own eye (his body is hidden meanwhile) and `onMark9` keeps it on the mark until the thumb moves. No shot through a house, a wall, smoke, or a hill (`robHill`).
+- **Smoke:** those in the cloud cough 4 s, nobody beyond arm's reach makes him out for 6 s (`rob.veil`), all hunters run to the cloud and give up unless one sees him after it. Hunted by 5: 61 s became 20, 53 became 7 on two lands. In the middle of a walled fort, on foot he still falls; smoke and leap: free in 7 s unhurt (33 s by leaps alone).
+- **Craft:** he picks up wood, stone, herb as he goes; `ROB.MAKE`: 4 arrows = 1 wood + 1 stone, 2 sleep = 2 arrows + 1 herb, 1 smoke = 1 wood + 1 herb. No limit; standing still is the price.
+- **Checks:** all scenes of `robin.js` and `robin-kit.js`, `keep-robin.js`, `robin-fuzz.js` (5 seeds), scope and shot in the browser at desktop and phone size: 0 slips. `same.js`: with nobody playing, 300 steps are the very same as e94c. An e94c land opens and goes on. A cup in the arena runs as before. `FIEND.ON` is false.
+- Page version `1798662697-f567`. Not tried: iPad, a real pad. **Next:** e96, the horse that comes at a call and the eagle that watches.
