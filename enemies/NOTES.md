@@ -1117,3 +1117,12 @@ Ali: «ممكن يطفر ممكن يطير عنده أسهم ... مثل القن
 - **Craft:** he picks up wood, stone, herb as he goes; `ROB.MAKE`: 4 arrows = 1 wood + 1 stone, 2 sleep = 2 arrows + 1 herb, 1 smoke = 1 wood + 1 herb. No limit; standing still is the price.
 - **Checks:** all scenes of `robin.js` and `robin-kit.js`, `keep-robin.js`, `robin-fuzz.js` (5 seeds), scope and shot in the browser at desktop and phone size: 0 slips. `same.js`: with nobody playing, 300 steps are the very same as e94c. An e94c land opens and goes on. A cup in the arena runs as before. `FIEND.ON` is false.
 - Page version `1798662697-f567`. Not tried: iPad, a real pad. **Next:** e96, the horse that comes at a call and the eagle that watches.
+
+## e96: Robin's horse and eagle (30/12, 23:47 Baghdad)
+Ali: «حصان ممكن يصيحه ويغرب، نسر يراقب بيه».
+- **Horse:** `robCall9` whistles; it is put 24 to 34 m off where few look, `robSteed` runs it to him (round houses, `hop` over walls and water), and he is in the saddle when it arrives. It is `h.rob` and also `h.sky`, so nobody else rides it and `ascend` takes it away. Rider: `STEED.PACE`, seen 1.3 farther, heard at 5 m; no killing, robbing or bow from the saddle; leap goes from saddle to roof. Hunted by 5 on land 70: free after 26 s riding, 60 s on foot (one run each).
+- **Eagle:** `robBird(w, to)` with `mark`, `vault`, `home`; `robWatch` flies it, `robSpied` gives what it has shown (guards, the chosen one, the vault; held 10 s), event `cry` when a guard near him looks his way. 45 s in the air, 10 s rest.
+- **Page:** `steed9`, `bird9`, `drawBird9` (marks drawn through walls). Keys H and V; pad X and L3. X no longer strikes for Robin (RT does); "nearest one" moved from L3 to the first line of the target sheet.
+- **Tools:** `robin-steed.js horse|flee|eagle|leave`, `robin-steed-page.js`; `robin-fuzz.js` and `keep-robin.js` know both.
+- **Checks:** 0 slips; kept while riding with the eagle up and opened again; an e95 land opens; `same.js` equal to e95 with nobody playing. A name tag «undefined» shows in lab lands (test names only); not looked into on a real land.
+- Page version `1798663622-e7ea`. Not tried: iPad, a real pad. **Next:** the demon king (`FIEND`, off), their language, the older list.
