@@ -1078,6 +1078,11 @@ Ali: «اريد تسوي الي شخصيه اكدر العب يها مثل لع�
 - **What follows is not written:** a killed ruler leaves the usual heirs and quarrels; `robWorld` finds the dead or the missing goods, and the ruler blames by hate, so an innocent village may be blamed. `wary9`: more own guards, also at night, forgotten slowly, passed to the heir. Real goods move: 60 coins taken were 60 gone; the bag stays in `w.robin9`, and goes back to the chest when he is caught.
 - **Rebels:** `robStir`: each weighs mood, bond, nerve, hunger and thanks. In a sour village 6 of 14 joined and it grew to 11 by word of mouth; in a glad one 0 joined. A rising of itself was not seen in a test (the band stood at 7 to 11, strong enough only when more than the loyal); left to play.
 - **Page:** `#scene.rob`, `robText`, `robGo`, `robSheet`, `drawRobin` (what each sees, laid on the ground, green, orange, red), `robNews`, clothes in `kit` (`R...`). The camera of whoever is played comes in front of a hill (`eye.cut`). Hoods had their opening at the back (also monks).
-- **Summoner:** 3 to 9 on a land, but they called a beast once in years, only with a foe in front of them. `nightWalk`: one with full power may walk the dusk with a beast they have hunted. The first version's beast also went for enemies' people and hunger rose (2.23 to 2.55%, error .14, run 52805291672), so now it goes for beasts only and costs half. The list «العب بواحد» names the dark mages.
-- With `nightWalk` off a land goes on exactly as in e92 (`same.js`).
+- **Summoner:** 3 to 9 on a land, but they called a beast once in years, only with a foe in front of them. `nightWalk`: one with full power may walk the dusk with a beast they have hunted. It goes for beasts only and costs half. The list «العب بواحد» names the dark mages.
+- With `nightWalk` off a land goes on exactly as in e92 (`same.js`, 2400 steps).
+- **Measured against e92** (runs 52805291672, 52810638094; 32 pairs, two years): hungry 2.23 and 2.55% (error .14), alive 557 and 552 (3.4). Run 52812802112 throws the same dice but nobody walks (`{"DRY":1}`): the first 10 pairs show the same rise (3.37 to 4.14), so it is the luck of these dice, not the walk. Read the rest with `ab.py 52812802112`.
+- Page version `1798655738-a107`. Not tried: iPad.
 - **Tools:** `robin.js`, `robin-page.js PORT DIR/ land.bin OUT garb|king|roof|end`, `keep-robin.js`, `same.js`, `darkmage.js`, `darkpast.js`.
+
+### Next, in order (Ali, evening of 30 December; tell him when each is ready). His words and the plans: home repo `projects/peoples-iraq-land.md`
+1. The arena (ساحة المحاربين). 2. The demon king and the land of beasts. 3. Their language. Then the older list under e92 (economy, inventions, war, building, minds).
