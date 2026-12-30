@@ -1071,3 +1071,13 @@ Ali sent eight pictures of e91 (years 3 to 10), then: «حلو بس بعد تح�
 4. Building: try a way, look at what came of it, keep or change it.
 5. Minds: train the bank on the world of e92 (`minds.yml`); release only if the exam is not weaker than `r46`. Plans to look at: defence plans fail too often.
 Mind the iPad's speed with each.
+
+## e93 (30 December, Ziko): Robin, the hidden one; the summoner walks at night
+Ali: «اريد تسوي الي شخصيه اكدر العب يها مثل لعبه القاتل المختال اكدر أتسلل أتنكر واختال الي أريده», named him «روبن», then robbing the treasury for others or himself, and helping rebels against a failed ruler. And: «ساحر الاستدعاء اشو اختفه».
+- **Sim** (block before `const api`): `ROB` constants, `p.rob` (low, garb, mark, sus, hunt), `w.robin9` (bag, cases, known clothes). Everybody has eyes with reach and side (`robEyes`, `robSeen`, `robOdd`); dark, trees, houses and a low walk shorten them. `robCan` lists what is within reach and the page shows a button for each; `robDo` does it.
+- **What follows is not written:** a killed ruler leaves the usual heirs and quarrels; `robWorld` finds the dead or the missing goods, and the ruler blames by hate, so an innocent village may be blamed. `wary9`: more own guards, also at night, forgotten slowly, passed to the heir. Real goods move: 60 coins taken were 60 gone; the bag stays in `w.robin9`, and goes back to the chest when he is caught.
+- **Rebels:** `robStir`: each weighs mood, bond, nerve, hunger and thanks. In a sour village 6 of 14 joined and it grew to 11 by word of mouth; in a glad one 0 joined. A rising of itself was not seen in a test (the band stood at 7 to 11, strong enough only when more than the loyal); left to play.
+- **Page:** `#scene.rob`, `robText`, `robGo`, `robSheet`, `drawRobin` (what each sees, laid on the ground, green, orange, red), `robNews`, clothes in `kit` (`R...`). The camera of whoever is played comes in front of a hill (`eye.cut`). Hoods had their opening at the back (also monks).
+- **Summoner:** 3 to 9 on a land, but they called a beast once in years, only with a foe in front of them. `nightWalk`: one with full power may walk the dusk with a beast they have hunted. The first version's beast also went for enemies' people and hunger rose (2.23 to 2.55%, error .14, run 52805291672), so now it goes for beasts only and costs half. The list «العب بواحد» names the dark mages.
+- With `nightWalk` off a land goes on exactly as in e92 (`same.js`).
+- **Tools:** `robin.js`, `robin-page.js PORT DIR/ land.bin OUT garb|king|roof|end`, `keep-robin.js`, `same.js`, `darkmage.js`, `darkpast.js`.
