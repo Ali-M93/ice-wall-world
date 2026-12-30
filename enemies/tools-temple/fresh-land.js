@@ -1,0 +1,1 @@
+module.exports = (L, dir, i) => { const fs = require('fs'), C = L.C; L.sized(2); C.PEOPLES = 3; C.ENMITY = 0; const K = JSON.parse(fs.readFileSync(__dirname + '/../taught_e3.json')).keep, G = L.upgrade(L.unpack(K[Object.keys(K).pop()][0]), L.rng(1)), w = L.makeWorld(700000001 + i * 7919); L.founders(G, L.rng(i + 1)).forEach(x => L.addPerson(w, x)); return w; };
