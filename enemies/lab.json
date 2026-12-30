@@ -1,1 +1,1 @@
-{"mode": "grow", "lands": "", "base": "now", "size": 2, "bank": "bank/r46.json", "years": 15, "seeds": [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76], "note": "e92: rulers look ahead, food has a moving worth between villages; with the fixes"}
+{"mode": "ab", "lands": "52543296374", "base": "e91", "size": 2, "bank": "bank/r46.json", "years": 1.2, "seeds": [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76], "note": "e92 against e91 on the same kept lands of year 11, twice each", "arms": [{"sim": "base", "reap": {}}, {"sim": "new", "reap": {}}]}
