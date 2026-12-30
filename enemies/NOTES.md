@@ -1086,3 +1086,15 @@ Ali: «اريد تسوي الي شخصيه اكدر العب يها مثل لع�
 
 ### Next, in order (Ali, evening of 30 December; tell him when each is ready). His words and the plans: home repo `projects/peoples-iraq-land.md`
 1. The arena (ساحة المحاربين). 2. The demon king and the land of beasts. 3. Their language. Then the older list under e92 (economy, inventions, war, building, minds).
+
+## e94 (30 December, Ziko): the arena (ساحة المحاربين)
+Ali: an arena like the Romans', bets, prizes, champions, statues; solo, then groups of five; villages come by choice, the winner must; he gives the prize if he wants, else it runs by itself; a yearly flag; wars may be settled by champions.
+- **Sim** (`ARENA` block before `const api`): the temple finds neutral ground (`arenaPlace`) and calls a cup each year from year 3 (`callCup`). A ruler weighs it (`arenaMind`, learns in `arenaLearn`); the holder of the golden flag must come. Phases walk, fight (solo then team), gap, crown. In the cup whoever falls lives (`p.fell9`), and foes do not touch each other there. Fees, pot and bets are real coins.
+- **Duels:** after a refused peace word a ruler may dare the other (`dare`, `openDuel`), one against one or five; arms rest until it is decided; to the death only if both rulers are hard. The loser pays and stops, or breaks the word, and then every ruler trusts them less (`endDuel`).
+- **Page:** `#arenabar` (bars, watch, come down as Ali, give the prize, hide), `makeArena`, gold flag beside the village's mast, 🏆 on the champion, `#cups` list.
+- **Tools:** `arena.js` (TREACH, DEATH, FLAG), `mid-cup.js` (saved and opened again while a cup is under way), `arena-page.js`.
+- **Checks:** a cup with a forced holder who lost the flag; a duel kept and a duel broken; a cup kept and thawed during the walk, on to the crowning (not saved during a fight); Ali gives the prize; an e93 land opens; `fault.js`. Teams may be smaller than five when some do not arrive. `long.js` hit its time limit at year 11.08 with 0 slips.
+- **Against e93** (run 52816339843, 30 of 32 pairs, two years; WISH was .37 then, .3 now, so a few more come): alive 548.4 and 547.3 (error 3.6), hungry 2.67 and 2.96% (.24), killed by foes 13.2 and 8.1 a land (2.9), born 114.3 and 109.4 (1.9: fewer births, watch it).
+- Placebo of e93, all 32 pairs: hungry 2.58 (.15), alive 552.9.
+- Page version `1798657189-9045`. Not tried: iPad.
+- **Next:** the demon king, then their language.
