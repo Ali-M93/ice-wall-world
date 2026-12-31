@@ -1205,3 +1205,11 @@ Ali: «شنو رأيك في دانجن (برج طوابق مثل الألعاب)
 - **Traps:** gold weighed without the chance of dying made lone people run to the top; with the whole chance nobody went, because the first one asked saw only two of them. Now the first ones trust that others will come. Fewer people are free and armed on a morning than one thinks: 1 to 5 of 17.
 - **Lab** (run 53020082334, 12 lands, 6 years, new lands, slips 0): somebody went in in all 12. 63 parties set out and 34 went in; the lord fell in 4 lands; 3 died; most who went alone turned back on the first floor. Alive 199 to 240 at year 6.
 - Page version `1798743441-bd2b`. Not tried: iPad, a controller.
+
+## e104: the wall goes round the sea, and a larger island (31/12)
+Ali, after trying e100: «البحر ما محاط بجدار مثل باقي الأرض، ألجزيره صغيره».
+- **The wall:** the ring of ice is whole again (`drawRim`), and the sheet of the sea ends at it (`drawSea`, `RW`). Drawing only, so every land that has a sea shows it.
+- **The island:** `SEA.RX` 27 by `SEA.R` 13, about 1100 cells against 254, up to 30 trees, a low hill on each side of the spring, 14 pearls. `S.rx` marks the new shape; a land kept from e100 to e103 has none and keeps its round island. `coast7(S, angle)` = how far the island goes that way. The shore moved 7 m north (`BASE` 99) so that all of it stays within `SEA.RIM`, and the crossing is 20 to 24 m as before.
+- **Trial (lab run 53019761467, 12 lands, 8 years, before the tower was merged, 0 slips):** 5 lands reached it, 2 of them built ships (5 in all). 32 arrivals, 25 came home, 7 lost at sea. In e100: 3 lands, 11, 2, 4. The lands differ from those of e100 though the seeds are the same.
+- **Checked:** a land kept in e101 and one in e103 open and go on; page at 1000x700 and 390x800. Not tried on the iPad.
+- Page version `1798743626-fe6b`.
