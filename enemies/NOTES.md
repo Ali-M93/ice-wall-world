@@ -1238,7 +1238,14 @@ Ali: «مكاعد اشوف تملك للشي أصلا ابني بيت يجي ا�
 - Page version `1798744711-0670`.
 - Lab run 53023629515 (released code, 8 lands, 2 years, 15 pairs): people 555 against 544 (se 3), births 104 against 95 (se 2.3), asleep in others' houses 21% against 44%, deaths 16.6 against 19 (se 3.1), slips 0.
 
-## e107: children by wish, wages or a share or a duty, one's own house room by room (31/12)
+## e107: who filled the store is honoured, if the ruler cares to (31/12)
+Our own idea; Ali: «نفذ اخي الي يعجبك».
+- **Sim** (`HONOR` block after `bringIn`): `gave10` writes down what each person brings in. When a year turns (`honorYear`, `T.hon10`) the ruler sees who brought most (`T.best10`) and picks by their own ways, the bond and the chest: a title (only who heads a realm, from 20 on), a field, coins, thanks, or nothing. A led ruler is asked (`T.ask10`, `honorCan`, `honorNow`) and may let it pass; half a year later it lapses. Robin's persona counts like anybody.
+- **Page:** «كرّم» for a led ruler, the news, and in the village's store text who leads this year and who led the last.
+- **Checked:** `honor.js` on two lands over the turn of one year (most of the year skipped, amounts multiplied by four): 11 honours, titles, fields and thanks; coins were seen before the weights were evened. `honor-page.js` at 390. Not tried: whole years at normal pace, an iPad. On a phone the arena's panel lies over these buttons until it is hidden.
+- `same.js`: compare its whole output, not the last line (that one only counts walks and slips). e107 against e106: 200 steps the same.
+
+## e108: children by wish, wages or a share or a duty, one's own house room by room (31/12)
 Ali: «والأطفال يعجب محدد عدد ٤ ترا لحد آخر ٧٠ سنه حقيقه البر جات متوسط الولاده ٦ أطفال للعايله», «اني اريد أطور بيت روبن براحتي بلكي يتعلمون مني», «الي ينجمع لازم يروح للمخزن ... ومنه يقرر يريده لو يريد جزء منه».
 - **Children:** `wish10(w, woman)` in place of `WOO.KIDS`: food in the store and at home, a field, beds, those she lost, a leaning of her own (`p.many10`) from her mother's house. Land 61: 1.8 to 9, half of the wives want 4.8 or more small ones at once. What is still laid down by us: `roomy` (how many the land and the device can hold) and one birth at a time.
 - **What is gathered:** `deal10`, once a year or with a new ruler, kept on the ruler (`L.deal10 = {k, t, c}`): `pay` as before, `share` (`partOf` times 1.7, no coins), `free` (half the part, no coins, and it sours them a little). `offer` knows it, so in a village without wages people come for the share or out of duty. Event `deal10`. `cartIn` returns `share`, which stays in the cart.
