@@ -1214,7 +1214,14 @@ Ali, after trying e100: «البحر ما محاط بجدار مثل باقي ا
 - **Checked:** a land kept in e101 and one in e103 open and go on; page at 1000x700 and 390x800. Not tried on the iPad.
 - Page version `1798743626-fe6b`.
 
-## e105: a house, its field and the ground are somebody's (31/12)
+## e105: a cart of one's own (31/12)
+Ali: «اني ك روبن مكاعد اكدر ابني عربه راح يحتاجوها ادا الي ينجمع لازم يروح للمخزن».
+- **Sim** (`CART9` block before `wayfare`): a wain like the others (four wood, drawn by hand, no road needed, quicker on one), with `z.mine` (whose), `z.who` and `p.haul9` (who draws it now), `z.hold` (goods, 40). Commands `cart` and `haul` in `lead`; `cartCan`/`cartDo` for the buttons; `carts9` each step: it follows, takes what he gathers (`cartPut`, two of food stay on him), feeds what he builds, stays at the bank without a bridge, is left behind past 10 m or when he leaps. It keeps its goods where he leaves it and nobody else takes it (`idleWain`).
+- **`cartIn(w, p, z)`** alone says what becomes of the goods: a villager's go in by `bringIn` (share and pay are that function's; the homes thread changes them there); under the hood they are a gift to the nearest village's store. What finds no room stays in the cart.
+- **Page:** «عربة» in the work sheet and in Robin's tools; `cartWord`, `cartButtons`, `cartTell`. The `mask` class places the buttons for anybody who is led.
+- **Checked:** `cart9.js` (mask, plain, hood; kept and opened; building from it), `cart9-page.js` at 390 and 1180, `mask.js`, `same.js` 300 steps the same as e104 when nobody is led. Not tried: an iPad.
+
+## e106: a house, its field and the ground are somebody's (31/12)
 Ali: «مكاعد اشوف تملك للشي أصلا ابني بيت يجي اي شخص مباشر ينام بيه ؟ والزرع يأكلوه من مزرعتي», «المفروض اي زوج يكون عنده بيت قبل الزواج», «هم يقررون السعر وحتى بلاش ممكن», «والزواج لازم بشهود او معبد او حاكم». Block `OWN9` before `const api` in sim.js; `drawSigns9`, `ownNews` in page.js.
 - **Laid down by us:** no wedding without a house of the man's (a ruler's hall counts for the ruler and their children, and a ruling woman's for her husband), nor without witnesses: two grown people within 12 m, a monk or shrine, or whoever rules (`rite9`; `toRite` sends the two to where somebody is). Ground in a village needs the ruler's yes (`houseYes`, `askLand9`). People of the sky are left out.
 - **Theirs:** the price (`ways.land`, below .15 it is free; tried and kept like the other ways), who gets a yes, what becomes of a thief, who is let in (`welcome9`: the household, friends, and neighbours in a storm or bitter cold), stealing (`heldBack`: RESPECT .4 + .4 of their food against their nerve; the hungry take as before).
@@ -1224,4 +1231,5 @@ Ali: «مكاعد اشوف تملك للشي أصلا ابني بيت يجي ا�
 - **Old lands:** `settle9`, once: each family keeps the house it built or sleeps in, for nothing; the rest are the village's and open to all.
 - **By hand:** `order 'house'` asks the ruler first. A second house is not kept: it goes to the village.
 - **Tools:** `homes.js`, `own-hand.js`, `home-page.js`, lab mode `homes`; `OFF=1` turns owning off.
+- **How one comes to it:** `tenure9`, the ruler's word each time: a gift (`ways.give`, the bond, kin), rent each quarter (`ways.let`, tried and kept like the rest) or a price once. A rented house counts for a wedding. More than a year behind (`dues9`): let off, or put out. Event `rentend`.
 - **Traps:** new lands begin with no house at all, so weddings wait for the first ones. `C.WIVES` is still 3 and `WOO.KIDS` 4: Ali wants no fixed number of children, next release.
