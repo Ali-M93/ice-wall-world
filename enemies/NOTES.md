@@ -1163,3 +1163,16 @@ Ali: «النار ممكن نخلي الأكل يصير اكثر فايده مث
 - **Lab** (run 53005749562; seven lands, twice each, 3 years, the same land with and without fire; the job of land 65 was not read): people who know fire 159 (48 to 280), cooking 116; 129 fires and 144 cooked meals a land. Alive 571 against 568 (se 6.6), hungry 1.9% both, deaths by cold 1.3 against 1.2: no measurable gain in lives, and no harm. Slips 0.
 - **Tools:** `fire-page.js`, `fire-keep.js`; `NOFIRE` in `REAP` of `hunger-ab.js`. Hand: سر النار under «امنح».
 - Not done: houses do not burn (our idea, Ali has not answered). Torches on walls are as before, also where nobody knows fire. Page version `1798738094-5d14`. Not tried: iPad.
+
+## e100: the sea in the south, and an island (31/12)
+Ali: «وبحر وجزيره بعد البحر ... نشوف ممكن يفكرون يوصلون إلها لو لا؟ اختبار بدون ما نشرح الهم ... بلكي يخترعون سفن».
+- **Where:** new lands of the two rivers only (`C.SEA`, `w.sea`). A land kept from before has no `w.sea` and nothing changes in it. `newSea` draws it from the seed, `seaBed` puts it in `w.grid` before the hills, `seaLand` lifts the island. The rivers meet 14 m farther north there. `seaD` = metres out from the nearest shore (below 0 on dry land).
+- **What the water does:** salt (`salt`), cold for a swimmer (`seaBite`), wings tire (`gale`), a river boat is swamped beyond 6 m (`SEA.SKIFF`), rougher in winter (`swell`).
+- **Finds:** `hull` (wood + hide, soak) and `sail` (wool + wood, tie), in FINDS with `sea: true`. A ship is 12 wood in a yard on the beach (`yard7`), carries 4.
+- **They decide:** who sees the island may wonder (`wonder7`, ceiling by nerve), weighs each way they know (`weigh7`), or first tries a boat along the shore (`near`, adds `p.sea7`). What came of it moves the village's trust (`heard7`). `atSail` is the trip: wood, go, near, out, aboard, there, home. On the island: a spring, fruit, pearls (40 coppers each).
+- **Page:** `drawSea`, `seaTick7`, `makeShip`, `paintSea`, `seaNews`, `seaPage` (section «البحر والجزيرة»).
+- **Tools:** `sea.js SIMDIR seed years`, `sea-page.js PORT DIR OUT`, lab mode `sea`.
+- **Traps:** wood carried for a boat was spent by other work on the way (now `p.wood7`); stepping out of a boat with `a.ride` still on puts them straight back in; passing a house set `p.inside` and ended the trip.
+- **Trial (lab run 53012840042, the final code, 12 lands, 8 years, 0 slips):** they went to the open sea in 5 lands and reached the island in 3: 61 (3 in river boats: 2 lost on the way back, 1 home), 73 (1 in a river boat, still there), 84 (found the hull, built 2 ships, 7 arrived, 1 home, 6 still there at year 8). In all 11 arrived, 2 came home, 4 lost at sea. The hull was found in 8 lands, a ship built only in 84. The first trials reached nobody or one: boldness and two bugs of ours, not only their choice.
+- **Open:** few come home from the island (wait for calm and light), and the sail is known but not yet seen on a ship in a trial. Not tried on the iPad.
+- Page version `1798740605-23ee`. Lands kept from e98 and e99 open and go on, with no sea in them.
