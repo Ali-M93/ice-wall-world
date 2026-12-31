@@ -1176,3 +1176,11 @@ Ali: «وبحر وجزيره بعد البحر ... نشوف ممكن يفكرو�
 - **Trial (lab run 53012840042, the final code, 12 lands, 8 years, 0 slips):** they went to the open sea in 5 lands and reached the island in 3: 61 (3 in river boats: 2 lost on the way back, 1 home), 73 (1 in a river boat, still there), 84 (found the hull, built 2 ships, 7 arrived, 1 home, 6 still there at year 8). In all 11 arrived, 2 came home, 4 lost at sea. The hull was found in 8 lands, a ship built only in 84. The first trials reached nobody or one: boldness and two bugs of ours, not only their choice.
 - **Open:** few come home from the island (wait for calm and light), and the sail is known but not yet seen on a ship in a trial. Not tried on the iPad.
 - Page version `1798740605-23ee`. Lands kept from e98 and e99 open and go on, with no sea in them.
+
+## e101: a fire left alone may take the house (31/12)
+Ali answered «اوك» to the question whether houses may burn. In the `HEARTH` block: `catch9`, `blazes9`, `careOf`; on the page `blazeTold` and the flames in `drawHearths`.
+- **How:** a hearth with nobody awake by it for a second is left. Its last keeper either makes it safe (chance = `fire9.care`) or not; then `RISK` a second, by what the walls are (`SOFT`: wood 1, stone .12, brick .25), more in a storm.
+- **Mild on purpose:** `KEEPS` .45 of the pieces always stand, some of the pantry goes, it does not spread, nobody dies. Those awake within 16 m run to put it out, which mostly takes seconds.
+- **Learning:** whose house burnt has care .93 at least; helpers and those who saw it grow more careful; who learns fire takes on the teacher's care.
+- **Lab** (run 53016243624, read when five lands were done, twice each, 3 years, with against without): alive 557 against 556 (se 2.5), 2.4 fires a land (0 to 7), 2.4 pieces lost, care .48 against .41, slips 0. With `RISK` .004 there were 0.7 fires, too few to learn from.
+- **Tools:** `blaze.js`, `BLAZE=1 fire-page.js`, `NOBLAZE` in `REAP` of `hunger-ab.js`. Page version `1798742426-2750`. Not tried: iPad.
