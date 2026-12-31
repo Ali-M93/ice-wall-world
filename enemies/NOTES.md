@@ -1300,3 +1300,4 @@ Ali: «شنو رأيك نخلي البيوت صلبه ؟ يعني مو شي مم
 - **Streets did not get tidier:** houses in line with their neighbour 71% and 72%, the gap 8 m in both. They may need longer than 3 years, or we were wrong.
 - **Checked:** `oldsave.js` from e110, `fault.js`, `robin.js` kill (just after dark the guards are still outside and see him; at midnight he is not seen), `robin-kit.js` leap, `hand10.js`, `tales.js`. Not tried: a siege from start to end, an iPad.
 - **To put it on a newer release** everything is in the diff of e111 against e110.
+- Page version `1798750512-5609`, commit `0096d06`.
