@@ -1173,3 +1173,6 @@ Ali: «وبحر وجزيره بعد البحر ... نشوف ممكن يفكرو�
 - **Page:** `drawSea`, `seaTick7`, `makeShip`, `paintSea`, `seaNews`, `seaPage` (section «البحر والجزيرة»).
 - **Tools:** `sea.js SIMDIR seed years`, `sea-page.js PORT DIR OUT`, lab mode `sea`.
 - **Traps:** wood carried for a boat was spent by other work on the way (now `p.wood7`); stepping out of a boat with `a.ride` still on puts them straight back in; passing a house set `p.inside` and ended the trip.
+- **Trial (lab run 53012840042, the final code, 12 lands, 8 years, 0 slips):** they went to the open sea in 5 lands and reached the island in 3: 61 (3 in river boats: 2 lost on the way back, 1 home), 73 (1 in a river boat, still there), 84 (found the hull, built 2 ships, 7 arrived, 1 home, 6 still there at year 8). In all 11 arrived, 2 came home, 4 lost at sea. The hull was found in 9 lands, a ship built only in 84. The first trials reached nobody or one: boldness and two bugs of ours, not only their choice.
+- **Open:** few come home from the island (wait for calm and light), and the sail is known but not yet seen on a ship in a trial. Not tried on the iPad.
+- Page version `1798740605-23ee`. Lands kept from e98 and e99 open and go on, with no sea in them.
