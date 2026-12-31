@@ -1184,3 +1184,17 @@ Ali answered «اوك» to the question whether houses may burn. In the `HEARTH`
 - **Learning:** whose house burnt has care .93 at least; helpers and those who saw it grow more careful; who learns fire takes on the teacher's care.
 - **Lab** (run 53016243624, read when five lands were done, twice each, 3 years, with against without): alive 557 against 556 (se 2.5), 2.4 fires a land (0 to 7), 2.4 pieces lost, care .48 against .41, slips 0. With `RISK` .004 there were 0.7 fires, too few to learn from.
 - **Tools:** `blaze.js`, `BLAZE=1 fire-page.js`, `NOBLAZE` in `REAP` of `hunger-ab.js`. Page version `1798742426-2750`. Not tried: iPad.
+
+## e102: the tower of floors (31/12)
+Ali: «شنو رأيك في دانجن (برج طوابق مثل الألعاب)». It stands in the land of beasts, which had lost its point. Block `TOWER` before `const api` in sim.js; on the page the block that begins `The tower of floors` (`makeSpire`, `makeFoe8`, `drawTower`, `grip8`, `towBar`, `towerNews`, `towerPage`), section «البرج».
+- **Where:** `towerPlace` looks round the den for level ground away from water, houses and the fiend. `newTower` sets `w.tower`; in a land kept from before it rises by itself (event `rise`), and if there is no place `w.tower = {none: true}`.
+- **Inside:** five floors (`FLOOR8`: wolves, scorpions, bone guards with shields, spirits of fire, the lord), each a round room of radius `TOWER.R`, stairs along the wall (`stairA`, `foot8`, `top8`), a chest (`chest8`, `loot8`). An empty floor fills again after a year or more (`keep8`).
+- **Fights are bodies:** every blow has a time of warning (`mv.k = 'wind'`, `T.zones`), so one can step away or leap over it. `foeStep` is them, `mind9` a villager, `hand8` the thumb. Whoever is in there belongs to `atTower`, which skips the rest of the step for them. Nobody rises again, except that Robin goes up beaten as anywhere.
+- **They decide:** who saw it may think of it on a morning (`wonder8`); `plan8` weighs what is believed of each floor (`T.mind[c].d`, `.g`) against home; each one asked weighs it for themselves; on each floor the leader looks again (`party8`). A village knows only what a survivor told (`tell8`).
+- **Relics:** one blade, one shield, one lamp in the whole land (`p.relic8`, Robin's also in `robBook`).
+- **The view:** `seen8` is the floor shown: that of the one led, or the one watched (`spy8`). Walls and floors above are hidden, and the pillars on the near side (`q.seg`).
+- **Tools:** `tower.js SIMDIR land years Y` or `land fights N`; `tower-robin.js SIMDIR land SKILL` (Robin by thumb from door to lord and out, with a land kept and woken in the middle); `tower-late.js` (a land that grew up without it); `tower-page.js PORT DIR OUT`, `SHOTS=out,night,floors,party,robin,folk`; lab mode `tower`.
+- **Robin:** one who never steps away reaches the lord and falls there (2 of 2); one who dodges less than half the blows wins (3 of 3). About two minutes to the top.
+- **Traps:** gold weighed without the chance of dying made lone people run to the top; with the whole chance nobody went, because the first one asked saw only two of them. Now the first ones trust that others will come. Fewer people are free and armed on a morning than one thinks: 1 to 5 of 17.
+@@LAB@@
+- Page version `@@VER@@`. Not tried: iPad, a controller.
