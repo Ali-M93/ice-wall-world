@@ -1233,3 +1233,6 @@ Ali: «مكاعد اشوف تملك للشي أصلا ابني بيت يجي ا�
 - **Tools:** `homes.js`, `own-hand.js`, `home-page.js`, lab mode `homes`; `OFF=1` turns owning off.
 - **How one comes to it:** `tenure9`, the ruler's word each time: a gift (`ways.give`, the bond, kin), rent each quarter (`ways.let`, tried and kept like the rest) or a price once. A rented house counts for a wedding. More than a year behind (`dues9`): let off, or put out. Event `rentend`.
 - **Traps:** new lands begin with no house at all, so weddings wait for the first ones. `C.WIVES` is still 3 and `WOO.KIDS` 4: Ali wants no fixed number of children, next release.
+- **Trials:** lab run 53021281873 (kept lands, 3 years, before the tenure; two of eight read: births 135 against 128, asleep in others' houses 18% against 48%, weddings 81 against 93, thirst deaths 6 against 2.8, so water now comes before the garden). Final code, land 61, one year: 495 people against 480, births 65 against 54, thirst 0 against 2. New lands 81 and 82: births 71 and 67 by year 3 against 83 and 84, the lag mostly in the first year. Lab run 53023629515 repeats it on the released code. Slips 0 everywhere.
+- **Checked:** `fault.js`, `oldsave.js` from e105, `long.js` for a quarter of a year, `own-hand.js`, `cart9.js`, rent paid and let off. Not tried on the iPad.
+- Page version `1798744711-0670`.
