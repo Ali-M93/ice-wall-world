@@ -1184,3 +1184,32 @@ Ali answered «اوك» to the question whether houses may burn. In the `HEARTH`
 - **Learning:** whose house burnt has care .93 at least; helpers and those who saw it grow more careful; who learns fire takes on the teacher's care.
 - **Lab** (run 53016243624, read when five lands were done, twice each, 3 years, with against without): alive 557 against 556 (se 2.5), 2.4 fires a land (0 to 7), 2.4 pieces lost, care .48 against .41, slips 0. With `RISK` .004 there were 0.7 fires, too few to learn from.
 - **Tools:** `blaze.js`, `BLAZE=1 fire-page.js`, `NOBLAZE` in `REAP` of `hunger-ab.js`. Page version `1798742426-2750`. Not tried: iPad.
+
+## e102: the man under the mask is still Robin (31/12)
+Ali: «من كاعد أتنكر كاعد أصير كلش ضعيف وأجوع بسرعه» and «الزواج شويه صعب».
+- **Cause:** under the hood `p.knight` pins food, water and weariness at full every step. With the mask on he fell to a bare villager's body: worn out after 80 s of walking, thirsty in 100 s, hungry in 240 s, bare hands (1.7 in `might` against 3.7 now), and a thumb never filled the waterskin.
+- **`MASK.BODY`, `hard9`:** hunger, thirst, weariness and cold reach him slower, wounds close (`ROB.MEND`), a knife in the sleeve (`ROB.ARM` when he has no spear), a quicker pace by hand. `maskBite`: led in his own village he drinks and buys a bite from the store by himself (goods and coins move, none are made). The skin fills at the water.
+- **Courting:** two visits instead of three or four, 11 s apart; the button shows how near she is; she wakes, stands still for him, and may be asked through her door; «ارجع يم» walks after her (`order('go', x, y, q)` follows a person). A house before the wedding, for everybody, belongs to the homes thread.
+- **Checked:** `tools-temple/mask-body.js` (five minutes of walking, before and after), `mask.js` all scenes, `mask-page.js`, `same.js` (300 steps the very same as e101 when nobody plays him).
+
+## e103: the tower of floors (31/12)
+Ali: «شنو رأيك في دانجن (برج طوابق مثل الألعاب)». It stands in the land of beasts, which had lost its point. Block `TOWER` before `const api` in sim.js; on the page the block that begins `The tower of floors` (`makeSpire`, `makeFoe8`, `drawTower`, `grip8`, `towBar`, `towerNews`, `towerPage`), section «البرج».
+- **Where:** `towerPlace` looks round the den for level ground away from water, houses and the fiend. `newTower` sets `w.tower`; in a land kept from before it rises by itself (event `rise`), and if there is no place `w.tower = {none: true}`.
+- **Inside:** five floors (`FLOOR8`: wolves, scorpions, bone guards with shields, spirits of fire, the lord), each a round room of radius `TOWER.R`, stairs along the wall (`stairA`, `foot8`, `top8`), a chest (`chest8`, `loot8`). An empty floor fills again after a year or more (`keep8`).
+- **Fights are bodies:** every blow has a time of warning (`mv.k = 'wind'`, `T.zones`), so one can step away or leap over it. `foeStep` is them, `mind9` a villager, `hand8` the thumb. Whoever is in there belongs to `atTower`, which skips the rest of the step for them. Nobody rises again, except that Robin goes up beaten as anywhere.
+- **They decide:** who saw it may think of it on a morning (`wonder8`); `plan8` weighs what is believed of each floor (`T.mind[c].d`, `.g`) against home; each one asked weighs it for themselves; on each floor the leader looks again (`party8`). A village knows only what a survivor told (`tell8`).
+- **Relics:** one blade, one shield, one lamp in the whole land (`p.relic8`, Robin's also in `robBook`).
+- **The view:** `seen8` is the floor shown: that of the one led, or the one watched (`spy8`). Walls and floors above are hidden, and the pillars on the near side (`q.seg`).
+- **Tools:** `tower.js SIMDIR land years Y` or `land fights N`; `tower-robin.js SIMDIR land SKILL` (Robin by thumb from door to lord and out, with a land kept and woken in the middle); `tower-late.js` (a land that grew up without it); `tower-page.js PORT DIR OUT`, `SHOTS=out,night,floors,party,robin,folk`; lab mode `tower`.
+- **Robin:** one who never steps away reaches the lord and falls there (2 of 2); one who dodges less than half the blows wins (3 of 3). About two minutes to the top.
+- **Traps:** gold weighed without the chance of dying made lone people run to the top; with the whole chance nobody went, because the first one asked saw only two of them. Now the first ones trust that others will come. Fewer people are free and armed on a morning than one thinks: 1 to 5 of 17.
+- **Lab** (run 53020082334, 12 lands, 6 years, new lands, slips 0): somebody went in in all 12. 63 parties set out and 34 went in; the lord fell in 4 lands; 3 died; most who went alone turned back on the first floor. Alive 199 to 240 at year 6.
+- Page version `1798743441-bd2b`. Not tried: iPad, a controller.
+
+## e104: the wall goes round the sea, and a larger island (31/12)
+Ali, after trying e100: «البحر ما محاط بجدار مثل باقي الأرض، ألجزيره صغيره».
+- **The wall:** the ring of ice is whole again (`drawRim`), and the sheet of the sea ends at it (`drawSea`, `RW`). Drawing only, so every land that has a sea shows it.
+- **The island:** `SEA.RX` 27 by `SEA.R` 13, about 1100 cells against 254, up to 30 trees, a low hill on each side of the spring, 14 pearls. `S.rx` marks the new shape; a land kept from e100 to e103 has none and keeps its round island. `coast7(S, angle)` = how far the island goes that way. The shore moved 7 m north (`BASE` 99) so that all of it stays within `SEA.RIM`, and the crossing is 20 to 24 m as before.
+- **Trial (lab run 53019761467, 12 lands, 8 years, before the tower was merged, 0 slips):** 5 lands reached it, 2 of them built ships (5 in all). 32 arrivals, 25 came home, 7 lost at sea. In e100: 3 lands, 11, 2, 4. The lands differ from those of e100 though the seeds are the same.
+- **Checked:** a land kept in e101 and one in e103 open and go on; page at 1000x700 and 390x800. Not tried on the iPad.
+- Page version `1798743626-fe6b`.
