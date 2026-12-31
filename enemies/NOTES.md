@@ -1152,3 +1152,14 @@ Ali: «يدخل ويسوي نفسه شخصيه منهم ويشتغل ... بس ه
 - **Tools:** `mask.js LAND life|kill|caught|deed|army`, `mask-page.js` (`VW`, `VH`).
 - **Checks:** five scenes, 0 slips; let go for a year: child, house, moved with his wife; kept and opened; commander spared with a glad village and in defence, killed in an attack with a bitter one; layout fine at 1180 and 390; with nobody playing, 300 steps the same as e97. Army scene used a camp set by hand, not a whole campaign. Not tried: iPad.
 - Page version `1798735969-247c`.
+
+## e99: fire and cooking (31/12)
+Ali: «النار ممكن نخلي الأكل يصير اكثر فايده مثل الحقيقه يقل تاثير البرد الخ وهو يقررون بالتجربه». Block `HEARTH` before `const api` in sim.js, `drawHearths` in page.js.
+- **Found:** `FINDS` has fire (wood or iron, rubbed on stone); cooking is found by whoever stands by a fire with raw food and tries it. Both are arts (`p.arts.fire`, `p.arts.cook`): grow with use, are learned in 5 s awake by somebody's fire (`WATCH`), are lost with the last who knew.
+- **World:** a fire eats fuel (`fuel`, a stick 60 s, dry sticks 35 s, three times as fast in a storm). It takes 80% of the cold in its house and 60% in the open (`p.glow9`, inside `warmOf`). Cooked food feeds 1.4 times (`hot9`); a new hand burns up to a quarter. `p.hot`, `h.keep.hot` and `T.hot` count what is cooked in hands, pantry and village store (`ladle`).
+- **Theirs to decide:** `p.fire9` remembers cold taken off (`in`, `out`), what cooked food did (`taste`) and how much burns (`burn`), against `PRICE`. No fire is lit for them.
+- **First try failed:** found within months, but hardly lit, because villages have hardly any wood. Now who values it picks dry sticks from under trees or fuel from tame beasts (`sticks9`, `fuel9`), and walks up to 24 m for them in the cold.
+- **Old fault mended:** since e87 `h.keep` was both the warmth of the walls (a number) and the pantry (an object), so 1 to 4 houses in 100 had a pantry, and cold inside those was NaN. The number is `h.seal` now; old lands change over by themselves.
+- **Lab** (run 53005749562; seven lands, twice each, 3 years, the same land with and without fire; the job of land 65 was not read): people who know fire 159 (48 to 280), cooking 116; 129 fires and 144 cooked meals a land. Alive 571 against 568 (se 6.6), hungry 1.9% both, deaths by cold 1.3 against 1.2: no measurable gain in lives, and no harm. Slips 0.
+- **Tools:** `fire-page.js`, `fire-keep.js`; `NOFIRE` in `REAP` of `hunger-ab.js`. Hand: سر النار under «امنح».
+- Not done: houses do not burn (our idea, Ali has not answered). Torches on walls are as before, also where nobody knows fire. Page version `1798738094-5d14`. Not tried: iPad.
