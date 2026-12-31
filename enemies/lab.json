@@ -1,1 +1,1 @@
-{"mode": "sea", "size": 2, "base": "now", "bank": "bank/r46.json", "years": 8, "seeds": [61, 62, 64, 65, 72, 73, 75, 76, 81, 82, 83, 84], "note": "fourth: stepping ashore no longer counts many times, walking past a house no longer ends the trip"}
+{"mode": "tower", "size": 2, "base": "now", "bank": "bank/r46.json", "years": 6, "seeds": [61, 62, 64, 65, 72, 73, 75, 76, 81, 82, 83, 84], "note": "the tower, first trial"}
