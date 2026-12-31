@@ -107,7 +107,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: {name: 'land-${{ matrix.seed }}', path: lands, run-id: '${{ needs.read.outputs.lands }}', github-token: '${{ github.token }}'}
       - run: |
-          mkdir -p out; for r in 1 2; do (SIZE=${{ needs.read.outputs.size }} R=$r EV=1 node enemies/tools-temple/homes.js enemies lands/s*_11.bin ${{ needs.read.outputs.years }} > out/on$r.txt 2>&1) & (SIZE=${{ needs.read.outputs.size }} R=$r OFF=1 node enemies/tools-temple/homes.js enemies lands/s*_11.bin ${{ needs.read.outputs.years }} > out/off$r.txt 2>&1) & done; wait; for f in out/*.txt; do echo "== $f"; cut -c1-1600 $f; done
+          mkdir -p out; for r in 1 2; do (SIZE=${{ needs.read.outputs.size }} R=$r EV=1 node enemies/tools-temple/homes.js enemies lands/s*_11.bin ${{ needs.read.outputs.years }} > out/on$r.txt 2>&1) & (SIZE=${{ needs.read.outputs.size }} R=$r OFF=2 node enemies/tools-temple/homes.js enemies lands/s*_11.bin ${{ needs.read.outputs.years }} > out/off$r.txt 2>&1) & done; wait; for f in out/*.txt; do echo "== $f"; cut -c1-1600 $f; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'homes-${{ matrix.seed }}', path: out, retention-days: 14}
