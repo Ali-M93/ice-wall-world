@@ -1141,3 +1141,14 @@ Ali: «كل ١٠ سنوات يطلع ملك شياطين», «ذكي ... يكا�
 - **Lab** (runs 52995537621, 52997755997 partly read): 2.6 years, 24 reigns, 4 villages razed with `WRATH` .35; five years with .5 on land 72: 1, 3 and 1 razed, alive 545 to 551 against 569 without him; slips 0.
 - Page version `1798734896-d988`. Not tried: iPad.
 - **Next (Ali: all of it today):** Robin's second life (e98), fire as a discovery (e99), then sea and island, tower. His words: home repo, projects/peoples-iraq-land.md.
+
+## e98: Robin's second life (31/12)
+Ali: «يدخل ويسوي نفسه شخصيه منهم ويشتغل ... بس هو روبن بالحقيقه الثانيه»; married, a child; a soldier who may kill the commander, his own or the enemy's; unseen by night he is not found out, and found out he comes back as another. An actor and circus player who was wronged.
+- **Sim** (`MASK` block before `const api`): one body, two lives. `p.mask9` = who he is by day, `w.robin9.me` the living one, `w.robin9.past` those he was. As a villager `p.rob` and `p.knight` are off (`maskPut`), so all of the village's own rules hold; under the hood they are on (`maskHood`) and `p.clan` follows the ground, `mask9.c` keeps home. `maskOn`/`maskOff` refuse when `maskEye` finds a witness; a wife who loves him keeps the secret (`knows`).
+- `maskCan`/`maskDo`: robin, stab (rulers, commanders, nobles; also one inside a house), court (visits add up, `maskLove`), home, stir. A stab before a witness: `maskBare` ends the persona, then `robOut`. Being caught under the hood ends it too (`ascend`).
+- `maskLife`: let go of, he lives by his own mind; some nights food from a full store goes to the hungry (moved, not made), and in an army he weighs the commander once a campaign (mood, attack or defence, bond, ways).
+- `free1` under the hood with a persona: he slips home (`maskBack`). `sendRobin` takes the living persona up again.
+- **Page:** `maskText`, `maskGo`, `maskPick`, `maskNews`, `maskFace` (name and colours), class `mask` on `#scene`, buttons in `#robs`.
+- **Tools:** `mask.js LAND life|kill|caught|deed|army`, `mask-page.js` (`VW`, `VH`).
+- **Checks:** five scenes, 0 slips; let go for a year: child, house, moved with his wife; kept and opened; commander spared with a glad village and in defence, killed in an attack with a bitter one; layout fine at 1180 and 390; with nobody playing, 300 steps the same as e97. Army scene used a camp set by hand, not a whole campaign. Not tried: iPad.
+- Page version `1798735969-247c`.
