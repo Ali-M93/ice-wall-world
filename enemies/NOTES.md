@@ -1213,3 +1213,15 @@ Ali, after trying e100: «البحر ما محاط بجدار مثل باقي ا
 - **Trial (lab run 53019761467, 12 lands, 8 years, before the tower was merged, 0 slips):** 5 lands reached it, 2 of them built ships (5 in all). 32 arrivals, 25 came home, 7 lost at sea. In e100: 3 lands, 11, 2, 4. The lands differ from those of e100 though the seeds are the same.
 - **Checked:** a land kept in e101 and one in e103 open and go on; page at 1000x700 and 390x800. Not tried on the iPad.
 - Page version `1798743626-fe6b`.
+
+## e105: a house, its field and the ground are somebody's (31/12)
+Ali: «مكاعد اشوف تملك للشي أصلا ابني بيت يجي اي شخص مباشر ينام بيه ؟ والزرع يأكلوه من مزرعتي», «المفروض اي زوج يكون عنده بيت قبل الزواج», «هم يقررون السعر وحتى بلاش ممكن», «والزواج لازم بشهود او معبد او حاكم». Block `OWN9` before `const api` in sim.js; `drawSigns9`, `ownNews` in page.js.
+- **Laid down by us:** no wedding without a house of the man's (a ruler's hall counts for the ruler and their children, and a ruling woman's for her husband), nor without witnesses: two grown people within 12 m, a monk or shrine, or whoever rules (`rite9`; `toRite` sends the two to where somebody is). Ground in a village needs the ruler's yes (`houseYes`, `askLand9`). People of the sky are left out.
+- **Theirs:** the price (`ways.land`, below .15 it is free; tried and kept like the other ways), who gets a yes, what becomes of a thief, who is let in (`welcome9`: the household, friends, and neighbours in a storm or bitter cold), stealing (`heldBack`: RESPECT .4 + .4 of their food against their nerve; the hungry take as before).
+- **No purse needed:** what is not paid is owed (`p.owe9`) and goes down each quarter with coins or work.
+- **Promised:** `p.troth`, a year and a half at most. The man then asks for ground, sooner than the others, and likes to build by his father's house (`elder9`).
+- **Field:** `plotFor9`, the nearest free square within 16 m, kept while the house stands. All of the household sow and pick it (before, what a wife planted there belonged to nobody). Wives keep within 26 m of the house unless they fight, rule or are on an errand (`keeper9`, `gardenJob9`), and walk home if farther than 45 m.
+- **Old lands:** `settle9`, once: each family keeps the house it built or sleeps in, for nothing; the rest are the village's and open to all.
+- **By hand:** `order 'house'` asks the ruler first. A second house is not kept: it goes to the village.
+- **Tools:** `homes.js`, `own-hand.js`, `home-page.js`, lab mode `homes`; `OFF=1` turns owning off.
+- **Traps:** new lands begin with no house at all, so weddings wait for the first ones. `C.WIVES` is still 3 and `WOO.KIDS` 4: Ali wants no fixed number of children, next release.
