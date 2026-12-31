@@ -1269,3 +1269,7 @@ Ali: «والأطفال يعجب محدد عدد ٤ ترا لحد آخر ٧٠ س
 - **The store's counter for the one who is led:** `till10`, `tillDo10`: put, take back up to half of what one brought (`p.gave9`, the ruler may say no), buy. The goods in the chest are the village's as before. Order `till` walks there.
 - **The house:** `home10`, `look10`, `redo10(cells)` put a redo with `mine` on the house; `works` carries it out before anything else on that house, and the household lends a hand. When it is done `seen10` leaves the plan in the minds of neighbours who like the look, and they weigh it like any plan they know.
 - **Tools:** `hand10.js`, `hand10-page.js`; `homes.js` with `OFF=2` turns only this release off.
+- **Trial:** lab run 53032672154 (before the stories were merged; kept lands, 3 years, against `OFF=2`; 10 pairs on 6 of 8 lands when released): births 160 against 155 (se 1.9), people 587 against 588 (se 4), hungry 2.3% against 1.9% (se .2), deaths 26 against 20 (se 3.9), slips 0. The lands stand near `C.MAXP` 650, so `roomy` holds the births down. Rulers chose wages 6 times of 7, a share the rest, a duty never.
+- **Checked on the merged build:** `fault.js`, `oldsave.js` from e108, `hand10.js`, `hand10-page.js` at 390 and 1180. Not tried on the iPad.
+- **Publishing after another thread:** the server wants the live files read first (`read_file` with `paths`, saved to disk); compare them with a build of the branch before replacing.
+- Page version `1798749597-5cf5`.
