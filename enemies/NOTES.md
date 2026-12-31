@@ -1138,7 +1138,7 @@ Ali: «كل ١٠ سنوات يطلع ملك شياطين», «ذكي ... يكا�
 - **Tools:** `build.sh OUT`, `fiend.js` (R, OFF, SAVE), `fiend-page.js` (idle, omen, kin, war, ruin, storm, magic), lab mode `fiend`.
 - **Checks:** storm, war, ruin, castle, phone looked at; an e96 land of year 15 opens and goes on; kept and opened mid-war; cups on two lands, mixed 0, slips 0.
 - **Robin suspected in the clothes of the place** (Ali, 31/12): whoever lost the clothes wakes after 26 s and every villager then knew them for half a year (red in 2 to 4 s); a full thumb on the stick counted as running (`p.v > VMAX * 1.05`, his pace is 1.3); a guard within 4.5 m wondered at anybody. Now `robOdd` wonders at deeds: creeping, climbing, aiming, the vault or the ruler close by; known clothes only for who lost them, or a guard at arm's length. `robin-calm.js SIM land`: e96 cried out in 2 to 15 s in 6 of 7 cases, now only creeping and the hood.
-- **Lab** (runs 52995537621, 52997755997 partly read): 2.6 years, 24 reigns, 4 villages razed with `WRATH` .35; five years with .5 on land 72: 1, 3 and 1 razed, alive 545 to 551 against 569 without him; slips 0.
+- **Lab** (runs 52995537621, 52997755997 partly read): 2.6 years, 24 reigns, 4 villages razed with `WRATH` .35; five years with .5, 8 lands, 24 reigns: 11 villages razed in 8 reigns, the king killed in 6, alive about 593 against 618 without him.
 - Page version `1798734896-d988`. Not tried: iPad.
 - **Next (Ali: all of it today):** Robin's second life (e98), fire as a discovery (e99), then sea and island, tower. His words: home repo, projects/peoples-iraq-land.md.
 
