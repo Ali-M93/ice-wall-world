@@ -1138,6 +1138,17 @@ Ali: «كل ١٠ سنوات يطلع ملك شياطين», «ذكي ... يكا�
 - **Tools:** `build.sh OUT`, `fiend.js` (R, OFF, SAVE), `fiend-page.js` (idle, omen, kin, war, ruin, storm, magic), lab mode `fiend`.
 - **Checks:** storm, war, ruin, castle, phone looked at; an e96 land of year 15 opens and goes on; kept and opened mid-war; cups on two lands, mixed 0, slips 0.
 - **Robin suspected in the clothes of the place** (Ali, 31/12): whoever lost the clothes wakes after 26 s and every villager then knew them for half a year (red in 2 to 4 s); a full thumb on the stick counted as running (`p.v > VMAX * 1.05`, his pace is 1.3); a guard within 4.5 m wondered at anybody. Now `robOdd` wonders at deeds: creeping, climbing, aiming, the vault or the ruler close by; known clothes only for who lost them, or a guard at arm's length. `robin-calm.js SIM land`: e96 cried out in 2 to 15 s in 6 of 7 cases, now only creeping and the hood.
-- **Lab** (runs 52995537621, 52997755997 partly read): 2.6 years, 24 reigns, 4 villages razed with `WRATH` .35; five years with .5 on land 72: 1, 3 and 1 razed, alive 545 to 551 against 569 without him; slips 0.
+- **Lab** (runs 52995537621, 52997755997 partly read): 2.6 years, 24 reigns, 4 villages razed with `WRATH` .35; five years with .5, 8 lands, 24 reigns: 11 villages razed in 8 reigns, the king killed in 6, alive about 593 against 618 without him.
 - Page version `1798734896-d988`. Not tried: iPad.
 - **Next (Ali: all of it today):** Robin's second life (e98), fire as a discovery (e99), then sea and island, tower. His words: home repo, projects/peoples-iraq-land.md.
+
+## e98: Robin's second life (31/12)
+Ali: «يدخل ويسوي نفسه شخصيه منهم ويشتغل ... بس هو روبن بالحقيقه الثانيه»; married, a child; a soldier who may kill the commander, his own or the enemy's; unseen by night he is not found out, and found out he comes back as another. An actor and circus player who was wronged.
+- **Sim** (`MASK` block before `const api`): one body, two lives. `p.mask9` = who he is by day, `w.robin9.me` the living one, `w.robin9.past` those he was. As a villager `p.rob` and `p.knight` are off (`maskPut`), so all of the village's own rules hold; under the hood they are on (`maskHood`) and `p.clan` follows the ground, `mask9.c` keeps home. `maskOn`/`maskOff` refuse when `maskEye` finds a witness; a wife who loves him keeps the secret (`knows`).
+- `maskCan`/`maskDo`: robin, stab (rulers, commanders, nobles; also one inside a house), court (visits add up, `maskLove`), home, stir. A stab before a witness: `maskBare` ends the persona, then `robOut`. Being caught under the hood ends it too (`ascend`).
+- `maskLife`: let go of, he lives by his own mind; some nights food from a full store goes to the hungry (moved, not made), and in an army he weighs the commander once a campaign (mood, attack or defence, bond, ways).
+- `free1` under the hood with a persona: he slips home (`maskBack`). `sendRobin` takes the living persona up again.
+- **Page:** `maskText`, `maskGo`, `maskPick`, `maskNews`, `maskFace` (name and colours), class `mask` on `#scene`, buttons in `#robs`.
+- **Tools:** `mask.js LAND life|kill|caught|deed|army`, `mask-page.js` (`VW`, `VH`).
+- **Checks:** five scenes, 0 slips; let go for a year: child, house, moved with his wife; kept and opened; commander spared with a glad village and in defence, killed in an attack with a bitter one; layout fine at 1180 and 390; with nobody playing, 300 steps the same as e97. Army scene used a camp set by hand, not a whole campaign. Not tried: iPad.
+- Page version `1798735969-247c`.
