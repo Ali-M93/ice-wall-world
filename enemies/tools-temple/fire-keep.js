@@ -1,0 +1,4 @@
+// fires kept and opened again go on: node fire-keep.js SIMDIR land.bin
+const [,,dir,f]=process.argv,P=require('path').resolve(dir),L=require(P+'/sim.js'),K=require(P+'/keep.js'),v8=require('v8');L.sized(2);L.C.PEOPLES=3;const o=v8.deserialize(require('fs').readFileSync(f));let w=L.wake(K.thaw(o.N,new Map(o.fresh)),L.rng(1));w.events=[];
+const A=w.live.filter(p=>p.years>14&&!p.sky);for(let i=0;i<A.length;i+=20){L.grant(w,A[i],'fire');const q=L.kindle(w,A[i],99);q.used=w.t+99;}for(let i=0;i<20;i++){L.step(w);w.events.length=0;}
+const n=w.hearths.filter(q=>q.lit).length,z=K.freeze(w,new Map(),{}),b=L.wake(K.thaw(z.N,new Map(z.fresh)),L.rng(1));b.events=[];const m=b.hearths.filter(q=>q.lit).length,same=b.hearths.every(q=>!q.h||q.h.hearth9===q&&b.houses.includes(q.h));for(let i=0;i<30;i++){L.step(b);b.events.length=0;}console.log('lit',n,'opened',m,'houses still theirs',same,'after',b.hearths.filter(q=>q.lit).length,'slips',b.did.slips||0,b.slip||'');
