@@ -51,3 +51,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'ab-${{ matrix.seed }}', path: out, retention-days: 14}
+  # the king of fiends, called at once on the kept lands of that run: {"mode":"fiend","lands":RUN,"years":3,"size":2}
+  fiend:
+    needs: read
+    if: needs.read.outputs.mode == 'fiend'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {seed: '${{ fromJSON(needs.read.outputs.seeds) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with: {name: 'land-${{ matrix.seed }}', path: lands, run-id: '${{ needs.read.outputs.lands }}', github-token: '${{ github.token }}'}
+      - run: |
+          mkdir -p out; for r in 1 2; do (R=$r NOW=1 SAVE=out/war$r.bin node enemies/tools-temple/fiend.js enemies lands/s*_11.bin ${{ needs.read.outputs.years }} 3600 > out/f$r.txt 2>&1) & done; (OFF=1 R=1 node enemies/tools-temple/fiend.js enemies lands/s*_11.bin ${{ needs.read.outputs.years }} 3600 > out/off.txt 2>&1) & wait; for f in out/*.txt; do echo "== $f"; cut -c1-300 $f; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'fiend-${{ matrix.seed }}', path: out, retention-days: 14}
