@@ -3,7 +3,7 @@ name: lab
 # {"mode":"grow"}: grows the seeds with the page's bank and keeps them as artifacts. {"mode":"ab","lands":RUN}: the kept lands of that run go on in the old world (enemies/old/<base>) and in this one.
 on:
   push:
-    branches: ['claude/ziko-harvest', 'claude/ziko-iraq', 'claude/ziko-fire', 'claude/ziko-sea']
+    branches: ['claude/ziko-harvest', 'claude/ziko-iraq', 'claude/ziko-fire', 'claude/ziko-sea', 'claude/ziko-homes']
     paths: ['enemies/lab.json']
 permissions: {contents: read, actions: read}
 concurrency: {group: "lab-${{ github.run_id }}", cancel-in-progress: false}
@@ -81,3 +81,21 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: node enemies/tools-temple/sea.js enemies ${{ matrix.seed }} ${{ needs.read.outputs.years }}
+  # houses and fields that are somebody's, with and without, on the kept lands: {"mode":"homes","lands":RUN,"years":3,"size":2}
+  homes:
+    needs: read
+    if: needs.read.outputs.mode == 'homes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {seed: '${{ fromJSON(needs.read.outputs.seeds) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with: {name: 'land-${{ matrix.seed }}', path: lands, run-id: '${{ needs.read.outputs.lands }}', github-token: '${{ github.token }}'}
+      - run: |
+          mkdir -p out; for r in 1 2; do (SIZE=${{ needs.read.outputs.size }} R=$r EV=1 node enemies/tools-temple/homes.js enemies lands/s*_11.bin ${{ needs.read.outputs.years }} > out/on$r.txt 2>&1) & (SIZE=${{ needs.read.outputs.size }} R=$r OFF=1 node enemies/tools-temple/homes.js enemies lands/s*_11.bin ${{ needs.read.outputs.years }} > out/off$r.txt 2>&1) & done; wait; for f in out/*.txt; do echo "== $f"; cut -c1-1600 $f; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'homes-${{ matrix.seed }}', path: out, retention-days: 14}

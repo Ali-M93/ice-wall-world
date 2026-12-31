@@ -1,1 +1,1 @@
-{"mode": "ab", "lands": "52543296374", "base": "e97", "size": 2, "bank": "bank/r46.json", "years": 3, "seeds": [61, 62, 64, 65, 72, 73, 75, 76], "note": "houses may burn when a fire is left, five times likelier; without and with, on e100", "arms": [{"sim": "new", "reap": {"NOBLAZE": 1}}, {"sim": "new", "reap": {}}]}
+{"mode": "homes", "lands": "52543296374", "base": "now", "size": 2, "bank": "bank/r46.json", "years": 3, "seeds": [61, 62, 64, 65, 72, 73, 75, 76], "note": "houses and fields are somebody's, no wedding without a house, against the same world without it"}
