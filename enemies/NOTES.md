@@ -1213,3 +1213,26 @@ Ali, after trying e100: «البحر ما محاط بجدار مثل باقي ا
 - **Trial (lab run 53019761467, 12 lands, 8 years, before the tower was merged, 0 slips):** 5 lands reached it, 2 of them built ships (5 in all). 32 arrivals, 25 came home, 7 lost at sea. In e100: 3 lands, 11, 2, 4. The lands differ from those of e100 though the seeds are the same.
 - **Checked:** a land kept in e101 and one in e103 open and go on; page at 1000x700 and 390x800. Not tried on the iPad.
 - Page version `1798743626-fe6b`.
+
+## e105: a cart of one's own (31/12)
+Ali: «اني ك روبن مكاعد اكدر ابني عربه راح يحتاجوها ادا الي ينجمع لازم يروح للمخزن».
+- **Sim** (`CART9` block before `wayfare`): a wain like the others (four wood, drawn by hand, no road needed, quicker on one), with `z.mine` (whose), `z.who` and `p.haul9` (who draws it now), `z.hold` (goods, 40). Commands `cart` and `haul` in `lead`; `cartCan`/`cartDo` for the buttons; `carts9` each step: it follows, takes what he gathers (`cartPut`, two of food stay on him), feeds what he builds, stays at the bank without a bridge, is left behind past 10 m or when he leaps. It keeps its goods where he leaves it and nobody else takes it (`idleWain`).
+- **`cartIn(w, p, z)`** alone says what becomes of the goods: a villager's go in by `bringIn` (share and pay are that function's; the homes thread changes them there); under the hood they are a gift to the nearest village's store. What finds no room stays in the cart.
+- **Page:** «عربة» in the work sheet and in Robin's tools; `cartWord`, `cartButtons`, `cartTell`. The `mask` class places the buttons for anybody who is led.
+- **Checked:** `cart9.js` (mask, plain, hood; kept and opened; building from it), `cart9-page.js` at 390 and 1180, `mask.js`, `same.js` 300 steps the same as e104 when nobody is led. Not tried: an iPad.
+
+## e106: a house, its field and the ground are somebody's (31/12)
+Ali: «مكاعد اشوف تملك للشي أصلا ابني بيت يجي اي شخص مباشر ينام بيه ؟ والزرع يأكلوه من مزرعتي», «المفروض اي زوج يكون عنده بيت قبل الزواج», «هم يقررون السعر وحتى بلاش ممكن», «والزواج لازم بشهود او معبد او حاكم». Block `OWN9` before `const api` in sim.js; `drawSigns9`, `ownNews` in page.js.
+- **Laid down by us:** no wedding without a house of the man's (a ruler's hall counts for the ruler and their children, and a ruling woman's for her husband), nor without witnesses: two grown people within 12 m, a monk or shrine, or whoever rules (`rite9`; `toRite` sends the two to where somebody is). Ground in a village needs the ruler's yes (`houseYes`, `askLand9`). People of the sky are left out.
+- **Theirs:** the price (`ways.land`, below .15 it is free; tried and kept like the other ways), who gets a yes, what becomes of a thief, who is let in (`welcome9`: the household, friends, and neighbours in a storm or bitter cold), stealing (`heldBack`: RESPECT .4 + .4 of their food against their nerve; the hungry take as before).
+- **No purse needed:** what is not paid is owed (`p.owe9`) and goes down each quarter with coins or work.
+- **Promised:** `p.troth`, a year and a half at most. The man then asks for ground, sooner than the others, and likes to build by his father's house (`elder9`).
+- **Field:** `plotFor9`, the nearest free square within 16 m, kept while the house stands. All of the household sow and pick it (before, what a wife planted there belonged to nobody). Wives keep within 26 m of the house unless they fight, rule or are on an errand (`keeper9`, `gardenJob9`), and walk home if farther than 45 m.
+- **Old lands:** `settle9`, once: each family keeps the house it built or sleeps in, for nothing; the rest are the village's and open to all.
+- **By hand:** `order 'house'` asks the ruler first. A second house is not kept: it goes to the village.
+- **Tools:** `homes.js`, `own-hand.js`, `home-page.js`, lab mode `homes`; `OFF=1` turns owning off.
+- **How one comes to it:** `tenure9`, the ruler's word each time: a gift (`ways.give`, the bond, kin), rent each quarter (`ways.let`, tried and kept like the rest) or a price once. A rented house counts for a wedding. More than a year behind (`dues9`): let off, or put out. Event `rentend`.
+- **Traps:** new lands begin with no house at all, so weddings wait for the first ones. `C.WIVES` is still 3 and `WOO.KIDS` 4: Ali wants no fixed number of children, next release.
+- **Trials:** lab run 53021281873 (kept lands, 3 years, before the tenure; two of eight read: births 135 against 128, asleep in others' houses 18% against 48%, weddings 81 against 93, thirst deaths 6 against 2.8, so water now comes before the garden). Final code, land 61, one year: 495 people against 480, births 65 against 54, thirst 0 against 2. New lands 81 and 82: births 71 and 67 by year 3 against 83 and 84, the lag mostly in the first year. Lab run 53023629515 repeats it on the released code. Slips 0 everywhere.
+- **Checked:** `fault.js`, `oldsave.js` from e105, `long.js` for a quarter of a year, `own-hand.js`, `cart9.js`, rent paid and let off. Not tried on the iPad.
+- Page version `1798744711-0670`.
