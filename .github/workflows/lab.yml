@@ -3,7 +3,7 @@ name: lab
 # {"mode":"grow"}: grows the seeds with the page's bank and keeps them as artifacts. {"mode":"ab","lands":RUN}: the kept lands of that run go on in the old world (enemies/old/<base>) and in this one.
 on:
   push:
-    branches: ['claude/ziko-harvest', 'claude/ziko-iraq', 'claude/ziko-fire', 'claude/ziko-sea', 'claude/ziko-dungeon']
+    branches: ['claude/ziko-harvest', 'claude/ziko-iraq', 'claude/ziko-fire', 'claude/ziko-sea', 'claude/ziko-dungeon', 'claude/ziko-solid']
     paths: ['enemies/lab.json']
 permissions: {contents: read, actions: read}
 concurrency: {group: "lab-${{ github.run_id }}", cancel-in-progress: false}
@@ -93,3 +93,18 @@ jobs:
       - uses: actions/setup-node@v4
         with: {node-version: 22}
       - run: node enemies/tools-temple/tower.js enemies ${{ matrix.seed }} years ${{ needs.read.outputs.years }}
+  # solid houses against houses one walks through, on kept lands and on new ones: {"mode":"huts","lands":RUN,"years":1.5}
+  huts:
+    needs: read
+    if: needs.read.outputs.mode == 'huts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {seed: '${{ fromJSON(needs.read.outputs.seeds) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with: {name: 'land-${{ matrix.seed }}', path: lands, run-id: '${{ needs.read.outputs.lands }}', github-token: '${{ github.token }}'}
+      - run: |
+          H=enemies/tools-temple/huts.js; Y=${{ needs.read.outputs.years }}; for o in 0 1; do (node $H enemies lands/s*_11.bin $Y $o > k$o.txt 2>&1) & (YOUNG=${{ matrix.seed }} node $H enemies - 3 $o > n$o.txt 2>&1) & done; wait; cat k?.txt n?.txt

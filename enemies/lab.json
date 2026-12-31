@@ -1,1 +1,1 @@
-{"mode": "tower", "size": 2, "base": "now", "bank": "bank/r46.json", "years": 6, "seeds": [61, 62, 64, 65, 72, 73, 75, 76, 81, 82, 83, 84], "note": "the tower, fourth trial, on e101: the first asked trust that others will come"}
+{"mode": "huts", "lands": "52543296374", "size": 2, "base": "now", "bank": "bank/r46.json", "years": 1.2, "seeds": [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76], "note": "solid houses, first trial: same lands with and without"}
