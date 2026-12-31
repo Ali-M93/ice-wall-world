@@ -1184,3 +1184,10 @@ Ali answered «اوك» to the question whether houses may burn. In the `HEARTH`
 - **Learning:** whose house burnt has care .93 at least; helpers and those who saw it grow more careful; who learns fire takes on the teacher's care.
 - **Lab** (run 53016243624, read when five lands were done, twice each, 3 years, with against without): alive 557 against 556 (se 2.5), 2.4 fires a land (0 to 7), 2.4 pieces lost, care .48 against .41, slips 0. With `RISK` .004 there were 0.7 fires, too few to learn from.
 - **Tools:** `blaze.js`, `BLAZE=1 fire-page.js`, `NOBLAZE` in `REAP` of `hunger-ab.js`. Page version `1798742426-2750`. Not tried: iPad.
+
+## e102: the man under the mask is still Robin (31/12)
+Ali: «من كاعد أتنكر كاعد أصير كلش ضعيف وأجوع بسرعه» and «الزواج شويه صعب».
+- **Cause:** under the hood `p.knight` pins food, water and weariness at full every step. With the mask on he fell to a bare villager's body: worn out after 80 s of walking, thirsty in 100 s, hungry in 240 s, bare hands (1.7 in `might` against 3.7 now), and a thumb never filled the waterskin.
+- **`MASK.BODY`, `hard9`:** hunger, thirst, weariness and cold reach him slower, wounds close (`ROB.MEND`), a knife in the sleeve (`ROB.ARM` when he has no spear), a quicker pace by hand. `maskBite`: led in his own village he drinks and buys a bite from the store by himself (goods and coins move, none are made). The skin fills at the water.
+- **Courting:** two visits instead of three or four, 11 s apart; the button shows how near she is; she wakes, stands still for him, and may be asked through her door; «ارجع يم» walks after her (`order('go', x, y, q)` follows a person). A house before the wedding, for everybody, belongs to the homes thread.
+- **Checked:** `tools-temple/mask-body.js` (five minutes of walking, before and after), `mask.js` all scenes, `mask-page.js`, `same.js` (300 steps the very same as e101 when nobody plays him).
