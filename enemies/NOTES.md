@@ -1213,3 +1213,10 @@ Ali, after trying e100: «البحر ما محاط بجدار مثل باقي ا
 - **Trial (lab run 53019761467, 12 lands, 8 years, before the tower was merged, 0 slips):** 5 lands reached it, 2 of them built ships (5 in all). 32 arrivals, 25 came home, 7 lost at sea. In e100: 3 lands, 11, 2, 4. The lands differ from those of e100 though the seeds are the same.
 - **Checked:** a land kept in e101 and one in e103 open and go on; page at 1000x700 and 390x800. Not tried on the iPad.
 - Page version `1798743626-fe6b`.
+
+## e105: a cart of one's own (31/12)
+Ali: «اني ك روبن مكاعد اكدر ابني عربه راح يحتاجوها ادا الي ينجمع لازم يروح للمخزن».
+- **Sim** (`CART9` block before `wayfare`): a wain like the others (four wood, drawn by hand, no road needed, quicker on one), with `z.mine` (whose), `z.who` and `p.haul9` (who draws it now), `z.hold` (goods, 40). Commands `cart` and `haul` in `lead`; `cartCan`/`cartDo` for the buttons; `carts9` each step: it follows, takes what he gathers (`cartPut`, two of food stay on him), feeds what he builds, stays at the bank without a bridge, is left behind past 10 m or when he leaps. It keeps its goods where he leaves it and nobody else takes it (`idleWain`).
+- **`cartIn(w, p, z)`** alone says what becomes of the goods: a villager's go in by `bringIn` (share and pay are that function's; the homes thread changes them there); under the hood they are a gift to the nearest village's store. What finds no room stays in the cart.
+- **Page:** «عربة» in the work sheet and in Robin's tools; `cartWord`, `cartButtons`, `cartTell`. The `mask` class places the buttons for anybody who is led.
+- **Checked:** `cart9.js` (mask, plain, hood; kept and opened; building from it), `cart9-page.js` at 390 and 1180, `mask.js`, `same.js` 300 steps the same as e104 when nobody is led. Not tried: an iPad.
