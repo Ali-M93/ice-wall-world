@@ -1204,4 +1204,4 @@ Ali: «شنو رأيك في دانجن (برج طوابق مثل الألعاب)
 - **Robin:** one who never steps away reaches the lord and falls there (2 of 2); one who dodges less than half the blows wins (3 of 3). About two minutes to the top.
 - **Traps:** gold weighed without the chance of dying made lone people run to the top; with the whole chance nobody went, because the first one asked saw only two of them. Now the first ones trust that others will come. Fewer people are free and armed on a morning than one thinks: 1 to 5 of 17.
 - **Lab** (run 53020082334, 12 lands, 6 years, new lands, slips 0): somebody went in in all 12. 63 parties set out and 34 went in; the lord fell in 4 lands; 3 died; most who went alone turned back on the first floor. Alive 199 to 240 at year 6.
-- Page version `@@VER@@`. Not tried: iPad, a controller.
+- Page version `1798743441-bd2b`. Not tried: iPad, a controller.
