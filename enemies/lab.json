@@ -1,1 +1,1 @@
-{"mode": "fiend", "lands": "52543296374", "base": "e96", "size": 2, "bank": "bank/r46.json", "years": 5, "seeds": [61, 62, 64, 65, 72, 73, 75, 76], "note": "fifth: a long reign, does he empty a land"}
+{"mode": "ab", "lands": "52543296374", "base": "e97", "size": 2, "bank": "bank/r46.json", "years": 3, "seeds": [61, 62, 64, 65, 72, 73, 75, 76], "note": "fire: e97, the new one without fire (pantries mended), the new one with it", "arms": [{"sim": "base", "reap": {}}, {"sim": "new", "reap": {"NOFIRE": 1}}, {"sim": "new", "reap": {}}]}

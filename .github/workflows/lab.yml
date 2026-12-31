@@ -3,7 +3,7 @@ name: lab
 # {"mode":"grow"}: grows the seeds with the page's bank and keeps them as artifacts. {"mode":"ab","lands":RUN}: the kept lands of that run go on in the old world (enemies/old/<base>) and in this one.
 on:
   push:
-    branches: ['claude/ziko-harvest', 'claude/ziko-iraq']
+    branches: ['claude/ziko-harvest', 'claude/ziko-iraq', 'claude/ziko-fire']
     paths: ['enemies/lab.json']
 permissions: {contents: read, actions: read}
 concurrency: {group: "lab-${{ github.run_id }}", cancel-in-progress: false}
