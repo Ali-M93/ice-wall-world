@@ -1273,3 +1273,16 @@ Ali: «والأطفال يعجب محدد عدد ٤ ترا لحد آخر ٧٠ س
 - **Checked on the merged build:** `fault.js`, `oldsave.js` from e108, `hand10.js`, `hand10-page.js` at 390 and 1180. Not tried on the iPad.
 - **Publishing after another thread:** the server wants the live files read first (`read_file` with `paths`, saved to disk); compare them with a build of the branch before replacing.
 - Page version `1798749597-5cf5`.
+
+## e110: whoever stands highest commands the stores of the whole realm (31/12)
+Ali: every subject or occupied village has a chest and a store of its own, but whoever holds the highest rank commands them all and may move goods from village to village, with carts and guards, himself or through a minister.
+- **Who decides:** `stewards6` every half a day for each head of a realm with two villages or more (`domain6`): `plan6` weighs what one village has over against what another lacks (`stock6`, `room6`, `lacks6`), `fill6` how much. The mind is the ruler's own (`L.haul6 = {go, guard, trust}`, `T.mem6` for the heir) and `learn6` moves it by what came of the last cart.
+- **The treasurer:** `T.purser`, read with `purserOf(w, c)`; `hire6`, `name6`, `drop6`. `wit6` is how well they weigh, `greed6` what sticks (`keep6`, `skim6`, a count every quarter). The ruler is told neither.
+- **The cart:** `w.convoys`, V = {c, a, b, from, k, g, p, men, by, phase load/go/back, home, lies, z}. People carry `p.dues = {conv: V}`; the wain has `z.conv`, `z.pack6`. Goods never pass through `bringIn`. `convoys6` is the clock, `onConvoy` the feet. It is called once in the chain of a thought and once each step after `homing`, because both the way home at dusk and a turn held for ten steps took them off the road. They camp by the cart when `w.dark > .75`, take two meals each from the store, eat of the load when hungry, and `enlist` leaves them alone unless their own village is raided.
+- **What may befall it:** `prowl6`, `onProwl`, `strike6` (robbers), Robin's `cart6`, a leader who dies (a guard takes over, or the load lies there and whoever finds it brings it in), a realm that breaks (the load goes to the village it came from).
+- **The village that gives:** `T.bal6`, `sour6`: mood word `drain`, loyalty, sooner if occupied; `aid` for the one that receives.
+- **By hand:** `handOf6`, `order6`, `appoint6`, the button «المخازن» (`#realmb`, `#meet6`), for a led head of a realm or the treasurer. Section `#stores6`.
+- **Tools:** `stores.js` (JOIN n, OFF=1), `stores-hand.js` (hand, rob, thief, sour, robin, keep), `stores-page.js`.
+- **Trial, small:** lands 72 and 63 of year 3, three villages put under the biggest, .8 year, against `OFF=1`: people 175 and 166 against 178 and 166, hungry 5 and 3 against 4 and 0, 5 carts sent, 2 arrived within that time, slips 0. A way of 90 m takes about a day and a quarter. Too little to say whether realms do better with it.
+- **Checked on the merged build:** `fault.js`, `oldsave.js` from e109, `stores-page.js` at 390 and before the last merge at 1180, `long.js` (.5 year) and `tower-robin.js` before the last merge. Not tried on the iPad.
+- Page version `1798749862-28c6`.
