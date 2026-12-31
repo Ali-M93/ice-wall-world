@@ -1236,3 +1236,10 @@ Ali: «مكاعد اشوف تملك للشي أصلا ابني بيت يجي ا�
 - **Trials:** lab run 53021281873 (kept lands, 3 years, before the tenure; two of eight read: births 135 against 128, asleep in others' houses 18% against 48%, weddings 81 against 93, thirst deaths 6 against 2.8, so water now comes before the garden). Final code, land 61, one year: 495 people against 480, births 65 against 54, thirst 0 against 2. New lands 81 and 82: births 71 and 67 by year 3 against 83 and 84, the lag mostly in the first year. Lab run 53023629515 repeats it on the released code. Slips 0 everywhere.
 - **Checked:** `fault.js`, `oldsave.js` from e105, `long.js` for a quarter of a year, `own-hand.js`, `cart9.js`, rent paid and let off. Not tried on the iPad.
 - Page version `1798744711-0670`.
+
+## e107: who filled the store is honoured, if the ruler cares to (31/12)
+Our own idea; Ali: «نفذ اخي الي يعجبك».
+- **Sim** (`HONOR` block after `bringIn`): `gave10` writes down what each person brings in. When a year turns (`honorYear`, `T.hon10`) the ruler sees who brought most (`T.best10`) and picks by their own ways, the bond and the chest: a title (only who heads a realm, from 20 on), a field, coins, thanks, or nothing. A led ruler is asked (`T.ask10`, `honorCan`, `honorNow`) and may let it pass; half a year later it lapses. Robin's persona counts like anybody.
+- **Page:** «كرّم» for a led ruler, the news, and in the village's store text who leads this year and who led the last.
+- **Checked:** `honor.js` on two lands over the turn of one year (most of the year skipped, amounts multiplied by four): 11 honours, titles, fields and thanks; coins were seen before the weights were evened. `honor-page.js` at 390. Not tried: whole years at normal pace, an iPad. On a phone the arena's panel lies over these buttons until it is hidden.
+- `same.js`: compare its whole output, not the last line (that one only counts walks and slips). e107 against e106: 200 steps the same.
