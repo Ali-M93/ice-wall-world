@@ -1185,7 +1185,14 @@ Ali answered «اوك» to the question whether houses may burn. In the `HEARTH`
 - **Lab** (run 53016243624, read when five lands were done, twice each, 3 years, with against without): alive 557 against 556 (se 2.5), 2.4 fires a land (0 to 7), 2.4 pieces lost, care .48 against .41, slips 0. With `RISK` .004 there were 0.7 fires, too few to learn from.
 - **Tools:** `blaze.js`, `BLAZE=1 fire-page.js`, `NOBLAZE` in `REAP` of `hunger-ab.js`. Page version `1798742426-2750`. Not tried: iPad.
 
-## e102: the tower of floors (31/12)
+## e102: the man under the mask is still Robin (31/12)
+Ali: «من كاعد أتنكر كاعد أصير كلش ضعيف وأجوع بسرعه» and «الزواج شويه صعب».
+- **Cause:** under the hood `p.knight` pins food, water and weariness at full every step. With the mask on he fell to a bare villager's body: worn out after 80 s of walking, thirsty in 100 s, hungry in 240 s, bare hands (1.7 in `might` against 3.7 now), and a thumb never filled the waterskin.
+- **`MASK.BODY`, `hard9`:** hunger, thirst, weariness and cold reach him slower, wounds close (`ROB.MEND`), a knife in the sleeve (`ROB.ARM` when he has no spear), a quicker pace by hand. `maskBite`: led in his own village he drinks and buys a bite from the store by himself (goods and coins move, none are made). The skin fills at the water.
+- **Courting:** two visits instead of three or four, 11 s apart; the button shows how near she is; she wakes, stands still for him, and may be asked through her door; «ارجع يم» walks after her (`order('go', x, y, q)` follows a person). A house before the wedding, for everybody, belongs to the homes thread.
+- **Checked:** `tools-temple/mask-body.js` (five minutes of walking, before and after), `mask.js` all scenes, `mask-page.js`, `same.js` (300 steps the very same as e101 when nobody plays him).
+
+## e103: the tower of floors (31/12)
 Ali: «شنو رأيك في دانجن (برج طوابق مثل الألعاب)». It stands in the land of beasts, which had lost its point. Block `TOWER` before `const api` in sim.js; on the page the block that begins `The tower of floors` (`makeSpire`, `makeFoe8`, `drawTower`, `grip8`, `towBar`, `towerNews`, `towerPage`), section «البرج».
 - **Where:** `towerPlace` looks round the den for level ground away from water, houses and the fiend. `newTower` sets `w.tower`; in a land kept from before it rises by itself (event `rise`), and if there is no place `w.tower = {none: true}`.
 - **Inside:** five floors (`FLOOR8`: wolves, scorpions, bone guards with shields, spirits of fire, the lord), each a round room of radius `TOWER.R`, stairs along the wall (`stairA`, `foot8`, `top8`), a chest (`chest8`, `loot8`). An empty floor fills again after a year or more (`keep8`).
@@ -1196,5 +1203,5 @@ Ali: «شنو رأيك في دانجن (برج طوابق مثل الألعاب)
 - **Tools:** `tower.js SIMDIR land years Y` or `land fights N`; `tower-robin.js SIMDIR land SKILL` (Robin by thumb from door to lord and out, with a land kept and woken in the middle); `tower-late.js` (a land that grew up without it); `tower-page.js PORT DIR OUT`, `SHOTS=out,night,floors,party,robin,folk`; lab mode `tower`.
 - **Robin:** one who never steps away reaches the lord and falls there (2 of 2); one who dodges less than half the blows wins (3 of 3). About two minutes to the top.
 - **Traps:** gold weighed without the chance of dying made lone people run to the top; with the whole chance nobody went, because the first one asked saw only two of them. Now the first ones trust that others will come. Fewer people are free and armed on a morning than one thinks: 1 to 5 of 17.
-@@LAB@@
+- **Lab** (run 53020082334, 12 lands, 6 years, new lands, slips 0): somebody went in in all 12. 63 parties set out and 34 went in; the lord fell in 4 lands; 3 died; most who went alone turned back on the first floor. Alive 199 to 240 at year 6.
 - Page version `@@VER@@`. Not tried: iPad, a controller.
