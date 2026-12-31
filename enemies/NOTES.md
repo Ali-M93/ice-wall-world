@@ -1301,3 +1301,15 @@ Ali: «شنو رأيك نخلي البيوت صلبه ؟ يعني مو شي مم
 - **Checked:** `oldsave.js` from e110, `fault.js`, `robin.js` kill (just after dark the guards are still outside and see him; at midnight he is not seen), `robin-kit.js` leap, `hand10.js`, `tales.js`. Not tried: a siege from start to end, an iPad.
 - **To put it on a newer release** everything is in the diff of e111 against e110.
 - Page version `1798750512-5609`, commit `0096d06`.
+
+## e112: one disguise is found out, not all of them; a persona stays in the record (1/1)
+Ali lost «بلال الغريب», a ruler with a family: he struck another village's ruler with his own daytime face, one woman there saw it, and the persona was over at home and gone from the families in the book. «I was in another village, how was the one in mine wiped out?», «my king killed the king of my enemy, what is that to my people?», «a people that hates its king should be glad», and the limit on it all: «I do not want many rules on them, it kills the spirit of the game».
+- **What was wrong:** `maskDo` stab ended the persona for any witness at all; `ascend` and `maskHood` left the children pointing at a body called روبن with `knight`, which `everyone()` in page.js leaves out; walking under the hood into another village changed `p.clan`, so a ruler lost the throne («married away»).
+- **Who ends a persona:** `ends12`: the victim is of his own realm and the witness is too, or knows him (`knows12`, `homely12`). Abroad a witness sees a stranger: he takes the hood and runs (`maskStranger`). One who knows his face there names him (`anger`). His own hear of it by `feat12`, each by hate, alliance and their bond with the dead.
+- **Beaten under the hood abroad:** `maskSlip`, home wounded, the bag lost. Beaten among his own still ends it.
+- **The death of a ruler:** `feel12`, `felt12`: each by their bond, how the village fares, hunger, rebellion. Who wished that ruler gone keeps quiet about what they saw (`maskEye`).
+- **The record:** `maskShade` leaves a person in `w.deaths` (`cause: 'bared'`, `bared12`) who takes over kids, notes, thrones, annals and the seat, so the heir follows as after a death. `maskHeal` in `wake` does the same once for lands kept before (`robin9.v12`), from `B.past`. The persona itself is not brought back: Ali said no need.
+- **Under the hood** `p.clan` stays where the persona lives (`R.c` is where he stands), and the book and the news use the daytime name (`hooded12`).
+- **On the page:** the stab button says who sees; a second press is asked when it would end the persona; `#bare12` is the card that stays until closed. Wages are rounded.
+- **Checked:** `persona.js old/e111 . SEED` on lands 1, 3 and 5 (the older engine's loss, the healed land, own/named/hated/home witnesses, beaten abroad and at home), `persona-page.js` at 1180 and 390, `fault.js`, `oldsave.js` from e111. Not tried: Ali's own land, an iPad, long games.
+- Page version `1798752086-00ed`.
