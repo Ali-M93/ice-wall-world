@@ -1,0 +1,22 @@
+name: worlds
+# new lands grown in two versions of the world (bank/worlds.js). Runs only when bank/worlds.json changes on this branch, and ends by itself
+on:
+  push:
+    branches: ['claude/ziko-minds']
+    paths: ['bank/worlds.json']
+permissions: {contents: read}
+jobs:
+  grow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy: {fail-fast: false, matrix: {part: [0, 1, 2, 3]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          mkdir out; k=0; for s in $(jq -r '.seeds[]' bank/worlds.json); do for v in $(jq -r '.worlds[]' bank/worlds.json); do [ $((k / 2 % 4)) = ${{ matrix.part }} ] && echo "$v $s"; k=$((k+1)); done; done > jobs.txt; cat jobs.txt
+          xargs -P 4 -L 1 sh -c 'node bank/worlds.js $0 $1 '$(jq .years bank/worlds.json)' > out/$0_$1.txt 2>&1' < jobs.txt || true; cat out/*.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'worlds-${{ matrix.part }}', path: out, retention-days: 14}

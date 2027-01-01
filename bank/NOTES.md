@@ -80,3 +80,10 @@ take.js: آخر رقم هو S البنك اللي لعبوا بيه.
 
 ## أدوات الفحص
 show.sh (جولات البنك)، visit.js وreopen.js (الصفحة بالمتصفح بحفظ وهمي)، home.test.js (حفظ البيت). النسخ المحفوظة بفرع `mind-bank-kept`. التسليم الكامل: Ali-M93/C.riko-ziko-ali ملف projects/ice-wall-handover-2026-12-25-bank.md.
+
+## r46 (run 6, e85, 28 December) and run 7 (1 January 2027): the two rivers, e114
+- `r46.json` is the bank on the page since e87. Exam on e85, 96 lands, year 13: 342.8 alive, r42_ali 326.6 (+16.2, standard error 7.2), the taught mind alone 316.7. But `land.js` only ever used the small and the large land with two peoples, and the page has opened with the two rivers and three peoples since e86. There r46 and r42_ali tied (480.0 and 478.6).
+- `go.json` now has `land` and `peoples` (read by `land.js`): run 7 trains and examines on `land` 2 with 3 peoples, the world of e114, branch `claude/ziko-minds` (the game goes on moving on `claude/ziko-iraq`, this one stands still).
+- Start: `r46_ali.json` = r46 with Ali's games in `home_42` (214 lives, never taken in before) and `home_46` up to 1 January 18:59 Baghdad (855). What was read: `home_42_taken.jsonl`, `home_46_taken.jsonl`; next time `since.js` against the latter. The evidence of earlier rounds (`pool`) counts half, for it is of another world. `before.json` = r46, as on the page.
+- Fourteen runners instead of eighteen, so that the lab of other threads is not kept waiting. A land takes much longer here, so rounds are 100 minutes.
+- `worlds.js`, `worlds.yml`, `worlds.json`: new lands grown in two versions of the world. Why: one new land of e114 (two peoples) stood at 152 to 162 people from year 7 to 13. Nobody had grown a new land past year 7 since the houses became somebody's (e106).

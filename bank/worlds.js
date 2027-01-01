@@ -1,0 +1,7 @@
+// node bank/worlds.js <now|eNN> <seed> <years> [peoples] : a new land of the two rivers with the page's minds in that version of the world, year by year. Do two versions let a people grow alike?
+const fs=require('fs'),R=require('path').join(__dirname,'..')+'/',{banked}=require(R+'enemies/tools-temple/banked.js'),M=require(R+'bank/mind.js');const [,,ver,i,years,PE]=process.argv;
+const P=banked(ver==='now'?R+'enemies':R+'enemies/old/'+ver),L=require(P+'/sim.js'),C=L.C;C.PEOPLES=+PE||3;C.ENMITY=0;
+const K=JSON.parse(fs.readFileSync(R+'bank/world/taught.json')).keep,base=L.upgrade(L.unpack(K[328][0]),L.rng(1)),bank=JSON.parse(fs.readFileSync(R+'bank/r46.json'));
+M.open(L,base.w,bank,r=>bank.minds[r()*bank.minds.length|0]);L.sized(2);const w=L.makeWorld(700000001+i*7919);L.founders(base,L.rng(+i+1)).forEach(x=>L.addPerson(w,x));
+let nx=C.YEAR;const why={},seen=new Set();const t0=Date.now();while(w.t<C.YEAR*years){L.step(w);w.events.length=0;if(w.n%20===0)for(const p of w.deaths)if(!seen.has(p)){seen.add(p);why[p.cause]=(why[p.cause]||0)+1}
+if(w.t>nx){nx+=C.YEAR;const A=w.live.filter(p=>p.alive&&!p.sky),ad=A.filter(p=>p.years>=18);const wed=ad.filter(p=>p.mate||p.wife||p.spouse||(p.wives&&p.wives.length)).length;console.log(ver,i,'Y'+Math.round(w.t/C.YEAR),'pop',w.live.length,'births',w.births,'adults',ad.length,'kids',A.filter(p=>p.years<15).length,'houses',w.houses.filter(L.whole).length,'wed',wed,JSON.stringify(why),((Date.now()-t0)/1000|0)+'s')}}

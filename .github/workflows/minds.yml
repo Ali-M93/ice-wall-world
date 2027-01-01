@@ -2,7 +2,7 @@ name: minds
 # بنك العقول على عالم الشعوب. يشتغل بس من يتغير bank/go.json، ويخلص وحده. للتوقيف: Actions > minds > Cancel run
 on:
   push:
-    branches: ['claude/ziko-harvest']
+    branches: ['claude/ziko-minds']
     paths: ['bank/go.json']
 permissions:
   contents: write
@@ -68,10 +68,10 @@ jobs:
     needs: [start, r1, r2, r3, r4, r5, r6, r7, r8]
     if: ${{ !cancelled() && (needs.r1.result == 'success' || needs.start.outputs.rounds == '0') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350
     strategy:
       fail-fast: false
-      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]}
+      matrix: {part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -82,7 +82,7 @@ jobs:
         with: {pattern: 'bank-*', path: b}
       - run: |
           cp w/world.js bank/world/sim.js; cp bank/before.json bank_life.json; LAST=$(ls -d b/bank-* | sort -t- -k2 -n | tail -1); echo $LAST
-          EXAM_ARMS="$(jq -r .arms bank/go.json)" node bank/exam.js run ${{ matrix.part }} 18 $(jq .examLands bank/go.json) $(jq .examYears bank/go.json) $LAST/bank.json bank/start.json exam.json
+          EXAM_ARMS="$(jq -r .arms bank/go.json)" node bank/exam.js run ${{ matrix.part }} 14 $(jq .examLands bank/go.json) $(jq .examYears bank/go.json) $LAST/bank.json bank/start.json exam.json
       - uses: actions/upload-artifact@v4
         with: {name: 'exam-${{ matrix.part }}', path: exam.json, retention-days: 30}
   result:
