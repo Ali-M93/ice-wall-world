@@ -1,0 +1,4 @@
+// let the old fault spread, then keep the land: node poison.js OLDSIM land.bin OUT STEPS
+const fs=require('fs'),v8=require('v8');const {banked}=require('./banked.js');const P=banked(process.argv[2]),L=require(P+'/sim.js'),K=require(P+'/keep.js');L.sized(2);L.C.PEOPLES=3;const o=v8.deserialize(fs.readFileSync(process.argv[3])),w=L.wake(K.thaw(o.N,new Map(o.fresh)),L.rng(3));w.events=[];
+const c=()=>{let x=0,g=0;for(const q of w.live){if(q.x!==q.x)x++;if(q.gene.w.some(b=>b!==b))g++;}return 'nowhere '+x+' minds '+g+' moods '+(w.chest||[]).filter(T=>T&&T.mood!==T.mood).length+' of '+w.live.length;};
+for(let i=0;i<5;i++)L.step(w);for(const p of w.live.filter(p=>p.years>20).filter((p,i)=>i%25===0))p.skill.fight=NaN;for(let i=0;i<+process.argv[5];i++){L.step(w);w.events.length=0;if(i%100===0)console.log(i,c());}console.log('end',c());const f=K.freeze(w,new Map(),0);fs.writeFileSync(process.argv[4],v8.serialize({N:f.N,fresh:f.fresh}));
