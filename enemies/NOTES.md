@@ -1353,3 +1353,17 @@ Ali: «he died: he gathers while I was busy and the wolf ate him», and «when h
 - **On the page:** `warn15()`: a red line in the box (`#warn15`) and a red edge round the screen (`#sting.on`); the hint at a death names the cause.
 - **Checked:** `wary15.js SIMDIR land.bin wolf` (MOUNT, N): one or two wolves are beaten (lowest health .71 to .93), four nearly kill him (.00 to .26), on two lands; on horseback too; `cold16.js` a year alone outside; `WARN=1 fence14-page.js` at 1366x950 and 390x780; `trips14.js redo`, `fault.js`, `oldsave.js` from e115, `same.js` the same as e115 when nobody is led. `mask.js caught` breaks off with an error of the tool's own, in e115 as well. Not tried: foes who are people, the big beasts, an iPad, Ali's own land.
 - **Released:** page version `1798823001-3c03`. Next: e117.
+
+## e117: a king of fiends one is afraid of, and his bargain in the dark (1/1)
+Ali: «the king of fiends is dull». Measured first (e112, 16 runs of 4 years on full year 15 lands): his first attack came after two years on average, he sent half of what he had and stayed at home, lost all of it, and between wars nobody felt him.
+- **Temper (`soul14`, `lean14`):** wrathful, sly, patient or proud; it leans a decision and never forces it. Grudge and waiting make him march sooner. He may lead himself: more dangerous, and the one chance to kill him.
+- **Plans (`plan13`, `WAYS13`):** new are `feint` (a small band at another village, so that neighbours do not come) and `starve` (a ring around a walled town, then the blow).
+- **Lessons (`learn14`, `lore14`):** help, arrows and magic, wall, captain, home: why he lost changes the next plan; the next king knows part of it.
+- **Raids (`band14`):** by night, for crops and animals; the loot feeds the dens. A village that guards its fields starves him. A third to a half succeed.
+- **Might (`might14`, `quail14`):** a roar some flee from, a slam with its ring shown before it lands. Dens hotter with the years (`heat14`).
+- **The bargain (`WORD15`: `weigh15`, `deal15`, `reply15`, `bare15`, `carry15`):** he offers a weak ruler to be left alone if he does not help a neighbour. The ruler weighs fear, liking and honour; may warn the neighbour. It comes out only if somebody saw or heard. A ruler who is led is asked through `ask14` (kind `dark`), answered in «الحكم». He may break his word too.
+- **Old fault mended:** `hostile` threw when a clan had no row of foes.
+- **Measured (39 runs, 13 lands, before the merge with e115 and e116), e112 to now, per 4 years:** villages razed .19 to .64, king killed .06 to .18, people killed by him 23 to 41, raids 0 to 8.2, first war 2.25 to 1.12 years. People still grow (612 to 691). Bargains: 58 offered, 19 taken, 39 refused, 10 came out.
+- **Checked after the merge:** `deal15.js yes`, `wary15.js wolf`, `fiend-page.js` dark, war (an e112 land kept in the middle of his march) and might, `fault.js`, `oldsave.js` from e116, `same.js` 300 steps the same as e116 while there is no king. Not tried: an iPad, Ali's own land, a phone's width, a long game on the page. The stray `'soil'` slip (2 to 10 in a few runs) is in e112 too.
+- **Tools:** `dread.py` (sums of lab runs, mode `dread`), `deal15.js`, `siege15.js`.
+- **Released:** page version `1798823925-ea07`. Next: e118.
