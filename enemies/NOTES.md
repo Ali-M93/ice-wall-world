@@ -1388,3 +1388,18 @@ Ali said yes to the idea: every child of a ruler has a temper and wants the thro
 - **Not tried:** an iPad, Ali's own land, a long game on the page; a night attack that kills by its own walk was not seen (wounds and misses were).
 - **Tools:** `throne16.js`, `throne16-page.js` (WIDOW=1), `widow16.js`, `night16.js`; lab mode `throne`.
 - **Released:** page version `1798826906-cc51`. Next: e120.
+
+## e120: Robin learns magic (1/1)
+Ali: let him be a mage as well; he is an artist, so he could disguise himself in the adventurers' village and learn magic from them.
+- **Where from:** any mage of any village. Watching one at work teaches up to 30% (`WIZ18.EYE`); coming near and asking is weighed by that mage (`trust18` against `yes18`, each has their own bar). A lesson is 6 s together and gives less the more he knows; the mage's level caps it (`top18`).
+- **Doubt (`doubt18`):** grows with lessons. One who cares for him keeps quiet and is a friend, another tells the ruler and stops teaching. The persona is not ended by it.
+- **His own tricks (`TRICK18`):** voice (any .15), guise (fire .3), veil (ice .3), fire .5, ice .5, double (fire .4 and ice .4). Fire and ice also with the daytime face, the others under the hood. Better by use, mana back in about 75 s. Under the hood fire wounds and never kills.
+- **Who sees it (`wonder18`):** where mages live nobody minds; elsewhere the bold take to him and the others fear him.
+- **State:** `w.robin9.magic`, healed of NaN by `magic18`; it is Robin's whatever persona he has.
+- **Taken out:** the rule that no persona could be made in the adventurers' village (`isSee` in `maskOn`); it has no border, so `at18` tells it by its middle.
+- **Page:** button `#magic9`, sheet `magicSheet`, lesson buttons in `#robs`, rules in «القواعد».
+- **Checked:** `robin-magic.js` (learn, hood, told, wonder, keep, fuzz) 0 slips and no NaN; 200 steps the same as e119 while nobody plays Robin; `robin-magic-page.js` 1180 and 390 wide; `oldsave.js` from e119, `fault.js`, `persona.js`. Seconds in the eyes of hunters, 6 chases on 2 lands (before the merge): nothing 18, ice 15, guise 11 to 14, double 10.5, veil 7. Fire or ice to half takes about 3 to 5 days of the game.
+- **Not tried:** an iPad, Ali's own land, a long game, lessons at walking pace by hand. Magic is off in the tower. `widow16.js` does not run on lands of year 8 (the same in e119).
+- **Known:** the open sheet touches the passing hint; on a phone the persona's sheet covers + and − while open.
+- **Trap:** a land of `grow.js` is of size 1: give `SIZE=1`, or borders vanish.
+- **Released:** page version `1798827214-c5e6`. Next: e121.
