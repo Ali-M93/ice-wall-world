@@ -3,7 +3,7 @@ name: lab
 # {"mode":"grow"}: grows the seeds with the page's bank and keeps them as artifacts. {"mode":"ab","lands":RUN}: the kept lands of that run go on in the old world (enemies/old/<base>) and in this one.
 on:
   push:
-    branches: ['claude/ziko-harvest', 'claude/ziko-iraq', 'claude/ziko-fire', 'claude/ziko-sea', 'claude/ziko-dungeon', 'claude/ziko-homes', 'claude/ziko-solid']
+    branches: ['claude/ziko-harvest', 'claude/ziko-iraq', 'claude/ziko-fire', 'claude/ziko-sea', 'claude/ziko-dungeon', 'claude/ziko-homes', 'claude/ziko-solid', 'claude/ziko-dread']
     paths: ['enemies/lab.json']
 permissions: {contents: read, actions: read}
 concurrency: {group: "lab-${{ github.run_id }}", cancel-in-progress: false}
@@ -69,6 +69,24 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'fiend-${{ matrix.seed }}', path: out, retention-days: 14}
+  # the king of fiends in two worlds on the year 15 lands: {"mode":"dread","lands":RUN,"base":"e112","years":4}
+  dread:
+    needs: read
+    if: needs.read.outputs.mode == 'dread'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {seed: '${{ fromJSON(needs.read.outputs.seeds) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with: {name: 'land-${{ matrix.seed }}', path: lands, run-id: '${{ needs.read.outputs.lands }}', github-token: '${{ github.token }}'}
+      - run: |
+          mkdir -p out; T=enemies/tools-temple/nan17.js; for r in 1 2 3; do (R=$r NOW=1 node $T enemies lands/s*_15.bin ${{ needs.read.outputs.years }} 2400 > out/new$r.txt 2>&1) & done; if [ ${{ needs.read.outputs.base }} != now ]; then (R=1 NOW=1 node $T enemies/old/${{ needs.read.outputs.base }} lands/s*_15.bin ${{ needs.read.outputs.years }} 2400 > out/old1.txt 2>&1) & fi; wait; for f in out/*.txt; do echo "== $f"; cut -c1-300 $f; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'dread-${{ matrix.seed }}', path: out, retention-days: 14}
   # new lands with the sea: does anybody reach the island? {"mode":"sea","years":8}
   sea:
     needs: read
