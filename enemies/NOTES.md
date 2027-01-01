@@ -1443,3 +1443,12 @@ Ali: «I was green and became red».
 - **The way back (`lost23`):** looked at the kept land itself (the copy on the account, `Keep.unpack`): the wedding to the ruler did move him, he had ruled a lord's village until then, and the card of e123 did not come. Its throne keeps no record of its first rulers, and the flag `back23` was spent while he ruled elsewhere. Now it is told by the one who came after him with nobody before, just after the wedding; it does not ask that he rule now; and it also offers the village where his family lives (`e`, answer 'home', wives and small children from elsewhere come along). Flag `back24`.
 - **Checked:** `ward24.js` (every button, old and new), `WARD=1` and `BACK='...' throne16-page.js` at 1180x820 and 390x780, `back24.js` on the kept land (all three answers, 0 slips), `his23.js`, `same.js`, `oldsave.js`, `fault.js`. Not tried: an iPad.
 - **Released:** page version `1798837957-c6f0`. Next: e125.
+
+## e125: «my house is gone» (2/1)
+- **Why:** a house was the enemy's if its owner was (`hostile(w, c, h.by.clan)`), wherever it stood. He had been made one of the reds, his house stood among the greens, the two went to war, and the greens took it apart in their own town. Seen on three kept copies of the land: whole before the war; gone, and his second one with seven pieces torn off, before he used the card of e124; played again from the first copy, greens tear it at once.
+- **`ours25`:** nobody takes apart a house on their own realm's ground (ground nobody has just now is the nearest village's). Houses in an enemy's village are torn as before.
+- **Warning:** who takes apart the house of whoever is led, or of the one Robin lives as, is told at once (`warn25`, once in half a day).
+- **`back25`:** that one house is put back where it stood, once, when its land is opened (`LOST25`; the land is known by where its third village lies); a shop or store begun on the spot is moved aside. Nothing was written to the kept land from here.
+- **Found on the way:** a dead wife's house went to her husband, came first in the row, and his own was then taken off him (`families`, now `have`).
+- **Checked:** `back25.js` on the three copies (as it is, and red at war): put back once, never aimed at by its own realm, 0 slips; `HOUSE=1 throne16-page.js`; `oldsave.js` from e124, `fault.js`. Not tried: an iPad.
+- **Released:** page version `1798839444-cf03`. Next: e126.
