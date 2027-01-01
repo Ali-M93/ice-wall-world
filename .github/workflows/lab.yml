@@ -160,3 +160,19 @@ jobs:
       - run: |
           mkdir -p out; Y=${{ needs.read.outputs.years }}; B=enemies/old/${{ needs.read.outputs.base }}; F=$(ls lands/s*_15.bin)
           for r in 1 2; do (LOG=1 node enemies/tools-temple/throne16.js enemies $F $Y $r > out/new$r.txt 2>&1) & (node enemies/tools-temple/throne16.js $B $F $Y $r > out/old$r.txt 2>&1) & done; wait; for f in out/*.txt; do echo "== $f"; cut -c1-500 $f; done
+  # roofs and weddings on new lands, the world before and this one: {"mode":"roofs","base":"e124","years":9,"seeds":[...]}
+  roofs:
+    needs: read
+    if: needs.read.outputs.mode == 'roofs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {fail-fast: false, matrix: {seed: '${{ fromJSON(needs.read.outputs.seeds) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          mkdir -p out; for a in enemies enemies/old/${{ needs.read.outputs.base }}; do for s in ${{ matrix.seed }} $((${{ matrix.seed }} + 100)); do (node enemies/tools-temple/roofs.js $a $s ${{ needs.read.outputs.years }} 2>&1 | sed "s#^#$a $s #" > out/$(basename $a)_$s.txt) & done; done; wait; cat out/*.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'roofs-${{ matrix.seed }}', path: out, retention-days: 14}
