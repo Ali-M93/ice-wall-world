@@ -1452,3 +1452,11 @@ Ali: «I was green and became red».
 - **Found on the way:** a dead wife's house went to her husband, came first in the row, and his own was then taken off him (`families`, now `have`).
 - **Checked:** `back25.js` on the three copies (as it is, and red at war): put back once, never aimed at by its own realm, 0 slips; `HOUSE=1 throne16-page.js`; `oldsave.js` from e124, `fault.js`. Not tried: an iPad.
 - **Released:** page version `1798839444-cf03`. Next: e126.
+
+## e126: the family goes out and begins a village (2/1)
+Ali: «a button that gathers those near to me, all my family, so that we can go out and build a village, under the king or on its own». Block `KIN26` before `const api`.
+- `kin26` who they are (wives, children, grandchildren, parents, siblings, in-laws, six closest friends); `call26` each grown one weighs alone (`weigh26`: love, nerve, mood of the village, house, friends, title, age); small ones go with the mother. They walk as his band for 3 days (`tick26` takes back who stopped to eat or sleep).
+- `found26(w, free)` where he stands (`spot26` says why not). Under: the king may refuse (`land26`). Free: whoever rules there is angry or wishes them well. One who rules: under = one of the family heads it, he stays and so do his wives; free = he hands over first (`leave23`). `bring26`: they come to live in his village.
+- Houses left behind go to kin who stay, or the village buys them (`leave26`).
+- Checked with `family26.js` (lands of 2 years, size 2, under/free/stay/king, kept and opened in between) and `family26-page.js`; `fault.js`, `oldsave.js` against e125. Seen: in an open place beasts took up to 3 of 11 in the first days, so a spot with a beast within 14 m is refused.
+- Not tried: an iPad, Ali's own land, years of play.
