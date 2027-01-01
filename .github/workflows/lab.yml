@@ -3,7 +3,7 @@ name: lab
 # {"mode":"grow"}: grows the seeds with the page's bank and keeps them as artifacts. {"mode":"ab","lands":RUN}: the kept lands of that run go on in the old world (enemies/old/<base>) and in this one.
 on:
   push:
-    branches: ['claude/ziko-harvest', 'claude/ziko-iraq', 'claude/ziko-fire', 'claude/ziko-sea', 'claude/ziko-dungeon', 'claude/ziko-homes', 'claude/ziko-solid', 'claude/ziko-dread']
+    branches: ['claude/ziko-harvest', 'claude/ziko-iraq', 'claude/ziko-fire', 'claude/ziko-sea', 'claude/ziko-dungeon', 'claude/ziko-homes', 'claude/ziko-solid', 'claude/ziko-dread', 'claude/ziko-throne']
     paths: ['enemies/lab.json']
 permissions: {contents: read, actions: read}
 concurrency: {group: "lab-${{ github.run_id }}", cancel-in-progress: false}
@@ -144,3 +144,19 @@ jobs:
         with: {name: 'land-${{ matrix.seed }}', path: lands, run-id: '${{ needs.read.outputs.lands }}', github-token: '${{ github.token }}'}
       - run: |
           H=enemies/tools-temple/huts.js; Y=${{ needs.read.outputs.years }}; for o in 0 1; do (node $H enemies lands/s*_11.bin $Y $o > k$o.txt 2>&1) & (YOUNG=${{ matrix.seed }} node $H enemies - 3 $o > n$o.txt 2>&1) & done; wait; cat k?.txt n?.txt
+  # the children and the throne: {"mode":"throne","lands":RUN,"base":"e117","years":2}, the year 15 lands go on in both worlds
+  throne:
+    needs: read
+    if: needs.read.outputs.mode == 'throne'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy: {fail-fast: false, matrix: {seed: '${{ fromJSON(needs.read.outputs.seeds) }}'}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - uses: actions/download-artifact@v4
+        with: {name: 'land-${{ matrix.seed }}', path: lands, run-id: '${{ needs.read.outputs.lands }}', github-token: '${{ github.token }}'}
+      - run: |
+          mkdir -p out; Y=${{ needs.read.outputs.years }}; B=enemies/old/${{ needs.read.outputs.base }}; F=$(ls lands/s*_15.bin)
+          for r in 1 2; do (LOG=1 node enemies/tools-temple/throne16.js enemies $F $Y $r > out/new$r.txt 2>&1) & (node enemies/tools-temple/throne16.js $B $F $Y $r > out/old$r.txt 2>&1) & done; wait; for f in out/*.txt; do echo "== $f"; cut -c1-500 $f; done
