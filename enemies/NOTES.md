@@ -1487,3 +1487,11 @@ Ali: «a button that gathers those near to me, all my family, so that we can go 
 - **First try killed more:** 12 new lands of 8 years, dead per land 28 -> 41, mostly by goblins and beasts far from home, men who went for timber. Second try: how far he goes is his nerve (34 to 75 m from home), and not within 16 m of where one of theirs was killed in the last year and a half (`grim25`). 18 new lands, 8 years, against e125: dead per land 33 -> 37, alive 241 -> 261, homes lived in 32 -> 55, weddings 71 -> 95, hungry .045 -> .050, 0 slips. So some more still die, and far more are born. Ali's land, 1 to 1.25 years, two runs before and three after: weddings 15, 23 -> 35, 35, 28; homes 62, 58 -> 67, 73, 69.
 - **Left:** the unwed women are few where husbands have three wives (3 or 4 wives is still Ali's to say); the cup is long. Not tried: an iPad.
 - **Released:** page version `1798842599-65a1`. Next: e130.
+
+## e130: صوت الأم، ريكو العجوز، وحلقة الختم (2/1/2027)
+الجزء 2 من سر روبن وعلي، مدموج ويا e129. بلوك `MEM28` و`seal28` (المحرك)، و`card28` `VOICE28` `RIKO28` `memNews28` `drawSeal28` `drawRiko28` (الصفحة).
+- ثلاث ذكريات وحدها: `song` بليل هادي وهو واگف، `door` يم معبد، `vow` من الختم يضعف. ريكو (61 سنة) يطلع بأكبر قرية من أحد يلعب روبن، ويحچي 3 مرات.
+- الختم: `seal28(w)` من 1 لـ0 حسب `F.next`. 12 قطعة فوگ أرض الوحوش تنقص ويتغير لونها. أشرطة واگفة ومايلة، لأن الحلقة المسطحة ما چانت تبين من الأرض.
+- بلا روبن: العالم نفسه رقم رقم ويا e129 (400 خطوة). الفحص: `memory28.js` و`memory28-page.js`، والأرض القديمة تنفتح.
+- ما انجرب: الآيباد، أرض علي، لعبة طويلة.
+- النشر: النسخ بـ`old/e129` مصادر مو مبنية، لهذا تختلف عن الصفحة ببلوك بنك العقول بس.
