@@ -1416,3 +1416,13 @@ Ali tried e120: learning was hard, and what was learned had no clear use. Then: 
 - **Not tried:** an iPad, Ali's own land, a long game, copying in a real battle or at the tournament.
 - **Known:** on a phone the tournament's box covers some buttons until it is hidden.
 - **Released:** page version `1798834410-dbb5`. Next: e122.
+
+## e122: a kept land is never written over (Ali's land was gone, 1/1)
+- **What was wrong:** «أرض جديدة» (and the choices of size, peoples and lesson) began at one touch, and the save wrote over the old land within about a minute. It was even written so in the rules. Besides: a page opened where the browser keeps nothing began a new land and said nothing. Which of the two took Ali's land is not known: nothing on the account tells. e118 to e121 did not touch `keep.js`, and lands kept by e120 open.
+- **`Shelf`:** up to `PLACES` (6) places. A card beside each land (`card0`..: ids, when, year, people, who wrote it last). `ready(w)` picks the place before each save: a new land takes an empty one; a land written since by another window is left and this one goes beside it. A land younger than `YOUNG` (60 s of its clock) may be written over. Minds are cleared only if no card names their land. `remove` only by hand.
+- **`Far`:** the copy in the page's db: `lands/<key>` (card, written last) and `lands/<key>/t0|t1/c<i>` (gzip, base64, 180000 bytes each), every 4 minutes. `pack`/`unpack` carry undefined, NaN and infinity; the last step of a mind goes in 16 bits. 91 people of year 1: 1.8 MB; 201 people of year 6: 3.7 MB, 0.3 s here. `ROOM` 78 MB for all, then it stops and says so.
+- **Opening:** the copy wins when it is newer than the same land here, or when nothing is kept here. What does not open gets the reason on its card, a box says it, and it can be tried again.
+- **Checks:** `keep21.js` (replaces `keep13.js`), 13 points, no errors; `oldsave.js` from e120, `fault.js`. The account's store was made up in the test.
+- **Not tried:** an iPad, the real store with a whole land, a device whose storage is full.
+- `oldsave.js`: changing the size now asks first.
+- **Released:** page version `1798834637-4c07`. Next: e123.
