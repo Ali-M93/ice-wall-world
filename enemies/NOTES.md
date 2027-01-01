@@ -1460,3 +1460,10 @@ Ali: «a button that gathers those near to me, all my family, so that we can go 
 - Houses left behind go to kin who stay, or the village buys them (`leave26`).
 - Checked with `family26.js` (lands of 2 years, size 2, under/free/stay/king, kept and opened in between) and `family26-page.js`; `fault.js`, `oldsave.js` against e125. Seen: in an open place beasts took up to 3 of 11 in the first days, so a spot with a beast within 14 m is refused.
 - Not tried: an iPad, Ali's own land, years of play.
+
+## e127: روبن ما يختال أهله (2/1)
+
+- علي لگاها وهو يلعب: روبن يگدر يختار زوجاته هدف. هسه `own27(w, q)` يعرف أهله: الزوجات والأولاد والأحفاد والأهل والأنساب، من الشخصية الحالية ومن اللي انكشفن (`bared12`، `his27`). الأصحاب مو من ضمنهم.
+- ممنوع بكل الطرق: الهدف (`robPrey`)، الخنجر (`robCan`، `maskCan`)، السهم (`robShoot` يرجع `own`)، السحر (`hurt18`، `aim18`)، والضربة باليد.
+- `q.foe27`: علامة للي ينقلب على العائلة (النسيب اللي يرفض). بعد ماكو شي يحطها، تجي ويا الزواج.
+- الفحص: `tools-temple/own27.js` على أرض بيها عائلة، 10 من 10. ما مجربة على الآيباد.
