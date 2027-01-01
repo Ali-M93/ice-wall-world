@@ -1453,10 +1453,26 @@ Ali: «I was green and became red».
 - **Checked:** `back25.js` on the three copies (as it is, and red at war): put back once, never aimed at by its own realm, 0 slips; `HOUSE=1 throne16-page.js`; `oldsave.js` from e124, `fault.js`. Not tried: an iPad.
 - **Released:** page version `1798839444-cf03`. Next: e126.
 
-## e126: «my children are all of an age to marry and not one has built or wed» (2/1)
+## e126: the family goes out and begins a village (2/1)
+Ali: «a button that gathers those near to me, all my family, so that we can go out and build a village, under the king or on its own». Block `KIN26` before `const api`.
+- `kin26` who they are (wives, children, grandchildren, parents, siblings, in-laws, six closest friends); `call26` each grown one weighs alone (`weigh26`: love, nerve, mood of the village, house, friends, title, age); small ones go with the mother. They walk as his band for 3 days (`tick26` takes back who stopped to eat or sleep).
+- `found26(w, free)` where he stands (`spot26` says why not). Under: the king may refuse (`land26`). Free: whoever rules there is angry or wishes them well. One who rules: under = one of the family heads it, he stays and so do his wives; free = he hands over first (`leave23`). `bring26`: they come to live in his village.
+- Houses left behind go to kin who stay, or the village buys them (`leave26`).
+- Checked with `family26.js` (lands of 2 years, size 2, under/free/stay/king, kept and opened in between) and `family26-page.js`; `fault.js`, `oldsave.js` against e125. Seen: in an open place beasts took up to 3 of 11 in the first days, so a spot with a beast within 14 m is refused.
+- Not tried: an iPad, Ali's own land, years of play.
+
+## e127: روبن ما يختال أهله (2/1)
+
+- علي لگاها وهو يلعب: روبن يگدر يختار زوجاته هدف. هسه `own27(w, q)` يعرف أهله: الزوجات والأولاد والأحفاد والأهل والأنساب، من الشخصية الحالية ومن اللي انكشفن (`bared12`، `his27`). الأصحاب مو من ضمنهم.
+- ممنوع بكل الطرق: الهدف (`robPrey`)، الخنجر (`robCan`، `maskCan`)، السهم (`robShoot` يرجع `own`)، السحر (`hurt18`، `aim18`)، والضربة باليد.
+- `q.foe27`: علامة للي ينقلب على العائلة (النسيب اللي يرفض). بعد ماكو شي يحطها، تجي ويا الزواج.
+- الفحص: `tools-temple/own27.js` على أرض بيها عائلة، 10 من 10. ما مجربة على الآيباد.
+
+## e128: «my children are all of an age to marry and not one has built or wed» (2/1)
 - **Looked at first:** the kept land itself (the copy on the account, year 14.3). It was everybody: 503 people, 49 homes lived in, 176 grown men of whom 38 had a house and 50 a wife; and 127 wives belonged to those 50 men, so about 20 unwed women were left. Of his ten grown sons one had a house (Amir) and one a wife.
 - **Why:** four doors, all ours, shut by e106. (1) `seeks9` said no to a grown man whose father had a house (`own9` goes through `headF`): he set `ask9` and was never heard, 21 men. (2) a builder never asked (`nest` left at once), 14 men. (3) `families` passed over `p.merc`: the guild village asked and nobody answered, 28 people, three of his sons. (4) ground was drawn only within 24 m of the middle: in the big green village 0% of 3000 draws were free, 2 to 6% in the others. Timber was looked for within 34 m, and the old villages have felled it (1 tree near the whites). The wish then rested on the learned mind's walk, which seldom got there.
 - **Now:** `roofless25` (a man of 18 with no house of his own) may ask whatever his father has and whatever his craft, guild too unless hired out or on a quest; `farther25` looks over the village's own ground to 62 m, near kin first, the timid closer in; `timber25` to 75 m; `toHome25` walks him there and lays the pieces, from `p.job.home25`. No rule added: the ruler still says yes or no, she may still refuse, nobody is told to ask.
 - **Measured on a copy of that land**, 1.25 years from the same moment, one pair: weddings 15 -> 35, homes lived in 62 -> 67, men with a house 47 -> 55, wed men 52 -> 65. A second pair agreed up to 0.75 years (homes 51 -> 62, weddings 11 -> 12).
 - **Seen, not changed:** the cup takes days of the land's time (on that land 51 people stood in the ring for more than a day and a half), so those at it do nothing else meanwhile. And the unwed women are few as long as most husbands have three wives.
 - Tool: `roofs.js`; lab mode `roofs`.
+- **First try killed more:** 12 new lands of 8 years, dead per land 28 -> 41, mostly by goblins and beasts far from home, men who went for timber. Second try: how far he goes is his nerve (34 to 75 m from home), and not within 16 m of where one of theirs was killed in the last year and a half (`grim25`). Numbers below.
