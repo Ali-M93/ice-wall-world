@@ -1508,3 +1508,16 @@ Ali: the family's village like old round Baghdad, planned, prettier as it grows,
 - A thirsty new round town no longer moves away in its first days (`parched` moved one and the plan was lost).
 - Tools: `heart27.js`, `grow27.js`, `craft27.js` (a `.fam` land from `family26.js`), `round27-page.js`.
 - Not tried: the iPad, a town that reaches the third ring by itself, a siege of the round wall.
+
+## e132: Robin teaches his family, and sends them
+
+Block `GANG32` in sim.js, the page part before `kin26Page`. From the family button: lessons (going quietly, quick hands, another face), errands (a village's store, or a person in it), and a new name for whoever was known.
+
+- A person: `q.rogue32 = { s, h, m }`, capped by nerve (`cap32`). A lesson is .6 of a day near Robin (`school32`, `atSchool32`); about 5 lessons to half. They later show it to their own grown children by themselves (`tick32`).
+- Each weighs it (`weigh32`): what they feel for him, nerve, their sense of right, how able they are, what they feel for the one they are sent to. A stranger to him who refuses may tell the ruler.
+- An errand (`task32`, `onTask32`): they walk there, wait for the dark, `deed32` decides by skill, eyes near and how wary that village is. Seen: a shadow, or a face (`bared32`, that one's own, not Robin's). Held: the village's own law (`sentence`), and they talk or not.
+- Measured over 4 days on 3 runs with skills set to half: 9 deeds ended, 6 done, 3 not, 2 faces known. Too few to call a rate.
+- No child, nobody pregnant or carrying a child, no soldier, no ruler. Family is never a mark (`own27`).
+- `p.a` is steered only every few steps: count time by `w.t`, not by `C.DT` (the first lessons gave a quarter of what was meant).
+- An ordinary land goes the same step for step as e131 (`same.js`). Tools: `gang32.js`, `gang32-page.js`.
+- Not tried: the iPad, a long game.
