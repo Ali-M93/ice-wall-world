@@ -1403,3 +1403,16 @@ Ali: let him be a mage as well; he is an artist, so he could disguise himself in
 - **Known:** the open sheet touches the passing hint; on a phone the persona's sheet covers + and − while open.
 - **Trap:** a land of `grow.js` is of size 1: give `SIZE=1`, or borders vanish.
 - **Released:** page version `1798827214-c5e6`. Next: e121.
+
+## e121: Robin copies magic by eye, and makes his own (1/1)
+Ali tried e120: learning was hard, and what was learned had no clear use. Then: let him learn faster, like a juggler, a professional; he copies the magic of others and develops it himself.
+- **Copying (`copy18`):** every fire or cold he sees leave a hand within 16 m (practice or battle, read from `w.bolts`) gives him a part at once (`COPY`), up to 50%. Nobody's leave is needed. A mage may notice (`NOTE`): flattered, or wary (`doubt18`: a friend keeps quiet, another tells).
+- **His own work (`train18`):** each use strengthens the trick and the magic it is made of, past 50%. Two tricks one after the other, each at 20%, give one he invents (`mix`): double and fire make `blaze` (the double goes out in flames), veil and ice make `frost`.
+- **Lessons stay as the other way:** waits of 6 and 10 s (were 14 and 32), 20% each, and something given (`wizGive18`: food, wood, stone) instead of waiting. Trust is shown out of 100 with the seconds left.
+- **A fault found:** a mage whose list of bonds was full never came to trust him, for `warm` had no room. `fond18` keeps it in the pupil's own file.
+- **Page:** a card for each new trick (`trickCard`: what, when, how, try it now), «شرح الحيل», locked tricks with what they lack in numbers, a trick of the hood puts the hood on by itself, voice also with the daytime face.
+- **Buttons:** tales are one button that opens a sheet (`taleSheet`), no doubles; the tournament's box gives way while a sheet is open.
+- **Checked:** `robin-magic.js copy` on 3 lands: first trick after 11 to 40 s beside mages, fire or ice by 53 to 175 s, both mixes found; fuzz twice, hood, told, wonder, keep: 0 slips, no NaN; 200 steps the same as e120 while nobody plays Robin; the page at 1366 and 390 wide, `oldsave.js`, `fault.js`.
+- **Not tried:** an iPad, Ali's own land, a long game, copying in a real battle or at the tournament.
+- **Known:** on a phone the tournament's box covers some buttons until it is hidden.
+- **Released:** page version `1798834410-dbb5`. Next: e122.
