@@ -1426,3 +1426,14 @@ Ali tried e120: learning was hard, and what was learned had no clear use. Then: 
 - **Not tried:** an iPad, the real store with a whole land, a device whose storage is full.
 - `oldsave.js`: changing the size now asks first.
 - **Released:** page version `1798834637-4c07`. Next: e123.
+
+## e123: nobody moves the one Ali plays without asking (1/1)
+Ali: «I was green and became red».
+- **Why:** `maskDo` 'court' with a queen who sits in another village did `p.clan = q.clan` without a word, though he ruled a village himself, which then chose somebody else. When she died, `standing` made her widower of the same village regent for her small daughter. Done again with e122 (`his23.js`): weds, loses his rule, she dies, he is regent.
+- **Cards (`w.ask23`, `put23`, `answer23`, `card23`):** queen (go to her, each stays, not now), crown, ward, rule, move, back. Silence changes nothing, and a card waits while nobody leads him. `his23`: whoever is led, and the person Robin lives as also when left alone; that is how a law was changed and a throne kept in his name.
+- **Guard:** `at23`/`hold23` round a step: if others moved him to another village he is put back and asked. What he does himself and what law or ruin does is as before.
+- **Wed but each in their own village** is new; a widower who lives elsewhere is asked before he is crowned.
+- **Old lands:** `lost23` offers once to go back to the village he lost that way.
+- **Words:** regent in the masculine; the annals say whose husband took over and for whom he is regent.
+- **Checked:** `his23.js old/e122 . before.bin` (from `persona.js` with OUT), `HIS=1 throne16-page.js` at 1180x820 and 390x780, `fault.js`, `oldsave.js` from e122, `same.js` 300 steps the same as e122 when nobody is led; four runs of a year and a half with him on a small land: no card without cause, 0 slips. Not tried: an iPad, Ali's own land.
+- **Released:** page version `1798836665-c1c1`. Next: e124.
