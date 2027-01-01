@@ -1468,7 +1468,16 @@ Ali: «a button that gathers those near to me, all my family, so that we can go 
 - `q.foe27`: علامة للي ينقلب على العائلة (النسيب اللي يرفض). بعد ماكو شي يحطها، تجي ويا الزواج.
 - الفحص: `tools-temple/own27.js` على أرض بيها عائلة، 10 من 10. ما مجربة على الآيباد.
 
-## e128: «my children are all of an age to marry and not one has built or wed» (2/1)
+## e128: روبن بالبطولة (2/1/2027)
+علي: «روبن نخليه يكدر يشارك بالبطوله ومن يربح ممكن علي ينصدم... بس ما يحقق لأن الختم راح ينكسر». بلوك `SECRET28` (المحرك)، و`sign28` `ring28` `news28` (الصفحة).
+- يسجل من «الأدوات» (`robin9.cup28`)، ولازم بالغطا من تبدي. فريق `lone` بسلّم فردي الرجال: بلا قرية، بلا رسم، بلا علم. `towns28(G)` كل الفرق بلاه: استعملها وين ما القرية مقصودة.
+- بالحلبة العصا واضرب وصد (`hand28`). 2.5 ثانية بلا لمسة يقاتل وحده. `down28` يمنع كل أدواته فوگ. من ينعاف يرجع لمكانه (`quit28`).
+- الفوز: الفلوس بالچيس، تمثال باسم روبن (نسخة مو الشخص، حتى ما ينكشف وجه النهار)، `thx9` للجمهور، وخبر `awe28`.
+- القياس (أراضي سنة 4، لعب وحده): فاز 7 من 10 بطولات؛ بإبهام بسيط 4 من 8. بلا روبن: البطولة والعالم نفسهم رقم رقم ويا e127.
+- ما انجرب: الآيباد، أرض علي، بطولات بعد سنة 10 (الخصوم أقوى). على التلفون شريط البطولة يغطي شوية من القتال.
+- الأدوات: `cup28.js`، `cup28-page.js`.
+
+## e129: «my children are all of an age to marry and not one has built or wed» (2/1)
 - **Looked at first:** the kept land itself (the copy on the account, year 14.3). It was everybody: 503 people, 49 homes lived in, 176 grown men of whom 38 had a house and 50 a wife; and 127 wives belonged to those 50 men, so about 20 unwed women were left. Of his ten grown sons one had a house (Amir) and one a wife.
 - **Why:** four doors, all ours, shut by e106. (1) `seeks9` said no to a grown man whose father had a house (`own9` goes through `headF`): he set `ask9` and was never heard, 21 men. (2) a builder never asked (`nest` left at once), 14 men. (3) `families` passed over `p.merc`: the guild village asked and nobody answered, 28 people, three of his sons. (4) ground was drawn only within 24 m of the middle: in the big green village 0% of 3000 draws were free, 2 to 6% in the others. Timber was looked for within 34 m, and the old villages have felled it (1 tree near the whites). The wish then rested on the learned mind's walk, which seldom got there.
 - **Now:** `roofless25` (a man of 18 with no house of his own) may ask whatever his father has and whatever his craft, guild too unless hired out or on a quest; `farther25` looks over the village's own ground to 62 m, near kin first, the timid closer in; `timber25` to 75 m; `toHome25` walks him there and lays the pieces, from `p.job.home25`. No rule added: the ruler still says yes or no, she may still refuse, nobody is told to ask.
