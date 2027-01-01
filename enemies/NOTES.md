@@ -1467,3 +1467,57 @@ Ali: «a button that gathers those near to me, all my family, so that we can go 
 - ممنوع بكل الطرق: الهدف (`robPrey`)، الخنجر (`robCan`، `maskCan`)، السهم (`robShoot` يرجع `own`)، السحر (`hurt18`، `aim18`)، والضربة باليد.
 - `q.foe27`: علامة للي ينقلب على العائلة (النسيب اللي يرفض). بعد ماكو شي يحطها، تجي ويا الزواج.
 - الفحص: `tools-temple/own27.js` على أرض بيها عائلة، 10 من 10. ما مجربة على الآيباد.
+
+## e128: روبن بالبطولة (2/1/2027)
+علي: «روبن نخليه يكدر يشارك بالبطوله ومن يربح ممكن علي ينصدم... بس ما يحقق لأن الختم راح ينكسر». بلوك `SECRET28` (المحرك)، و`sign28` `ring28` `news28` (الصفحة).
+- يسجل من «الأدوات» (`robin9.cup28`)، ولازم بالغطا من تبدي. فريق `lone` بسلّم فردي الرجال: بلا قرية، بلا رسم، بلا علم. `towns28(G)` كل الفرق بلاه: استعملها وين ما القرية مقصودة.
+- بالحلبة العصا واضرب وصد (`hand28`). 2.5 ثانية بلا لمسة يقاتل وحده. `down28` يمنع كل أدواته فوگ. من ينعاف يرجع لمكانه (`quit28`).
+- الفوز: الفلوس بالچيس، تمثال باسم روبن (نسخة مو الشخص، حتى ما ينكشف وجه النهار)، `thx9` للجمهور، وخبر `awe28`.
+- القياس (أراضي سنة 4، لعب وحده): فاز 7 من 10 بطولات؛ بإبهام بسيط 4 من 8. بلا روبن: البطولة والعالم نفسهم رقم رقم ويا e127.
+- ما انجرب: الآيباد، أرض علي، بطولات بعد سنة 10 (الخصوم أقوى). على التلفون شريط البطولة يغطي شوية من القتال.
+- الأدوات: `cup28.js`، `cup28-page.js`.
+
+## e129: «my children are all of an age to marry and not one has built or wed» (2/1)
+- **Looked at first:** the kept land itself (the copy on the account, year 14.3). It was everybody: 503 people, 49 homes lived in, 176 grown men of whom 38 had a house and 50 a wife; and 127 wives belonged to those 50 men, so about 20 unwed women were left. Of his ten grown sons one had a house (Amir) and one a wife.
+- **Why:** four doors, all ours, shut by e106. (1) `seeks9` said no to a grown man whose father had a house (`own9` goes through `headF`): he set `ask9` and was never heard, 21 men. (2) a builder never asked (`nest` left at once), 14 men. (3) `families` passed over `p.merc`: the guild village asked and nobody answered, 28 people, three of his sons. (4) ground was drawn only within 24 m of the middle: in the big green village 0% of 3000 draws were free, 2 to 6% in the others. Timber was looked for within 34 m, and the old villages have felled it (1 tree near the whites). The wish then rested on the learned mind's walk, which seldom got there.
+- **Now:** `roofless25` (a man of 18 with no house of his own) may ask whatever his father has and whatever his craft, guild too unless hired out or on a quest; `farther25` looks over the village's own ground to 62 m, near kin first, the timid closer in; `timber25` to 75 m; `toHome25` walks him there and lays the pieces, from `p.job.home25`. No rule added: the ruler still says yes or no, she may still refuse, nobody is told to ask.
+- **Measured on a copy of that land**, 1.25 years from the same moment, one pair: weddings 15 -> 35, homes lived in 62 -> 67, men with a house 47 -> 55, wed men 52 -> 65. A second pair agreed up to 0.75 years (homes 51 -> 62, weddings 11 -> 12).
+- **Seen, not changed:** the cup takes days of the land's time (on that land 51 people stood in the ring for more than a day and a half), so those at it do nothing else meanwhile. And the unwed women are few as long as most husbands have three wives.
+- Tool: `roofs.js`; lab mode `roofs`.
+- **First try killed more:** 12 new lands of 8 years, dead per land 28 -> 41, mostly by goblins and beasts far from home, men who went for timber. Second try: how far he goes is his nerve (34 to 75 m from home), and not within 16 m of where one of theirs was killed in the last year and a half (`grim25`). 18 new lands, 8 years, against e125: dead per land 33 -> 37, alive 241 -> 261, homes lived in 32 -> 55, weddings 71 -> 95, hungry .045 -> .050, 0 slips. So some more still die, and far more are born. Ali's land, 1 to 1.25 years, two runs before and three after: weddings 15, 23 -> 35, 35, 28; homes 62, 58 -> 67, 73, 69.
+- **Left:** the unwed women are few where husbands have three wives (3 or 4 wives is still Ali's to say); the cup is long. Not tried: an iPad.
+- **Released:** page version `1798842599-65a1`. Next: e130.
+
+## e130: صوت الأم، ريكو العجوز، وحلقة الختم (2/1/2027)
+الجزء 2 من سر روبن وعلي، مدموج ويا e129. بلوك `MEM28` و`seal28` (المحرك)، و`card28` `VOICE28` `RIKO28` `memNews28` `drawSeal28` `drawRiko28` (الصفحة).
+- ثلاث ذكريات وحدها: `song` بليل هادي وهو واگف، `door` يم معبد، `vow` من الختم يضعف. ريكو (61 سنة) يطلع بأكبر قرية من أحد يلعب روبن، ويحچي 3 مرات.
+- الختم: `seal28(w)` من 1 لـ0 حسب `F.next`. 12 قطعة فوگ أرض الوحوش تنقص ويتغير لونها. أشرطة واگفة ومايلة، لأن الحلقة المسطحة ما چانت تبين من الأرض.
+- بلا روبن: العالم نفسه رقم رقم ويا e129 (400 خطوة). الفحص: `memory28.js` و`memory28-page.js`، والأرض القديمة تنفتح.
+- ما انجرب: الآيباد، أرض علي، لعبة طويلة.
+- النشر: النسخ بـ`old/e129` مصادر مو مبنية، لهذا تختلف عن الصفحة ببلوك بنك العقول بس.
+
+## e131: the round town, Robin's house in the middle, the family's flag
+
+Ali: the family's village like old round Baghdad, planned, prettier as it grows, only that village; no temple there, but the same good from it; his own house in the middle in place of the keep, which he builds himself; a flag and a colour to know them by.
+
+- Block `ROUND27` in sim.js, state in `w.home[c].round27`, only for villages with `H.kin` (made by `found26`). `same.js` on an ordinary land: the same world step for step as e130.
+- The wall is stone that somebody carried (`atWall27`). Measured on two lands: about half the first ring after 2 game years, houses in 6 of 12 places. Towers, gates, the next ring when folk, houses and wall allow (`stage`).
+- No temple: a hidden shrine `hearth27` at the basin. In 4 days of a filled town they gathered 4 times, up to 10 people.
+- The middle: `heart27`, an ordinary house with a plan, and `w.halls[c]` points to it, so the village keeps what a hall does and "better my house" works. Nobody else builds it for a year while Ali plays its owner (`his27h`); otherwise the family does.
+- A wife who knows his secret and loves him leans to his side when called (`A.creed` in `weigh26`).
+- A thirsty new round town no longer moves away in its first days (`parched` moved one and the plan was lost).
+- Tools: `heart27.js`, `grow27.js`, `craft27.js` (a `.fam` land from `family26.js`), `round27-page.js`.
+- Not tried: the iPad, a town that reaches the third ring by itself, a siege of the round wall.
+
+## e132: Robin teaches his family, and sends them
+
+Block `GANG32` in sim.js, the page part before `kin26Page`. From the family button: lessons (going quietly, quick hands, another face), errands (a village's store, or a person in it), and a new name for whoever was known.
+
+- A person: `q.rogue32 = { s, h, m }`, capped by nerve (`cap32`). A lesson is .6 of a day near Robin (`school32`, `atSchool32`); about 5 lessons to half. They later show it to their own grown children by themselves (`tick32`).
+- Each weighs it (`weigh32`): what they feel for him, nerve, their sense of right, how able they are, what they feel for the one they are sent to. A stranger to him who refuses may tell the ruler.
+- An errand (`task32`, `onTask32`): they walk there, wait for the dark, `deed32` decides by skill, eyes near and how wary that village is. Seen: a shadow, or a face (`bared32`, that one's own, not Robin's). Held: the village's own law (`sentence`), and they talk or not.
+- Measured over 4 days on 3 runs with skills set to half: 9 deeds ended, 6 done, 3 not, 2 faces known. Too few to call a rate.
+- No child, nobody pregnant or carrying a child, no soldier, no ruler. Family is never a mark (`own27`).
+- `p.a` is steered only every few steps: count time by `w.t`, not by `C.DT` (the first lessons gave a quarter of what was meant).
+- An ordinary land goes the same step for step as e131 (`same.js`). Tools: `gang32.js`, `gang32-page.js`.
+- Not tried: the iPad, a long game.
