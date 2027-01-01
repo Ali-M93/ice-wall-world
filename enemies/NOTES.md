@@ -1521,3 +1521,13 @@ Block `GANG32` in sim.js, the page part before `kin26Page`. From the family butt
 - `p.a` is steered only every few steps: count time by `w.t`, not by `C.DT` (the first lessons gave a quarter of what was meant).
 - An ordinary land goes the same step for step as e131 (`same.js`). Tools: `gang32.js`, `gang32-page.js`.
 - Not tried: the iPad, a long game.
+
+## e133: the family marries out and comes home
+
+Block `WED33` in sim.js, drawn in `gang32Page`.
+
+- `goWed33`: whoever is free walks to a village (`task32.k = 'wed'`), becomes one of it (`shift33`, `away33`), and courts the strongest who is free there (`suit33`, `court33`): part of each day near them, both warm. Both must want it and have a roof (`wedRoof9`), like everybody.
+- `call33`: needs a village of the family's own, or that he rules. Every relative in any village weighs coming; with them their household. Whoever they married hears the truth that day: agrees (`follow33`, now family) or not (`foe27`, no longer protected by `own27`), and 2.5 days later speaks (`tick33`) unless they still care.
+- Seen in runs of 4 days on one land, with the courting made faster for the test and a house given: wedding, call, 6 and 14 came, one refused. At the real pace a suit takes about 4 days (a game year); that was not run to the end.
+- An ordinary land goes the same step for step as e132. Tools: `wed33.js`, `wed33-page.js`.
+- Not tried: the iPad, a long game.
