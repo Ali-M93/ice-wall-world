@@ -1495,3 +1495,16 @@ Ali: «a button that gathers those near to me, all my family, so that we can go 
 - بلا روبن: العالم نفسه رقم رقم ويا e129 (400 خطوة). الفحص: `memory28.js` و`memory28-page.js`، والأرض القديمة تنفتح.
 - ما انجرب: الآيباد، أرض علي، لعبة طويلة.
 - النشر: النسخ بـ`old/e129` مصادر مو مبنية، لهذا تختلف عن الصفحة ببلوك بنك العقول بس.
+
+## e131: the round town, Robin's house in the middle, the family's flag
+
+Ali: the family's village like old round Baghdad, planned, prettier as it grows, only that village; no temple there, but the same good from it; his own house in the middle in place of the keep, which he builds himself; a flag and a colour to know them by.
+
+- Block `ROUND27` in sim.js, state in `w.home[c].round27`, only for villages with `H.kin` (made by `found26`). `same.js` on an ordinary land: the same world step for step as e130.
+- The wall is stone that somebody carried (`atWall27`). Measured on two lands: about half the first ring after 2 game years, houses in 6 of 12 places. Towers, gates, the next ring when folk, houses and wall allow (`stage`).
+- No temple: a hidden shrine `hearth27` at the basin. In 4 days of a filled town they gathered 4 times, up to 10 people.
+- The middle: `heart27`, an ordinary house with a plan, and `w.halls[c]` points to it, so the village keeps what a hall does and "better my house" works. Nobody else builds it for a year while Ali plays its owner (`his27h`); otherwise the family does.
+- A wife who knows his secret and loves him leans to his side when called (`A.creed` in `weigh26`).
+- A thirsty new round town no longer moves away in its first days (`parched` moved one and the plan was lost).
+- Tools: `heart27.js`, `grow27.js`, `craft27.js` (a `.fam` land from `family26.js`), `round27-page.js`.
+- Not tried: the iPad, a town that reaches the third ring by itself, a siege of the round wall.
