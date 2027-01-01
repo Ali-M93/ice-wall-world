@@ -1313,3 +1313,16 @@ Ali lost «بلال الغريب», a ruler with a family: he struck another vil
 - **On the page:** the stab button says who sees; a second press is asked when it would end the persona; `#bare12` is the card that stays until closed. Wages are rounded.
 - **Checked:** `persona.js old/e111 . SEED` on lands 1, 3 and 5 (the older engine's loss, the healed land, own/named/hated/home witnesses, beaten abroad and at home), `persona-page.js` at 1180 and 390, `fault.js`, `oldsave.js` from e111. Not tried: Ali's own land, an iPad, long games.
 - Page version `1798752086-00ed`.
+
+## e113: one's own house made stronger by hand, and a fence of one's own (1/1)
+Ali: «البيت مكاعد يتطور اكثر من ٥ لفلي مكاعد اكدر اقوي البيت، وماعد اكدر ابني سياج مثلهم». His screen said «this house needs somebody more skilled» of a log house with 5 rooms of 5.
+- **What was wrong:** nothing about skill. `lead` asked `canBetter` before anything was fetched, and `canBetter` wants the stone already in the hand, so whoever had none was told they lack skill. And what it fetched was wood, which a log house cannot use. Now `case 'house'` with `cmd.up` fetches stone (and iron for the last beams, `beams14`) by itself and stops after one step (`M.was`).
+- **A rule taken away:** on the house one lives in, by hand, skill no longer forbids (`bold14`); it only spoils pieces (`OWN14.SPOIL` .75 at most), and each spoilt one teaches. People who are not led are as before.
+- **Paid help:** `hire14`, `hired14`, `pay14`: somebody of the village who can (`builder14`), a copper a piece, two at once, five days at most. They are ordinary raising hands (`p.mason` with `raise9` and `hire14`).
+- **`up14(w)`** says what the next step wants; the sheet shows it (`upWord14`).
+- **The fence:** the villages' own panels (`w.pale`). `w.yard14` keeps whose each is (person id + 1), so the crew does not take it down for lying off the border. `fence14(w, 'yard'|'spot'|'town', mat, x, y)`, `yard14` (the line round house and field, the gate nearest the door), `town14`, `lay14`, `unfence14`. One log two panels, one stone one. The town's are paid as for anybody; a ruler who is led can begin one.
+- **Nobody is shut in:** `low14`: of one's own people and strangers anyone climbs over after 1.1 s, enemies hack it, beasts stay out. In a full village the neighbours climb a good deal (7 to 31 times in 150 s).
+- **On the page:** `fenceSheet14`, `fencePick14`; yards are drawn straight (`evened(.., fix)`); `#sheet` stands above «طير» now.
+- **Checked:** `fence14.js` (T, S, SIZE) on lands of the two rivers of years 1: hut to log house 25 s, log to stone 47 s, stone to storeys 43 s, all starting with skill 5% (fed by the tool); yards of 7 and 12 panels in 28 and 38 s, kept and opened again; a hired builder; the town's fence. `fence14-page.js` at 1366x950 and 390x780, `fault.js`, `oldsave.js` from e112, `same.js` 400 steps the very same world as e112 when nobody uses it. Not tried: an iPad, Ali's own land, long games.
+- A tool's land must be grown with the size it is opened with: `grow.js` makes size 1, and opened as size 2 every border is lost.
+- Page version `1798817817-ab81`.
