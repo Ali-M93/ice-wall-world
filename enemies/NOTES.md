@@ -1531,3 +1531,12 @@ Block `WED33` in sim.js, drawn in `gang32Page`.
 - Seen in runs of 4 days on one land, with the courting made faster for the test and a house given: wedding, call, 6 and 14 came, one refused. At the real pace a suit takes about 4 days (a game year); that was not run to the end.
 - An ordinary land goes the same step for step as e132. Tools: `wed33.js`, `wed33-page.js`.
 - Not tried: the iPad, a long game.
+
+## e134: the king of fiends goes out when his army is whole, not by a calendar (2/1)
+- **Ali:** «strong, but he still does not attack». Read on his kept land (from `lands`, read only, nothing of it kept here): year 15.24, 42 in the army, the last war begun 0.95 years before. It was beaten at 14.79 and still not closed: `war13` waited until every last fiend was home, and one broken brute limped. While `F.war` stood he neither scouted nor planned. After that came a rest of .5 to .84 of a year by the calendar, whole army or not; and then he scouted one village at a time from nothing.
+- **Changed (only `scout13`, `plan13`, `war13`, `back13`):** the war is over when half of them are in (or after a day). He scouts during a war too, with one who is not in it. The rest is .15 to .25 of a year, and then he goes as soon as he has `FIEND.READY` (.7) of the number he went out with last time (`F.want13`), or as many as he can feed. So the villages have the time it takes him to breed: whoever kills more of them buys more of it. Leading, he turns back at half his health, not at a third.
+- **`F.aim28`** (from the thread of Robin and Ali): a village within 60 m of it draws him more. Nobody writes it yet.
+- His strength is not touched.
+- **Seen on Ali's land, two seeds, about 1.7 years each:** before: the next war after .55 and .73 of a year, 1 war each, and he died in one. After: after .2 of a year in both, 2 wars each (.8 to .9 years apart); villages wiped out: 2 of 2 and 1 of 2; people 484 > 513 and 504.
+- A trap of mine: `w.why` is already a field of the world. Writing a debug list into it broke `plan13` silently (the fault is caught), and it looked as if he never went out.
+- Not tried: the iPad, a new land over many years (the lab runs it: branch `claude/ziko-dread`, mode `dread`).
