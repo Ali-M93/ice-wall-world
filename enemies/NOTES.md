@@ -1375,3 +1375,206 @@ Ali's land of year 16: nobody to be seen of 453, contentment «NaN%» in five vi
 - **One source found and mended:** `arena9` was two things, a fighter's place in the ring and a ruler's liking for the cup; a ruler who fought got NaN, and so did the village. It is `cup17` now. **The first source (e118b):** the coat of mail in the third chest of the tower (e103) was given without `mailQ`, so the first blow on it was NaN, then the health of who wore it, then the place of whoever saw them. Found by running an old lab game again with an eye on every number (`nan17.js`): in 24 runs of 3 years these two were the only sources, and every place of NaN began with the mail. `mail17.js` shows it in one blow. When something is healed the page says in small letters what it was the first time (`did.first17`).
 - **Checked:** `poison17.js` lets the old fault spread in e117 (59 of 238 nowhere, 27 minds, moods NaN); opened in e118 (`cure17.js`, `fiend-page.js lost`) all stand again at once and nobody is lost; camera set to NaN comes back; `oldsave.js` from e117, `fault.js`, `same.js` 120 steps the same as e117 on a sound land. Not tried: Ali's own land, an iPad.
 - **Released:** page version `1798826184-461e`, then e118b `1798826795-48fe`. Next: e119.
+
+## e119: a ruler's children and the throne, and the widow who rules (1/1)
+Ali said yes to the idea: every child of a ruler has a temper and wants the throne more or less; and his law: a queen who has it from her husband marries, or is regent for an heir.
+- **Who inherits:** no longer the eldest. `heir16`: the grown child most people would follow; being named (`name16`) helps and does not decide. That took a rule out.
+- **Ways (`temper16`, `want16`, `woo16`):** each child wins people by giving, training, working or talking, and keeps to what worked (`luck16`). One may stand behind a brother or sister, leave with followers, or rise (`rising16`) when people, temper and bad blood allow it.
+- **Secrets (`secret16`, `whisper16`, `knows16`):** of a killing in the dark, known to who saw it or was told. A child who knows keeps quiet, says it to the face, gathers people, leaves, or comes at night (`night16`).
+- **The widow (`viaHim16`, `widow16`, `widowDo16`):** only a woman whose last record of the throne is from her dead husband (`heir` or `regent`). She chooses; `SUIT16.WIDOW` of a year, then kin of his or who is followed most. `clings16`: the ward is grown and she hands over or does not, by temper and love; a ward kept waiting rises more easily (`rage16`).
+- **On the page:** tab «👪 الورث» in «👑 الحكم» for a ruler and for a prince, section `#thrones16`, asks of the kinds heir, truth and widow.
+- **Faults found on the way:** the one who comes at night never arrived (`homing` wrote over the way); rounds fell at night with everybody asleep; the widow's answer was not passed on by `answer14`.
+- **Checked:** lab mode `throne`, 18 pairs of runs (9 kept lands of year 15, two years each) against e117: people 11088 to 12536 (e117: 12500), coups 10 against 15, the throne to an heir or a regent 12 against 6, 62 heirs named, 51 behind a brother or sister, one rising (won), one widow queen who married, 0 slips and no number that is none. `widow16.js` nine cases, `throne16-page.js` on four lands, `fault.js`, `oldsave.js` from e118b, `court14.js`, `persona.js`. The measuring was before the merge with e118.
+- **Not tried:** an iPad, Ali's own land, a long game on the page; a night attack that kills by its own walk was not seen (wounds and misses were).
+- **Tools:** `throne16.js`, `throne16-page.js` (WIDOW=1), `widow16.js`, `night16.js`; lab mode `throne`.
+- **Released:** page version `1798826906-cc51`. Next: e120.
+
+## e120: Robin learns magic (1/1)
+Ali: let him be a mage as well; he is an artist, so he could disguise himself in the adventurers' village and learn magic from them.
+- **Where from:** any mage of any village. Watching one at work teaches up to 30% (`WIZ18.EYE`); coming near and asking is weighed by that mage (`trust18` against `yes18`, each has their own bar). A lesson is 6 s together and gives less the more he knows; the mage's level caps it (`top18`).
+- **Doubt (`doubt18`):** grows with lessons. One who cares for him keeps quiet and is a friend, another tells the ruler and stops teaching. The persona is not ended by it.
+- **His own tricks (`TRICK18`):** voice (any .15), guise (fire .3), veil (ice .3), fire .5, ice .5, double (fire .4 and ice .4). Fire and ice also with the daytime face, the others under the hood. Better by use, mana back in about 75 s. Under the hood fire wounds and never kills.
+- **Who sees it (`wonder18`):** where mages live nobody minds; elsewhere the bold take to him and the others fear him.
+- **State:** `w.robin9.magic`, healed of NaN by `magic18`; it is Robin's whatever persona he has.
+- **Taken out:** the rule that no persona could be made in the adventurers' village (`isSee` in `maskOn`); it has no border, so `at18` tells it by its middle.
+- **Page:** button `#magic9`, sheet `magicSheet`, lesson buttons in `#robs`, rules in «القواعد».
+- **Checked:** `robin-magic.js` (learn, hood, told, wonder, keep, fuzz) 0 slips and no NaN; 200 steps the same as e119 while nobody plays Robin; `robin-magic-page.js` 1180 and 390 wide; `oldsave.js` from e119, `fault.js`, `persona.js`. Seconds in the eyes of hunters, 6 chases on 2 lands (before the merge): nothing 18, ice 15, guise 11 to 14, double 10.5, veil 7. Fire or ice to half takes about 3 to 5 days of the game.
+- **Not tried:** an iPad, Ali's own land, a long game, lessons at walking pace by hand. Magic is off in the tower. `widow16.js` does not run on lands of year 8 (the same in e119).
+- **Known:** the open sheet touches the passing hint; on a phone the persona's sheet covers + and − while open.
+- **Trap:** a land of `grow.js` is of size 1: give `SIZE=1`, or borders vanish.
+- **Released:** page version `1798827214-c5e6`. Next: e121.
+
+## e121: Robin copies magic by eye, and makes his own (1/1)
+Ali tried e120: learning was hard, and what was learned had no clear use. Then: let him learn faster, like a juggler, a professional; he copies the magic of others and develops it himself.
+- **Copying (`copy18`):** every fire or cold he sees leave a hand within 16 m (practice or battle, read from `w.bolts`) gives him a part at once (`COPY`), up to 50%. Nobody's leave is needed. A mage may notice (`NOTE`): flattered, or wary (`doubt18`: a friend keeps quiet, another tells).
+- **His own work (`train18`):** each use strengthens the trick and the magic it is made of, past 50%. Two tricks one after the other, each at 20%, give one he invents (`mix`): double and fire make `blaze` (the double goes out in flames), veil and ice make `frost`.
+- **Lessons stay as the other way:** waits of 6 and 10 s (were 14 and 32), 20% each, and something given (`wizGive18`: food, wood, stone) instead of waiting. Trust is shown out of 100 with the seconds left.
+- **A fault found:** a mage whose list of bonds was full never came to trust him, for `warm` had no room. `fond18` keeps it in the pupil's own file.
+- **Page:** a card for each new trick (`trickCard`: what, when, how, try it now), «شرح الحيل», locked tricks with what they lack in numbers, a trick of the hood puts the hood on by itself, voice also with the daytime face.
+- **Buttons:** tales are one button that opens a sheet (`taleSheet`), no doubles; the tournament's box gives way while a sheet is open.
+- **Checked:** `robin-magic.js copy` on 3 lands: first trick after 11 to 40 s beside mages, fire or ice by 53 to 175 s, both mixes found; fuzz twice, hood, told, wonder, keep: 0 slips, no NaN; 200 steps the same as e120 while nobody plays Robin; the page at 1366 and 390 wide, `oldsave.js`, `fault.js`.
+- **Not tried:** an iPad, Ali's own land, a long game, copying in a real battle or at the tournament.
+- **Known:** on a phone the tournament's box covers some buttons until it is hidden.
+- **Released:** page version `1798834410-dbb5`. Next: e122.
+
+## e122: a kept land is never written over (Ali's land was gone, 1/1)
+- **What was wrong:** «أرض جديدة» (and the choices of size, peoples and lesson) began at one touch, and the save wrote over the old land within about a minute. It was even written so in the rules. Besides: a page opened where the browser keeps nothing began a new land and said nothing. Which of the two took Ali's land is not known: nothing on the account tells. e118 to e121 did not touch `keep.js`, and lands kept by e120 open.
+- **`Shelf`:** up to `PLACES` (6) places. A card beside each land (`card0`..: ids, when, year, people, who wrote it last). `ready(w)` picks the place before each save: a new land takes an empty one; a land written since by another window is left and this one goes beside it. A land younger than `YOUNG` (60 s of its clock) may be written over. Minds are cleared only if no card names their land. `remove` only by hand.
+- **`Far`:** the copy in the page's db: `lands/<key>` (card, written last) and `lands/<key>/t0|t1/c<i>` (gzip, base64, 180000 bytes each), every 4 minutes. `pack`/`unpack` carry undefined, NaN and infinity; the last step of a mind goes in 16 bits. 91 people of year 1: 1.8 MB; 201 people of year 6: 3.7 MB, 0.3 s here. `ROOM` 78 MB for all, then it stops and says so.
+- **Opening:** the copy wins when it is newer than the same land here, or when nothing is kept here. What does not open gets the reason on its card, a box says it, and it can be tried again.
+- **Checks:** `keep21.js` (replaces `keep13.js`), 13 points, no errors; `oldsave.js` from e120, `fault.js`. The account's store was made up in the test.
+- **Not tried:** an iPad, the real store with a whole land, a device whose storage is full.
+- `oldsave.js`: changing the size now asks first.
+- **Released:** page version `1798834637-4c07`. Next: e123.
+
+## e123: nobody moves the one Ali plays without asking (1/1)
+Ali: «I was green and became red».
+- **Why:** `maskDo` 'court' with a queen who sits in another village did `p.clan = q.clan` without a word, though he ruled a village himself, which then chose somebody else. When she died, `standing` made her widower of the same village regent for her small daughter. Done again with e122 (`his23.js`): weds, loses his rule, she dies, he is regent.
+- **Cards (`w.ask23`, `put23`, `answer23`, `card23`):** queen (go to her, each stays, not now), crown, ward, rule, move, back. Silence changes nothing, and a card waits while nobody leads him. `his23`: whoever is led, and the person Robin lives as also when left alone; that is how a law was changed and a throne kept in his name.
+- **Guard:** `at23`/`hold23` round a step: if others moved him to another village he is put back and asked. What he does himself and what law or ruin does is as before.
+- **Wed but each in their own village** is new; a widower who lives elsewhere is asked before he is crowned.
+- **Old lands:** `lost23` offers once to go back to the village he lost that way.
+- **Words:** regent in the masculine; the annals say whose husband took over and for whom he is regent.
+- **Checked:** `his23.js old/e122 . before.bin` (from `persona.js` with OUT), `HIS=1 throne16-page.js` at 1180x820 and 390x780, `fault.js`, `oldsave.js` from e122, `same.js` 300 steps the same as e122 when nobody is led; four runs of a year and a half with him on a small land: no card without cause, 0 slips. Not tried: an iPad, Ali's own land.
+- **Released:** page version `1798836665-c1c1`. Next: e124.
+
+## e124: the ward's buttons, and a way back that is really offered (2/1)
+- **The ward:** `sons16` counted a child he is regent for, `do16` did not (`L.kids.includes`), so every button on her answered «this cannot happen now». `why24` takes the ward in, `unfit24` says why one cannot take the rule (small, jailed, captive, temple, guild, elsewhere), and the page writes it (`NO24`, `no24`) in the right gender. The line about the ward says when, or that she is grown and the rule is her right. `handto` to the ward is `grown`.
+- **The way back (`lost23`):** looked at the kept land itself (the copy on the account, `Keep.unpack`): the wedding to the ruler did move him, he had ruled a lord's village until then, and the card of e123 did not come. Its throne keeps no record of its first rulers, and the flag `back23` was spent while he ruled elsewhere. Now it is told by the one who came after him with nobody before, just after the wedding; it does not ask that he rule now; and it also offers the village where his family lives (`e`, answer 'home', wives and small children from elsewhere come along). Flag `back24`.
+- **Checked:** `ward24.js` (every button, old and new), `WARD=1` and `BACK='...' throne16-page.js` at 1180x820 and 390x780, `back24.js` on the kept land (all three answers, 0 slips), `his23.js`, `same.js`, `oldsave.js`, `fault.js`. Not tried: an iPad.
+- **Released:** page version `1798837957-c6f0`. Next: e125.
+
+## e125: «my house is gone» (2/1)
+- **Why:** a house was the enemy's if its owner was (`hostile(w, c, h.by.clan)`), wherever it stood. He had been made one of the reds, his house stood among the greens, the two went to war, and the greens took it apart in their own town. Seen on three kept copies of the land: whole before the war; gone, and his second one with seven pieces torn off, before he used the card of e124; played again from the first copy, greens tear it at once.
+- **`ours25`:** nobody takes apart a house on their own realm's ground (ground nobody has just now is the nearest village's). Houses in an enemy's village are torn as before.
+- **Warning:** who takes apart the house of whoever is led, or of the one Robin lives as, is told at once (`warn25`, once in half a day).
+- **`back25`:** that one house is put back where it stood, once, when its land is opened (`LOST25`; the land is known by where its third village lies); a shop or store begun on the spot is moved aside. Nothing was written to the kept land from here.
+- **Found on the way:** a dead wife's house went to her husband, came first in the row, and his own was then taken off him (`families`, now `have`).
+- **Checked:** `back25.js` on the three copies (as it is, and red at war): put back once, never aimed at by its own realm, 0 slips; `HOUSE=1 throne16-page.js`; `oldsave.js` from e124, `fault.js`. Not tried: an iPad.
+- **Released:** page version `1798839444-cf03`. Next: e126.
+
+## e126: the family goes out and begins a village (2/1)
+Ali: «a button that gathers those near to me, all my family, so that we can go out and build a village, under the king or on its own». Block `KIN26` before `const api`.
+- `kin26` who they are (wives, children, grandchildren, parents, siblings, in-laws, six closest friends); `call26` each grown one weighs alone (`weigh26`: love, nerve, mood of the village, house, friends, title, age); small ones go with the mother. They walk as his band for 3 days (`tick26` takes back who stopped to eat or sleep).
+- `found26(w, free)` where he stands (`spot26` says why not). Under: the king may refuse (`land26`). Free: whoever rules there is angry or wishes them well. One who rules: under = one of the family heads it, he stays and so do his wives; free = he hands over first (`leave23`). `bring26`: they come to live in his village.
+- Houses left behind go to kin who stay, or the village buys them (`leave26`).
+- Checked with `family26.js` (lands of 2 years, size 2, under/free/stay/king, kept and opened in between) and `family26-page.js`; `fault.js`, `oldsave.js` against e125. Seen: in an open place beasts took up to 3 of 11 in the first days, so a spot with a beast within 14 m is refused.
+- Not tried: an iPad, Ali's own land, years of play.
+
+## e127: روبن ما يختال أهله (2/1)
+
+- علي لگاها وهو يلعب: روبن يگدر يختار زوجاته هدف. هسه `own27(w, q)` يعرف أهله: الزوجات والأولاد والأحفاد والأهل والأنساب، من الشخصية الحالية ومن اللي انكشفن (`bared12`، `his27`). الأصحاب مو من ضمنهم.
+- ممنوع بكل الطرق: الهدف (`robPrey`)، الخنجر (`robCan`، `maskCan`)، السهم (`robShoot` يرجع `own`)، السحر (`hurt18`، `aim18`)، والضربة باليد.
+- `q.foe27`: علامة للي ينقلب على العائلة (النسيب اللي يرفض). بعد ماكو شي يحطها، تجي ويا الزواج.
+- الفحص: `tools-temple/own27.js` على أرض بيها عائلة، 10 من 10. ما مجربة على الآيباد.
+
+## e128: روبن بالبطولة (2/1/2027)
+علي: «روبن نخليه يكدر يشارك بالبطوله ومن يربح ممكن علي ينصدم... بس ما يحقق لأن الختم راح ينكسر». بلوك `SECRET28` (المحرك)، و`sign28` `ring28` `news28` (الصفحة).
+- يسجل من «الأدوات» (`robin9.cup28`)، ولازم بالغطا من تبدي. فريق `lone` بسلّم فردي الرجال: بلا قرية، بلا رسم، بلا علم. `towns28(G)` كل الفرق بلاه: استعملها وين ما القرية مقصودة.
+- بالحلبة العصا واضرب وصد (`hand28`). 2.5 ثانية بلا لمسة يقاتل وحده. `down28` يمنع كل أدواته فوگ. من ينعاف يرجع لمكانه (`quit28`).
+- الفوز: الفلوس بالچيس، تمثال باسم روبن (نسخة مو الشخص، حتى ما ينكشف وجه النهار)، `thx9` للجمهور، وخبر `awe28`.
+- القياس (أراضي سنة 4، لعب وحده): فاز 7 من 10 بطولات؛ بإبهام بسيط 4 من 8. بلا روبن: البطولة والعالم نفسهم رقم رقم ويا e127.
+- ما انجرب: الآيباد، أرض علي، بطولات بعد سنة 10 (الخصوم أقوى). على التلفون شريط البطولة يغطي شوية من القتال.
+- الأدوات: `cup28.js`، `cup28-page.js`.
+
+## e129: «my children are all of an age to marry and not one has built or wed» (2/1)
+- **Looked at first:** the kept land itself (the copy on the account, year 14.3). It was everybody: 503 people, 49 homes lived in, 176 grown men of whom 38 had a house and 50 a wife; and 127 wives belonged to those 50 men, so about 20 unwed women were left. Of his ten grown sons one had a house (Amir) and one a wife.
+- **Why:** four doors, all ours, shut by e106. (1) `seeks9` said no to a grown man whose father had a house (`own9` goes through `headF`): he set `ask9` and was never heard, 21 men. (2) a builder never asked (`nest` left at once), 14 men. (3) `families` passed over `p.merc`: the guild village asked and nobody answered, 28 people, three of his sons. (4) ground was drawn only within 24 m of the middle: in the big green village 0% of 3000 draws were free, 2 to 6% in the others. Timber was looked for within 34 m, and the old villages have felled it (1 tree near the whites). The wish then rested on the learned mind's walk, which seldom got there.
+- **Now:** `roofless25` (a man of 18 with no house of his own) may ask whatever his father has and whatever his craft, guild too unless hired out or on a quest; `farther25` looks over the village's own ground to 62 m, near kin first, the timid closer in; `timber25` to 75 m; `toHome25` walks him there and lays the pieces, from `p.job.home25`. No rule added: the ruler still says yes or no, she may still refuse, nobody is told to ask.
+- **Measured on a copy of that land**, 1.25 years from the same moment, one pair: weddings 15 -> 35, homes lived in 62 -> 67, men with a house 47 -> 55, wed men 52 -> 65. A second pair agreed up to 0.75 years (homes 51 -> 62, weddings 11 -> 12).
+- **Seen, not changed:** the cup takes days of the land's time (on that land 51 people stood in the ring for more than a day and a half), so those at it do nothing else meanwhile. And the unwed women are few as long as most husbands have three wives.
+- Tool: `roofs.js`; lab mode `roofs`.
+- **First try killed more:** 12 new lands of 8 years, dead per land 28 -> 41, mostly by goblins and beasts far from home, men who went for timber. Second try: how far he goes is his nerve (34 to 75 m from home), and not within 16 m of where one of theirs was killed in the last year and a half (`grim25`). 18 new lands, 8 years, against e125: dead per land 33 -> 37, alive 241 -> 261, homes lived in 32 -> 55, weddings 71 -> 95, hungry .045 -> .050, 0 slips. So some more still die, and far more are born. Ali's land, 1 to 1.25 years, two runs before and three after: weddings 15, 23 -> 35, 35, 28; homes 62, 58 -> 67, 73, 69.
+- **Left:** the unwed women are few where husbands have three wives (3 or 4 wives is still Ali's to say); the cup is long. Not tried: an iPad.
+- **Released:** page version `1798842599-65a1`. Next: e130.
+
+## e130: صوت الأم، ريكو العجوز، وحلقة الختم (2/1/2027)
+الجزء 2 من سر روبن وعلي، مدموج ويا e129. بلوك `MEM28` و`seal28` (المحرك)، و`card28` `VOICE28` `RIKO28` `memNews28` `drawSeal28` `drawRiko28` (الصفحة).
+- ثلاث ذكريات وحدها: `song` بليل هادي وهو واگف، `door` يم معبد، `vow` من الختم يضعف. ريكو (61 سنة) يطلع بأكبر قرية من أحد يلعب روبن، ويحچي 3 مرات.
+- الختم: `seal28(w)` من 1 لـ0 حسب `F.next`. 12 قطعة فوگ أرض الوحوش تنقص ويتغير لونها. أشرطة واگفة ومايلة، لأن الحلقة المسطحة ما چانت تبين من الأرض.
+- بلا روبن: العالم نفسه رقم رقم ويا e129 (400 خطوة). الفحص: `memory28.js` و`memory28-page.js`، والأرض القديمة تنفتح.
+- ما انجرب: الآيباد، أرض علي، لعبة طويلة.
+- النشر: النسخ بـ`old/e129` مصادر مو مبنية، لهذا تختلف عن الصفحة ببلوك بنك العقول بس.
+
+## e131: the round town, Robin's house in the middle, the family's flag
+
+Ali: the family's village like old round Baghdad, planned, prettier as it grows, only that village; no temple there, but the same good from it; his own house in the middle in place of the keep, which he builds himself; a flag and a colour to know them by.
+
+- Block `ROUND27` in sim.js, state in `w.home[c].round27`, only for villages with `H.kin` (made by `found26`). `same.js` on an ordinary land: the same world step for step as e130.
+- The wall is stone that somebody carried (`atWall27`). Measured on two lands: about half the first ring after 2 game years, houses in 6 of 12 places. Towers, gates, the next ring when folk, houses and wall allow (`stage`).
+- No temple: a hidden shrine `hearth27` at the basin. In 4 days of a filled town they gathered 4 times, up to 10 people.
+- The middle: `heart27`, an ordinary house with a plan, and `w.halls[c]` points to it, so the village keeps what a hall does and "better my house" works. Nobody else builds it for a year while Ali plays its owner (`his27h`); otherwise the family does.
+- A wife who knows his secret and loves him leans to his side when called (`A.creed` in `weigh26`).
+- A thirsty new round town no longer moves away in its first days (`parched` moved one and the plan was lost).
+- Tools: `heart27.js`, `grow27.js`, `craft27.js` (a `.fam` land from `family26.js`), `round27-page.js`.
+- Not tried: the iPad, a town that reaches the third ring by itself, a siege of the round wall.
+
+## e132: Robin teaches his family, and sends them
+
+Block `GANG32` in sim.js, the page part before `kin26Page`. From the family button: lessons (going quietly, quick hands, another face), errands (a village's store, or a person in it), and a new name for whoever was known.
+
+- A person: `q.rogue32 = { s, h, m }`, capped by nerve (`cap32`). A lesson is .6 of a day near Robin (`school32`, `atSchool32`); about 5 lessons to half. They later show it to their own grown children by themselves (`tick32`).
+- Each weighs it (`weigh32`): what they feel for him, nerve, their sense of right, how able they are, what they feel for the one they are sent to. A stranger to him who refuses may tell the ruler.
+- An errand (`task32`, `onTask32`): they walk there, wait for the dark, `deed32` decides by skill, eyes near and how wary that village is. Seen: a shadow, or a face (`bared32`, that one's own, not Robin's). Held: the village's own law (`sentence`), and they talk or not.
+- Measured over 4 days on 3 runs with skills set to half: 9 deeds ended, 6 done, 3 not, 2 faces known. Too few to call a rate.
+- No child, nobody pregnant or carrying a child, no soldier, no ruler. Family is never a mark (`own27`).
+- `p.a` is steered only every few steps: count time by `w.t`, not by `C.DT` (the first lessons gave a quarter of what was meant).
+- An ordinary land goes the same step for step as e131 (`same.js`). Tools: `gang32.js`, `gang32-page.js`.
+- Not tried: the iPad, a long game.
+
+## e133: the family marries out and comes home
+
+Block `WED33` in sim.js, drawn in `gang32Page`.
+
+- `goWed33`: whoever is free walks to a village (`task32.k = 'wed'`), becomes one of it (`shift33`, `away33`), and courts the strongest who is free there (`suit33`, `court33`): part of each day near them, both warm. Both must want it and have a roof (`wedRoof9`), like everybody.
+- `call33`: needs a village of the family's own, or that he rules. Every relative in any village weighs coming; with them their household. Whoever they married hears the truth that day: agrees (`follow33`, now family) or not (`foe27`, no longer protected by `own27`), and 2.5 days later speaks (`tick33`) unless they still care.
+- Seen in runs of 4 days on one land, with the courting made faster for the test and a house given: wedding, call, 6 and 14 came, one refused. At the real pace a suit takes about 4 days (a game year); that was not run to the end.
+- An ordinary land goes the same step for step as e132. Tools: `wed33.js`, `wed33-page.js`.
+- Not tried: the iPad, a long game.
+
+## e134: the king of fiends goes out when his army is whole, not by a calendar (2/1)
+- **Ali:** «strong, but he still does not attack». Read on his kept land (from `lands`, read only, nothing of it kept here): year 15.24, 42 in the army, the last war begun 0.95 years before. It was beaten at 14.79 and still not closed: `war13` waited until every last fiend was home, and one broken brute limped. While `F.war` stood he neither scouted nor planned. After that came a rest of .5 to .84 of a year by the calendar, whole army or not; and then he scouted one village at a time from nothing.
+- **Changed (only `scout13`, `plan13`, `war13`, `back13`):** the war is over when half of them are in (or after a day). He scouts during a war too, with one who is not in it. The rest is .15 to .25 of a year, and then he goes as soon as he has `FIEND.READY` (.7) of the number he went out with last time (`F.want13`), or as many as he can feed. So the villages have the time it takes him to breed: whoever kills more of them buys more of it. Leading, he turns back at half his health, not at a third.
+- **`F.aim28`** (from the thread of Robin and Ali): a village within 60 m of it draws him more. Nobody writes it yet.
+- His strength is not touched.
+- **Seen on Ali's land, two seeds, about 1.7 years each:** before: the next war after .55 and .73 of a year, 1 war each, and he died in one. After: after .2 of a year in both, 2 wars each (.8 to .9 years apart); villages wiped out: 2 of 2 and 1 of 2; people 484 > 513 and 504.
+- A trap of mine: `w.why` is already a field of the world. Writing a debug list into it broke `plan13` silently (the fault is caught), and it looked as if he never went out.
+- **Lab, 16 lands, 3.6 years (run 53213193493; 48 runs of e134 against 16 of e133):** wars 2.75 against 2.19, villages wiped out .44 and .44, people at the end 685 and 685, beaten 1.88 against 1.44, first war 1.13 and 1.14 years after he rises. He died in 23 of 48 against 5 of 16: more wars, more often killed, and it may be chance. If he dies too soon for Ali, look at the first war he leads (most early deaths come there), not at his strength.
+- Not tried: the iPad.
+
+## e135: روبن بأكثر من شخصية (بلوك 34 بـ sim.js: park34, other34, fresh34, worn34, last34, seat34, lives34)
+- كلام علي: «ومن أتنكر بشخصيه في قريه المفروض اكدر ابني بيت بيها باسمي هم».
+- الجسم واحد. الشخصية اللي تنعاف تنحفظ بـ `w.robin9.lives` = { M: mask9، f: حقولها (LIFE34: أولاد، زوجات، صنعة، فلوس...)، sat }. البيت ياخذ `h.back34 = M.n` ويبقى باسم الزوجة لحد ما يرجع.
+- إذا تحكم: `handover` لزوجته لو ابنه لو الأقرب ('kept34')، ويرجعله ('back34') إذا بعده عندهم، وإلا راح.
+- ينكشف واحد: البقية وعوائلهم وبيوتهم يبقون. إذا عافه علي وهو بالغطا بلا شخصية، يرجع لآخر وحدة محفوظة (last34).
+- كل العوائل محمية من الاغتيال (kin26 يقرا lives34).
+- الصفحة: زر «اللبس» (garb9)، أزرار `y#n` للرجوع، و«شخصية جديدة هنا» لحد 5 شخصيات، علمود الأزرار ما تتزاحم.
+- الفحص: tools-temple/life34.js (3 أراضي، slips 0، ويا حفظ وفتح)، life34-page.js (الأزرار)، same.js نفس العالم، oldsave.js تمام قبل دمج e134.
+- ما مجرب: الآيباد، لعبة طويلة، زوجة محفوظة تحبل، وما انشاف اسم البيت فوگه بالصورة.
+
+## e136: العائلة تعرف روبن بأي شكل، وزواجه بلا حد
+- كلام علي (2/1، 3:23 بالليل): «عائلتي المفروض تعرفني في اي شكل وحد الزواج المفروض مفتوح الي لان بكل قريه راح أتزوج اني مو تابع للمعبد».
+- `fam37(w, q, p)`: أهله (own27) ما يشكّون ولا يبلّغون ولا يطاردون. النسيب اللي رفض السر (foe27) غريب. كشف السر للزوجة (`mask9.knows`) ما عاد شرط بميل الزوجات إله.
+- `bare37`: أزرار العائلة (BARE37) تشتغل ويا الغطا: ينشال الغطا لحظة الطلب ويرجع. تأسيس القرية يحتاج شخصية: ياخذ آخر وحدة محفوظة، وإذا ماكو يگول 'hood'. النداء يرجّعهم لقرية العائلة (`robin27`) بأي وجه چان.
+- kin26 يضم عوائل الشخصيات المكشوفة هم.
+- canWed بلا حد لروبن وشخصياته بس. `couldWed` يبقى على 3، حتى ما يتزوج وحده بلا أمر علي. زعل زوجاته بالخطبة محدود بثنتين (اختيارنا).
+- الفحص: tools-temple/fam37.js (أرضين)، fam37-page.js (الأزرار)، same.js نفس العالم، oldsave.js تمام. ما مجرب على الآيباد ولا على أرض علي نفسها.
+
+## e137: قصر روبن وين ما يأشر علي، وعائلة روبن وحدة (بلوك 38)
+- كلام علي: «المفروض اكو زر اختاره احدد مكان ابني بيه قصر روبن الي هو وسط القريه وهم يجون كلهم»، «المفروض تسمى عائله روبن او الأقل هم يعرفون هم منو مهما اختلف الاسم»، «رغم بالصوره بس ٢ واضحين».
+- السبب القديم: شخصيته چانت بقرية المعبد (found26 يرفض)، ومسافة 50 متر عن كل قرية، والماي.
+- زر `#town38` بالشريط الرئيسي: `pick38` (ينزّل التحكم ويشوف الأرض من فوگ)، `tap38` (site38: إذا ما يصير، السبب وحلقة ذهبية على أقرب مكان)، `town38At`. `found38` ينادي العائلة وحده. القصر بالنص بالضبط (`pin38`). البعيد عن النهر: `wells38` يحط بيرين.
+- عائلة وحدة: kin26 يضم أمهات أولاد كل الشخصيات ('once' إذا متزوجة غيره). `kin` يعرف إن أولاد شخصيتين إخوان، واسم مكشوف بعده أبوهم. `know38`: كل واحد يعرف روبن مرة وحدة (bond .45) ويعرف إخوانه شوية شوية. بالكتاب «عائلة روبن كلها» بدل «آل فلان».
+- الأسماء: nameOut يرفع اسم العائلة فوگ الثاني بدل ما يختفي، ويبين من أي بعد. 👁 «شوفه شنو يسوي» و📜 سجل العائلة.
+- `tick38`: الأطفال من 6 سنين يتعلمون، والعزاب يروحون للقرى ويتزوجون ويرجعون. درس: villages() يشتغل بس من `w.n % 50 === 0`، فأي شرط `w.n % 200 !== 111` جوّاها ما يصير أبداً.
+- الفحص: site38-page.js، bar38-page.js، rear38.js، same.js نفس العالم، oldsave.js تمام. على أرض علي (محلية): 30 نفر يجون، والماي والأكل كافي يومين ببير. ما مجرب على الآيباد ولا بلعبة طويلة.
+
+## e138 وe139: الأسماء، والمهمات المقترحة بالنسر، وتعلم العائلة (بلوك 39)
+- كلام علي: «شويه الأسماء صارت تغطي الشاشه» (e138)، «المفروض يقترحون عليه … يريد يختال فلان لان مراضي عنه شعبه … يبوك ويوزع … الجواب اوتو ادا ما جاوبت»، «التراسل هم بالنسور ويتعلمون مثلي هم سحر وتنكر وحركه وسرعه نسبي».
+- الأسماء (`nameOut`): من بعيد اسم واحد لكل مجموعة و«+عدد»، ومن قريب الاسم يتنحى شوية ويا خط رفيع (`--ln`, `--la`).
+- `tick39` كل يوم ونص تقريباً: واحد متدرب من العائلة (`rogue32.s >= .2`) يفكر (`think39`) بالقرى اللي يعرفها (`heard39`: قريته، القريبة، واللي بيها قريب إله يگوله). الأسباب من حالة العالم نفسها: `hated` (T.mood تحت .46 ويا سببه من moodWhy)، `hoards`، `held` (واحد محبوس)، `tells` (foe27)، `needy` (جوعانين، يبوگ من قرية عدها ويوزع).
+- `w.robin9.idea39` واحدة بس بالوقت: fly > ask > back. `fly39` كل خطوة. الجواب: `answer39(w, true|false|null)`؛ null لو مر يوم = `own39` يقرر (طبعه، علاقته، قوة السبب). `w.robin9.free39` = يقررون دائماً وحدهم (زر بالعائلة). إذا مشغول ينتظر لحد 4 أيام.
+- `give39`: يوزع على أهل القرية المحتاجة قبل ما يرجع. `trick39`: اللي يعرف سحر يسوي صوت بمكان ثاني.
+- `learn39`: الأولاد والأحفاد من عمر 6 يتعلمون وحدهم s/h/m/v/g، يمه أسرع (×2.2)، و`bent39` ميل كل واحد. g بس إذا روبن يعرف حيلة. v يزيد السرعة لحد 28%.
+- الفحص: idea39.js (أرضين، الطريق كامل لحد التوزيع، والجواب الأوتو)، idea39-page.js (البطاقة والأزرار)، same.js نفس العالم، oldsave.js تمام، وحفظ وفتح والنسر بالطريق.
+- ما مجرب: الآيباد، لعبة طويلة. على أرض علي هسه الناس راضين تقريباً (mood .47 لـ.67)، فأغلب الاقتراحات الأولى تكون عن الجوعانين.

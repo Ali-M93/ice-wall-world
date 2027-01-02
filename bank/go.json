@@ -2,14 +2,14 @@
  "note": "a push that changes this file on claude/ziko-minds starts one run (minds.yml). It ends by itself after `rounds` rounds and an exam; the new bank is put in bank/out on this branch. land and peoples: see land.js. Six runners are left free for the lab of other threads.",
  "world": "enemies/sim.js of this branch, patched by bank/patch.py",
  "size": 1000,
- "rounds": 3,
+ "rounds": 4,
  "minutes": 100,
  "years": 12,
- "usual": 360,
- "examLands": 70,
+ "usual": 390,
+ "examLands": 96,
  "examYears": 13,
  "arms": "now life bank",
- "run": 8,
+ "run": 9,
  "land": 2,
  "peoples": 3
 }
