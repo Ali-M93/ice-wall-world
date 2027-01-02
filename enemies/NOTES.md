@@ -1539,7 +1539,8 @@ Block `WED33` in sim.js, drawn in `gang32Page`.
 - His strength is not touched.
 - **Seen on Ali's land, two seeds, about 1.7 years each:** before: the next war after .55 and .73 of a year, 1 war each, and he died in one. After: after .2 of a year in both, 2 wars each (.8 to .9 years apart); villages wiped out: 2 of 2 and 1 of 2; people 484 > 513 and 504.
 - A trap of mine: `w.why` is already a field of the world. Writing a debug list into it broke `plan13` silently (the fault is caught), and it looked as if he never went out.
-- Not tried: the iPad, a new land over many years (the lab runs it: branch `claude/ziko-dread`, mode `dread`).
+- **Lab, 16 lands, 3.6 years (run 53213193493; 48 runs of e134 against 16 of e133):** wars 2.75 against 2.19, villages wiped out .44 and .44, people at the end 685 and 685, beaten 1.88 against 1.44, first war 1.13 and 1.14 years after he rises. He died in 23 of 48 against 5 of 16: more wars, more often killed, and it may be chance. If he dies too soon for Ali, look at the first war he leads (most early deaths come there), not at his strength.
+- Not tried: the iPad.
 
 ## e135: روبن بأكثر من شخصية (بلوك 34 بـ sim.js: park34, other34, fresh34, worn34, last34, seat34, lives34)
 - كلام علي: «ومن أتنكر بشخصيه في قريه المفروض اكدر ابني بيت بيها باسمي هم».
