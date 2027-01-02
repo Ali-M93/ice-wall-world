@@ -1540,3 +1540,13 @@ Block `WED33` in sim.js, drawn in `gang32Page`.
 - **Seen on Ali's land, two seeds, about 1.7 years each:** before: the next war after .55 and .73 of a year, 1 war each, and he died in one. After: after .2 of a year in both, 2 wars each (.8 to .9 years apart); villages wiped out: 2 of 2 and 1 of 2; people 484 > 513 and 504.
 - A trap of mine: `w.why` is already a field of the world. Writing a debug list into it broke `plan13` silently (the fault is caught), and it looked as if he never went out.
 - Not tried: the iPad, a new land over many years (the lab runs it: branch `claude/ziko-dread`, mode `dread`).
+
+## e135: روبن بأكثر من شخصية (بلوك 34 بـ sim.js: park34, other34, fresh34, worn34, last34, seat34, lives34)
+- كلام علي: «ومن أتنكر بشخصيه في قريه المفروض اكدر ابني بيت بيها باسمي هم».
+- الجسم واحد. الشخصية اللي تنعاف تنحفظ بـ `w.robin9.lives` = { M: mask9، f: حقولها (LIFE34: أولاد، زوجات، صنعة، فلوس...)، sat }. البيت ياخذ `h.back34 = M.n` ويبقى باسم الزوجة لحد ما يرجع.
+- إذا تحكم: `handover` لزوجته لو ابنه لو الأقرب ('kept34')، ويرجعله ('back34') إذا بعده عندهم، وإلا راح.
+- ينكشف واحد: البقية وعوائلهم وبيوتهم يبقون. إذا عافه علي وهو بالغطا بلا شخصية، يرجع لآخر وحدة محفوظة (last34).
+- كل العوائل محمية من الاغتيال (kin26 يقرا lives34).
+- الصفحة: زر «اللبس» (garb9)، أزرار `y#n` للرجوع، و«شخصية جديدة هنا» لحد 5 شخصيات، علمود الأزرار ما تتزاحم.
+- الفحص: tools-temple/life34.js (3 أراضي، slips 0، ويا حفظ وفتح)، life34-page.js (الأزرار)، same.js نفس العالم، oldsave.js تمام قبل دمج e134.
+- ما مجرب: الآيباد، لعبة طويلة، زوجة محفوظة تحبل، وما انشاف اسم البيت فوگه بالصورة.
