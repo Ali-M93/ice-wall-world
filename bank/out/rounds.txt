@@ -1,6 +1,8 @@
-{"round":47,"minds":1000,"lands":241,"lives":97671,"alive":383.3,"hunger":6.75,"beast":10.91,"houses":83.5,"apart":1.097,"ways":0.069,"mixed":379.1,"folk":[382.9,362.4,417.3,376.1,394.1,398.7,390,384.9],"fit":0.035,"born":148}
-strange #5554 row 0.484 (usual 0.008); #7056 row 0.473 (usual 0.008); #5792 ride 0.378 (usual 0.008); #6520 ride 0.369 (usual 0.008); #6980 alone 1 (usual 0.055); #6644 alone 1 (usual 0.055)
-{"round":48,"minds":1000,"lands":241,"lives":97059,"alive":380.6,"hunger":5.61,"beast":10.86,"houses":83.1,"apart":1.099,"ways":0.068,"mixed":387.4,"folk":[391,348.4,385.8,388.8,374.5,356.1,379.4,364.4],"fit":0.032,"born":146}
-strange #6954 row 0.461 (usual 0.008); #6413 ride 0.415 (usual 0.008); #7133 row 0.344 (usual 0.008); #6193 ride 0.379 (usual 0.008); #6958 hit 0.251 (usual 0.011); #6658 mine 0.152 (usual 0.001)
-{"round":49,"minds":1000,"lands":226,"lives":92418,"alive":390.8,"hunger":5.27,"beast":10.83,"houses":84.3,"apart":1.105,"ways":0.07,"mixed":392,"folk":[410.3,379.4,388,392.4,368.6,372.4,407.1,407.6],"fit":0.03,"born":144}
-strange #7231 row 0.414 (usual 0.008); #5982 ride 0.428 (usual 0.008); #6212 row 0.356 (usual 0.008); #7076 ride 0.386 (usual 0.008); #7249 alone 0.935 (usual 0.054); #6798 alone 0.939 (usual 0.054)
+{"round":50,"minds":1000,"lands":210,"lives":96737,"alive":433,"hunger":8.62,"beast":11.74,"houses":106.2,"apart":1.112,"ways":0.071,"mixed":437.7,"folk":[448.9,423.3,442.3,417.6,393.5,422,450.4,421.7],"fit":0.03,"born":147}
+strange #7228 row 0.38 (usual 0.007); #7458 mine 0.233 (usual 0.001); #6832 ride 0.432 (usual 0.007); #7196 ride 0.424 (usual 0.007); #7498 row 0.333 (usual 0.007); #6364 hit 0.255 (usual 0.01)
+{"round":51,"minds":1000,"lands":203,"lives":93279,"alive":433.1,"hunger":8.96,"beast":11.89,"houses":106.2,"apart":1.117,"ways":0.072,"mixed":437.5,"folk":[419.7,388.7,452.6,439.5,423.8,432.3,420.1,473],"fit":0.029,"born":146}
+strange #6773 row 0.702 (usual 0.007); #6569 row 0.488 (usual 0.007); #7568 hit 0.35 (usual 0.01); #7538 ride 0.396 (usual 0.007); #7545 ride 0.389 (usual 0.007); #6802 alone 0.871 (usual 0.054)
+{"round":52,"minds":1000,"lands":208,"lives":95439,"alive":432.3,"hunger":8.11,"beast":11.6,"houses":105.8,"apart":1.121,"ways":0.071,"mixed":437.2,"folk":[447.6,414.3,442.9,438.9,405.5,410.8,446.9,405.6],"fit":0.027,"born":154}
+strange #6902 row 0.419 (usual 0.007); #7166 ride 0.506 (usual 0.007); #7092 ride 0.492 (usual 0.007); #7678 row 0.339 (usual 0.007); #7368 hit 0.244 (usual 0.01); #7747 alone 0.91 (usual 0.054)
+{"round":53,"minds":1000,"lands":211,"lives":96443,"alive":434.3,"hunger":8.01,"beast":11.55,"houses":106,"apart":1.133,"ways":0.07,"mixed":429.7,"folk":[434.2,430.5,453.6,409.9,435.8,451,461.5,454.2],"fit":0.026,"born":152}
+strange #6066 row 0.681 (usual 0.007); #7179 row 0.493 (usual 0.007); #7143 ride 0.579 (usual 0.007); #7536 ride 0.449 (usual 0.007); #7721 alone 0.908 (usual 0.053); #7110 alone 0.9 (usual 0.053)
